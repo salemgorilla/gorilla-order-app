@@ -706,8 +706,8 @@ export function getApparelFieldErrors(
   /**
    * A BLACK FRIDAY TEE DEAL (lib/tee-deal.ts): 24 tees, one front print,
    * never more than 2 screens with the underbase. Said once, under the
-   * question it is about; the regular minimum below still runs and a deal
-   * that fits always meets it.
+   * question it is about. The regular minimum below does not run for a
+   * deal: the deal's own count is its floor.
    */
   const teeDeal = teeDealFor(apparelQuote.promo);
   if (teeDeal) {
@@ -762,7 +762,10 @@ export function getApparelFieldErrors(
    * special order returned above: it is priced by hand, embroidery and
    * hats included, and the shop answers its minimum in the reply.
    */
-  if (!errors.quantity && apparelQuote.quantity > 0 && apparelQuote.inkColors) {
+  // A tee deal sets its own count (teeDealProblem above). The 12-tee deal
+  // takes a dark tee's underbase at 12 (Gabe, 2026-11-28: "Same price, all
+  // colors"), under the regular two-colour minimum of 24.
+  if (!errors.quantity && !teeDeal && apparelQuote.quantity > 0 && apparelQuote.inkColors) {
     const short = screenPrintMinimumMessage(
       apparelQuote.totalQuantity ?? apparelQuote.quantity,
       designColorCount({

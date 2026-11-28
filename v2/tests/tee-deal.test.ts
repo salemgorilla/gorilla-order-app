@@ -52,10 +52,17 @@ describe("the deals' numbers", () => {
     assert.equal(twoColor.dollarsOff, 100);
   });
 
-  test("the 12-tee deal is 1 color on a light Gildan 5000", () => {
+  test("the 12-tee deal is 1-color art on any Gildan 5000 color", () => {
     const heavy = { catalogStyle: "16" };
     assert.equal(teeDealProblem(twelve, spec({ ...heavy, sizeBreakdown: "M-6, L-6" })), null);
-    assert.match(teeDealProblem(twelve, spec({ ...heavy, sizeBreakdown: "M-6, L-6", garmentColor: "Black" }))!, /light tees/);
+    // Gabe, 2026-11-28: "Same price, all colors."
+    for (const garmentColor of ["Black", "Navy", "Red", "Sport Grey"]) {
+      assert.equal(teeDealProblem(twelve, spec({ ...heavy, sizeBreakdown: "M-6, L-6", garmentColor })), null, garmentColor);
+    }
+    assert.match(
+      teeDealProblem(twelve, spec({ ...heavy, sizeBreakdown: "M-6, L-6", garmentColor: "Black", inkColors: "2 colors" }))!,
+      /1 color/
+    );
     assert.match(teeDealProblem(twelve, spec({ ...heavy, sizeBreakdown: "M-12, L-12" }))!, /exactly 12/);
     assert.match(teeDealProblem(twelve, spec({ catalogStyle: "39", sizeBreakdown: "M-6, L-6" }))!, /Heavy Cotton Tee/);
     // The price did not move with the blank.

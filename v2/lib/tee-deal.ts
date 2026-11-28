@@ -44,9 +44,11 @@ import { isLightGarment } from "./light-garments";
  *                             less $100 = $264.40 -> $11.01 a tee, $264.24
  *
  * A dark tee needs the white underbase, which counts as a colour (Gabe,
- * 2026-11-21), so 1-colour art on a dark tee is two screens: that is the
- * 2-color deal, and the 1-colour deals are light tees only. Two colours start
- * at 24 (the minimums), which is also why the 12-tee deal is 1 colour.
+ * 2026-11-21), so 1-colour art on a dark tee is two screens. The 24-tee
+ * 1-colour deal is light tees only; on the 24-tee 2-color deal a dark tee
+ * takes 1-colour art. The 12-tee deal is 1-colour art on ANY tee: Gabe,
+ * 2026-11-28, "Same price, all colors", so its dark tees get the underbase
+ * at the same $130.32 and the 24-piece two-colour minimum does not apply.
  *
  * Change a price here and nowhere else; tests/tee-deal.test.ts pins them.
  * Apparel is a quote the shop confirms before invoicing (AGENTS.md).
@@ -79,8 +81,12 @@ export const TEE_DEALS = [
     dollarsOff: 50,
     /** Ink colours the art may print in. */
     maxInks: 1,
-    /** Screens on press, white underbase included. */
-    maxScreens: 1,
+    /**
+     * Screens on press, white underbase included. Gabe, 2026-11-28: "Same
+     * price, all colors" for the 12-tee deal, so a dark tee's underbase is
+     * the second screen, at no charge and with no 24-piece minimum.
+     */
+    maxScreens: 2,
   },
   {
     id: "tees-24-1c",
@@ -245,9 +251,9 @@ export function teeDealNote(deal: TeeDeal): string {
     TEE_DEAL_SIZES[TEE_DEAL_SIZES.length - 1]
   }, one front print, flat $${deal.unitPrice.toFixed(2)} a tee ($${teeDealTotal(deal).toFixed(
     2
-  )}, $${deal.dollarsOff} off the regular $${deal.regularPrice.toFixed(2)}), printing included, no setup fee. Never more than ${deal.maxScreens} screen${
-    deal.maxScreens === 1 ? "" : "s"
-  }, underbase included.`;
+  )}, $${deal.dollarsOff} off the regular $${deal.regularPrice.toFixed(2)}), printing included, no setup fee. ${
+    deal.maxInks === 1 && deal.maxScreens === 2 ? "1-color art on any tee color; a dark tee gets the white underbase at no charge. " : ""
+  }Never more than ${deal.maxScreens} screen${deal.maxScreens === 1 ? "" : "s"}, underbase included.`;
 }
 
 /**

@@ -95,9 +95,10 @@ export const DEALS: readonly Deal[] = [
     title: "12 Tees, 1-Color Front",
     price: teeDealTotal(teeTwelve),
     regularPrice: teeTwelve.regularPrice,
-    item: "Gildan 5000 Heavy Cotton tee in a light color: white, off-white, Ash, Natural or Sand",
+    // Gabe, 2026-11-28: "Same price, all colors."
+    item: "Gildan 5000 Heavy Cotton tee in any color",
     quantity: `Exactly 12, ${teeSizes}`,
-    print: "Screen printed, 1 color, one front print. No setup fee",
+    print: "Screen printed, 1 color, one front print. Dark tees get the white underbase free. No setup fee",
     youAdd: "Artwork, tee color and sizes",
     how: "order",
     start: "tees-12-1c",

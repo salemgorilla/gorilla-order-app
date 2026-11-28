@@ -9,7 +9,7 @@ import { defaultApparelQuote } from "../lib/apparel";
 import { TEE_DEAL_FRONTS, TEE_DEAL_SIZES } from "../lib/tee-deal";
 
 /**
- * The light-only tee deals (12 and 24 tees, 1 color) cannot take a dark tee:
+ * The light-only tee deal (24 tees, 1 color) cannot take a dark tee:
  * a dark tee needs a white underbase, a second screen. The Nov 24 and Nov 28
  * test runs picked Black, went through Artwork and Contact, and were only
  * refused at Review. Dark colours are now not offered on those deals at all.

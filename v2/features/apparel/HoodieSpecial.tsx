@@ -7,6 +7,7 @@ import {
   HOODIE_SPECIAL,
   HOODIE_SPECIAL_INK_OPTIONS,
   formatLastDay,
+  hoodieSpecialArtRule,
   hoodieSpecialSides,
   type HoodieSpecialSides,
 } from "../../lib/hoodie-special";
@@ -278,6 +279,15 @@ export function HoodieSpecialBuilder({
             onSelect={() => onSelectSides("frontAndBack")}
           />
         </div>
+
+        {hoodieSpecialArtRule(printLocations) && (
+          <p
+            data-testid="hoodie-special-art-rule"
+            className="mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]"
+          >
+            {hoodieSpecialArtRule(printLocations)}
+          </p>
+        )}
 
         {fieldErrors?.printLocations && (
           <p

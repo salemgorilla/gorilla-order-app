@@ -18,6 +18,8 @@ import { describe, test } from "node:test";
 import {
   HOODIE_SPECIAL,
   clampHoodieSpecialInk,
+  hoodieSpecialArtRule,
+  hoodieSpecialShopArtLine,
   hoodieSpecialFieldErrors,
   hoodieSpecialNote,
   hoodieSpecialSubmissionProblem,
@@ -453,5 +455,42 @@ describe("what reaches the shop", () => {
     assert.doesNotMatch(body, /Setup \/ Screens: \$0\.00/);
     assert.match(body, /INK LIMIT \*\*\*: HARD LIMIT: 2 ink colors per side/);
     assert.match(body, /order from Cutter & Buck/);
+  });
+
+  // Gabe, 2026-11-30: one uploaded image on a front-and-back order prints on
+  // both sides. The app draws the one file at every placement already; this
+  // says so to the customer and to the shop.
+  test("one file on a front-and-back order is said to print on BOTH sides", () => {
+    assert.match(hoodieSpecialArtRule(["Front", "Back"]) ?? "", /one file prints on both the front and the back/i);
+    assert.equal(hoodieSpecialArtRule(["Front"]), null);
+    assert.equal(hoodieSpecialShopArtLine(["Left Chest"]), null);
+
+    const email = buildQuoteEmail({
+      quoteNumber: "GS-20261130-TEST2",
+      receivedAt: "2026-11-30T14:00:00Z",
+      order: order(["Front", "Back"]),
+      artworkAnalysis: null,
+    });
+    assert.match(email.text, /ART \*\*\*: ART: one file uploaded\. Print it on BOTH the front and the back/);
+
+    const plan = buildPrintavoQuotePlan({
+      quoteNumber: "GS-20261130-TEST2",
+      order: order(["Front", "Back"]),
+      artworkAnalysis: null,
+    });
+    assert.match(plan.productionNote, /ART: one file uploaded\. Print it on BOTH the front and the back/);
+    // Shop-only: never on the customer's page or the row description.
+    assert.doesNotMatch(plan.customerNote, /Print it on BOTH/);
+    assert.doesNotMatch(plan.lineItems[0].description, /Print it on BOTH/);
+  });
+
+  test("a front-only order carries no art rule anywhere", () => {
+    const email = buildQuoteEmail({
+      quoteNumber: "GS-20261130-TEST3",
+      receivedAt: "2026-11-30T14:00:00Z",
+      order: order(["Front"]),
+      artworkAnalysis: null,
+    });
+    assert.doesNotMatch(email.text, /BOTH the front and the back/);
   });
 });

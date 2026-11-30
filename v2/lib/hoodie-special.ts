@@ -206,6 +206,31 @@ export function quoteHoodieSpecial(input: {
   };
 }
 
+/**
+ * ONE FILE, BOTH SIDES (Gabe, 2026-11-30): "if they only upload one image yet
+ * are ordering front and back, we can assume the one image will be printed on
+ * both the front and the back respectively."
+ *
+ * The apparel flow takes one artwork file and draws it at every placement
+ * (components/preview/ApparelPreview.tsx), so this is what the app already
+ * does. It is said out loud, on the screen and to the shop, so a $33
+ * front-and-back order with one file is never a question at the press: the
+ * shop prints that file on both sides, and anything different goes in the
+ * notes and is settled on the proof.
+ */
+export function hoodieSpecialArtRule(printLocations: string[]): string | null {
+  return hoodieSpecialSides(printLocations) === "frontAndBack"
+    ? "Your one file prints on both the front and the back. Want a different design on the back? Say so in your notes and we will confirm it on your proof."
+    : null;
+}
+
+/** The same rule, as the shop reads it. */
+export function hoodieSpecialShopArtLine(printLocations: string[]): string | null {
+  return hoodieSpecialSides(printLocations) === "frontAndBack"
+    ? "ART: one file uploaded. Print it on BOTH the front and the back unless the customer's notes say otherwise. Confirm on the proof."
+    : null;
+}
+
 /** What the garment line is called on the invoice and in the shop email. */
 export function hoodieSpecialLineLabel(printLocations: string[]): string {
   return hoodieSpecialSides(printLocations) === "frontAndBack"

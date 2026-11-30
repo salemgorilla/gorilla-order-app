@@ -10,7 +10,11 @@ import {
   type SignsPricingLine,
 } from "./signs-pricing";
 import { DEPOSIT_FRACTION, isDealOrder } from "./auto-bill";
-import { HOODIE_SPECIAL, hoodieSpecialInkRule } from "./hoodie-special";
+import {
+  HOODIE_SPECIAL,
+  hoodieSpecialInkRule,
+  hoodieSpecialShopArtLine,
+} from "./hoodie-special";
 import { teeDealFor, teeDealNote } from "./tee-deal";
 import { getTrackUrl } from "./order-status";
 import {
@@ -1420,6 +1424,15 @@ export function buildPrintavoQuotePlan(input: {
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]
+          : []),
+        ...(str(product.promo) === HOODIE_SPECIAL.id &&
+        Array.isArray(product.printLocations)
+          ? (() => {
+              const art = hoodieSpecialShopArtLine(
+                product.printLocations.map(String)
+              );
+              return art ? [`*** ${art} ***`] : [];
+            })()
           : []),
       ]
     : [];

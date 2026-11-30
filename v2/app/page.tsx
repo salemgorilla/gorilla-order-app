@@ -213,6 +213,8 @@ import {
   HOODIE_SPECIAL,
   clampHoodieSpecialInk,
   hoodieSpecialNote,
+  hoodieSpecialArtRule,
+  hoodieSpecialPhotos,
   hoodieSpecialSides,
   hoodieSpecialUnitPrice,
   isHoodieSpecialOpen,
@@ -392,6 +394,17 @@ export default function Home() {
   >("idle");
   // Signs and apparel are single-file flows and keep the singular slots.
   const [artworkPreview, setArtworkPreview] = useState<string | null>(null);
+  /**
+   * The 50 Hoodie Special's separate BACK file (Gabe, 2026-11-30: "add
+   * separate upload per location"). The order-level file stays the front
+   * (or the one file for both sides); this is only read on a special that
+   * prints front and back, so a file left behind after switching to
+   * front-only never ships.
+   */
+  const [backArtwork, setBackArtwork] = useState<{
+    file: File;
+    previewUrl: string;
+  } | null>(null);
   // Stickers are a cart, so preview and analysis are per design, keyed by
   // item id. Not by index — removing a middle design would re-point every
   // later preview at the wrong artwork.
@@ -492,6 +505,14 @@ export default function Home() {
     apparelQuoteState.promo === HOODIE_SPECIAL.id;
   /** Offered through the special's last day, on Salem's clock. */
   const hoodieSpecialOpen = isHoodieSpecialOpen();
+  /**
+   * Does the back file ship? Only on the special, only while it prints a back.
+   * Derived, not stored: switching to front-only hides the file without
+   * having to remember to clear it.
+   */
+  const sendsBackArtwork =
+    isHoodieSpecial &&
+    hoodieSpecialSides(apparelQuoteState.printLocations) === "frontAndBack";
   /** The artwork reader counted more inks than the special allows a side. */
   const hoodieSpecialArtTooBusy =
     typeof artworkAnalysis?.estimatedColorCount === "number" &&
@@ -2172,6 +2193,23 @@ export default function Home() {
     };
   }, []);
 
+  function handleBackArtworkUpload(file: File) {
+    recordUsageStep(analyticsFlow, "art_uploaded");
+
+    if (backArtwork) {
+      URL.revokeObjectURL(backArtwork.previewUrl);
+    }
+
+    setBackArtwork({ file, previewUrl: URL.createObjectURL(file) });
+  }
+
+  function removeBackArtwork() {
+    if (backArtwork) {
+      URL.revokeObjectURL(backArtwork.previewUrl);
+    }
+    setBackArtwork(null);
+  }
+
   async function handleArtworkUpload(file: File, itemId?: string) {
     recordUsageStep(analyticsFlow, "art_uploaded");
     const isStickers = !isSignsSelected && !isApparelSelected && !isPaperSelected;
@@ -2810,7 +2848,15 @@ export default function Home() {
           // The flat-rate offer, when the customer chose it. The shop email
           // and the Printavo note name it; absent on a regular quote.
           ...(isHoodieSpecial
-            ? { promo: HOODIE_SPECIAL.id, promoName: HOODIE_SPECIAL.name }
+            ? {
+                promo: HOODIE_SPECIAL.id,
+                promoName: HOODIE_SPECIAL.name,
+                // Names the separate back file for the shop (the file itself
+                // rides as part "back"); absent when one file does both.
+                ...(sendsBackArtwork && backArtwork
+                  ? { backArtworkFileName: backArtwork.file.name }
+                  : {}),
+              }
             : teeDeal
             ? { promo: teeDeal.id, promoName: teeDeal.name }
             : {}),
@@ -3353,7 +3399,13 @@ export default function Home() {
             .filter((design) => design.artwork.file)
             .map((design) => ({ id: design.id, file: design.artwork.file! }))
         : order.artwork.file
-        ? [{ id: "order", file: order.artwork.file }]
+        ? [
+            { id: "order", file: order.artwork.file },
+            // The special's back file, only while it is printing a back.
+            ...(sendsBackArtwork && backArtwork
+              ? [{ id: "back", file: backArtwork.file }]
+              : []),
+          ]
         : [];
 
       // Preferred path: straight to blob storage, bypassing the function and
@@ -4139,6 +4191,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     setSelectedProductId("stickers");
     setSubmittedProductId("stickers");
     setArtworkPreview(null);
+    removeBackArtwork();
     setArtworkAnalysis(null);
     setSizeQuantities({});
     setQuoteConfirmation(null);
@@ -4347,8 +4400,12 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       artworkPreview={artworkPreview}
       garmentType={selectedGarmentLabel}
       garmentColor={apparelQuote.garmentColor}
-      garmentImage={null}
-      garmentBackImage={null}
+      // The special's own mannequin photos, front and back, same-origin so the
+      // compositor can draw on them (lib/hoodie-special.ts).
+      garmentImage={hoodieSpecialPhotos(apparelQuote.garmentColor)?.front ?? null}
+      garmentBackImage={hoodieSpecialPhotos(apparelQuote.garmentColor)?.back ?? null}
+      showBothSides
+      backArtworkPreview={backArtwork?.previewUrl ?? null}
       garmentColorHex={
         HOODIE_SPECIAL.colors.find(
           (color) => color.name === apparelQuote.garmentColor
@@ -5104,6 +5161,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                       updateApparelQuote({ garmentColor });
                     }}
                     onSelectSides={selectHoodieSpecialSides}
+                    hasBackFile={sendsBackArtwork && Boolean(backArtwork)}
                     onSelectPlacement={selectHoodieSpecialPlacement}
                     onSelectInk={(location, inkColors) =>
                       updateApparelQuote({
@@ -5465,6 +5523,38 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                         : fieldErrors.artwork
                     }
                   />
+
+                  {/* The 50 Hoodie Special's separate BACK file. Optional:
+                      with one file the same art prints front and back. */}
+                  {sendsBackArtwork && (
+                    <div className="space-y-2" data-testid="hoodie-special-back-upload">
+                      <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                        Back artwork (optional)
+                      </p>
+                      <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+                        {hoodieSpecialArtRule(
+                          apparelQuote.printLocations,
+                          Boolean(backArtwork)
+                        )}
+                      </p>
+                      <UploadBox
+                        onFileSelected={handleBackArtworkUpload}
+                        fileName={backArtwork?.file.name || null}
+                        fileSizeBytes={backArtwork?.file.size ?? null}
+                        directUploadEnabled={directUploadEnabled}
+                        previewUrl={backArtwork?.previewUrl ?? null}
+                      />
+                      {backArtwork && (
+                        <button
+                          type="button"
+                          onClick={removeBackArtwork}
+                          className="min-h-[44px] cursor-pointer text-fine font-bold underline underline-offset-2"
+                        >
+                          Remove back file (print the front file on both sides)
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {/* The special's colour tick belongs where the file is
                       uploaded. Offered only on Details, a busy count left the

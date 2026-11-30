@@ -431,13 +431,15 @@ export function buildQuoteEmail(input: {
             ...(hoodieSpecialShopArtLine(
               Array.isArray(product.printLocations)
                 ? product.printLocations.map(String)
-                : []
+                : [],
+              str(product.backArtworkFileName) || undefined
             )
               ? [
                   line(
                     "*** ART ***",
                     hoodieSpecialShopArtLine(
-                      (product.printLocations as unknown[]).map(String)
+                      (product.printLocations as unknown[]).map(String),
+                      str(product.backArtworkFileName) || undefined
                     ) as string
                   ),
                 ]

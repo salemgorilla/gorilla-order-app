@@ -56,6 +56,23 @@ export type GarmentPlacement = string;
 type StyleZones = Partial<Record<GarmentPlacement, GarmentZone>>;
 
 /**
+ * The 50 Hoodie Special's hoodie, Cutter & Buck MQK00107 (Clique Stockholm),
+ * on its mannequin photos (public/hoodie-special/, 1000x1250). Every colour
+ * is the same mannequin in the same frame, so one zone per placement serves
+ * all eight; checked on Grey Melange, Black, Red and White, front and back.
+ * Measured in photo fractions: body ~0.63 wide at the chest (about 22"),
+ * pocket top ~0.572, drawcords hang to ~0.37 (they cross the art, as on a
+ * real print), hood point ends ~0.27-0.34 on the back (it varies by colour; the box sits under the lowest).
+ */
+export const hoodieSpecialZones: StyleZones = {
+  "Left Chest": { verified: true, centerX: 0.645, top: 0.285, width: 0.105, maxHeight: 0.085 },
+  "Center Chest": { verified: true, centerX: 0.500, top: 0.250, width: 0.200, maxHeight: 0.140 },
+  Front: { verified: true, centerX: 0.500, top: 0.250, width: 0.320, maxHeight: 0.300 },
+  "Upper Back": { verified: true, centerX: 0.505, top: 0.345, width: 0.320, maxHeight: 0.090 },
+  Back: { verified: true, centerX: 0.505, top: 0.345, width: 0.320, maxHeight: 0.300 },
+};
+
+/**
  * MEASURED 2026-11-21 against the live S&S photos (1000x1250 each), with the
  * calibration page's own test art (one 3:1, one 3:4) composited through the
  * same geometry as lib/garment-composite.ts. Where the numbers came from:
@@ -89,6 +106,8 @@ type StyleZones = Partial<Record<GarmentPlacement, GarmentZone>>;
  * right-hand side of a front photo, as the left chest is.
  */
 export const garmentZones: Record<string, StyleZones> = {
+  // The 50 Hoodie Special's Cutter & Buck hoodie (see hoodieSpecialZones).
+  MQK00107: hoodieSpecialZones,
   // Basic Tee — Gildan 2000 Ultra Cotton
   "39": {
     "Left Chest": { verified: true, centerX: 0.607, top: 0.240, width: 0.095, maxHeight: 0.076 },

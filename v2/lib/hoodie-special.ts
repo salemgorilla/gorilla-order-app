@@ -103,6 +103,45 @@ export const HOODIE_SPECIAL = {
 
 export type HoodieSpecialSides = "front" | "frontAndBack";
 
+/**
+ * THE SPECIAL'S OWN HOODIE PHOTOS, for the instant mockup (Gabe, 2026-11-30:
+ * "include the hoody images for an instant mock up", "front and back for each
+ * color", "without model").
+ *
+ * Cutter & Buck's product photographs of the Stockholm Pullover Hoodie
+ * (MQK00107) on a mannequin, no model, from their dealer image library
+ * (cbcorporate.com/ImageLibrary/MQK00107BL): one front and one back per
+ * colour, 1000x1250 like the S&S photos the zones are measured on, saved in
+ * public/hoodie-special/ so the compositor draws them from our own origin
+ * (a cross-origin canvas source would taint and the mockup would never
+ * appear). The slug is the file name; the C&B colour code it came from is in
+ * the comment beside it.
+ */
+const HOODIE_SPECIAL_PHOTO_SLUGS: Record<string, string> = {
+  Black: "black", // BL
+  "Dark Navy": "dark-navy", // DN
+  "Grey Melange": "grey-melange", // GMG
+  "Anthracite Melange": "anthracite-melange", // ANM
+  Ash: "ash", // ASH
+  White: "white", // WH
+  "Royal Blue": "royal-blue", // RYB
+  Red: "red", // RD
+};
+
+/** The front and back photograph of a special colour, or null for any other. */
+export function hoodieSpecialPhotos(
+  colorName: string | null | undefined
+): { front: string; back: string } | null {
+  const slug = HOODIE_SPECIAL_PHOTO_SLUGS[String(colorName ?? "")];
+
+  return slug
+    ? {
+        front: `/hoodie-special/${slug}-front.jpg`,
+        back: `/hoodie-special/${slug}-back.jpg`,
+      }
+    : null;
+}
+
 /** Today's date in Salem, as YYYY-MM-DD. The offer ends on the shop's clock. */
 export function shopTodayIso(now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.
@@ -218,17 +257,27 @@ export function quoteHoodieSpecial(input: {
  * shop prints that file on both sides, and anything different goes in the
  * notes and is settled on the proof.
  */
-export function hoodieSpecialArtRule(printLocations: string[]): string | null {
-  return hoodieSpecialSides(printLocations) === "frontAndBack"
-    ? "Your one file prints on both the front and the back. Want a different design on the back? Say so in your notes and we will confirm it on your proof."
-    : null;
+export function hoodieSpecialArtRule(
+  printLocations: string[],
+  hasBackFile = false
+): string | null {
+  if (hoodieSpecialSides(printLocations) !== "frontAndBack") return null;
+
+  return hasBackFile
+    ? "Your front file prints on the front and your back file on the back."
+    : "For a different back design, add a separate back file on the Artwork step. With one file, it prints on both the front and the back.";
 }
 
 /** The same rule, as the shop reads it. */
-export function hoodieSpecialShopArtLine(printLocations: string[]): string | null {
-  return hoodieSpecialSides(printLocations) === "frontAndBack"
-    ? "ART: one file uploaded. Print it on BOTH the front and the back unless the customer's notes say otherwise. Confirm on the proof."
-    : null;
+export function hoodieSpecialShopArtLine(
+  printLocations: string[],
+  backFileName?: string
+): string | null {
+  if (hoodieSpecialSides(printLocations) !== "frontAndBack") return null;
+
+  return backFileName
+    ? `ART: two files. The FRONT file goes on the front, "${backFileName}" goes on the BACK. Confirm on the proof.`
+    : "ART: one file uploaded. Print it on BOTH the front and the back unless the customer's notes say otherwise. Confirm on the proof.";
 }
 
 /** What the garment line is called on the invoice and in the shop email. */

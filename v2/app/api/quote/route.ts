@@ -737,10 +737,21 @@ export async function POST(request: Request) {
 
     for (const [index, part] of partOrder.entries()) {
       const number = designNumber.get(part.id) ?? index + 1;
+      // The 50 Hoodie Special can carry a separate back file (part id
+      // "back" beside the front's "order"). Name them for what they are, not
+      // as "Design 1 / Design 2": a cart's second design is a second product,
+      // this is the other side of the same hoodie.
+      const hoodieSide =
+        part.id === "back"
+          ? "Back art"
+          : part.id === "order" && artworkParts.some((other) => other.id === "back")
+          ? "Front art"
+          : null;
       const label =
-        partOrder.length > 1 || part.id !== "order"
+        hoodieSide ??
+        (partOrder.length > 1 || part.id !== "order"
           ? `Design ${number}`
-          : "Artwork";
+          : "Artwork");
 
       if (part.blob) {
         /**
@@ -905,6 +916,9 @@ export async function POST(request: Request) {
         design: entry.design ?? 0,
         name: entry.fileName ?? "artwork",
         url: entry.url as string,
+        ...(entry.label === "Front art" || entry.label === "Back art"
+          ? { side: entry.label }
+          : {}),
       }));
 
     const quoteRecord = {

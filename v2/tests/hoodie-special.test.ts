@@ -13,12 +13,14 @@
  * there's no breaking that rule." Pinned below too.
  */
 import { strict as assert } from "node:assert";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import {
   HOODIE_SPECIAL,
   clampHoodieSpecialInk,
   hoodieSpecialArtRule,
+  hoodieSpecialPhotos,
   hoodieSpecialShopArtLine,
   hoodieSpecialFieldErrors,
   hoodieSpecialNote,
@@ -27,6 +29,7 @@ import {
   quoteHoodieSpecial,
   shopTodayIso,
 } from "../lib/hoodie-special";
+import { getVerifiedGarmentZone } from "../lib/garment-zones";
 import { getApparelFieldErrors, getApparelValidationSummary } from "../lib/validation";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { buildQuoteEmail } from "../lib/email";
@@ -461,7 +464,7 @@ describe("what reaches the shop", () => {
   // both sides. The app draws the one file at every placement already; this
   // says so to the customer and to the shop.
   test("one file on a front-and-back order is said to print on BOTH sides", () => {
-    assert.match(hoodieSpecialArtRule(["Front", "Back"]) ?? "", /one file prints on both the front and the back/i);
+    assert.match(hoodieSpecialArtRule(["Front", "Back"]) ?? "", /one file, it prints on both the front and the back/i);
     assert.equal(hoodieSpecialArtRule(["Front"]), null);
     assert.equal(hoodieSpecialShopArtLine(["Left Chest"]), null);
 
@@ -492,5 +495,122 @@ describe("what reaches the shop", () => {
       artworkAnalysis: null,
     });
     assert.doesNotMatch(email.text, /BOTH the front and the back/);
+  });
+});
+
+// Gabe, 2026-11-30: "add separate upload per location" and "include the hoody
+// images for an instant mock up ... front and back for each color ... without
+// model".
+describe("a separate back file, and the hoodie's own photos", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const order = (printLocations: string[], product: Record<string, unknown> = {}) => ({
+    customer: { customerName: "Test", email: "t@example.com", company: "", phone: "", notes: "" },
+    product: {
+      type: "Apparel",
+      garmentType: "Stockholm Pullover Hoodie",
+      garmentColor: "Black",
+      quantity: 50,
+      printLocations,
+      inkColors: "2 colors",
+      sizeBreakdown: "M-50",
+      promo: HOODIE_SPECIAL.id,
+      promoName: HOODIE_SPECIAL.name,
+      supplier: { source: "Cutter & Buck", supplierProductName: HOODIE_SPECIAL.supplierProductName },
+      ...product,
+    },
+    production: { deliveryMethod: "Pickup", needBy: "2026-12-20", deadlineType: "Flexible" },
+    pricing: {
+      quoteRequired: false,
+      unitPrice: 33,
+      total: 1650,
+      promo: HOODIE_SPECIAL.id,
+      note: hoodieSpecialNote(printLocations),
+    },
+  });
+
+  test("the screen and the shop know whether a back file came", () => {
+    assert.match(hoodieSpecialArtRule(["Front", "Back"], false) ?? "", /separate back file on the Artwork step/);
+    assert.match(hoodieSpecialArtRule(["Front", "Back"], false) ?? "", /one file, it prints on both/i);
+    assert.match(hoodieSpecialArtRule(["Front", "Back"], true) ?? "", /front file prints on the front and your back file on the back/);
+    assert.equal(hoodieSpecialArtRule(["Front"], true), null);
+
+    const withBack = hoodieSpecialShopArtLine(["Front", "Back"], "back-design.png") ?? "";
+    assert.match(withBack, /two files/);
+    assert.match(withBack, /"back-design\.png" goes on the BACK/);
+    assert.doesNotMatch(withBack, /Print it on BOTH/);
+    assert.equal(hoodieSpecialShopArtLine(["Front"], "back-design.png"), null);
+  });
+
+  test("the shop email and the Printavo production note name the back file", () => {
+    const o = order(["Front", "Back"], { backArtworkFileName: "back-design.png" });
+    const email = buildQuoteEmail({ quoteNumber: "GS-20261130-TEST4", receivedAt: "2026-11-30T14:00:00Z", order: o, artworkAnalysis: null });
+    assert.match(email.text, /ART \*\*\*: ART: two files\. The FRONT file goes on the front, "back-design\.png" goes on the BACK/);
+
+    const plan = buildPrintavoQuotePlan({ quoteNumber: "GS-20261130-TEST4", order: o, artworkAnalysis: null });
+    assert.match(plan.productionNote, /two files\. The FRONT file goes on the front, "back-design\.png" goes on the BACK/);
+    assert.doesNotMatch(plan.customerNote, /goes on the BACK/);
+  });
+
+  test("Printavo's artwork links say which side each file is for", () => {
+    const plan = buildPrintavoQuotePlan({
+      quoteNumber: "GS-20261130-TEST5",
+      order: order(["Front", "Back"], { backArtworkFileName: "b.png" }),
+      artworkAnalysis: null,
+      artworkLinks: [
+        { design: 1, name: "f.png", url: "https://example.com/f.png", side: "Front art" },
+        { design: 2, name: "b.png", url: "https://example.com/b.png", side: "Back art" },
+      ],
+    });
+    assert.match(plan.customerNote, /^Front art: f\.png$/m);
+    assert.match(plan.customerNote, /^Back art: b\.png$/m);
+    assert.doesNotMatch(plan.customerNote, /Design 1: f\.png/);
+
+    // Everything else keeps "Design n".
+    const plain = buildPrintavoQuotePlan({
+      quoteNumber: "GS-20261130-TEST6",
+      order: order(["Front"]),
+      artworkAnalysis: null,
+      artworkLinks: [{ design: 1, name: "f.png", url: "https://example.com/f.png" }],
+    });
+    assert.match(plain.customerNote, /^Design 1: f\.png$/m);
+  });
+
+  test("the form sends the back file as its own part, only while a back is printed, and the route labels them", () => {
+    const page = read("../app/page.tsx");
+    const route = read("../app/api/quote/route.ts");
+
+    assert.match(page, /sendsBackArtwork && backArtwork\s*\? \[\{ id: "back", file: backArtwork\.file \}\]/);
+    assert.match(page, /isHoodieSpecial &&\s*hoodieSpecialSides\(apparelQuoteState\.printLocations\) === "frontAndBack"/);
+    assert.match(page, /backArtworkFileName: backArtwork\.file\.name/);
+    assert.match(route, /part\.id === "back"\s*\? "Back art"/);
+    assert.match(route, /"Front art"/);
+  });
+
+  test("every colour has a front and a back photo, on our own origin, and a verified zone for every placement", () => {
+    for (const color of HOODIE_SPECIAL.colors) {
+      const photos = hoodieSpecialPhotos(color.name);
+      assert.ok(photos, color.name);
+      for (const url of [photos.front, photos.back]) {
+        assert.match(url, /^\/hoodie-special\/[a-z-]+-(front|back)\.jpg$/);
+        assert.ok(existsSync(new URL(`../public${url}`, import.meta.url)), `${color.name}: public${url} is missing`);
+      }
+    }
+    assert.equal(hoodieSpecialPhotos("Neon Pink"), null);
+
+    for (const placement of [...HOODIE_SPECIAL.frontPlacements, ...HOODIE_SPECIAL.backPlacements]) {
+      assert.ok(getVerifiedGarmentZone(HOODIE_SPECIAL.catalogStyle, placement), `no verified zone for ${placement}`);
+    }
+  });
+
+  test("the preview shows both sides for the special and the front alone everywhere else", () => {
+    const page = read("../app/page.tsx");
+    const preview = read("../components/preview/ApparelPreview.tsx");
+
+    assert.match(page, /garmentImage=\{hoodieSpecialPhotos\(apparelQuote\.garmentColor\)\?\.front \?\? null\}/);
+    assert.match(page, /garmentBackImage=\{hoodieSpecialPhotos\(apparelQuote\.garmentColor\)\?\.back \?\? null\}/);
+    assert.match(page, /showBothSides\s+backArtworkPreview=\{backArtwork\?\.previewUrl \?\? null\}/);
+    // The regular preview never passes it, so its front-wins behaviour is unchanged.
+    assert.equal((page.match(/showBothSides/g) ?? []).length, 1);
+    assert.match(preview, /art: backArtworkPreview \?\? artworkPreview/);
   });
 });

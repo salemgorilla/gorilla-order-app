@@ -13,6 +13,7 @@
  * there's no breaking that rule." Pinned below too.
  */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import {
@@ -21,6 +22,7 @@ import {
   hoodieSpecialFieldErrors,
   hoodieSpecialNote,
   hoodieSpecialSubmissionProblem,
+  hoodieSpecialTurnaroundNote,
   isHoodieSpecialOpen,
   quoteHoodieSpecial,
   shopTodayIso,
@@ -171,15 +173,40 @@ describe("the special's rules", () => {
     assert.equal(hoodieSpecialFieldErrors({ ...base, artworkColorCount: 2 }).artwork, undefined);
   });
 
-  test("it runs through December 1 on Salem's clock, then closes", () => {
+  // Gabe, 2026-12-01: "The special does not end today, the deadline for Xmas
+  // delivery ends today." No end date; the customer is told the turnaround.
+  test("it has no end date, so it stays open past December 1", () => {
+    assert.equal(HOODIE_SPECIAL.lastDay, null);
     assert.equal(isHoodieSpecialOpen("2026-12-01"), true);
-    assert.equal(isHoodieSpecialOpen("2026-12-02"), false);
-    // 10 PM on Dec 1 in Salem is already Dec 2 in UTC.
-    assert.equal(shopTodayIso(new Date("2026-12-02T03:00:00Z")), "2026-12-01");
-    assert.match(
-      hoodieSpecialFieldErrors({ ...base, today: "2026-12-02" }).quantity ?? "",
-      /ended December 1/
-    );
+    assert.equal(isHoodieSpecialOpen("2026-12-02"), true);
+    assert.equal(isHoodieSpecialOpen("2027-03-01"), true);
+    assert.equal(hoodieSpecialFieldErrors({ ...base, today: "2026-12-02" }).quantity, undefined);
+  });
+
+  test("giving it an end date again closes it the day after, on Salem's clock", () => {
+    const original = HOODIE_SPECIAL.lastDay;
+    try {
+      HOODIE_SPECIAL.lastDay = "2026-12-01";
+      assert.equal(isHoodieSpecialOpen("2026-12-01"), true);
+      assert.equal(isHoodieSpecialOpen("2026-12-02"), false);
+      // 10 PM on Dec 1 in Salem is already Dec 2 in UTC.
+      assert.equal(shopTodayIso(new Date("2026-12-02T03:00:00Z")), "2026-12-01");
+      assert.match(
+        hoodieSpecialFieldErrors({ ...base, today: "2026-12-02" }).quantity ?? "",
+        /ended December 1/
+      );
+    } finally {
+      HOODIE_SPECIAL.lastDay = original;
+    }
+  });
+
+  test("customers are told it is a 2 to 3 week turnaround, on the screen and on the quote", () => {
+    assert.equal(hoodieSpecialTurnaroundNote(), "Turnaround is 2 to 3 weeks.");
+    assert.match(hoodieSpecialNote(["Front"]), /Turnaround is 2 to 3 weeks\./);
+
+    const builder = readFileSync(new URL("../features/apparel/HoodieSpecial.tsx", import.meta.url), "utf8");
+    assert.match(builder, /data-testid="hoodie-special-turnaround"/);
+    assert.match(builder, /\{hoodieSpecialTurnaroundNote\(\)\}/);
   });
 });
 

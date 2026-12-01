@@ -15,6 +15,7 @@ import {
   isFixedPriceDealOrder,
   shopPaymentNote,
 } from "../lib/auto-bill";
+import { HOODIE_SPECIAL } from "../lib/hoodie-special";
 
 const teeOrder = (product: Record<string, unknown> = {}, pricing: Record<string, unknown> = {}) => ({
   product: {
@@ -105,8 +106,21 @@ describe("what never takes a card", () => {
     assert.equal(decide(teeOrder({ specialOrder: true })).bill, false);
     assert.equal(decide(teeOrder(), { printavoCreated: false }).bill, false);
   });
-  test("the hoodie special after its last day", () => {
-    assert.equal(decide(hoodieOrder(), { today: "2026-12-02" }).bill, false);
+  // No end date since 2026-12-01 (Gabe: "The special does not end today"):
+  // the special bills on any day. Give it a date and it stops the day after.
+  test("the hoodie special bills past December 1 while it has no end date", () => {
+    assert.equal(HOODIE_SPECIAL.lastDay, null);
+    assert.equal(decide(hoodieOrder(), { today: "2026-12-02" }).bill, true);
+  });
+  test("the hoodie special after its last day, when it has one", () => {
+    const original = HOODIE_SPECIAL.lastDay;
+    try {
+      HOODIE_SPECIAL.lastDay = "2026-12-01";
+      assert.equal(decide(hoodieOrder(), { today: "2026-12-01" }).bill, true);
+      assert.equal(decide(hoodieOrder(), { today: "2026-12-02" }).bill, false);
+    } finally {
+      HOODIE_SPECIAL.lastDay = original;
+    }
   });
   test("an ordinary apparel quote", () => {
     assert.equal(decide(teeOrder({ promo: "" })).bill, false);

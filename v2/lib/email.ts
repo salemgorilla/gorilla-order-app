@@ -33,7 +33,11 @@ import { describePaperSpec, paperProductById, paperSpecFromProduct } from "./pap
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { isDealOrder } from "./auto-bill";
-import { HOODIE_SPECIAL, hoodieSpecialInkRule } from "./hoodie-special";
+import {
+  HOODIE_SPECIAL,
+  hoodieSpecialInkRule,
+  hoodieSpecialShopArtLine,
+} from "./hoodie-special";
 import { STICKER_DEAL } from "./sticker-deal";
 import { teeDealFor, teeDealNote, type TeeDeal } from "./tee-deal";
 
@@ -424,6 +428,22 @@ export function buildQuoteEmail(input: {
               `${HOODIE_SPECIAL.supplierProductName}, order from ${HOODIE_SPECIAL.supplier}`
             ),
             line("*** INK LIMIT ***", hoodieSpecialInkRule()),
+            ...(hoodieSpecialShopArtLine(
+              Array.isArray(product.printLocations)
+                ? product.printLocations.map(String)
+                : [],
+              str(product.backArtworkFileName) || undefined
+            )
+              ? [
+                  line(
+                    "*** ART ***",
+                    hoodieSpecialShopArtLine(
+                      (product.printLocations as unknown[]).map(String),
+                      str(product.backArtworkFileName) || undefined
+                    ) as string
+                  ),
+                ]
+              : []),
           ]
         : []),
       ...(product.specialOrder

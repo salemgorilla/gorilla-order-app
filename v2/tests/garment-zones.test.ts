@@ -81,9 +81,12 @@ describe("the seeded table is coherent", () => {
     // A new garment added to the catalog without a zone entry silently
     // never composites; an entry for a removed garment is a stale guess
     // waiting to be verified against a photo that no longer exists.
+    // The one extra is the 50 Hoodie Special's Cutter & Buck hoodie
+    // (MQK00107): not an S&S style, so not in the catalog, but it has its own
+    // photographs and zones (lib/hoodie-special.ts).
     assert.deepEqual(
       Object.keys(garmentZones).sort(),
-      apparelCatalogItems.map((item) => item.style).sort()
+      [...apparelCatalogItems.map((item) => item.style), "MQK00107"].sort()
     );
   });
 
@@ -122,7 +125,9 @@ describe("the seeded table is coherent", () => {
 
   test("left chest and sleeve sit on the wearer's left: the photo's right", () => {
     for (const [style, zones] of Object.entries(garmentZones)) {
-      for (const placement of ["Left Chest", "Sleeve"]) {
+      // The special's hoodie offers no sleeve print (front and back only).
+      const placements = style === "MQK00107" ? ["Left Chest"] : ["Left Chest", "Sleeve"];
+      for (const placement of placements) {
         const zone = zones[placement];
         assert.ok(zone && zone.centerX > 0.55, `${style} ${placement} is not on the left side`);
       }
@@ -174,7 +179,7 @@ describe("the component keeps its honest default", () => {
 
   test("the composite renders only from a verified zone", () => {
     assert.match(preview, /getVerifiedGarmentZone\(catalogStyle, location\)/);
-    assert.match(preview, /mockupUrl \? \(/);
+    assert.match(preview, /mockupUrl \|\| faces\.length \? \(/);
   });
 
   test("the side-by-side view is still there, word for word", () => {
@@ -195,7 +200,8 @@ describe("the component keeps its honest default", () => {
     // Back zones are measured on the back photograph; drawn on the front
     // photo they land on the chest.
     assert.match(preview, /side === "back" \? garmentBackImage : garmentImage/);
-    assert.match(preview, /garmentUrl: placementImage/);
+    assert.match(preview, /image: placementImage/);
+    assert.match(preview, /garmentUrl: face\.image/);
     const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
     assert.match(page, /garmentBackImage=\{selectedGarmentBackPhotoSrc\}/);
     assert.match(page, /chosenSsColor\?\.backImage/);

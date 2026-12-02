@@ -10,7 +10,11 @@ import {
   type SignsPricingLine,
 } from "./signs-pricing";
 import { DEPOSIT_FRACTION, isDealOrder } from "./auto-bill";
-import { HOODIE_SPECIAL, hoodieSpecialInkRule } from "./hoodie-special";
+import {
+  HOODIE_SPECIAL,
+  hoodieSpecialInkRule,
+  hoodieSpecialShopArtLine,
+} from "./hoodie-special";
 import { teeDealFor, teeDealNote } from "./tee-deal";
 import { getTrackUrl } from "./order-status";
 import {
@@ -888,7 +892,17 @@ function describeStickerSpec(spec: AnyRecord, quantity: number) {
  * "we mailed you the file" and "here is a link to the file" are different
  * promises and the note used to render them as one sentence.
  */
-export type ArtworkLink = { design: number; name: string; url: string };
+export type ArtworkLink = {
+  design: number;
+  name: string;
+  url: string;
+  /**
+   * Which side of a garment the file is for ("Front art" / "Back art"), set
+   * only on the 50 Hoodie Special's two-file order. Absent everywhere else,
+   * where "Design n" is the heading.
+   */
+  side?: string;
+};
 
 export type PrintavoQuotePlan = {
   nickname: string;
@@ -1421,6 +1435,16 @@ export function buildPrintavoQuotePlan(input: {
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]
           : []),
+        ...(str(product.promo) === HOODIE_SPECIAL.id &&
+        Array.isArray(product.printLocations)
+          ? (() => {
+              const art = hoodieSpecialShopArtLine(
+                product.printLocations.map(String),
+                str(product.backArtworkFileName) || undefined
+              );
+              return art ? [`*** ${art} ***`] : [];
+            })()
+          : []),
       ]
     : [];
 
@@ -1709,7 +1733,7 @@ export function buildPrintavoQuotePlan(input: {
           "",
           "ARTWORK FILES - OPEN THESE",
           ...artworkLinks.flatMap((link) => [
-            `Design ${link.design}: ${link.name}`,
+            `${link.side ?? `Design ${link.design}`}: ${link.name}`,
             `  ${link.url}`,
           ]),
           // One line, parseable, for the reorder flow to read a past order's

@@ -102,7 +102,8 @@ describe("the browser sends one part per design", () => {
 
   test("the order-level slot is still there for apparel", () => {
     // Apparel really is single-file. Removing the slot would break it.
-    assert.match(page, /\[\{ id: "order", file: order\.artwork\.file \}\]/);
+    // (The 50 Hoodie Special may add a second part, "back", beside it.)
+    assert.match(page, /\{ id: "order", file: order\.artwork\.file \}/);
   });
 
   test("the stale claim is gone from the comment", () => {

@@ -7,6 +7,7 @@ import {
   HOODIE_SPECIAL,
   HOODIE_SPECIAL_INK_OPTIONS,
   formatLastDay,
+  hoodieSpecialArtRule,
   hoodieSpecialSides,
   hoodieSpecialTurnaroundNote,
   type HoodieSpecialSides,
@@ -112,6 +113,8 @@ type BuilderProps = {
   fieldErrors?: FieldErrors;
   onSelectColor: (colorName: string) => void;
   onSelectSides: (sides: HoodieSpecialSides) => void;
+  /** A separate file for the back print was added (lib/hoodie-special.ts). */
+  hasBackFile: boolean;
   onSelectPlacement: (side: "front" | "back", placementId: string) => void;
   onSelectInk: (location: string, inkColors: string) => void;
   onStepSize: (sizeName: string, change: number) => void;
@@ -133,6 +136,7 @@ export function HoodieSpecialBuilder({
   fieldErrors,
   onSelectColor,
   onSelectSides,
+  hasBackFile,
   onSelectPlacement,
   onSelectInk,
   onStepSize,
@@ -287,6 +291,15 @@ export function HoodieSpecialBuilder({
             onSelect={() => onSelectSides("frontAndBack")}
           />
         </div>
+
+        {hoodieSpecialArtRule(printLocations, hasBackFile) && (
+          <p
+            data-testid="hoodie-special-art-rule"
+            className="mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]"
+          >
+            {hoodieSpecialArtRule(printLocations, hasBackFile)}
+          </p>
+        )}
 
         {fieldErrors?.printLocations && (
           <p

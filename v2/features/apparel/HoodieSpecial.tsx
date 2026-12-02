@@ -9,6 +9,7 @@ import {
   formatLastDay,
   hoodieSpecialArtRule,
   hoodieSpecialSides,
+  hoodieSpecialTurnaroundNote,
   type HoodieSpecialSides,
 } from "../../lib/hoodie-special";
 import { DEAL_PAYMENT_TERMS } from "../../lib/deal-payment";
@@ -201,6 +202,14 @@ export function HoodieSpecialBuilder({
     <>
       {/* Colour first: it is the one choice that changes what the shop
           orders, and the swatches are the special's own eight. */}
+      <p
+        data-testid="hoodie-special-turnaround"
+        className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-black)] bg-[var(--paper)] p-4 text-fine font-bold leading-6 text-[var(--ink-black)]"
+      >
+        {hoodieSpecialTurnaroundNote()} We send a proof before anything goes
+        to print.
+      </p>
+
       <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
         <p className="eyebrow">Hoodie color</p>
         <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">

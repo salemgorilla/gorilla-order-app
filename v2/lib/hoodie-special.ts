@@ -59,11 +59,23 @@ export const HOODIE_SPECIAL = {
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,
   /**
-   * The last day the button is offered, in the shop's own time zone.
-   * "Order by December 1st". From Dec 2 the button is gone and the apparel
-   * section is exactly what it was before the special.
+   * The last day the button is offered, in the shop's own time zone, or null
+   * for no end date.
+   *
+   * It was "2026-12-01" ("order by December 1st"). Gabe, 2026-12-01: "The
+   * special does not end today, the deadline for Xmas delivery ends today",
+   * so there is no end date now, and the answer to "when will I get it" is
+   * the turnaround below instead of a cut-off. Give it a date again, in
+   * YYYY-MM-DD, and the button goes from the day after.
    */
-  lastDay: "2026-12-01",
+  lastDay: null as string | null,
+  /**
+   * What the customer is told about timing (Gabe, 2026-12-01: "Just let
+   * people know that it is a 2/3 week turnaround"). The date picker's own
+   * floor for apparel is 14 business days (lib/turnaround.ts), which sits
+   * inside this.
+   */
+  turnaround: "2 to 3 weeks",
   /**
    * THE ONLY BLANK. Cutter & Buck's style number, used for the placement
    * sizes and the shop's supplier block, never for price, and never sent
@@ -155,7 +167,12 @@ export function shopTodayIso(now: Date = new Date()): string {
 
 /** Is the special still on offer? Through the whole of its last day. */
 export function isHoodieSpecialOpen(today: string = shopTodayIso()): boolean {
-  return today <= HOODIE_SPECIAL.lastDay;
+  return HOODIE_SPECIAL.lastDay === null || today <= HOODIE_SPECIAL.lastDay;
+}
+
+/** The turnaround sentence, once, for the screen and the quote. */
+export function hoodieSpecialTurnaroundNote(): string {
+  return `Turnaround is ${HOODIE_SPECIAL.turnaround}.`;
 }
 
 /** Which of the two prices a set of print locations gets. */
@@ -299,7 +316,7 @@ export function hoodieSpecialNote(printLocations: string[]): string {
     2
   )} per hoodie (${sides}), any size XS-5XL, on the ${
     HOODIE_SPECIAL.supplier
-  } ${HOODIE_SPECIAL.garmentLabel} only, setup included. ${hoodieSpecialInkRule()} Final pricing reviewed by Gorilla Salem.`;
+  } ${HOODIE_SPECIAL.garmentLabel} only, setup included. ${hoodieSpecialInkRule()} ${hoodieSpecialTurnaroundNote()} Final pricing reviewed by Gorilla Salem.`;
 }
 
 /**
@@ -394,8 +411,10 @@ export function hoodieSpecialFieldErrors(input: {
   return errors;
 }
 
-/** "December 1" — for customer copy. */
+/** "December 1" — for customer copy. Empty when there is no end date. */
 export function formatLastDay(): string {
+  if (HOODIE_SPECIAL.lastDay === null) return "";
+
   const [year, month, day] = HOODIE_SPECIAL.lastDay.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
     month: "long",

@@ -70,8 +70,17 @@ describe("hoodie special landing ad", () => {
   });
 
   test("is gated by the same last-day rule as the apparel button", () => {
-    assert.equal(isHoodieSpecialOpen("2026-12-01"), true);
-    assert.equal(isHoodieSpecialOpen("2026-12-02"), false);
+    // No end date since 2026-12-01; with one, the ad goes the day after.
+    assert.equal(isHoodieSpecialOpen("2026-12-02"), true);
+
+    const original = HOODIE_SPECIAL.lastDay;
+    try {
+      HOODIE_SPECIAL.lastDay = "2026-12-01";
+      assert.equal(isHoodieSpecialOpen("2026-12-01"), true);
+      assert.equal(isHoodieSpecialOpen("2026-12-02"), false);
+    } finally {
+      HOODIE_SPECIAL.lastDay = original;
+    }
   });
 });
 

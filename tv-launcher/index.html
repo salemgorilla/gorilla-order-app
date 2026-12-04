@@ -5,102 +5,147 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Box Launcher</title>
 <style>
-  :root{--bg1:#0b1020;--bg2:#1b1140;--card:#ffffff14;--accent:#ffb020;--text:#f4f6ff;--muted:#9aa3c7}
+  :root{--text:#fff;--muted:#ffffffa6;--vw:1vw}
   *{box-sizing:border-box;margin:0}
   html,body{height:100%;overflow:hidden}
-  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:var(--text);
-    background:radial-gradient(1200px 700px at 80% -10%,#3a2a8a 0%,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));
-    padding:4vh 5vw;display:flex;flex-direction:column;gap:4vh}
-  header{display:flex;justify-content:space-between;align-items:flex-end}
-  h1{font-size:3.2vw;font-weight:700;letter-spacing:.02em}
-  #clock{font-size:2.6vw;font-weight:300;text-align:right}
-  #date{font-size:1.2vw;color:var(--muted)}
-  nav{display:flex;gap:2vw;font-size:1.5vw;color:var(--muted)}
-  nav span{padding-bottom:.4vh;border-bottom:3px solid transparent}
-  nav span.on{color:var(--text);border-color:var(--accent)}
-  .row{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vw}
-  .tile{background:var(--card);border-radius:1.2vw;aspect-ratio:16/10;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:1vh;font-size:1.6vw;cursor:pointer;
-    border:3px solid transparent;transition:transform .15s,border-color .15s,box-shadow .15s;outline:none}
-  .tile .ic{font-size:4vw}
-  .tile:focus,.tile.focus{transform:scale(1.08);border-color:var(--accent);box-shadow:0 1.5vw 4vw #000a;background:#ffffff26}
-  h2{font-size:1.5vw;color:var(--muted);font-weight:500;margin-bottom:1.2vh}
-  footer{margin-top:auto;color:var(--muted);font-size:1.1vw;display:flex;gap:2vw}
-  kbd{background:#ffffff1f;border-radius:.4vw;padding:.1vw .6vw}
+  body{font-family:-apple-system,"SF Pro Display","Inter",system-ui,Segoe UI,Roboto,sans-serif;color:var(--text);background:#000}
+  /* blurred backdrop that follows the focused item */
+  #bg{position:fixed;inset:0;transition:background .6s ease;filter:saturate(1.1)}
+  #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 100%)}
+  #scroller{position:absolute;inset:0;overflow:hidden}
+  #page{position:absolute;left:0;right:0;top:0;padding:0 4.5vw 10vh;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+
+  header{height:11vh;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:1.5vw;font-weight:600;opacity:.9}
+  .pills{display:flex;gap:.6vw;background:#ffffff1f;backdrop-filter:blur(20px);padding:.35vw;border-radius:99px}
+  .pills span{padding:.5vw 1.5vw;border-radius:99px;font-size:1.3vw;font-weight:500;color:var(--muted)}
+  .pills span.on{background:#ffffffe6;color:#111}
+  #clock{font-size:1.5vw;font-weight:500;opacity:.9;min-width:8vw;text-align:right}
+
+  /* Top shelf hero */
+  .hero{height:50vh;border-radius:1.6vw;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:3vw;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;outline:none;border:0 solid transparent}
+  .hero .tag{font-size:1.1vw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.8vw}
+  .hero h1{font-size:4.6vw;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .hero p{font-size:1.5vw;color:var(--muted);margin-top:.9vw;max-width:40vw}
+  .hero .btn{display:inline-flex;gap:.6vw;align-items:center;margin-top:1.6vw;background:#ffffffe6;color:#111;
+    font-weight:600;font-size:1.3vw;padding:.8vw 2vw;border-radius:99px}
+  .hero.focus{transform:scale(1.015);box-shadow:0 2.5vw 6vw #000b,0 0 0 .22vw #ffffffd9}
+
+  /* Shelves */
+  .shelf{margin-top:4.5vh}
+  .shelf h2{font-size:1.7vw;font-weight:600;margin:0 0 1.4vw .4vw}
+  .row{display:flex;gap:1.8vw;padding:1.2vw .4vw 3.2vw;margin:-1.2vw -.4vw -3.2vw}
+  .card{flex:0 0 17vw;position:relative}
+  .art{height:9.6vw;border-radius:1.1vw;display:flex;align-items:center;justify-content:center;font-size:4.6vw;
+    position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+    box-shadow:0 .6vw 1.4vw #0006}
+  .art::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff40 0%,#ffffff00 45%,#0000003d 100%)}
+  .art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,0%),#ffffff66,#fff0 55%);opacity:0;transition:opacity .3s}
+  .label{position:absolute;left:0;right:0;top:100%;margin-top:.9vw;text-align:center;font-size:1.3vw;font-weight:500;
+    opacity:0;transform:translateY(-.4vw);transition:opacity .25s,transform .25s}
+  .card.focus .art{transform:scale(1.12) translateY(-.2vw);box-shadow:0 2.2vw 3.6vw #000a}
+  .card.focus .art::after{opacity:1}
+  .card.focus .label{opacity:1;transform:none}
+
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Home</h1></div>
-  <div><div id="clock"></div><div id="date"></div></div>
-</header>
-<nav id="tabs"></nav>
-<section><h2 id="label"></h2><div class="row" id="row"></div></section>
-<footer><span><kbd>◀ ▶ ▲ ▼</kbd> Move</span><span><kbd>OK</kbd> Open</span><span><kbd>Back</kbd> Home</span></footer>
+<div id="bg"></div>
+<div id="scroller"><div id="page"></div></div>
 
 <script>
 /* ---- EDIT YOUR MENU HERE ----
+   c: [colorA, colorB] gradient for the tile
    url: web link, or an Android intent URL for a native app, e.g.
    "intent://#Intent;package=com.google.android.youtube.tv;end"  */
-const MENU = {
-  "Apps": [
-    {n:"YouTube",  i:"▶️", url:"https://www.youtube.com/tv"},
-    {n:"Netflix",  i:"🎬", url:"intent://#Intent;package=com.netflix.ninja;end"},
-    {n:"Music",    i:"🎵", url:"https://music.youtube.com"},
-    {n:"Browser",  i:"🌐", url:"https://www.google.com"},
-    {n:"Files",    i:"📁", url:"intent://#Intent;package=com.android.documentsui;end"}
-  ],
-  "Games": [
-    {n:"Arcade",   i:"🕹️", url:"#"},
-    {n:"Puzzle",   i:"🧩", url:"#"},
-    {n:"Racing",   i:"🏎️", url:"#"},
-    {n:"Cards",    i:"🃏", url:"#"},
-    {n:"Store",    i:"🛒", url:"#"}
-  ],
-  "Settings": [
-    {n:"Wi-Fi",    i:"📶", url:"intent://#Intent;action=android.settings.WIFI_SETTINGS;end"},
-    {n:"Display",  i:"🖥️", url:"intent://#Intent;action=android.settings.DISPLAY_SETTINGS;end"},
-    {n:"Sound",    i:"🔊", url:"intent://#Intent;action=android.settings.SOUND_SETTINGS;end"},
-    {n:"Apps",     i:"📦", url:"intent://#Intent;action=android.settings.APPLICATION_SETTINGS;end"},
-    {n:"System",   i:"⚙️", url:"intent://#Intent;action=android.settings.SETTINGS;end"}
-  ]
-};
+const HERO = {tag:"Featured", title:"Welcome Home", text:"Pick up where you left off, or jump into your favorite apps.",
+  btn:"Open YouTube", c:["#5b3df5","#d946ef"], url:"https://www.youtube.com/tv"};
 
-const tabs=Object.keys(MENU), $=id=>document.getElementById(id);
-let t=0,c=0;
+const SHELVES = [
+  {title:"Apps", items:[
+    {n:"YouTube", i:"▶️", c:["#ff3b30","#8a0f0a"], url:"https://www.youtube.com/tv"},
+    {n:"Netflix", i:"🎬", c:["#e50914","#2b0003"], url:"intent://#Intent;package=com.netflix.ninja;end"},
+    {n:"Music",   i:"🎵", c:["#fb5c74","#a0174a"], url:"https://music.youtube.com"},
+    {n:"Browser", i:"🌐", c:["#34aaff","#0a4fb3"], url:"https://www.google.com"},
+    {n:"Files",   i:"📁", c:["#ffc83d","#e07b00"], url:"intent://#Intent;package=com.android.documentsui;end"},
+    {n:"Photos",  i:"🖼️", c:["#43e08a","#0b7d5a"], url:"#"}
+  ]},
+  {title:"Games", items:[
+    {n:"Arcade",  i:"🕹️", c:["#8e5bff","#2a0f7a"], url:"#"},
+    {n:"Puzzle",  i:"🧩", c:["#00d4c8","#00587a"], url:"#"},
+    {n:"Racing",  i:"🏎️", c:["#ff7a18","#9e1d00"], url:"#"},
+    {n:"Cards",   i:"🃏", c:["#4b5563","#111827"], url:"#"},
+    {n:"Store",   i:"🛒", c:["#ff5fa2","#7a1450"], url:"#"}
+  ]},
+  {title:"Settings", items:[
+    {n:"Wi-Fi",   i:"📶", c:["#5ac8fa","#1c5d99"], url:"intent://#Intent;action=android.settings.WIFI_SETTINGS;end"},
+    {n:"Display", i:"🖥️", c:["#a78bfa","#4c1d95"], url:"intent://#Intent;action=android.settings.DISPLAY_SETTINGS;end"},
+    {n:"Sound",   i:"🔊", c:["#f472b6","#9d174d"], url:"intent://#Intent;action=android.settings.SOUND_SETTINGS;end"},
+    {n:"Apps",    i:"📦", c:["#fbbf24","#b45309"], url:"intent://#Intent;action=android.settings.APPLICATION_SETTINGS;end"},
+    {n:"System",  i:"⚙️", c:["#9ca3af","#374151"], url:"intent://#Intent;action=android.settings.SETTINGS;end"}
+  ]}
+];
 
-function render(){
-  $('tabs').innerHTML=tabs.map((k,i)=>`<span class="${i===t?'on':''}">${k}</span>`).join('');
-  $('label').textContent=tabs[t];
-  const items=MENU[tabs[t]];
-  $('row').innerHTML=items.map((m,i)=>`<div class="tile" tabindex="0" data-i="${i}"><div class="ic">${m.i}</div>${m.n}</div>`).join('');
-  c=Math.min(c,items.length-1);
-  focusTile();
+const grad=c=>`linear-gradient(145deg,${c[0]},${c[1]})`;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+$('#page').innerHTML=`
+<header>
+  <div class="brand">Box</div>
+  <div class="pills"><span class="on">Home</span><span>Library</span><span>Search</span></div>
+  <div id="clock"></div>
+</header>
+<div class="hero" id="hero" style="background:${grad(HERO.c)}">
+  <div>
+    <div class="tag">${HERO.tag}</div>
+    <h1>${HERO.title}</h1>
+    <p>${HERO.text}</p>
+    <span class="btn">▶ ${HERO.btn}</span>
+  </div>
+</div>
+${SHELVES.map(s=>`
+<section class="shelf"><h2>${s.title}</h2>
+  <div class="row">${s.items.map(m=>`
+    <div class="card"><div class="art" style="background:${grad(m.c)}">${m.i}</div><div class="label">${m.n}</div></div>`).join('')}
+  </div></section>`).join('')}`;
+
+// grid: row 0 = hero (1 item), rows 1.. = shelves
+const rows=[[{el:$('#hero'),data:HERO}], ...$$('.row').map((r,ri)=>[...r.children].map((el,i)=>({el,data:SHELVES[ri].items[i]})))];
+let r=0,c=0;
+
+function focus(){
+  $$('.focus').forEach(e=>e.classList.remove('focus'));
+  const cur=rows[r][c]; cur.el.classList.add('focus');
+  $('#bg').style.background=`radial-gradient(120% 90% at 50% 0%,${cur.data.c[0]}cc,${cur.data.c[1]}66 55%,#050507 100%)`;
+  // scroll so the focused row sits comfortably in view
+  const page=$('#page'), vh=innerHeight;
+  const target=r===0?0:(cur.el.closest('.shelf')||cur.el).offsetTop-vh*0.14;
+  page.style.transform=`translateY(${-Math.max(0,target)}px)`;
 }
-function focusTile(){ const el=$('row').children[c]; el&&el.focus(); }
-function open(){ const m=MENU[tabs[t]][c]; if(m.url&&m.url!=='#') location.href=m.url; }
+function open(){ const u=rows[r][c].data.url; if(u&&u!=='#') location.href=u; }
 
 addEventListener('keydown',e=>{
-  const n=MENU[tabs[t]].length;
   switch(e.key){
-    case 'ArrowRight': c=(c+1)%n; focusTile(); break;
-    case 'ArrowLeft':  c=(c-1+n)%n; focusTile(); break;
-    case 'ArrowDown':  t=(t+1)%tabs.length; render(); break;
-    case 'ArrowUp':    t=(t-1+tabs.length)%tabs.length; render(); break;
+    case 'ArrowRight': c=Math.min(c+1,rows[r].length-1); break;
+    case 'ArrowLeft':  c=Math.max(c-1,0); break;
+    case 'ArrowDown':  if(r<rows.length-1){r++; c=Math.min(c,rows[r].length-1);} break;
+    case 'ArrowUp':    if(r>0){r--; c=Math.min(c,rows[r].length-1);} break;
     case 'Enter': open(); break;
-    case 'Escape': case 'Backspace': t=0;c=0;render(); break;
+    case 'Escape': case 'Backspace': r=0;c=0; break;
     default: return;
   }
-  e.preventDefault();
+  e.preventDefault(); focus();
 });
-$('row').addEventListener('click',e=>{const el=e.target.closest('.tile'); if(el){c=+el.dataset.i; open();}});
+rows.forEach((row,ri)=>row.forEach((it,ci)=>{
+  it.el.addEventListener('click',()=>{r=ri;c=ci;focus();open();});
+  const art=it.el.querySelector('.art')||it.el;
+  it.el.addEventListener('mousemove',e=>{const b=art.getBoundingClientRect();
+    art.style.setProperty('--mx',((e.clientX-b.left)/b.width*100)+'%');art.style.setProperty('--my',((e.clientY-b.top)/b.height*100)+'%');});
+}));
 
-function tick(){
-  const d=new Date();
-  $('clock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-  $('date').textContent=d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
-}
-tick(); setInterval(tick,15000); render();
+function tick(){ $('#clock').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+tick(); setInterval(tick,15000); focus();
 </script>
 </body>
 </html>

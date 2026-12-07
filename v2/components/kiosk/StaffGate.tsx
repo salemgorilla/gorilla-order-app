@@ -83,7 +83,7 @@ export default function StaffGate({
         </h2>
         <p className="mt-1 text-fine text-[var(--ink-muted)]">
           The order records who took it, and nothing is charged automatically —
-          you take payment at the counter as usual.
+          you take payment on the register at the end.
         </p>
 
         <label

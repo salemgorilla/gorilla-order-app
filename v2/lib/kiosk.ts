@@ -46,6 +46,16 @@ export const KIOSK_WARNING_MS = 30_000;
 export const KIOSK_DONE_IDLE_MS = 45_000;
 
 /**
+ * The Pro Desk (app/kiosk/pro). Staff reading a dense screen and checking a
+ * six-location order go a long time without touching it, so ten minutes —
+ * and five on the confirmation screen, where they are taking payment on the
+ * register. Still wiped in the end: it is a shared machine in the front
+ * office, and the next order must not open on the last customer's details.
+ */
+export const PRO_DESK_IDLE_MS = 600_000;
+export const PRO_DESK_DONE_IDLE_MS = 300_000;
+
+/**
  * Whether a submitted order came from a kiosk.
  *
  * Read on the SERVER to decide whether the sticker payment link is generated.

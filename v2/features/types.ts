@@ -1,3 +1,5 @@
+import type { KioskRegister } from "../lib/kiosk-register";
+
 // Shared types for the quote-builder feature components.
 
 /**
@@ -75,6 +77,12 @@ export type QuoteConfirmation = {
    * screen then falls back to client state exactly as before.
    */
   serverPricing?: Record<string, number> | null;
+  /**
+   * The counter register: where the customer pays at the kiosk, by QR code
+   * or on the counter screen. Kiosk orders only, decided on the server —
+   * see lib/kiosk-register.ts. Absent on the website.
+   */
+  register?: KioskRegister | null;
 };
 
 export type SsCatalogSize = {

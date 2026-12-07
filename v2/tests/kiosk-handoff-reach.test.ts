@@ -38,9 +38,16 @@ import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 
-/** The block each flow renders on the artwork step. */
+/**
+ * The block each flow renders on the artwork step. The artwork panel is one
+ * constant (`artworkPanel`), shared by the stepped flow and the Pro Desk, so
+ * the slice starts at its declaration and stops at the next panel's.
+ */
 function flowBlock(name: "signs" | "apparel" | "stickers") {
-  const artwork = page.split('currentStepId === "artwork"')[1] ?? "";
+  const artwork =
+    (page.split("const artworkPanel = (")[1] ?? "").split(
+      "const contactPanel = ("
+    )[0] ?? "";
 
   const signs = artwork.split("isApparelSelected ? (")[0] ?? "";
   const rest = artwork.split("isApparelSelected ? (")[1] ?? "";

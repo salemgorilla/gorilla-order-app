@@ -56,6 +56,7 @@ import {
 } from "../../../lib/newsletter";
 import { unsubscribeUrl } from "../../../lib/unsubscribe-token";
 import { describeKioskSource, readKioskSession } from "../../../lib/kiosk";
+import { decideKioskRegister } from "../../../lib/kiosk-register";
 import {
   createPrintavoQuote,
   createCheckout,
@@ -1346,6 +1347,61 @@ export async function POST(request: Request) {
       );
     }
 
+    /**
+     * The counter register (lib/kiosk-register.ts). Kiosk orders only: for
+     * a website order this is null and nothing below it changes.
+     *
+     * The website's own bill decisions, asked again as if the customer were
+     * NOT at the counter — "would this have billed online?" — so the kiosk
+     * can never offer a pay code for something the website would not bill.
+     * No payment request is raised and nothing is emailed: the register
+     * shows the quote's public invoice page on the counter screen.
+     */
+    const counterBill = kioskSession && !isPaper
+      ? [
+          decideStickersAutoBill({
+            order: pricedOrder,
+            unpriceable: priced.unpriceable,
+            serverTotal: priced.serverTotal,
+            kioskSession: false,
+            printavoCreated: printavoReady,
+          }),
+          decideSignsAutoBill({
+            order: pricedOrder,
+            repriced: signsPriced.repriced,
+            unpriceable: signsPriced.unpriceable,
+            serverTotal: signsPriced.serverTotal,
+            kioskSession: false,
+            printavoCreated: printavoReady,
+          }),
+          ...(isDeal
+            ? [
+                decideDealAutoBill({
+                  order: pricedOrder,
+                  kioskSession: false,
+                  printavoCreated: printavoReady,
+                }),
+              ]
+            : []),
+        ].find((decision) => decision.bill) ?? null
+      : null;
+
+    const register = decideKioskRegister({
+      kiosk: kioskSession,
+      printavoCreated: printavoReady,
+      publicUrl: printavo.publicUrl || "",
+      isPaper,
+      counterBill,
+    });
+
+    if (register) {
+      console.log(
+        `KIOSK REGISTER for ${quoteNumber}: ${
+          register.priced ? "priced, pay code shown" : "staff check before pay code"
+        }${register.deposit ? " (50% deposit)" : ""}.`
+      );
+    }
+
     // Did this quote actually reach anyone?
     //
     // Both channels are best-effort and NEITHER throws — sendQuoteEmail
@@ -1600,7 +1656,8 @@ export async function POST(request: Request) {
       printavo,
       // null for signs/apparel — the confirmation screen falls back to
       // "we'll be in touch" whenever this is absent or not ready.
-      checkout,
+      checkout,      // Kiosk orders only; null on the website. See lib/kiosk-register.ts.
+      register,
     });
   } catch (error) {
     console.error("QUOTE API ERROR");

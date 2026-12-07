@@ -3,6 +3,7 @@
 import { describeInkColors } from "../lib/apparel-pricing";
 import Header from "../components/Header";
 import KioskPickupCard from "../components/kiosk/KioskPickupCard";
+import KioskRegister from "../components/kiosk/KioskRegister";
 import { useKiosk } from "../components/kiosk/KioskProvider";
 import type { Order } from "../types/order";
 import type { ApparelQuote } from "../lib/apparel";
@@ -449,6 +450,17 @@ export default function QuoteConfirmationScreen({
               Website orders are untouched: a sticker order that billed gets
               both in the Printavo payment request, and every other order now
               gets them in our own confirmation email. */}
+          {/* The register comes first: at the counter, paying is the next
+              thing that happens. Kiosk only — the server never sends one
+              for a website order. */}
+          {kiosk.enabled && quoteConfirmation?.quoteNumber && (
+            <KioskRegister
+              register={quoteConfirmation.register ?? null}
+              mode={kiosk.mode}
+              quoteNumber={quoteConfirmation.quoteNumber}
+            />
+          )}
+
           {kiosk.enabled && quoteConfirmation?.quoteNumber && (
             <KioskPickupCard
               quoteNumber={quoteConfirmation.quoteNumber}

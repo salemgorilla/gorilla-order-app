@@ -18,7 +18,7 @@ import { NextResponse } from "next/server";
  */
 
 /** Length-independent comparison, so timing cannot leak the PIN digit by digit. */
-function constantTimeEquals(a: string, b: string) {
+export function constantTimeEquals(a: string, b: string) {
   // Compare a fixed number of characters regardless of input, so a wrong
   // length cannot return faster than a wrong digit.
   const length = Math.max(a.length, b.length, 16);
@@ -123,7 +123,7 @@ export function resetRateLimitForTests() {
   attemptsByClient.clear();
 }
 
-function clientAddress(request: Request) {
+export function clientAddress(request: Request) {
   // Vercel sets both of these at the edge and overwrites anything the client
   // sent, so they cannot be spoofed to dodge the counter. The leftmost
   // x-forwarded-for entry is the original client.

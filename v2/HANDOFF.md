@@ -75,6 +75,29 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Pro Desk ends in an approved invoice, 2026-12-07 — built, PR open, not live
+
+Gabe, 2026-12-07: "I need the end result to be an invoice they can pay, not a
+quote. I will be approving the cost, so I won't proceed unless its pricing is
+right." Also: a QR for the client to upload art from the Pro Desk.
+
+- Staff (Pro Desk) orders no longer show a pay code straight away. The
+  register shows an approval card: approver PIN -> "Check Printavo's total"
+  (reads the quote's own total and amount due, read-only) -> "Approve $X and
+  make it an invoice" -> pay QR appears.
+- In Printavo a quote and an invoice are the same order; the status decides
+  which list it sits in (PRINTAVO-PROBE.md). Approval calls `statusUpdate`
+  with `PRINTAVO_INVOICE_STATUS_ID`. Nothing is emailed. **`statusUpdate` is
+  unproven against the live account until the first real approval.**
+- Needs two env vars, then a redeploy: `KIOSK_APPROVER_PIN` (separate from
+  `KIOSK_PIN`, which was built for no-money actions) and
+  `PRINTAVO_INVOICE_STATUS_ID` (the invoice-flagged status Gabe picks). Unset
+  -> `/api/kiosk-invoice` answers 503 and the card says it isn't set up.
+- Client self-serve is unchanged: priced orders show the pay code, estimates
+  show none.
+- Art upload QR already existed in every flow; on the Pro Desk it is now a
+  bold "Client upload QR" panel.
+
 ## Kiosk register and Pro Desk, 2026-12-07 — built, PR open, not live
 
 Gabe, 2026-12-07: a client self-serve kiosk that ends at "a register for the

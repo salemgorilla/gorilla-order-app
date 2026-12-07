@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 
+import { useKiosk } from "./KioskProvider";
+
 import {
   createHandoffToken,
   type HandoffFile,
@@ -31,6 +33,10 @@ type Props = {
  * ──────────────────────────────────────────────────────────────────────────
  */
 export default function ArtworkHandoff({ onFileReceived }: Props) {
+  // On the Pro Desk the panel is the staff member's tool for the client in
+  // front of them (Gabe, 2026-12-07: "Can there be a QR code for the client
+  // to upload their art?"), so it says so and stands out from the upload box.
+  const pro = useKiosk().layout === "pro";
   const [token, setToken] = useState<string | null>(null);
   const [qrSvg, setQrSvg] = useState("");
   const [status, setStatus] = useState<
@@ -126,10 +132,18 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
   }, [token, status, onFileReceived]);
 
   return (
-    <div className="mt-4 border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
-      <p className="eyebrow">Artwork on your phone?</p>
+    <div
+      className={`mt-4 bg-[var(--shirt-blank)] p-5 ${
+        pro ? "border-2 border-[var(--ink-black)]" : "border border-[var(--rule)]"
+      }`}
+    >
+      <p className="eyebrow">
+        {pro ? "Client upload QR" : "Artwork on your phone?"}
+      </p>
       <h3 className="mt-2 text-lede font-bold text-[var(--ink-black)]">
-        Send it across with your camera
+        {pro
+          ? "Client scans a code and sends their art from their phone"
+          : "Send it across with your camera"}
       </h3>
 
       {status === "idle" && (

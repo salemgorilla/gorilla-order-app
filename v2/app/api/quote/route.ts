@@ -1390,6 +1390,7 @@ export async function POST(request: Request) {
       kiosk: kioskSession,
       printavoCreated: printavoReady,
       publicUrl: printavo.publicUrl || "",
+      quoteId: printavo.quoteId || "",
       isPaper,
       counterBill,
     });
@@ -1397,7 +1398,7 @@ export async function POST(request: Request) {
     if (register) {
       console.log(
         `KIOSK REGISTER for ${quoteNumber}: ${
-          register.priced ? "priced, pay code shown" : "staff check before pay code"
+          register.priced ? "priced, pay code shown" : "waits for the approver"
         }${register.deposit ? " (50% deposit)" : ""}.`
       );
     }

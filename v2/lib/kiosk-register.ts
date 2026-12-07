@@ -28,11 +28,12 @@
  *   priced   Stickers, signs, banners and the fixed-price deals — the flows
  *            the server reprices and the website already bills unattended.
  *            The pay code shows straight away.
- *   check    Anything else (apparel estimates, special orders): the price is
- *            an estimate the shop confirms first. Offered in STAFF mode only,
- *            behind "I've checked the price in Printavo" — a person is
- *            standing at the screen and is the review. A customer on their
- *            own is told a member of staff will confirm it and take payment.
+ *   approve  STAFF mode, every flow (Gabe, 2026-12-07: "I need the end
+ *            result to be an invoice they can pay, not a quote. I will be
+ *            approving the cost"). The pay code shows only after the
+ *            approver has checked Printavo's own total and turned the order
+ *            into an invoice (app/api/kiosk-invoice). A customer on their own
+ *            with an estimate is told staff will confirm it and take payment.
  *   never    Paper (the shop prices it with its trade partner and it never
  *            bills), a quote that did not reach Printavo, or a website order.
  * ──────────────────────────────────────────────────────────────────────────
@@ -44,9 +45,12 @@ import type { KioskSession } from "./kiosk";
 export type KioskRegister = {
   /** The Printavo public invoice page, where the customer pays. */
   payUrl: string;
+  /** The Printavo order, for the approval call. Staff mode only. */
+  quoteId?: string;
   /**
    * True when the server priced this order and the website would have billed
-   * it unattended. False means staff check the price before showing the code.
+   * it unattended: the self-serve pay code shows straight away. False means
+   * the approver checks the price and makes it an invoice first.
    */
   priced: boolean;
   /** Over the full-payment ceiling: the shop asks for a 50% deposit. */
@@ -67,6 +71,7 @@ export function decideKioskRegister(input: {
   kiosk: KioskSession | null;
   printavoCreated: boolean;
   publicUrl: string;
+  quoteId?: string;
   isPaper: boolean;
   /**
    * Whichever lib/auto-bill decision applies to this order, made with
@@ -80,16 +85,22 @@ export function decideKioskRegister(input: {
   if (!isPayableUrl(input.publicUrl)) return null;
   if (input.isPaper) return null;
 
+  // Staff: every order goes through the approver, priced or not.
+  if (input.kiosk.mode === "staff") {
+    return {
+      payUrl: input.publicUrl,
+      quoteId: input.quoteId || "",
+      priced: false,
+      deposit: Boolean(input.counterBill?.bill && input.counterBill.deposit),
+    };
+  }
+
   if (input.counterBill?.bill) {
     return {
       payUrl: input.publicUrl,
       priced: true,
       deposit: Boolean(input.counterBill.deposit),
     };
-  }
-
-  if (input.kiosk.mode === "staff") {
-    return { payUrl: input.publicUrl, priced: false, deposit: false };
   }
 
   return null;

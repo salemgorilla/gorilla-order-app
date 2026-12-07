@@ -554,6 +554,124 @@ export async function findOrCreateContactId(customer: AnyRecord): Promise<{
   }
 }
 
+/**
+ * ── THE PRO DESK'S PRICE CHECK AND INVOICE APPROVAL ───────────────────────
+ * Gabe, 2026-12-07: "I need the end result to be an invoice they can pay,
+ * not a quote. I will be approving the cost, so I won't proceed unless its
+ * pricing is right."
+ *
+ * In Printavo a quote and an invoice are the SAME order; which list it sits
+ * in is a property of its status (PRINTAVO-PROBE.md, answered 2026-09-17).
+ * So "make it an invoice" is one statusUpdate to a status that is set up as
+ * an invoice status. Nothing is emailed and no payment request is raised —
+ * the counter register shows the order's own pay page instead.
+ *
+ * Two calls, both reached only through app/api/kiosk-invoice behind the
+ * approver PIN:
+ *
+ *   readQuoteForApproval   READ ONLY. Printavo's own total, so the price is
+ *                          checked against the invoice figure, never against
+ *                          a number this app worked out.
+ *   approveQuoteAsInvoice  Moves the order to PRINTAVO_INVOICE_STATUS_ID.
+ *
+ * The statusUpdate signature comes from the schema probe's mutation list,
+ * not from a live run: the first real approval is its check.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+export type QuoteForApproval = {
+  ok: boolean;
+  error?: string;
+  quoteId?: string;
+  visualId?: string;
+  nickname?: string;
+  total?: number;
+  amountOutstanding?: number;
+  status?: string;
+};
+
+type PrintavoRequester = <T = AnyRecord>(query: string, variables?: AnyRecord) => Promise<T>;
+
+export async function readQuoteForApproval(
+  quoteId: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<QuoteForApproval> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+
+  try {
+    const data = await request<{ quote: AnyRecord | null }>(
+      `query GorillaQuoteForApproval($id: ID!) {
+         quote(id: $id) {
+           id
+           visualId
+           nickname
+           total
+           amountOutstanding
+           status { name }
+         }
+       }`,
+      { id: quoteId }
+    );
+
+    const quote = data.quote;
+    if (!quote?.id) {
+      return { ok: false, error: `Printavo has no quote ${quoteId}.` };
+    }
+
+    return {
+      ok: true,
+      quoteId: str(quote.id),
+      visualId: str(quote.visualId),
+      nickname: str(quote.nickname),
+      total: num(quote.total),
+      amountOutstanding: num(quote.amountOutstanding, num(quote.total)),
+      status: str((quote.status as AnyRecord | null)?.name),
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
+export async function approveQuoteAsInvoice(
+  input: { quoteId: string; statusId: string },
+  request: PrintavoRequester = printavoRequest
+): Promise<{ ok: boolean; error?: string; status?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+  if (!input.statusId) {
+    return { ok: false, error: "No invoice status is set up." };
+  }
+
+  try {
+    const data = await request<{ statusUpdate: AnyRecord | null }>(
+      `mutation GorillaApproveAsInvoice($parentId: ID!, $statusId: ID!) {
+         statusUpdate(parentId: $parentId, statusId: $statusId) {
+           ... on Quote { id status { name } }
+           ... on Invoice { id status { name } }
+         }
+       }`,
+      { parentId: input.quoteId, statusId: input.statusId }
+    );
+
+    const order = data.statusUpdate;
+    if (!order?.id) {
+      return { ok: false, error: "Printavo did not confirm the status change." };
+    }
+
+    return { ok: true, status: str((order.status as AnyRecord | null)?.name) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
 export type PaymentRequestResult = {
   sent: boolean;
   error?: string;

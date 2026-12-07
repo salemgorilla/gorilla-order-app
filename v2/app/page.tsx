@@ -6111,6 +6111,31 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             stickers and signs; setup and rush are never taxed. A person
             checks every proof before it prints.
           </p>
+
+          {/* The two in-shop screens (Gabe, 2026-12-07: "can there be a
+              link to both on the current app site?" ... "at the bottom that
+              says for staff use only"). Kept small, at the very bottom, and
+              off the kiosk screens themselves. The Pro
+              Desk still asks for the staff PIN; the link only opens the
+              gate. */}
+          {!kiosk.enabled && (
+            <p className="spec mt-3 text-spec text-[var(--ink-muted)]">
+              For staff use only:{" "}
+              <a
+                href="/kiosk"
+                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+              >
+                Counter kiosk
+              </a>
+              {" · "}
+              <a
+                href="/kiosk/pro"
+                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+              >
+                Pro Desk
+              </a>
+            </p>
+          )}
         </footer>
       </div>
     </main>

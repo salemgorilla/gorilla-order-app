@@ -105,6 +105,12 @@ right." Also: a QR for the client to upload art from the Pro Desk.
   `html.printing-receipt`). `invoice(id)` is read if `quote(id)` comes back
   empty after approval: unproven until a real approved order is paid.
 - Art upload QR panel is bold on the counter kiosk too, not just the Pro Desk.
+- **Found and fixed:** the phone art upload QR said "isn't switched on for
+  this deployment" on the LIVE site (checked 2026-12-07 on /kiosk). The
+  hand-off and drop-off routes gated on `BLOB_READ_WRITE_TOKEN`, which the
+  OIDC-connected store doesn't have; uploads themselves work. They now use
+  `readClientUploadsReady()` like `/api/artwork-upload`. Unproven end to end
+  until a phone upload is tried after merge.
 - Client self-serve is unchanged: priced orders show the pay code, estimates
   show none.
 - Art upload QR already existed in every flow; on the Pro Desk it is now a

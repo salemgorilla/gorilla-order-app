@@ -96,7 +96,7 @@ describe("the counter sees it and the website does not", () => {
   });
 
   test("it is under the staff heading, not in the part read aloud", () => {
-    const staffIndex = card.indexOf("STAFF: take payment in full now");
+    const staffIndex = card.indexOf("STAFF: take payment now");
     const recordIndex = card.indexOf("record.label");
 
     assert.ok(staffIndex > 0 && recordIndex > staffIndex, "record note is above the staff heading");

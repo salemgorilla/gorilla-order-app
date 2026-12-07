@@ -75,6 +75,30 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Kiosk register and Pro Desk, 2026-12-07 — built, PR open, not live
+
+Gabe, 2026-12-07: a client self-serve kiosk that ends at "a register for the
+s[taff] to run the charge or QR code for them to get a pay link", and a
+version "for a print pro to use with more on the screen and less aesthetic
+charm" — "more meat for the most usability and less pages".
+
+- **Register** (`components/kiosk/KioskRegister.tsx`, `lib/kiosk-register.ts`):
+  the kiosk confirmation shows a QR code of the quote's Printavo public
+  invoice page and a button that opens the same page on the counter screen.
+  Still NO payment request for a kiosk order — nothing is emailed. Offered
+  only where the website itself would bill (the lib/auto-bill decisions asked
+  with `kioskSession: false`); estimates are staff-mode only, behind "price
+  checked"; paper never. **Unproven: that Printavo's public invoice page takes
+  a card without a payment request.** The first real counter order is the
+  check — scan the code and look for a pay button.
+- **Pro Desk** (`app/kiosk/pro`): the same flow with `layout: "pro"` — every
+  panel on one screen, tokens tightened under `[data-pro-desk]`, no holiday
+  theme. Same KIOSK_PIN as the counter's Staff button. The four step panels
+  in `app/page.tsx` are now constants (`detailsPanel`, `artworkPanel`,
+  `contactPanel`, `reviewPanel`) so both layouts render one copy.
+- Moves no billed figure: no rate, no arithmetic, no payment request. It
+  touches `app/api/quote/route.ts` only to add the `register` field.
+
 ## Retail price, 2026-11-11: the 3% is in the price book (Gabe's decision, option A)
 
 > "We will not charge 3%, we will increase our retail price by 3% and discount

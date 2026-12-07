@@ -491,3 +491,32 @@ html[data-theme="thanksgiving"] .quote-desk {
 @keyframes tc-hop { 40% { transform: translateY(-8px); } }
 @keyframes tc-spin { to { transform: rotate(360deg); } }
 @keyframes tc-shake { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+/* ---- Pro Desk (app/kiosk/pro) ----
+   The staff screen: every panel at once, so everything is tighter. Done by
+   re-scoping the tokens rather than restyling components, so the panels are
+   the website's own and cannot drift from it. `--spacing` is Tailwind's
+   spacing unit (0.25rem by default): every p-, m- and gap- shrinks with it.
+   Touch targets keep their own floors (min-h-[44px] etc. are literal). */
+[data-pro-desk] {
+  --spacing: 0.2rem;
+  --text-hero: 1.5rem;
+  --text-display: 1.5rem;
+  --text-section: 1.25rem;
+  --text-head: 1.125rem;
+  --text-lede: 1rem;
+  --text-value: 1rem;
+  --text-body: 0.9375rem;
+  --text-price: 2.5rem;
+}
+/* The bar spans the column it sits in here, and pins under the staff bar. */
+[data-pro-desk] [data-estimate-bar] {
+  margin-inline: 0;
+  margin-bottom: 0.75rem;
+  top: var(--pro-chrome-height, 3.5rem);
+}
+/* No holiday drift or mouse character on a work screen. */
+html:has([data-pro-desk]) .decor-drift,
+html:has([data-pro-desk]) .theme-cursor {
+  display: none !important;
+}

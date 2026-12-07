@@ -64,6 +64,17 @@ export default function KioskChrome({
           Start a new quote
         </button>
 
+        {staff && (
+          // The dense staff screen. Same PIN, same sign-in, same order
+          // engine — one screen instead of five steps (app/kiosk/pro).
+          <a
+            href="/kiosk/pro"
+            className="inline-flex min-h-[56px] items-center border border-current px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+          >
+            Pro desk
+          </a>
+        )}
+
         {staff ? (
           <button
             type="button"

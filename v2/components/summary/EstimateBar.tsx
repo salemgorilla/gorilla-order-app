@@ -36,7 +36,10 @@ export default function EstimateBar({
   const [dollars, cents] = total.toFixed(2).split(".");
 
   return (
-    <div className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--surface-ok)] px-4 py-2 sm:-mx-8 sm:px-8 lg:top-4">
+    <div
+      data-estimate-bar
+      className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--surface-ok)] px-4 py-2 sm:-mx-8 sm:px-8 lg:top-4"
+    >
       {priceable ? (
         <p
           className="spec flex items-baseline gap-1 tracking-display text-[var(--gorilla-green-dark)]"

@@ -3687,6 +3687,9 @@ export default function Home() {
         serverPricing:
           (result.quote as { pricing?: Record<string, number> } | undefined)
             ?.pricing ?? null,
+        // The counter register (lib/kiosk-register.ts). The server only
+        // returns one for a kiosk order, so the website never sees it.
+        register: kiosk.enabled ? result.register ?? null : null,
       });
 
       setSubmittedProductId(selectedProductId);
@@ -4692,303 +4695,14 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     </div>
   );
 
-  return (
-    <main className="min-h-screen bg-[var(--shirt-blank)]">
-      <Header />
-
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
-        {/* The masthead belongs to the decision to start, not to the work.
-            Once a customer is building, it is a screen of marketing between
-            them and the step they are on. */}
-        {/* A cart that arrived prefilled has to say so. A customer who
-            clicked "order these again" and lands on a form already full
-            needs to know it is THEIR last order and not a mistake — and
-            that the price is being worked out fresh, not carried over. */}
-        {reorderPrefilled && currentStepId === "product" && (
-          <div
-            role="status"
-            className="mb-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4"
-          >
-            <p className="text-fine font-bold text-[var(--gorilla-green-dark)]">
-              We&rsquo;ve set this up from your last order.
-            </p>
-            <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              Check the sizes and counts, add your artwork, and today&rsquo;s
-              price is worked out as you go. Change anything you like.
-            </p>
-          </div>
-        )}
-
-        {currentStepId === "product" && (
-        <div className="relative mb-10">
-          {/* Same rule as .eyebrow above it in the cascade: this is a hand-
-              rolled eyebrow and was the one bit of alarm ink on an otherwise
-              monochrome hero. A location is not a warning. */}
-          {/* Provenance as the section marker: the institution, its street,
-              its city. The strings come from lib/shop.ts, so this, the
-              header and the pickup notice cannot say three different
-              addresses. */}
-          <p className="eyebrow">
-            {SHOP.name} · {SHOP.street} · {SHOP.city}, {SHOP.state}
-          </p>
-
-          {/* Two declaratives about how the shop works, in the shop's own
-              voice, in place of "Custom print quotes made simple" — a line
-              that could have headed any quote tool in the category. Both
-              halves are facts about this app: the estimate updates as the
-              form is filled, and the shop is on Canal Street. */}
-          <h1
-            className={`mt-3 max-w-4xl text-hero font-bold tracking-display text-[var(--ink-black)] ${
-              // Room for the hoodie special's badge, pinned top-right at xl.
-              showHoodieSpecialAd ? "xl:max-w-[calc(100%-22rem)]" : ""
-            }`}
-          >
-            Priced as you build it. Printed on Canal&nbsp;Street.
-          </h1>
-
-          {/* The 50 Hoodie Special's starburst (Gabe, 2026-11-23: "could
-              occupy the space to the right of the page"). Pinned in the
-              empty space right of the headline at xl, under the headline
-              below that. Gone after the special's last day. */}
-          {showHoodieSpecialAd && (
-            <div className={`relative ${HOODIE_AD_PLACEMENT}`}>
-              <HoodieSpecialAd onStart={startHoodieSpecialFromAd} placed />
-              {/* Thanksgiving only: the small black Black Friday burst on
-                  its bottom right, which opens the deals page. */}
-              <DealsBurst label={THANKSGIVING_TAG} />
-            </div>
-          )}
-
-          {/* Deadpan and true. The pricing block the browser shows is the
-              one buildPrintavoQuotePlan invoices from (tests/quote-invoice-
-              sweep holds them equal), and every flow proofs before print. */}
-          <p className="mt-5 max-w-2xl text-lede leading-8 text-[var(--ink-muted)]">
-            Stickers, signs and garments, worked out by the same engine that
-            writes the invoice. A person checks every proof before anything
-            prints.
-          </p>
-
-          {/* The price anchor — the step-01 brief's highest-leverage item.
-              Five steps of effort were being asked for against an invisible
-              payoff; this answers "$60 or $600?" before the first click. The
-              figure comes from the SAME engine that bills the invoice (see
-              lib/reference-quote.ts for the brief's non-negotiable), and it
-              shows only on step 1: from step 2 the sticky estimate bar
-              carries the customer's OWN number, and two prices on one screen
-              is how a customer reads the wrong one. */}
-          {currentStepId === "product" && (
-            <div className="mt-6 border border-[var(--rule)] bg-white px-5 py-4 sm:inline-block">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <p className="text-fine font-semibold text-[var(--ink-black)]">
-                  {REFERENCE_STICKER.label}
-                </p>
-                <p className="flex items-baseline gap-2">
-                  <span className="spec text-spec uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                    from
-                  </span>
-                  <span className="text-price font-bold leading-[0.85] text-[var(--gorilla-green)]">
-                    ${getReferenceStickerPrice().toFixed(2)}
-                  </span>
-                </p>
-              </div>
-              {/* The line as the invoice will file it: the sticker SKU and
-                  the material. Real furniture — GORILLA-DECAL is the item
-                  number a one-design sticker order carries in Printavo. */}
-              <p className="spec mt-3 text-spec text-[var(--ink-muted)]">
-                {SKU.DECAL} &middot; {REFERENCE_STICKER.material}
-              </p>
-              <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                Setup included &middot; no art fees &middot; proof before print
-              </p>
-            </div>
-          )}
-
-          {/* Bordered, and in muted ink rather than green.
-              These were the only unbordered boxes in a system where every
-              other container has an edge, and they were set in
-              --gorilla-green, which everywhere else in this UI means SELECTED
-              or CONFIRMED. They are marketing claims, not states, and a
-              customer learning the colour vocabulary from this screen was
-              being taught it wrong before they reached a single control. */}
-          {/* Terms, not claims. These were three marketing lines
-              ("Hand-printed locally"); they are now three facts a customer
-              would otherwise learn on step 5, each read live from the
-              config that prices the order — the minimums from
-              lib/signs-pricing-config.ts, the rate from lib/tax.ts — so the
-              chip cannot say $50 after the minimum moves to $60. Mono,
-              because they are values. */}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {[
-              "Stickers: setup included",
-              `Signs from $${signsPricingConfig.minimumOrder.signs} · banners from $${signsPricingConfig.minimumOrder.banners}`,
-              `${SHOP.stateCode} sales tax ${SALES_TAX.ratePercent}% on stickers and signs · never on setup or rush`,
-            ].map((term) => (
-              <span
-                key={term}
-                className="spec border border-[var(--rule)] bg-white px-4 py-2 text-spec font-medium text-[var(--ink-muted)]"
-              >
-                {term}
-              </span>
-            ))}
-          </div>
-
-          {/* The one live number on the page.
-              Last in the hero on purpose: it arrives after mount, so anything
-              above it would shift as it lands. Here it pushes only the step
-              bar, and the headline and the price never move under a reader.
-              Absent entirely when there is nothing worth saying — there is no
-              "quiet week" copy, because a shop announcing that it printed
-              three stickers is worse than a shop saying nothing. */}
-          {pressLine && (
-            <p className="spec mt-6 text-spec text-[var(--ink-muted)]">
-              <span className="font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
-                On the press this week
-              </span>
-              {" · "}
-              {pressLine}
-            </p>
-          )}
-        </div>
-        )}
-
-        {/* Scroll target for step changes. Above the estimate stub in document
-            order, so landing here never puts the sticky bar over the heading. */}
-        <div id="order-steps" className="scroll-mt-4">
-          <StepNav
-            currentStepId={currentStepId}
-            visitedStepIds={visitedStepIds}
-            errorStepIds={errorStepIds}
-            showProblems={showFieldErrors}
-            onSelect={goToStep}
-          />
-        </div>
-
-        {/* Rendered ONCE, outside the flow ternaries and outside the grid, so
-            it spans the page and pins on both breakpoints. Reads values that
-            are already computed — it adds no pricing logic.
-
-            Held back on the product step: there is nothing configured yet, so
-            it would be quoting a default nobody chose. */}
-        {currentStepId !== "product" && (
-          <EstimateBar
-            label={estimateBar.label}
-            total={estimateBar.total}
-            priceable={estimateBar.priceable}
-            detail={estimateBar.detail}
-          />
-        )}
-
-        {currentStepId === "product" && (
-        <section className="border border-[var(--rule)] bg-white p-5 sm:p-8">
-          {stepHeading}
-
-          {/* All three options in one group, so the semantic set survives the
-              visual split: the band below is a different SHAPE, not a
-              different question. */}
-          <div role="group" aria-labelledby="product-heading">
-            {/* Every option is ONE component now — see components/ProductCard.
-                Stickers/apparel and banners/signs used to be two hand-built
-                shapes with the status line in two places and two colours;
-                Gabe asked for them uniform (2026-09-07), and one component is
-                how they stay that way. */}
-            <div className="grid gap-4 md:grid-cols-2">
-              {productCategories
-                .filter((product) => product.segment === "decorated")
-                .map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    isSelected={selectedProductId === product.id}
-                    onSelect={selectProduct}
-                  />
-                ))}
-            </div>
-
-            {/* A rule-label, in the system's existing hairline-as-structure
-                vocabulary. Hoisted out of the map: the band now holds TWO
-                products — banners and signs are separate pipelines — and one
-                label heads the segment, not each card. */}
-            <div className="mt-8 flex items-center gap-4">
-              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                Large format
-              </p>
-              <span
-                aria-hidden="true"
-                className="h-px flex-1 bg-[var(--rule)]"
-              />
-            </div>
-
-            {/* The same grid and the same card as the decorated pair above.
-                These were full-width bands, which read as a different KIND of
-                thing — but by 7 Sep they were not: signs and banners pay online
-                exactly as stickers do, and the only thing the band shape still
-                said was "these two are laid out differently". The segment
-                label above keeps the true distinction (large format is a
-                different department); the cards stop pretending to a second
-                one. */}
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {productCategories
-                .filter((product) => product.segment === "large-format")
-                .map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    isSelected={selectedProductId === product.id}
-                    onSelect={selectProduct}
-                  />
-                ))}
-            </div>
-
-            {/* Paper printing: a third department (business cards, postcards,
-                menus — made through the shop's trade partner), so it gets its
-                own rule-label and its own grid like the segment above. */}
-            <div className="mt-8 flex items-center gap-4">
-              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                Paper printing
-              </p>
-              <span
-                aria-hidden="true"
-                className="h-px flex-1 bg-[var(--rule)]"
-              />
-            </div>
-
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              {productCategories
-                .filter((product) => product.segment === "paper")
-                .map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    isSelected={selectedProductId === product.id}
-                    onSelect={selectProduct}
-                  />
-                ))}
-            </div>
-          </div>
-
-          {/* The "not sure what to choose" reassurance also sits beside the
-              price, but the hesitation it answers starts HERE — choosing
-              between stickers, apparel and signs — not partway through a
-              configurator the customer has already committed to. Splitting the
-              form into steps took the aside off this screen entirely, so
-              without this the product step lost it altogether. */}
-          <p className="mt-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4 text-fine font-bold text-[var(--gorilla-green-dark)]">
-            Not sure which one you need? Pick the closest and send it anyway.
-            Gorilla Salem will confirm the best setup before anything prints.
-          </p>
-
-          <StepFooter currentStepId={currentStepId} onNavigate={goToStep} />
-        </section>
-        )}
-
-        {currentStepId !== "product" && currentStepId !== "review" && (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <section className=" border border-[var(--rule)] bg-white p-5 sm:p-8 lg:col-span-7">
-            {stepHeading}
-
-            <div className="space-y-8">
-              {currentStepId === "details" && (
-              <>
+  /*
+   * The four working panels, lifted out of the stepped layout so the Pro
+   * Desk (app/kiosk/pro) can lay them all out on one screen. The stepped
+   * website renders each one exactly where it always did; nothing inside
+   * them changed. ONE copy of each, so the two layouts cannot drift.
+   */
+  const detailsPanel = (
+    <>
               {isSignsSelected ? (
                 <>
                   {/* One card per design, all expanded — the same shape the
@@ -5433,11 +5147,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   activeRushFee > 0 ? rushChosenNote(activeRushFee) : null
                 }
               />
-              </>
-              )}
+    </>
+  );
 
-              {currentStepId === "artwork" && (
-              <>
+  const artworkPanel = (
+    <>
               {isSignsSelected ? (
                 // One box per design, bound to its design by closure — the
                 // same rule the sticker cart follows, and for the same reason:
@@ -5656,10 +5370,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               )}
 
               <ArtworkGuidance directUploadEnabled={directUploadEnabled} />
-              </>
-              )}
+    </>
+  );
 
-              {currentStepId === "contact" && (
+  const contactPanel = (
               <CustomerForm
                 customerName={order.customer.customerName}
                 company={order.customer.company}
@@ -5687,42 +5401,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   });
                 }}
               />
-              )}
-            </div>
+  );
 
-            <StepFooter currentStepId={currentStepId} onNavigate={goToStep} />
-          </section>
-
-          <aside className="space-y-6 lg:col-span-5">
-            {previewCard}
-
-            <div className=" border border-[var(--rule)] bg-white p-5 text-fine font-medium leading-6 text-[var(--ink-muted)] sm:p-6">
-              Not sure what to choose? Send the quote anyway. Gorilla Salem will
-              review the artwork and help confirm the best setup before anything
-              goes to print.
-            </div>
-
-            {summaryCard}
-          </aside>
-        </div>
-        )}
-
-        {currentStepId === "review" && (
-        <div>
-          {stepHeading}
-
-          {/* The review step is the one place the aside is not an aside. On
-              phones the two columns stack in document order, so keeping the
-              submit button in a right-hand rail would put it ABOVE the proof
-              and the price it is meant to confirm. What you are buying comes
-              first; what you can still change, then send, comes second. */}
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              {previewCard}
-              {summaryCard}
-            </div>
-
-            <div className="space-y-6 lg:col-span-5">
+  const reviewPanel = (
+    <>
             {/* Rendered once, outside the three-way flow ternary, so
                 stickers / signs / apparel all get it from one place. It sits
                 after the price on both breakpoints — an add-on is a decision
@@ -5841,6 +5523,448 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 </button>
               )}
             </div>
+
+    </>
+  );
+
+  /**
+   * THE PRO DESK — every panel on one screen, for staff (app/kiosk/pro).
+   *
+   * Gabe, 2026-12-07: "more meat for the most usability and less pages".
+   * Same panels as the stepped flow above (one copy of each, declared just
+   * before this), same pricing, same payload, same submit. What changes is
+   * only the arrangement: no hero, no step bar, no reviews, no footer, and
+   * the type and spacing tightened by the [data-pro-desk] scope in
+   * globals.css. Submit still names and marks whatever is missing; with
+   * every panel mounted, the marks are always on screen to scroll to.
+   */
+  if (kiosk.enabled && kiosk.layout === "pro") {
+    const proCard = "border border-[var(--rule)] bg-white p-4";
+
+    return (
+      <main data-pro-desk className="min-h-screen bg-[var(--shirt-blank)]">
+        <div className="mx-auto max-w-[1920px] px-3 pb-10 pt-3">
+          <div
+            id="order-steps"
+            role="group"
+            aria-label="Product"
+            className="mb-3 flex flex-wrap items-center gap-2 border border-[var(--rule)] bg-white p-2"
+          >
+            <span className="spec px-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              Product
+            </span>
+            {productCategories
+              .filter((product) => product.status !== "coming-soon")
+              .map((product) => {
+                const chosen = selectedProductId === product.id;
+                return (
+                  <button
+                    key={product.id}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => selectProduct(product)}
+                    className={`min-h-[44px] cursor-pointer border-2 px-4 text-fine font-bold transition-colors duration-[120ms] ease-linear ${
+                      chosen
+                        ? "border-[var(--ink-black)] bg-[var(--ink-black)] text-[var(--paper)]"
+                        : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink-black)] hover:border-[var(--ink-black)]"
+                    }`}
+                  >
+                    {product.title}
+                  </button>
+                );
+              })}
+            <span className="spec ml-auto border border-[var(--rule)] px-3 py-1 text-spec text-[var(--ink-muted)]">
+              {flowLabel}
+            </span>
+          </div>
+
+          <EstimateBar
+            label={estimateBar.label}
+            total={estimateBar.total}
+            priceable={estimateBar.priceable}
+            detail={estimateBar.detail}
+          />
+
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-12">
+            <section
+              aria-labelledby="pro-spec"
+              className={`${proCard} lg:col-span-5`}
+            >
+              <h2
+                id="pro-spec"
+                className="eyebrow mb-3"
+              >
+                Spec
+              </h2>
+              <div className="space-y-5">{detailsPanel}</div>
+            </section>
+
+            <div className="space-y-3 lg:col-span-3">
+              <section aria-labelledby="pro-art" className={proCard}>
+                <h2 id="pro-art" className="eyebrow mb-3">
+                  Artwork
+                </h2>
+                <div className="space-y-4">{artworkPanel}</div>
+              </section>
+
+              <section aria-labelledby="pro-customer" className={proCard}>
+                <h2 id="pro-customer" className="eyebrow mb-3">
+                  Customer
+                </h2>
+                {contactPanel}
+              </section>
+            </div>
+
+            <aside
+              aria-label="Price and send"
+              className="space-y-3 lg:sticky lg:top-24 lg:col-span-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+            >
+              {summaryCard}
+              {reviewPanel}
+              {previewCard}
+            </aside>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[var(--shirt-blank)]">
+      <Header />
+
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
+        {/* The masthead belongs to the decision to start, not to the work.
+            Once a customer is building, it is a screen of marketing between
+            them and the step they are on. */}
+        {/* A cart that arrived prefilled has to say so. A customer who
+            clicked "order these again" and lands on a form already full
+            needs to know it is THEIR last order and not a mistake — and
+            that the price is being worked out fresh, not carried over. */}
+        {reorderPrefilled && currentStepId === "product" && (
+          <div
+            role="status"
+            className="mb-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4"
+          >
+            <p className="text-fine font-bold text-[var(--gorilla-green-dark)]">
+              We&rsquo;ve set this up from your last order.
+            </p>
+            <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Check the sizes and counts, add your artwork, and today&rsquo;s
+              price is worked out as you go. Change anything you like.
+            </p>
+          </div>
+        )}
+
+        {currentStepId === "product" && (
+        <div className="relative mb-10">
+          {/* Same rule as .eyebrow above it in the cascade: this is a hand-
+              rolled eyebrow and was the one bit of alarm ink on an otherwise
+              monochrome hero. A location is not a warning. */}
+          {/* Provenance as the section marker: the institution, its street,
+              its city. The strings come from lib/shop.ts, so this, the
+              header and the pickup notice cannot say three different
+              addresses. */}
+          <p className="eyebrow">
+            {SHOP.name} · {SHOP.street} · {SHOP.city}, {SHOP.state}
+          </p>
+
+          {/* Two declaratives about how the shop works, in the shop's own
+              voice, in place of "Custom print quotes made simple" — a line
+              that could have headed any quote tool in the category. Both
+              halves are facts about this app: the estimate updates as the
+              form is filled, and the shop is on Canal Street. */}
+          <h1
+            className={`mt-3 max-w-4xl text-hero font-bold tracking-display text-[var(--ink-black)] ${
+              // Room for the hoodie special's badge, pinned top-right at xl.
+              showHoodieSpecialAd ? "xl:max-w-[calc(100%-22rem)]" : ""
+            }`}
+          >
+            Priced as you build it. Printed on Canal&nbsp;Street.
+          </h1>
+
+          {/* The 50 Hoodie Special's starburst (Gabe, 2026-11-23: "could
+              occupy the space to the right of the page"). Pinned in the
+              empty space right of the headline at xl, under the headline
+              below that. Gone after the special's last day. */}
+          {showHoodieSpecialAd && (
+            <div className={`relative ${HOODIE_AD_PLACEMENT}`}>
+              <HoodieSpecialAd onStart={startHoodieSpecialFromAd} placed />
+              {/* Thanksgiving only: the small black Black Friday burst on
+                  its bottom right, which opens the deals page. */}
+              <DealsBurst label={THANKSGIVING_TAG} />
+            </div>
+          )}
+
+          {/* Deadpan and true. The pricing block the browser shows is the
+              one buildPrintavoQuotePlan invoices from (tests/quote-invoice-
+              sweep holds them equal), and every flow proofs before print. */}
+          <p className="mt-5 max-w-2xl text-lede leading-8 text-[var(--ink-muted)]">
+            Stickers, signs and garments, worked out by the same engine that
+            writes the invoice. A person checks every proof before anything
+            prints.
+          </p>
+
+          {/* The price anchor — the step-01 brief's highest-leverage item.
+              Five steps of effort were being asked for against an invisible
+              payoff; this answers "$60 or $600?" before the first click. The
+              figure comes from the SAME engine that bills the invoice (see
+              lib/reference-quote.ts for the brief's non-negotiable), and it
+              shows only on step 1: from step 2 the sticky estimate bar
+              carries the customer's OWN number, and two prices on one screen
+              is how a customer reads the wrong one. */}
+          {currentStepId === "product" && (
+            <div className="mt-6 border border-[var(--rule)] bg-white px-5 py-4 sm:inline-block">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <p className="text-fine font-semibold text-[var(--ink-black)]">
+                  {REFERENCE_STICKER.label}
+                </p>
+                <p className="flex items-baseline gap-2">
+                  <span className="spec text-spec uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                    from
+                  </span>
+                  <span className="text-price font-bold leading-[0.85] text-[var(--gorilla-green)]">
+                    ${getReferenceStickerPrice().toFixed(2)}
+                  </span>
+                </p>
+              </div>
+              {/* The line as the invoice will file it: the sticker SKU and
+                  the material. Real furniture — GORILLA-DECAL is the item
+                  number a one-design sticker order carries in Printavo. */}
+              <p className="spec mt-3 text-spec text-[var(--ink-muted)]">
+                {SKU.DECAL} &middot; {REFERENCE_STICKER.material}
+              </p>
+              <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
+                Setup included &middot; no art fees &middot; proof before print
+              </p>
+            </div>
+          )}
+
+          {/* Bordered, and in muted ink rather than green.
+              These were the only unbordered boxes in a system where every
+              other container has an edge, and they were set in
+              --gorilla-green, which everywhere else in this UI means SELECTED
+              or CONFIRMED. They are marketing claims, not states, and a
+              customer learning the colour vocabulary from this screen was
+              being taught it wrong before they reached a single control. */}
+          {/* Terms, not claims. These were three marketing lines
+              ("Hand-printed locally"); they are now three facts a customer
+              would otherwise learn on step 5, each read live from the
+              config that prices the order — the minimums from
+              lib/signs-pricing-config.ts, the rate from lib/tax.ts — so the
+              chip cannot say $50 after the minimum moves to $60. Mono,
+              because they are values. */}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {[
+              "Stickers: setup included",
+              `Signs from $${signsPricingConfig.minimumOrder.signs} · banners from $${signsPricingConfig.minimumOrder.banners}`,
+              `${SHOP.stateCode} sales tax ${SALES_TAX.ratePercent}% on stickers and signs · never on setup or rush`,
+            ].map((term) => (
+              <span
+                key={term}
+                className="spec border border-[var(--rule)] bg-white px-4 py-2 text-spec font-medium text-[var(--ink-muted)]"
+              >
+                {term}
+              </span>
+            ))}
+          </div>
+
+          {/* The one live number on the page.
+              Last in the hero on purpose: it arrives after mount, so anything
+              above it would shift as it lands. Here it pushes only the step
+              bar, and the headline and the price never move under a reader.
+              Absent entirely when there is nothing worth saying — there is no
+              "quiet week" copy, because a shop announcing that it printed
+              three stickers is worse than a shop saying nothing. */}
+          {pressLine && (
+            <p className="spec mt-6 text-spec text-[var(--ink-muted)]">
+              <span className="font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+                On the press this week
+              </span>
+              {" · "}
+              {pressLine}
+            </p>
+          )}
+        </div>
+        )}
+
+        {/* Scroll target for step changes. Above the estimate stub in document
+            order, so landing here never puts the sticky bar over the heading. */}
+        <div id="order-steps" className="scroll-mt-4">
+          <StepNav
+            currentStepId={currentStepId}
+            visitedStepIds={visitedStepIds}
+            errorStepIds={errorStepIds}
+            showProblems={showFieldErrors}
+            onSelect={goToStep}
+          />
+        </div>
+
+        {/* Rendered ONCE, outside the flow ternaries and outside the grid, so
+            it spans the page and pins on both breakpoints. Reads values that
+            are already computed — it adds no pricing logic.
+
+            Held back on the product step: there is nothing configured yet, so
+            it would be quoting a default nobody chose. */}
+        {currentStepId !== "product" && (
+          <EstimateBar
+            label={estimateBar.label}
+            total={estimateBar.total}
+            priceable={estimateBar.priceable}
+            detail={estimateBar.detail}
+          />
+        )}
+
+        {currentStepId === "product" && (
+        <section className="border border-[var(--rule)] bg-white p-5 sm:p-8">
+          {stepHeading}
+
+          {/* All three options in one group, so the semantic set survives the
+              visual split: the band below is a different SHAPE, not a
+              different question. */}
+          <div role="group" aria-labelledby="product-heading">
+            {/* Every option is ONE component now — see components/ProductCard.
+                Stickers/apparel and banners/signs used to be two hand-built
+                shapes with the status line in two places and two colours;
+                Gabe asked for them uniform (2026-09-07), and one component is
+                how they stay that way. */}
+            <div className="grid gap-4 md:grid-cols-2">
+              {productCategories
+                .filter((product) => product.segment === "decorated")
+                .map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isSelected={selectedProductId === product.id}
+                    onSelect={selectProduct}
+                  />
+                ))}
+            </div>
+
+            {/* A rule-label, in the system's existing hairline-as-structure
+                vocabulary. Hoisted out of the map: the band now holds TWO
+                products — banners and signs are separate pipelines — and one
+                label heads the segment, not each card. */}
+            <div className="mt-8 flex items-center gap-4">
+              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                Large format
+              </p>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-[var(--rule)]"
+              />
+            </div>
+
+            {/* The same grid and the same card as the decorated pair above.
+                These were full-width bands, which read as a different KIND of
+                thing — but by 7 Sep they were not: signs and banners pay online
+                exactly as stickers do, and the only thing the band shape still
+                said was "these two are laid out differently". The segment
+                label above keeps the true distinction (large format is a
+                different department); the cards stop pretending to a second
+                one. */}
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {productCategories
+                .filter((product) => product.segment === "large-format")
+                .map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isSelected={selectedProductId === product.id}
+                    onSelect={selectProduct}
+                  />
+                ))}
+            </div>
+
+            {/* Paper printing: a third department (business cards, postcards,
+                menus — made through the shop's trade partner), so it gets its
+                own rule-label and its own grid like the segment above. */}
+            <div className="mt-8 flex items-center gap-4">
+              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                Paper printing
+              </p>
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-[var(--rule)]"
+              />
+            </div>
+
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {productCategories
+                .filter((product) => product.segment === "paper")
+                .map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isSelected={selectedProductId === product.id}
+                    onSelect={selectProduct}
+                  />
+                ))}
+            </div>
+          </div>
+
+          {/* The "not sure what to choose" reassurance also sits beside the
+              price, but the hesitation it answers starts HERE — choosing
+              between stickers, apparel and signs — not partway through a
+              configurator the customer has already committed to. Splitting the
+              form into steps took the aside off this screen entirely, so
+              without this the product step lost it altogether. */}
+          <p className="mt-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4 text-fine font-bold text-[var(--gorilla-green-dark)]">
+            Not sure which one you need? Pick the closest and send it anyway.
+            Gorilla Salem will confirm the best setup before anything prints.
+          </p>
+
+          <StepFooter currentStepId={currentStepId} onNavigate={goToStep} />
+        </section>
+        )}
+
+        {currentStepId !== "product" && currentStepId !== "review" && (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <section className=" border border-[var(--rule)] bg-white p-5 sm:p-8 lg:col-span-7">
+            {stepHeading}
+
+            <div className="space-y-8">
+              {currentStepId === "details" && detailsPanel}
+
+              {currentStepId === "artwork" && artworkPanel}
+
+              {currentStepId === "contact" && contactPanel}
+            </div>
+
+            <StepFooter currentStepId={currentStepId} onNavigate={goToStep} />
+          </section>
+
+          <aside className="space-y-6 lg:col-span-5">
+            {previewCard}
+
+            <div className=" border border-[var(--rule)] bg-white p-5 text-fine font-medium leading-6 text-[var(--ink-muted)] sm:p-6">
+              Not sure what to choose? Send the quote anyway. Gorilla Salem will
+              review the artwork and help confirm the best setup before anything
+              goes to print.
+            </div>
+
+            {summaryCard}
+          </aside>
+        </div>
+        )}
+
+        {currentStepId === "review" && (
+        <div>
+          {stepHeading}
+
+          {/* The review step is the one place the aside is not an aside. On
+              phones the two columns stack in document order, so keeping the
+              submit button in a right-hand rail would put it ABOVE the proof
+              and the price it is meant to confirm. What you are buying comes
+              first; what you can still change, then send, comes second. */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
+              {previewCard}
+              {summaryCard}
+            </div>
+
+            <div className="space-y-6 lg:col-span-5">
+            {reviewPanel}
 
             <StepFooter currentStepId={currentStepId} onNavigate={goToStep} />
             </div>
@@ -5987,6 +6111,31 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             stickers and signs; setup and rush are never taxed. A person
             checks every proof before it prints.
           </p>
+
+          {/* The two in-shop screens (Gabe, 2026-12-07: "can there be a
+              link to both on the current app site?" ... "at the bottom that
+              says for staff use only"). Kept small, at the very bottom, and
+              off the kiosk screens themselves. The Pro
+              Desk still asks for the staff PIN; the link only opens the
+              gate. */}
+          {!kiosk.enabled && (
+            <p className="spec mt-3 text-spec text-[var(--ink-muted)]">
+              For staff use only:{" "}
+              <a
+                href="/kiosk"
+                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+              >
+                Counter kiosk
+              </a>
+              {" · "}
+              <a
+                href="/kiosk/pro"
+                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+              >
+                Pro Desk
+              </a>
+            </p>
+          )}
         </footer>
       </div>
     </main>

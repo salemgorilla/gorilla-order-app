@@ -9,14 +9,24 @@ export type KioskContextValue = {
   enabled: boolean;
   mode: KioskMode;
   staffName: string;
+  /**
+   * How the order flow is laid out. "stepped" is the five-step flow the
+   * website uses; "pro" is the Pro Desk (app/kiosk/pro): every panel on one
+   * dense screen for staff who know the work. Layout only — the same panels,
+   * the same pricing and the same payload either way.
+   */
+  layout: KioskLayout;
   /** End the customer's session and wipe the screen. */
   endSession: () => void;
 };
+
+export type KioskLayout = "stepped" | "pro";
 
 const KioskContext = createContext<KioskContextValue>({
   enabled: false,
   mode: "self",
   staffName: "",
+  layout: "stepped",
   endSession: () => {},
 });
 
@@ -36,17 +46,19 @@ export function useKiosk() {
 export function KioskProvider({
   mode,
   staffName,
+  layout = "stepped",
   endSession,
   children,
 }: {
   mode: KioskMode;
   staffName: string;
+  layout?: KioskLayout;
   endSession: () => void;
   children: React.ReactNode;
 }) {
   const value = useMemo(
-    () => ({ enabled: true, mode, staffName, endSession }),
-    [mode, staffName, endSession]
+    () => ({ enabled: true, mode, staffName, layout, endSession }),
+    [mode, staffName, layout, endSession]
   );
 
   return (

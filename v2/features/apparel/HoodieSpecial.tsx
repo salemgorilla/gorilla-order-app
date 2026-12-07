@@ -45,6 +45,8 @@ export function HoodieSpecialEntry({
   )} each front and back · one price XS to 5XL · up to ${
     HOODIE_SPECIAL.maxInksPerSide
   } ink colors per side · setup included`;
+  // Empty while the special has no end date, and then no "order by" is said.
+  const lastDay = formatLastDay();
 
   if (active) {
     return (
@@ -57,7 +59,7 @@ export function HoodieSpecialEntry({
             {HOODIE_SPECIAL.name}
           </p>
           <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-black)]">
-            {terms}. Order by {formatLastDay()}. {DEAL_PAYMENT_TERMS}
+            {terms}.{lastDay ? ` Order by ${lastDay}.` : ""} {DEAL_PAYMENT_TERMS}
           </p>
         </div>
 
@@ -76,13 +78,16 @@ export function HoodieSpecialEntry({
   return (
     <div className="flex flex-col gap-4 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="eyebrow">Limited time</p>
+        {/* "Limited time" only while the special has an end date. Gabe,
+            2026-12-07: "don't put a deadline on the 50 special. its
+            infinite for now." */}
+        <p className="eyebrow">{lastDay ? "Limited time" : "Shop special"}</p>
         <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
           {HOODIE_SPECIAL.name}
         </p>
         <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
-          {terms}. {HOODIE_SPECIAL.minPieces} hoodies or more, order by{" "}
-          {formatLastDay()}. {DEAL_PAYMENT_TERMS}
+          {terms}. {HOODIE_SPECIAL.minPieces} hoodies or more
+          {lastDay ? `, order by ${lastDay}` : ""}. {DEAL_PAYMENT_TERMS}
         </p>
       </div>
 

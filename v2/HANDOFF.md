@@ -89,10 +89,22 @@ right." Also: a QR for the client to upload art from the Pro Desk.
   which list it sits in (PRINTAVO-PROBE.md). Approval calls `statusUpdate`
   with `PRINTAVO_INVOICE_STATUS_ID`. Nothing is emailed. **`statusUpdate` is
   unproven against the live account until the first real approval.**
-- Needs two env vars, then a redeploy: `KIOSK_APPROVER_PIN` (separate from
-  `KIOSK_PIN`, which was built for no-money actions) and
-  `PRINTAVO_INVOICE_STATUS_ID` (the invoice-flagged status Gabe picks). Unset
-  -> `/api/kiosk-invoice` answers 503 and the card says it isn't set up.
+- Needs one env var, then a redeploy: `KIOSK_APPROVER_PIN` (separate from
+  `KIOSK_PIN`, which was built for no-money actions). Unset ->
+  `/api/kiosk-invoice` answers 503 and the card says it isn't set up.
+- The status: Gabe said "it's just invoice". The app looks up the Printavo
+  status named `Invoice` (override the name with `PRINTAVO_INVOICE_STATUS`,
+  or skip the lookup with `PRINTAVO_INVOICE_STATUS_ID`). No match, or two,
+  fails closed. The `statuses` query is unproven until the first approval.
+- Receipt (Gabe, same evening, both kiosks): after the pay code the register
+  asks Printavo every 5 s (`/api/kiosk-receipt`, `readOrderPayment`) and,
+  once `amountOutstanding` drops, offers Email / Print / No receipt. Email
+  goes ONLY to the Printavo order's contact address, once per order, via the
+  app's existing provider; the screen shows it masked. Print is the
+  browser's print dialog with only the receipt visible (globals.css
+  `html.printing-receipt`). `invoice(id)` is read if `quote(id)` comes back
+  empty after approval: unproven until a real approved order is paid.
+- Art upload QR panel is bold on the counter kiosk too, not just the Pro Desk.
 - Client self-serve is unchanged: priced orders show the pay code, estimates
   show none.
 - Art upload QR already existed in every flow; on the Pro Desk it is now a

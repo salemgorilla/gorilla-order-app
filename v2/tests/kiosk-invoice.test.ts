@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   approveQuoteAsInvoice,
+  findStatusIdByName,
   readQuoteForApproval,
 } from "../lib/printavo";
 import { POST } from "../app/api/kiosk-invoice/route";
@@ -95,6 +96,37 @@ describe("approval moves the order to the invoice status", () => {
   });
 });
 
+describe("the invoice status is found by name", () => {
+  const statuses = {
+    statuses: {
+      nodes: [
+        { id: "S1", name: "Quote" },
+        { id: "S7", name: "Invoice" },
+        { id: "S9", name: "Invoice Sent" },
+      ],
+    },
+  };
+
+  test("Gabe's 'Invoice' resolves to exactly one status", async () => {
+    const found = await findStatusIdByName("Invoice", fakeRequester(statuses));
+    assert.deepEqual(found, { ok: true, id: "S7", name: "Invoice" });
+  });
+
+  test("no match fails closed and says how to set it by hand", async () => {
+    const found = await findStatusIdByName("Approved", fakeRequester(statuses));
+    assert.equal(found.ok, false);
+    assert.match(found.error || "", /PRINTAVO_INVOICE_STATUS_ID/);
+  });
+
+  test("two of the same name fail closed", async () => {
+    const found = await findStatusIdByName(
+      "invoice",
+      fakeRequester({ statuses: { nodes: [{ id: "A", name: "Invoice" }, { id: "B", name: "invoice" }] } })
+    );
+    assert.equal(found.ok, false);
+  });
+});
+
 describe("the route fails closed", () => {
   const saved = {
     pin: process.env.KIOSK_APPROVER_PIN,
@@ -118,7 +150,7 @@ describe("the route fails closed", () => {
       })
     );
 
-  test("unset secrets: 503, naming what is missing", async () => {
+  test("no approval PIN set: 503, naming it", async () => {
     delete process.env.KIOSK_APPROVER_PIN;
     delete process.env.PRINTAVO_INVOICE_STATUS_ID;
 
@@ -127,7 +159,6 @@ describe("the route fails closed", () => {
 
     assert.equal(response.status, 503);
     assert.match(body.message, /KIOSK_APPROVER_PIN/);
-    assert.match(body.message, /PRINTAVO_INVOICE_STATUS_ID/);
   });
 
   test("a wrong approval PIN is refused before Printavo is touched", async () => {

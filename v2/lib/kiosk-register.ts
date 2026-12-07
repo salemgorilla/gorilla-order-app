@@ -45,7 +45,7 @@ import type { KioskSession } from "./kiosk";
 export type KioskRegister = {
   /** The Printavo public invoice page, where the customer pays. */
   payUrl: string;
-  /** The Printavo order, for the approval call. Staff mode only. */
+  /** The Printavo order: for the approval call, and to see when it is paid. */
   quoteId?: string;
   /**
    * True when the server priced this order and the website would have billed
@@ -98,6 +98,7 @@ export function decideKioskRegister(input: {
   if (input.counterBill?.bill) {
     return {
       payUrl: input.publicUrl,
+      quoteId: input.quoteId || "",
       priced: true,
       deposit: Boolean(input.counterBill.deposit),
     };

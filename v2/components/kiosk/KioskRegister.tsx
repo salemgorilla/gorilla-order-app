@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 
 import type { KioskMode } from "../../lib/kiosk";
 import { isPayableUrl, type KioskRegister as Register } from "../../lib/kiosk-register";
+import KioskReceipt from "./KioskReceipt";
 
 type Props = {
   /** From the server. Null when there is nothing payable at the counter. */
@@ -140,6 +141,10 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
           </div>
         </div>
       )}
+
+      {showCode && register.quoteId && (
+        <KioskReceipt quoteId={register.quoteId} quoteNumber={quoteNumber} mode={mode} />
+      )}
     </div>
   );
 }
@@ -149,6 +154,7 @@ type CheckedQuote = {
   total?: number;
   amountOutstanding?: number;
   status?: string;
+  invoiceStatus?: string;
 };
 
 /**
@@ -245,6 +251,9 @@ function InvoiceApproval({
               ? `Due now, of a $${quote.total.toFixed(2)} total. `
               : "Total due. "}
             If that&rsquo;s wrong, fix it in Printavo and check again.
+          </p>
+          <p className="mt-1 text-fine text-[var(--ink-muted)]">
+            Approving moves it to the &ldquo;{quote.invoiceStatus || "Invoice"}&rdquo; status in Printavo.
           </p>
         </div>
       )}

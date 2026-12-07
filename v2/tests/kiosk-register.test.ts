@@ -24,9 +24,14 @@ test("a website order never gets a register", () => {
 test("a priced kiosk order shows the pay code straight away", () => {
   assert.deepEqual(decideKioskRegister(base), {
     payUrl: URL_OK,
+    quoteId: "",
     priced: true,
     deposit: false,
   });
+});
+
+test("a priced self-serve order carries its Printavo id, to see when it is paid", () => {
+  assert.equal(decideKioskRegister({ ...base, quoteId: "Q7" })?.quoteId, "Q7");
 });
 
 test("over the ceiling the register says deposit", () => {

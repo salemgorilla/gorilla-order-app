@@ -36,7 +36,11 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
   // On the Pro Desk the panel is the staff member's tool for the client in
   // front of them (Gabe, 2026-12-07: "Can there be a QR code for the client
   // to upload their art?"), so it says so and stands out from the upload box.
-  const pro = useKiosk().layout === "pro";
+  const kiosk = useKiosk();
+  const pro = kiosk.layout === "pro";
+  // Bold on both kiosks (Gabe, 2026-12-07: "both of these things ... to the
+  // kiosk version and the Pro Desk"); the website keeps the quiet panel.
+  const loud = kiosk.enabled;
   const [token, setToken] = useState<string | null>(null);
   const [qrSvg, setQrSvg] = useState("");
   const [status, setStatus] = useState<
@@ -134,16 +138,18 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
   return (
     <div
       className={`mt-4 bg-[var(--shirt-blank)] p-5 ${
-        pro ? "border-2 border-[var(--ink-black)]" : "border border-[var(--rule)]"
+        loud ? "border-2 border-[var(--ink-black)]" : "border border-[var(--rule)]"
       }`}
     >
       <p className="eyebrow">
-        {pro ? "Client upload QR" : "Artwork on your phone?"}
+        {pro ? "Client upload QR" : loud ? "Upload art from your phone" : "Artwork on your phone?"}
       </p>
       <h3 className="mt-2 text-lede font-bold text-[var(--ink-black)]">
         {pro
           ? "Client scans a code and sends their art from their phone"
-          : "Send it across with your camera"}
+          : loud
+            ? "Scan a code and send your art from your phone"
+            : "Send it across with your camera"}
       </h3>
 
       {status === "idle" && (

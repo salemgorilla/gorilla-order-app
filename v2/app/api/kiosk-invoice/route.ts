@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import {
   approveQuoteAsInvoice,
+  findStatusIdByName,
   readQuoteForApproval,
 } from "../../../lib/printavo";
 import {
@@ -30,30 +31,25 @@ import {
  * So it has its own secret, KIOSK_APPROVER_PIN, checked on the server on
  * every call, behind the same per-address guess limit as the staff PIN.
  *
- * Fails closed: with KIOSK_APPROVER_PIN or PRINTAVO_INVOICE_STATUS_ID unset
- * the route answers 503 and names what is missing. Nothing is emailed and no
- * payment request is raised either way.
+ * Where it moves to: the status named "Invoice" (Gabe, 2026-12-07: "it's
+ * just invoice"), looked up by name, or PRINTAVO_INVOICE_STATUS_ID if set.
+ *
+ * Fails closed: with KIOSK_APPROVER_PIN unset the route answers 503; with no
+ * single status of that name, approval answers 502 and nothing moves. Nothing
+ * is emailed and no payment request is raised either way.
  */
 
 const QUOTE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
 export async function POST(request: Request) {
   const expected = (process.env.KIOSK_APPROVER_PIN || "").trim();
-  const statusId = (process.env.PRINTAVO_INVOICE_STATUS_ID || "").trim();
 
-  const missing = [
-    ...(expected ? [] : ["KIOSK_APPROVER_PIN"]),
-    ...(statusId ? [] : ["PRINTAVO_INVOICE_STATUS_ID"]),
-  ];
-
-  if (missing.length) {
+  if (!expected) {
     return NextResponse.json(
       {
         ok: false,
         reason: "not-configured",
-        message: `Invoice approval is not set up yet. Missing in Vercel: ${missing.join(
-          " and "
-        )}.`,
+        message: "Invoice approval is not set up yet. Missing in Vercel: KIOSK_APPROVER_PIN.",
       },
       { status: 503 }
     );
@@ -106,19 +102,39 @@ export async function POST(request: Request) {
     );
   }
 
+  const statusName = (process.env.PRINTAVO_INVOICE_STATUS || "Invoice").trim();
+  const resolveStatus = async (): Promise<{
+    ok: boolean;
+    id?: string;
+    name?: string;
+    error?: string;
+  }> => {
+    const id = (process.env.PRINTAVO_INVOICE_STATUS_ID || "").trim();
+    return id ? { ok: true, id, name: statusName } : findStatusIdByName(statusName);
+  };
+
   if (action === "read") {
     const quote = await readQuoteForApproval(quoteId);
     return NextResponse.json(
-      quote.ok ? quote : { ...quote, message: quote.error },
+      quote.ok ? { ...quote, invoiceStatus: statusName } : { ...quote, message: quote.error },
       { status: quote.ok ? 200 : 502 }
     );
   }
 
-  const result = await approveQuoteAsInvoice({ quoteId, statusId });
+  const status = await resolveStatus();
+  if (!status.ok || !status.id) {
+    console.log(`KIOSK INVOICE APPROVAL FAILED for Printavo quote ${quoteId}: ${status.error}`);
+    return NextResponse.json(
+      { ok: false, reason: "no-status", message: status.error },
+      { status: 502 }
+    );
+  }
+
+  const result = await approveQuoteAsInvoice({ quoteId, statusId: status.id });
 
   console.log(
     result.ok
-      ? `KIOSK INVOICE APPROVED for Printavo quote ${quoteId}: now ${result.status || "invoice status"}.`
+      ? `KIOSK INVOICE APPROVED for Printavo quote ${quoteId}: now ${result.status || status.name}.`
       : `KIOSK INVOICE APPROVAL FAILED for Printavo quote ${quoteId}: ${result.error}`
   );
 

@@ -10,6 +10,7 @@ import { signsPricingConfig } from "./signs-pricing-config";
 import {
   getSignDimensions,
   getSignProduct,
+  isSignProductId,
   getYardSignSizeKey,
   SIGN_FAMILIES,
   type SignsDesign,
@@ -93,6 +94,26 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Price one design, driven exactly the way the builder drives it. */
 export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
+  /**
+   * A product that is no longer sold (posters moved to paper printing,
+   * 2026-12-08) is NOT priced. Without this, getSignProduct() would hand
+   * back the first product in the list and the design would be billed as
+   * a vinyl banner.
+   */
+  if (!isSignProductId(design.productId)) {
+    return {
+      priceable: false,
+      reason:
+        "This product is no longer offered here. Send the request and Gorilla Salem will reply with a quote.",
+      lines: [],
+      subtotal: 0,
+      total: 0,
+      unitPrice: 0,
+      sqftEach: 0,
+      note: "",
+    };
+  }
+
   const product = getSignProduct(design.productId);
   const { widthInches, heightInches } = getSignDimensions(design);
 

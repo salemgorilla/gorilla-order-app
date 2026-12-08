@@ -155,22 +155,12 @@ export const signProducts: SignProduct[] = [
     allowDoubleSided: true,
     allowStakes: false,
   },
-  {
-    id: "poster",
-    family: "signs",
-    label: "Poster",
-    blurb: "Large-format indoor posters.",
-    pricingMethod: "poster",
-    sizes: [
-      { label: '18" x 24"', widthInches: 24, heightInches: 18 },
-      { label: '24" x 36"', widthInches: 36, heightInches: 24 },
-      { label: "3' x 4'", widthInches: 48, heightInches: 36 },
-    ],
-    materials: ["Indoor Poster Paper"],
-    finishing: ["Standard", "Laminated"],
-    allowDoubleSided: false,
-    allowStakes: false,
-  },
+  // Posters are not a sign (Gabe, 2026-12-08: "Move posters from sign
+  // category all together … Move it to paper printing"). They live in
+  // lib/paper.ts now, as a paper product. "Laminated" went with them: the
+  // shop does not laminate. A stale "poster" design reaching the signs
+  // pricer is refused as unknown (see isSignProductId), never repriced as
+  // whatever getSignProduct falls back to.
   {
     id: "window-graphics",
     family: "signs",
@@ -184,6 +174,18 @@ export const signProducts: SignProduct[] = [
     allowStakes: false,
   },
 ];
+
+/**
+ * Whether an id names a product this catalogue still sells.
+ *
+ * getSignProduct() falls back to the first product for an id it does not
+ * know, which is right for display and wrong for money: a design for a
+ * product that has left the catalogue (posters, 2026-12-08) would otherwise
+ * be priced and billed as a vinyl banner. The pricer asks this first.
+ */
+export function isSignProductId(productId: unknown): boolean {
+  return signProducts.some((p) => p.id === productId);
+}
 
 export function getSignProduct(productId: string): SignProduct {
   return signProducts.find((p) => p.id === productId) || signProducts[0];

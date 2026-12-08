@@ -19,10 +19,10 @@ import {
 import { classifyOrderFlow, isStickerFlow, maySignsAutoBill } from "../lib/order-flow";
 
 describe("the catalogue", () => {
-  test("offers exactly what Gabe asked for on 2026-10-23", () => {
+  test("offers exactly what Gabe asked for on 2026-10-23, plus posters (2026-12-08)", () => {
     assert.deepEqual(
       paperProducts.map((p) => p.id),
-      ["business-cards", "rack-cards", "postcards", "brochures", "letterhead", "menus"]
+      ["business-cards", "rack-cards", "postcards", "brochures", "letterhead", "menus", "posters"]
     );
   });
 

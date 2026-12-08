@@ -20,10 +20,10 @@ production branch `main`, root directory `v2`). It has five flows:
 | Flow | Priced online? | Bills automatically? |
 |---|---|---|
 | **Stickers / decals** | yes, server-repriced | **YES — live payable link, no human** |
-| **Signs** (yard, rigid, poster, window) | yes | **YES** |
+| **Signs** (yard, rigid, window) | yes | **YES** |
 | **Banners** (vinyl) | yes | **YES** |
 | **Apparel** (garments) | estimate only | **NO — must never get a payment link** |
-| **Paper printing** (business cards, rack cards, postcards, brochures, letterhead, menus; made through the shop's 4over account) | **no — hand quote** | **NO — must never get a payment link** |
+| **Paper printing** (business cards, rack cards, postcards, brochures, letterhead, menus, posters; made through the shop's 4over account) | **no — hand quote** | **NO — must never get a payment link** |
 
 **Three of the five flows take money with nobody in the loop.** A submitted
 sticker/signs/banner quote emails the shop and creates a Printavo payment

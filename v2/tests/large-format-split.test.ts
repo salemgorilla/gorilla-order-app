@@ -52,7 +52,7 @@ describe("the catalog partitions cleanly", () => {
     );
     assert.deepEqual(
       getSignFamilyProducts("signs").map((p) => p.id),
-      ["yard-sign", "rigid-sign", "poster", "window-graphics"]
+      ["yard-sign", "rigid-sign", "window-graphics"]
     );
   });
 

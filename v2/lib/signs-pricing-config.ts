@@ -52,7 +52,7 @@ export const engineSignsConfig = {
   /**
    * ORDER MINIMUMS, by pipeline — Gabe, 2026-09-05.
    *
-   *   signs    $60   yard signs, rigid signs, posters, window graphics
+   *   signs    $60   yard signs, rigid signs, window graphics
    *   banners  $45   vinyl banners
    *
    * Applied to the whole quote, once, after the design totals and setup are
@@ -211,6 +211,9 @@ export const engineSignsConfig = {
     recommendReinforcementOverSqft: 100,
   },
 
+  // No product prices with this since 2026-12-08: posters moved to Paper
+  // Printing as a hand quote (lib/paper.ts). Kept so an instant poster price
+  // can come back without re-deriving the figure.
   poster: {
     perSqft: 5.5,
   },

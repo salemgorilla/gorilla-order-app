@@ -180,6 +180,7 @@ describe("only the pay-online paths are coloured", () => {
 
     assert.deepEqual(claiming.map((p) => p.id).sort(), [
       "banners",
+      "posters",
       "signs",
       "stickers",
     ]);

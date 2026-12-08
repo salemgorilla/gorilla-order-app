@@ -33,8 +33,7 @@ export type PaperProductId =
   | "postcards"
   | "brochures"
   | "letterhead"
-  | "menus"
-  | "posters";
+  | "menus";
 
 export type PaperSize = {
   /** What the customer sees, e.g. `3.5" x 2"`. */
@@ -55,22 +54,11 @@ export type PaperProduct = {
   quantities: number[];
   /** Optional extras the customer can tick. Priced separately later. */
   finishing: string[];
-  /**
-   * Which sides the product can be printed on, when that is not both. Posters
-   * are single-sided only. Absent means PAPER_SIDES.
-   */
-  sides?: readonly PaperSide[];
 };
 
 export const SINGLE_SIDED = "Single-sided";
 export const DOUBLE_SIDED = "Double-sided";
 export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
-export type PaperSide = (typeof PAPER_SIDES)[number];
-
-/** The sides one product can be printed on. */
-export function paperSidesFor(product: PaperProduct): readonly PaperSide[] {
-  return product.sides?.length ? product.sides : PAPER_SIDES;
-}
 
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
   label,
@@ -150,25 +138,6 @@ export const paperProducts: PaperProduct[] = [
     quantities: [50, 100, 250, 500],
     finishing: [],
   },
-  /**
-   * Posters (Gabe, 2026-12-08): moved here out of Signs — "Move it to paper
-   * printing". Same three sizes and stock they had there. No lamination: "We
-   * do not laminate here", so there is no finishing to pick.
-   *
-   * In Signs they priced instantly at $/sqft. Here they are a hand quote like
-   * every other paper product, until paper prices go live.
-   */
-  {
-    id: "posters",
-    label: "Posters",
-    singular: "Poster",
-    blurb: "Large-format indoor posters in three sizes.",
-    sizes: [size('18" x 24"', 18, 24), size('24" x 36"', 24, 36), size("3' x 4'", 36, 48)],
-    stocks: ["Indoor Poster Paper"],
-    quantities: [1, 2, 5, 10, 25, 50, 100],
-    finishing: [],
-    sides: [SINGLE_SIDED],
-  },
 ];
 
 export function paperProductById(id: unknown): PaperProduct | undefined {
@@ -181,7 +150,7 @@ export type PaperSpec = {
   size: string;
   stock: string;
   quantity: number;
-  sides: PaperSide;
+  sides: (typeof PAPER_SIDES)[number];
   finishing: string[];
   notes: string;
 };
@@ -194,7 +163,7 @@ export function defaultPaperSpec(productId: PaperProductId = "business-cards"): 
     size: product.sizes[0].label,
     stock: product.stocks[0],
     quantity: product.quantities[Math.min(1, product.quantities.length - 1)],
-    sides: paperSidesFor(product).includes(DOUBLE_SIDED) ? DOUBLE_SIDED : paperSidesFor(product)[0],
+    sides: DOUBLE_SIDED,
     finishing: [],
     notes: "",
   };
@@ -220,7 +189,7 @@ export function paperSpecForProduct(
     quantity: product.quantities.includes(spec.quantity)
       ? spec.quantity
       : product.quantities[Math.min(1, product.quantities.length - 1)],
-    sides: paperSidesFor(product).includes(spec.sides) ? spec.sides : paperSidesFor(product)[0],
+    sides: spec.sides,
     finishing: spec.finishing.filter((item) => product.finishing.includes(item)),
     notes: spec.notes,
   };
@@ -255,11 +224,8 @@ export function validatePaperSpec(spec: PaperSpec | null | undefined): PaperSpec
     errors.quantity = "Choose one of the available quantities.";
   }
 
-  if (!paperSidesFor(product).includes(spec.sides)) {
-    errors.sides =
-      paperSidesFor(product).length === 1
-        ? `${product.label} are printed ${paperSidesFor(product)[0].toLowerCase()} only.`
-        : "Choose single-sided or double-sided.";
+  if (!PAPER_SIDES.includes(spec.sides)) {
+    errors.sides = "Choose single-sided or double-sided.";
   }
 
   if (

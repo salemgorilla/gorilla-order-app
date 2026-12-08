@@ -1,131 +1,162 @@
 /**
- * Posters moved out of Signs and into Paper Printing, without lamination.
+ * Posters: off the Signs card, into the Paper Printing part of the menu, with
+ * the instant price kept and no lamination.
  *
  * Gabe, 2026-12-08: "I need to have laminated as an option for posters,
  * removed. We do not laminate here" … "Move posters from sign category all
- * together" … "Move it to paper printing".
+ * together" … "Move it to paper printing" … "Keep instant price".
  *
- * The money-side hazard this file holds shut: getSignProduct() falls back to
- * the FIRST product (vinyl banner) for an id it does not know. A poster design
- * still sitting in an open tab, built before this change, would otherwise be
- * repriced as a banner and raise a live payment link for it.
+ * So posters are their own pipeline (family "posters") on the signs
+ * machinery: same $/sqft, same minimum, same online payment. What changed is
+ * where they are offered and that "Laminated" is gone.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { decideSignsAutoBill } from "../lib/auto-bill";
-import {
-  DOUBLE_SIDED,
-  SINGLE_SIDED,
-  defaultPaperSpec,
-  paperProductById,
-  paperProducts,
-  paperSpecForProduct,
-  validatePaperSpec,
-} from "../lib/paper";
+import { classifyOrderFlow, isStickerFlow } from "../lib/order-flow";
+import { paperProducts } from "../lib/paper";
+import { productCategories } from "../lib/products";
 import {
   createSignsDesign,
+  createSignsQuote,
   getSignFamilyProducts,
+  getSignProduct,
   isSignProductId,
   signProducts,
   type SignsDesign,
 } from "../lib/signs";
 import { priceSignsDesign, quoteSignsCart } from "../lib/signs-cart";
 import { buildSignsPayloadParts } from "../lib/signs-payload";
+import { signsPricingConfig } from "../lib/signs-pricing-config";
 import { repriceSigns } from "../lib/signs-repricing";
 
-describe("posters are no longer a sign", () => {
-  test("the signs catalogue does not list them", () => {
-    assert.ok(!signProducts.some((p) => p.id === "poster"));
-    assert.ok(!getSignFamilyProducts("signs").some((p) => /poster/i.test(p.label)));
-    assert.equal(isSignProductId("poster"), false);
-    assert.equal(isSignProductId("yard-sign"), true);
+function poster(overrides: Partial<SignsDesign> = {}): SignsDesign {
+  return createSignsDesign({
+    productId: "poster",
+    quantity: 1,
+    customWidthInches: 24,
+    customHeightInches: 18,
+    material: "Indoor Poster Paper",
+    finishing: "Standard",
+    ...overrides,
   });
+}
 
-  test("no signs product offers lamination on posters", () => {
-    for (const product of signProducts) {
-      if (/poster/i.test(product.label)) {
-        assert.fail(`${product.id} is still a poster in Signs`);
-      }
-    }
-  });
-});
+function payloadFor(designs: SignsDesign[]) {
+  return {
+    customer: { customerName: "Test", email: "test@example.com" },
+    production: { deliveryMethod: "Pickup" },
+    ...buildSignsPayloadParts(designs, quoteSignsCart(designs)),
+  } as Record<string, unknown>;
+}
 
-describe("a stale poster design is never billed as something else", () => {
-  function staleDesign(): SignsDesign {
-    return createSignsDesign({
-      productId: "poster",
-      quantity: 1,
-      customWidthInches: 24,
-      customHeightInches: 18,
-      material: "Indoor Poster Paper",
-      finishing: "Laminated",
-    });
-  }
-
-  test("it does not price", () => {
-    const priced = priceSignsDesign(staleDesign());
-    assert.equal(priced.priceable, false);
-    assert.equal(priced.total, 0);
-    assert.equal(quoteSignsCart([staleDesign()]).priceable, false);
-  });
-
-  test("an old client's claimed price raises no payment link", () => {
-    // What a tab opened before the deploy would send: the old $/sqft price.
-    const order = {
-      customer: { customerName: "Test", email: "test@example.com" },
-      production: { deliveryMethod: "Pickup" },
-      ...buildSignsPayloadParts([staleDesign()], quoteSignsCart([staleDesign()])),
-    } as Record<string, unknown>;
-    order.pricing = { ...(order.pricing as object), total: 32.46, quoteRequired: false };
-
-    const repriced = repriceSigns(order);
-    const decision = decideSignsAutoBill({
+function decideFor(order: Record<string, unknown>) {
+  const repriced = repriceSigns(order);
+  return {
+    repriced,
+    decision: decideSignsAutoBill({
       order: repriced.order,
       repriced: repriced.repriced,
       unpriceable: repriced.unpriceable,
       serverTotal: repriced.serverTotal,
       kioskSession: false,
       printavoCreated: true,
-    });
+    }),
+  };
+}
 
-    assert.equal(decision.bill, false, decision.reason);
+describe("where posters are offered", () => {
+  test("not on the Signs card", () => {
+    assert.ok(!getSignFamilyProducts("signs").some((p) => p.id === "poster"));
+  });
+
+  test("their own pipeline, which offers posters only", () => {
+    assert.deepEqual(
+      getSignFamilyProducts("posters").map((p) => p.id),
+      ["poster"]
+    );
+    assert.equal(createSignsQuote("posters").designs[0].productId, "poster");
+  });
+
+  test("a Posters card in the Paper Printing part of the menu", () => {
+    const card = productCategories.find((p) => p.id === "posters");
+    assert.ok(card);
+    assert.equal(card!.segment, "paper");
+    assert.equal(card!.status, "active");
+    assert.equal(card!.fulfilment, "Instant price · pay online");
+    const signs = productCategories.find((p) => p.id === "signs");
+    assert.doesNotMatch(signs!.description, /poster/i);
+  });
+
+  test("not a hand-quoted paper product", () => {
+    assert.ok(!paperProducts.some((p) => /poster/i.test(p.label)));
   });
 });
 
-describe("posters are a paper product", () => {
-  const posters = paperProductById("posters");
+describe("no lamination", () => {
+  test("posters offer Standard only", () => {
+    assert.deepEqual(getSignProduct("poster").finishing, ["Standard"]);
+  });
+});
 
-  test("listed under paper printing, with the sizes and stock they had", () => {
-    assert.ok(posters);
-    assert.ok(paperProducts.includes(posters!));
-    assert.deepEqual(
-      posters!.sizes.map((s) => s.label),
-      ['18" x 24"', '24" x 36"', "3' x 4'"]
+describe("the instant price is the price they had", () => {
+  test("the same figures the price sheet pinned under Signs", () => {
+    // tests/signs-price-sheet.test.ts, rows recorded before the move.
+    assert.equal(priceSignsDesign(poster({ quantity: 1 })).total, 32.46);
+    assert.equal(priceSignsDesign(poster({ quantity: 5 })).total, 100.5);
+    assert.equal(
+      priceSignsDesign(poster({ quantity: 1, customWidthInches: 48, customHeightInches: 36 })).total,
+      83.49
     );
-    assert.deepEqual(posters!.stocks, ["Indoor Poster Paper"]);
   });
 
-  test("no lamination anywhere in paper printing", () => {
-    assert.doesNotMatch(JSON.stringify(paperProducts), /laminat/i);
-    assert.deepEqual(posters!.finishing, []);
+  test("the same order minimum as signs", () => {
+    assert.equal(signsPricingConfig.minimumOrder.posters, signsPricingConfig.minimumOrder.signs);
+  });
+});
+
+describe("a poster order still bills online, as a signs-machinery order", () => {
+  test("classified as signs, never stickers or paper", () => {
+    const order = payloadFor([poster()]);
+    assert.equal(classifyOrderFlow(order as never), "signs");
+    assert.equal(isStickerFlow(order as never), false);
+    assert.equal((order.product as Record<string, unknown>).family, "posters");
+    // The auto-bill gate needs the type to name the pipeline. "Posters"
+    // alone silently stopped posters taking payment in the first draft.
+    assert.match(String((order.product as Record<string, unknown>).type), /sign/i);
   });
 
-  test("single-sided only, and the default spec is valid", () => {
-    const spec = defaultPaperSpec("posters");
-    assert.equal(spec.sides, SINGLE_SIDED);
-    assert.deepEqual(validatePaperSpec(spec), {});
-    assert.ok(validatePaperSpec({ ...spec, sides: DOUBLE_SIDED }).sides);
+  test("raises a payment link for the server's own total", () => {
+    const { repriced, decision } = decideFor(payloadFor([poster({ quantity: 3 })]));
+    assert.equal(repriced.repriced, true);
+    assert.equal(decision.bill, true, decision.reason);
+    assert.ok(repriced.serverTotal > 0);
   });
 
-  test("switching from double-sided business cards lands on a valid poster", () => {
-    const cards = { ...defaultPaperSpec("business-cards"), sides: DOUBLE_SIDED } as const;
-    const next = paperSpecForProduct(cards, "posters");
-    assert.equal(next.sides, SINGLE_SIDED);
-    assert.deepEqual(validatePaperSpec(next), {});
+  test("an old tab's Laminated poster is repriced, not trusted", () => {
+    // A tab opened before this change can still send "Laminated". Lamination
+    // never priced (posters are a flat $/sqft), so the server's figure is the
+    // Standard one either way.
+    const order = payloadFor([poster({ finishing: "Laminated" })]);
+    const { repriced } = decideFor(order);
+    assert.equal(repriced.serverTotal, quoteSignsCart([poster()]).total);
+  });
+});
+
+describe("an id the catalogue does not sell is never billed as a banner", () => {
+  test("unpriceable, and no payment link even for a claimed price", () => {
+    assert.equal(isSignProductId("acrylic-sign"), false);
+    const stray = poster({ productId: "acrylic-sign" });
+    assert.equal(priceSignsDesign(stray).priceable, false);
+
+    const order = payloadFor([stray]);
+    order.pricing = { ...(order.pricing as object), total: 99, quoteRequired: false };
+    const { decision } = decideFor(order);
+    assert.equal(decision.bill, false, decision.reason);
   });
 
-  test("other paper products still default to double-sided", () => {
-    assert.equal(defaultPaperSpec("business-cards").sides, DOUBLE_SIDED);
+  test("every catalogue product is known", () => {
+    for (const product of signProducts) assert.equal(isSignProductId(product.id), true);
   });
 });

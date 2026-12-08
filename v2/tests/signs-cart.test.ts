@@ -78,7 +78,7 @@ describe("several designs are summed", () => {
   it("adds up to the designs priced separately", () => {
     const a = design();
     const b = design({ ...YARD, quantity: 10 });
-    const c = design({ productId: "rigid-sign", material: 'PVC 1/8"', finishing: "Standard", customWidthInches: 24, customHeightInches: 18, quantity: 3 });
+    const c = design({ productId: "poster", material: "Indoor Poster Paper", finishing: "Standard", customWidthInches: 24, customHeightInches: 18, quantity: 3 });
 
     const cart = quoteSignsCart([a, b, c]);
     const separately =

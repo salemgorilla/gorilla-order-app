@@ -341,6 +341,7 @@ export default function Home() {
   const [largeFormatQuotes, setLargeFormatQuotes] = useState(() => ({
     banners: createSignsQuote("banners"),
     signs: createSignsQuote("signs"),
+    posters: createSignsQuote("posters"),
   }));
   const [ssProducts, setSsProducts] = useState<SsCatalogProduct[]>([]);
   const [selectedSsProductId, setSelectedSsProductId] = useState("");
@@ -535,7 +536,9 @@ export default function Home() {
    * everything below that branches on this flag serves both. The family is
    * what tells them apart.
    */
-  const isSignsSelected = selectedProductId === "signs" || isBannersSelected;
+  const isPostersSelected = selectedProductId === "posters";
+  const isSignsSelected =
+    selectedProductId === "signs" || isBannersSelected || isPostersSelected;
   // Paper printing (4over). Neither apparel nor signs, and NOT stickers: every
   // place below that falls through to the sticker branch has to name it.
   const isPaperSelected = selectedProductId === "paper";
@@ -554,12 +557,18 @@ export default function Home() {
       ? "apparel"
       : selectedProductId === "banners"
       ? "banners"
-      : selectedProductId === "signs"
-      ? "signs"
+      : selectedProductId === "signs" || selectedProductId === "posters"
+      ? // Posters count as signs here: the analytics flow is a closed set
+        // (see above), and posters run on the signs machinery.
+        "signs"
       : selectedProductId === "paper"
       ? "paper"
       : "stickers";
-  const signsFamily: SignFamily = isBannersSelected ? "banners" : "signs";
+  const signsFamily: SignFamily = isBannersSelected
+    ? "banners"
+    : isPostersSelected
+    ? "posters"
+    : "signs";
 
   // Which turnaround floor this flow's need-by date sits on: stickers and
   // banners next business day, apparel and the signs pipeline 14 business
@@ -605,7 +614,9 @@ export default function Home() {
     }));
   }
   const isSignsSubmitted =
-    submittedProductId === "signs" || submittedProductId === "banners";
+    submittedProductId === "signs" ||
+    submittedProductId === "banners" ||
+    submittedProductId === "posters";
 
   /**
    * The garments the builder offers. On a tee deal, the deal's one blank
@@ -3908,7 +3919,11 @@ Each design's file is listed with that design above.`
           : artworkSection;
 
       return `GORILLA SALEM ${
-        submittedProductId === "banners" ? "BANNERS" : "SIGNS"
+        submittedProductId === "banners"
+          ? "BANNERS"
+          : submittedProductId === "posters"
+          ? "POSTERS"
+          : "SIGNS"
       } QUOTE REQUEST
 
 Quote Number: ${quoteNumber}
@@ -4190,6 +4205,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     setLargeFormatQuotes({
       banners: createSignsQuote("banners"),
       signs: createSignsQuote("signs"),
+      posters: createSignsQuote("posters"),
     });
     setSelectedProductId("stickers");
     setSubmittedProductId("stickers");
@@ -4593,7 +4609,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         ? "apparel"
         : product.id === "banners"
         ? "banners"
-        : product.id === "signs"
+        : product.id === "signs" || product.id === "posters"
         ? "signs"
         : product.id === "paper"
         ? "paper"
@@ -4670,6 +4686,8 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 // words must not admit it.
                 signsFamily === "banners"
                 ? "Build your banner quote"
+                : signsFamily === "posters"
+                ? "Build your poster quote"
                 : "Build your signs quote"
               : "Choose your sticker details"
             : step.title}
@@ -5878,7 +5896,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
             {/* Paper printing: a third department (business cards, postcards,
                 menus — made through the shop's trade partner), so it gets its
-                own rule-label and its own grid like the segment above. */}
+                own rule-label and its own grid like the segment above.
+                Posters sit here too since 2026-12-08 (Gabe: "Move it to
+                paper printing"), on their own card with the instant price
+                they had under Signs. */}
             <div className="mt-8 flex items-center gap-4">
               <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
                 Paper printing

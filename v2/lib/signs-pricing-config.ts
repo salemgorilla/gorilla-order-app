@@ -53,6 +53,7 @@ export const engineSignsConfig = {
    * ORDER MINIMUMS, by pipeline — Gabe, 2026-09-05.
    *
    *   signs    $60   yard signs, rigid signs, window graphics
+   *   posters  $60   posters (their own card since 2026-12-08, same floor)
    *   banners  $45   vinyl banners
    *
    * Applied to the whole quote, once, after the design totals and setup are
@@ -71,7 +72,10 @@ export const engineSignsConfig = {
   minimumOrder: {
     signs: 60,
     banners: 45,
-  } as Record<"signs" | "banners", number>,
+    // Posters left the Signs card for Paper Printing (2026-12-08) keeping
+    // the price they had, and that price included the signs minimum.
+    posters: 60,
+  } as Record<"signs" | "banners" | "posters", number>,
 
   /**
    * Double-sided surcharge, per square foot, for the $/sqft products.
@@ -211,9 +215,6 @@ export const engineSignsConfig = {
     recommendReinforcementOverSqft: 100,
   },
 
-  // No product prices with this since 2026-12-08: posters moved to Paper
-  // Printing as a hand quote (lib/paper.ts). Kept so an instant poster price
-  // can come back without re-deriving the figure.
   poster: {
     perSqft: 5.5,
   },
@@ -316,6 +317,7 @@ export const signsPricingConfig: typeof engineSignsConfig = {
   minimumOrder: {
     signs: retail2(engineSignsConfig.minimumOrder.signs),
     banners: retail2(engineSignsConfig.minimumOrder.banners),
+    posters: retail2(engineSignsConfig.minimumOrder.posters),
   },
   doubleSidedPerSqft: retail2(engineSignsConfig.doubleSidedPerSqft),
   yardSigns: {

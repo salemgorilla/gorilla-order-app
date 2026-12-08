@@ -44,7 +44,7 @@ export type SignSize = {
   heightInches: number;
 };
 
-export type SignFamily = "banners" | "signs";
+export type SignFamily = "banners" | "signs" | "posters";
 
 /**
  * The two large-format pipelines (Gabe, 2026-08-23): banners and signs are
@@ -56,10 +56,31 @@ export type SignFamily = "banners" | "signs";
  */
 export const SIGN_FAMILIES: Record<
   SignFamily,
-  { label: string; noun: string; defaultProductId: string }
+  {
+    label: string;
+    noun: string;
+    defaultProductId: string;
+    /**
+     * The payload's `product.type`, when it is not `label`. The signs
+     * auto-bill gate (maySignsAutoBill in lib/order-flow.ts) demands the type
+     * name the pipeline — "sign" or "banner" — so a family whose customer
+     * label does not has to say it here, rather than the gate being widened.
+     */
+    payloadType?: string;
+  }
 > = {
   banners: { label: "Vinyl Banners", noun: "banners", defaultProductId: "vinyl-banner" },
   signs: { label: "Signs", noun: "signs", defaultProductId: "yard-sign" },
+  // Shown under Paper Printing in the menu (Gabe, 2026-12-08), priced and
+  // billed by this same machinery. "Posters" alone would fail the signs
+  // auto-bill gate, which needs the type to name the pipeline, and the posters
+  // would silently stop taking payment — so the payload type says "Signs".
+  posters: {
+    label: "Posters",
+    noun: "posters",
+    defaultProductId: "poster",
+    payloadType: "Signs - Posters",
+  },
 };
 
 export type SignProduct = {
@@ -155,12 +176,33 @@ export const signProducts: SignProduct[] = [
     allowDoubleSided: true,
     allowStakes: false,
   },
-  // Posters are not a sign (Gabe, 2026-12-08: "Move posters from sign
-  // category all together … Move it to paper printing"). They live in
-  // lib/paper.ts now, as a paper product. "Laminated" went with them: the
-  // shop does not laminate. A stale "poster" design reaching the signs
-  // pricer is refused as unknown (see isSignProductId), never repriced as
-  // whatever getSignProduct falls back to.
+  /**
+   * Posters (Gabe, 2026-12-08): out of Signs and into the Paper Printing part
+   * of the menu — "Move posters from sign category all together … Move it to
+   * paper printing" — keeping the instant price and online pay ("Keep
+   * instant price"). So they are their own pipeline with their own cart, on
+   * exactly the pricing they had: $/sqft, the signs minimum, the signs
+   * turnaround. Only where they are offered changed.
+   *
+   * No "Laminated": "We do not laminate here". One finishing option means the
+   * selector does not render.
+   */
+  {
+    id: "poster",
+    family: "posters",
+    label: "Poster",
+    blurb: "Large-format indoor posters.",
+    pricingMethod: "poster",
+    sizes: [
+      { label: '18" x 24"', widthInches: 24, heightInches: 18 },
+      { label: '24" x 36"', widthInches: 36, heightInches: 24 },
+      { label: "3' x 4'", widthInches: 48, heightInches: 36 },
+    ],
+    materials: ["Indoor Poster Paper"],
+    finishing: ["Standard"],
+    allowDoubleSided: false,
+    allowStakes: false,
+  },
   {
     id: "window-graphics",
     family: "signs",
@@ -180,8 +222,8 @@ export const signProducts: SignProduct[] = [
  *
  * getSignProduct() falls back to the first product for an id it does not
  * know, which is right for display and wrong for money: a design for a
- * product that has left the catalogue (posters, 2026-12-08) would otherwise
- * be priced and billed as a vinyl banner. The pricer asks this first.
+ * product that is not in this catalogue would otherwise be priced and billed
+ * as a vinyl banner. The pricer asks this first.
  */
 export function isSignProductId(productId: unknown): boolean {
   return signProducts.some((p) => p.id === productId);

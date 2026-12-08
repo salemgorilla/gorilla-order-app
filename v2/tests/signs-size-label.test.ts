@@ -102,6 +102,7 @@ describe("the label names the size the customer typed", () => {
      */
     assert.equal(getSignSizeLabel(quoteFor("vinyl-banner")), '48" x 24"');
     assert.equal(getSignSizeLabel(quoteFor("rigid-sign")), '18" x 12"');
+    assert.equal(getSignSizeLabel(quoteFor("poster")), '24" x 18"');
   });
 
   test("a product with no size at all says so", () => {

@@ -203,11 +203,27 @@ export const productCategories: ProductCategory[] = [
    * When prices go live this becomes "Instant price · pay online" in the same
    * change that adds the paper auto-bill decision, not before.
    */
+  /**
+   * Posters (Gabe, 2026-12-08): moved off the Signs card into the Paper
+   * Printing part of the menu, keeping the instant price ("Keep instant
+   * price"). Priced and billed by the signs machinery exactly as before —
+   * family "posters" in lib/signs.ts — so this card makes the same promise
+   * the Signs card does, and lib/auto-bill.ts is what keeps it.
+   */
+  {
+    id: "posters",
+    title: "Posters",
+    description: "Large-format indoor posters, no lamination.",
+    segment: "paper",
+    status: "active",
+    shipping: "Ships nationwide · delivery quoted separately",
+    fulfilment: "Instant price · pay online",
+  },
   {
     id: "paper",
     title: "Paper Printing",
     description:
-      "Business cards, rack cards, postcards, brochures, letterhead, menus and posters.",
+      "Business cards, rack cards, postcards, brochures, letterhead and menus.",
     segment: "paper",
     status: "request",
     shipping: "Ships nationwide · delivery quoted separately",

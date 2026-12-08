@@ -95,10 +95,9 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 /** Price one design, driven exactly the way the builder drives it. */
 export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
   /**
-   * A product that is no longer sold (posters moved to paper printing,
-   * 2026-12-08) is NOT priced. Without this, getSignProduct() would hand
-   * back the first product in the list and the design would be billed as
-   * a vinyl banner.
+   * A product id this catalogue does not sell is NOT priced. Without this,
+   * getSignProduct() would hand back the first product in the list and the
+   * design would be billed as a vinyl banner.
    */
   if (!isSignProductId(design.productId)) {
     return {

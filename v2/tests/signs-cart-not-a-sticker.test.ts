@@ -61,7 +61,7 @@ const CARTS: Array<[string, SignsDesign[]]> = [
     "three designs, mixed products",
     [
       design(),
-      design({ productId: "yard-sign", material: "Coroplast", finishing: "Signs Only", customWidthInches: 24, customHeightInches: 18 }),
+      design({ productId: "poster", material: "Indoor Poster Paper", finishing: "Standard", customWidthInches: 24, customHeightInches: 18 }),
       design({ productId: "rigid-sign", material: 'PVC 1/8"', finishing: "Drilled Holes", customWidthInches: 25, customHeightInches: 37 }),
     ],
   ],

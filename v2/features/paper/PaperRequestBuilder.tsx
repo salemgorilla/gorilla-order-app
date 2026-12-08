@@ -2,8 +2,8 @@
 
 import Chip from "../../components/ui/Chip";
 import {
+  PAPER_SIDES,
   paperProductById,
-  paperSidesFor,
   paperProducts,
   type PaperProductId,
   type PaperSpec,
@@ -20,8 +20,8 @@ type Props = {
 /**
  * Order Desk — paper printing, as a quote request.
  *
- * Business cards, rack cards, postcards, brochures, letterhead, menus and
- * posters, printed through the shop's trade partner. Every choice here is one the
+ * Business cards, rack cards, postcards, brochures, letterhead and menus,
+ * printed through the shop's trade partner. Every choice here is one the
  * catalogue (lib/paper.ts) actually sells, so there is no free-text stock or
  * size to misread, and a spec that passes this form passes the server.
  *
@@ -114,7 +114,7 @@ export default function PaperRequestBuilder({
         <h3 className="text-lede font-bold">Printing</h3>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          {paperSidesFor(product).map((sides) => (
+          {PAPER_SIDES.map((sides) => (
             <Chip
               key={sides}
               label={sides}

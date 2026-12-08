@@ -73,7 +73,7 @@ export function turnaroundLaneFor(flow: {
    * has to be made elsewhere would be a lie, and a long one only costs a date.
    */
   isPaper?: boolean;
-  signsFamily: "banners" | "signs";
+  signsFamily: "banners" | "signs" | "posters";
   /** True on the shop's own terminal — see the walkin rule above. */
   isKiosk?: boolean;
 }): TurnaroundLane {

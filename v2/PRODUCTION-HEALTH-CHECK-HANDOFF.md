@@ -20,13 +20,14 @@ production branch `main`, root directory `v2`). It has five flows:
 | Flow | Priced online? | Bills automatically? |
 |---|---|---|
 | **Stickers / decals** | yes, server-repriced | **YES — live payable link, no human** |
-| **Signs** (yard, rigid, poster, window) | yes | **YES** |
+| **Signs** (yard, rigid, window) | yes | **YES** |
+| **Posters** (own card in the Paper printing part of the menu since 2026-12-08; signs machinery, `product.family` `posters`, type `Signs - Posters`) | yes | **YES** |
 | **Banners** (vinyl) | yes | **YES** |
 | **Apparel** (garments) | estimate only | **NO — must never get a payment link** |
 | **Paper printing** (business cards, rack cards, postcards, brochures, letterhead, menus; made through the shop's 4over account) | **no — hand quote** | **NO — must never get a payment link** |
 
-**Three of the five flows take money with nobody in the loop.** A submitted
-sticker/signs/banner quote emails the shop and creates a Printavo payment
+**Four of the six flows take money with nobody in the loop.** A submitted
+sticker/signs/banner/poster quote emails the shop and creates a Printavo payment
 request the customer can pay immediately. Nothing between the browser and
 someone's card is reviewed by a person. That is why a health check exists and
 why its bar is "to the cent", not "looks about right".

@@ -1346,6 +1346,8 @@ export function buildPrintavoQuotePlan(input: {
     str(product.family) === "banners" ||
     str(product.type).toLowerCase().includes("banner")
       ? "banners"
+      : str(product.family) === "posters"
+      ? "posters"
       : "signs";
   const signsProductLine = signsCart ? undefined : signsLines[0];
 
@@ -1593,7 +1595,13 @@ export function buildPrintavoQuotePlan(input: {
       // the job list as eleven banners. The sticker branch below has said
       // "/ N designs" since carts existed; signs are the sibling that did not.
       `${nicknamePrefix} ${quoteNumber} - ${quantity} ${
-        signsCart ? (signsFamily === "banners" ? "Banners" : "Signs") : signLabel
+        signsCart
+          ? signsFamily === "banners"
+            ? "Banners"
+            : signsFamily === "posters"
+            ? "Posters"
+            : "Signs"
+          : signLabel
       }${signsCart ? ` / ${signsDesigns.length} designs` : ""}${
         productNeedsHandPricing ? " (NEEDS PRICING)" : ""
       }`
@@ -1887,6 +1895,8 @@ export function buildPrintavoQuotePlan(input: {
       : signs
       ? signsFamily === "banners"
         ? "BANNERS"
+        : signsFamily === "posters"
+        ? "POSTERS"
         : "SIGNS"
       : "STICKERS",
     description,

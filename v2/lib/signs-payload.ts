@@ -202,7 +202,7 @@ export function buildSignsPayloadParts(
      * change which branch handles the quote — only what the branch calls it.
      */
     product: {
-      type: SIGN_FAMILIES[family].label,
+      type: SIGN_FAMILIES[family].payloadType ?? SIGN_FAMILIES[family].label,
       family,
       signType: firstProduct.label,
       quantity: pricing.quantity,

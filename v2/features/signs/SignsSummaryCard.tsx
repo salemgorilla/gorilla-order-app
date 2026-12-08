@@ -201,7 +201,7 @@ export default function SignsSummaryCard({
                 floor, not a mistake, and what would make it go away. */}
             {pricing.minimumApplied ? (
               <p className="mt-4 text-fine leading-5 text-[var(--ink-muted)]">
-                {`${getSignProduct(designs[0].productId).family === "banners" ? "Banner" : "Sign"} orders start at $${pricing.minimumApplied}. Yours comes to $${(
+                {`${{ banners: "Banner", signs: "Sign", posters: "Poster" }[getSignProduct(designs[0].productId).family]} orders start at $${pricing.minimumApplied}. Yours comes to $${(
                   pricing.total -
                   (pricing.lines.find((l) => l.kind === "minimum")?.amount ?? 0)
                 ).toFixed(2)}, so it is priced at the minimum — adding to the order costs nothing until you pass it.`}

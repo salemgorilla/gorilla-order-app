@@ -24,9 +24,14 @@ test("a website order never gets a register", () => {
 test("a priced kiosk order shows the pay code straight away", () => {
   assert.deepEqual(decideKioskRegister(base), {
     payUrl: URL_OK,
+    quoteId: "",
     priced: true,
     deposit: false,
   });
+});
+
+test("a priced self-serve order carries its Printavo id, to see when it is paid", () => {
+  assert.equal(decideKioskRegister({ ...base, quoteId: "Q7" })?.quoteId, "Q7");
 });
 
 test("over the ceiling the register says deposit", () => {
@@ -53,15 +58,25 @@ test("paper never gets a register, even in staff mode", () => {
   );
 });
 
-test("an estimate is staff-only and marked unpriced", () => {
+test("a self-serve estimate gets no pay code", () => {
   assert.equal(decideKioskRegister({ ...base, counterBill: null }), null);
+});
+
+test("staff orders always wait for the approver, even priced ones", () => {
+  const staff = { mode: "staff" as const, staffName: "Gabe" };
   assert.deepEqual(
     decideKioskRegister({
       ...base,
+      quoteId: "Q123",
       counterBill: { bill: false, deposit: false, reason: "not a sticker order" },
-      kiosk: { mode: "staff", staffName: "Gabe" },
+      kiosk: staff,
     }),
-    { payUrl: URL_OK, priced: false, deposit: false }
+    { payUrl: URL_OK, quoteId: "Q123", priced: false, deposit: false }
+  );
+  assert.equal(decideKioskRegister({ ...base, kiosk: staff })?.priced, false);
+  assert.equal(
+    decideKioskRegister({ ...base, kiosk: staff, counterBill: billedDeposit })?.deposit,
+    true
   );
 });
 

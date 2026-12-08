@@ -520,3 +520,27 @@ html:has([data-pro-desk]) .decor-drift,
 html:has([data-pro-desk]) .theme-cursor {
   display: none !important;
 }
+
+/* Kiosk receipt (components/kiosk/KioskReceipt): only the receipt prints. */
+[data-kiosk-receipt-print] {
+  display: none;
+}
+
+@media print {
+  html.printing-receipt body * {
+    visibility: hidden;
+  }
+  html.printing-receipt [data-kiosk-receipt-print],
+  html.printing-receipt [data-kiosk-receipt-print] * {
+    visibility: visible;
+  }
+  html.printing-receipt [data-kiosk-receipt-print] {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 80mm;
+    color: #000;
+    font: 12px/1.4 system-ui, sans-serif;
+  }
+}

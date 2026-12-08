@@ -75,6 +75,47 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Pro Desk ends in an approved invoice, 2026-12-07 — built, PR open, not live
+
+Gabe, 2026-12-07: "I need the end result to be an invoice they can pay, not a
+quote. I will be approving the cost, so I won't proceed unless its pricing is
+right." Also: a QR for the client to upload art from the Pro Desk.
+
+- Staff (Pro Desk) orders no longer show a pay code straight away. The
+  register shows an approval card: approver PIN -> "Check Printavo's total"
+  (reads the quote's own total and amount due, read-only) -> "Approve $X and
+  make it an invoice" -> pay QR appears.
+- In Printavo a quote and an invoice are the same order; the status decides
+  which list it sits in (PRINTAVO-PROBE.md). Approval calls `statusUpdate`
+  with `PRINTAVO_INVOICE_STATUS_ID`. Nothing is emailed. **`statusUpdate` is
+  unproven against the live account until the first real approval.**
+- Needs one env var, then a redeploy: `KIOSK_APPROVER_PIN` (separate from
+  `KIOSK_PIN`, which was built for no-money actions). Unset ->
+  `/api/kiosk-invoice` answers 503 and the card says it isn't set up.
+- The status: Gabe said "it's just invoice". The app looks up the Printavo
+  status named `Invoice` (override the name with `PRINTAVO_INVOICE_STATUS`,
+  or skip the lookup with `PRINTAVO_INVOICE_STATUS_ID`). No match, or two,
+  fails closed. The `statuses` query is unproven until the first approval.
+- Receipt (Gabe, same evening, both kiosks): after the pay code the register
+  asks Printavo every 5 s (`/api/kiosk-receipt`, `readOrderPayment`) and,
+  once `amountOutstanding` drops, offers Email / Print / No receipt. Email
+  goes ONLY to the Printavo order's contact address, once per order, via the
+  app's existing provider; the screen shows it masked. Print is the
+  browser's print dialog with only the receipt visible (globals.css
+  `html.printing-receipt`). `invoice(id)` is read if `quote(id)` comes back
+  empty after approval: unproven until a real approved order is paid.
+- Art upload QR panel is bold on the counter kiosk too, not just the Pro Desk.
+- **Found and fixed:** the phone art upload QR said "isn't switched on for
+  this deployment" on the LIVE site (checked 2026-12-07 on /kiosk). The
+  hand-off and drop-off routes gated on `BLOB_READ_WRITE_TOKEN`, which the
+  OIDC-connected store doesn't have; uploads themselves work. They now use
+  `readClientUploadsReady()` like `/api/artwork-upload`. Unproven end to end
+  until a phone upload is tried after merge.
+- Client self-serve is unchanged: priced orders show the pay code, estimates
+  show none.
+- Art upload QR already existed in every flow; on the Pro Desk it is now a
+  bold "Client upload QR" panel.
+
 ## Kiosk register and Pro Desk, 2026-12-07 — built, PR open, not live
 
 Gabe, 2026-12-07: a client self-serve kiosk that ends at "a register for the

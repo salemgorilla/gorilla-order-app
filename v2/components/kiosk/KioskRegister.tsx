@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 
 import type { KioskMode } from "../../lib/kiosk";
 import { isPayableUrl, type KioskRegister as Register } from "../../lib/kiosk-register";
+import KioskReceipt from "./KioskReceipt";
 
 type Props = {
   /** From the server. Null when there is nothing payable at the counter. */
@@ -27,13 +28,13 @@ type Props = {
  * The amount is Printavo's, on that page. Nothing here works one out.
  */
 export default function KioskRegister({ register, mode, quoteNumber }: Props) {
-  const [checked, setChecked] = useState(false);
+  const [approved, setApproved] = useState(false);
   const [qrSvg, setQrSvg] = useState("");
 
   const payUrl = register && isPayableUrl(register.payUrl) ? register.payUrl : "";
-  // An estimate (apparel, a special order) needs a person to look at the
-  // price first. In staff mode that person is at the screen.
-  const showCode = Boolean(payUrl) && (register?.priced || checked);
+  // Priced self-serve orders pay straight away. Everything else waits for
+  // the approver to check Printavo's total and make it an invoice.
+  const showCode = Boolean(payUrl) && (register?.priced || approved);
 
   useEffect(() => {
     if (!showCode) return;
@@ -95,24 +96,11 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
       )}
 
       {!showCode ? (
-        // Estimates only, and only ever reached in staff mode (the server
-        // sends an unpriced register to nobody else).
-        <div className="mt-3">
-          <p className="text-lede font-bold text-[var(--ink-black)]">
-            Check the price in Printavo first
-          </p>
-          <p className="mt-1 text-fine text-[var(--ink-muted)]">
-            This one is an estimate. Open {quoteNumber} in Printavo, make sure
-            the total is right, then show the customer the pay code.
-          </p>
-          <button
-            type="button"
-            onClick={() => setChecked(true)}
-            className="mt-4 min-h-[56px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--ink-black)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
-          >
-            Price checked — show the pay code
-          </button>
-        </div>
+        <InvoiceApproval
+          quoteId={register.quoteId || ""}
+          quoteNumber={quoteNumber}
+          onApproved={() => setApproved(true)}
+        />
       ) : (
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
@@ -152,6 +140,157 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
             </a>
           </div>
         </div>
+      )}
+
+      {showCode && register.quoteId && (
+        <KioskReceipt quoteId={register.quoteId} quoteNumber={quoteNumber} mode={mode} />
+      )}
+    </div>
+  );
+}
+
+type CheckedQuote = {
+  visualId?: string;
+  total?: number;
+  amountOutstanding?: number;
+  status?: string;
+  invoiceStatus?: string;
+};
+
+/**
+ * The approver's step: Printavo's own total, then "make it an invoice".
+ *
+ * Gabe, 2026-12-07: "I will be approving the cost, so I won't proceed unless
+ * its pricing is right." So the figure on this card is READ FROM PRINTAVO,
+ * the one the customer's invoice will carry, not the estimate this app
+ * worked out, and nothing becomes payable until it is approved. A wrong
+ * total is fixed in Printavo, then checked again here.
+ *
+ * The approval PIN is its own secret (KIOSK_APPROVER_PIN), checked on the
+ * server on both calls. It lives in this component's state only, so the
+ * session wipe takes it with everything else.
+ */
+function InvoiceApproval({
+  quoteId,
+  quoteNumber,
+  onApproved,
+}: {
+  quoteId: string;
+  quoteNumber: string;
+  onApproved: () => void;
+}) {
+  const [pin, setPin] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [quote, setQuote] = useState<CheckedQuote | null>(null);
+
+  async function call(action: "read" | "approve") {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/kiosk-invoice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, quoteId, pin }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) {
+        setError(result?.message || "That didn't work. Try again.");
+        if (response.status === 401) setPin("");
+        return;
+      }
+      if (action === "read") setQuote(result as CheckedQuote);
+      else onApproved();
+    } catch {
+      setError("Couldn't reach the server. Check the connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const due = quote?.amountOutstanding ?? quote?.total;
+
+  return (
+    <div className="mt-3" data-invoice-approval>
+      <p className="text-lede font-bold text-[var(--ink-black)]">
+        Approve the price to make it an invoice
+      </p>
+      <p className="mt-1 text-fine text-[var(--ink-muted)]">
+        Checks the total on {quoteNumber} in Printavo. Once you approve it,
+        it becomes an invoice and the customer gets the pay code. Nothing is
+        emailed.
+      </p>
+
+      <label
+        htmlFor="approver-pin"
+        className="mt-4 block text-fine font-bold text-[var(--ink-black)]"
+      >
+        Approval PIN
+      </label>
+      <input
+        id="approver-pin"
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        value={pin}
+        onChange={(event) => setPin(event.target.value)}
+        className="mt-1 w-full max-w-xs border border-[var(--rule)] bg-white px-3 py-3 text-body"
+      />
+
+      {quote && (
+        <div className="mt-4 border border-[var(--ink-black)] bg-[var(--paper)] p-4">
+          <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            Printavo{quote.visualId ? ` #${quote.visualId}` : ""}
+            {quote.status ? ` · ${quote.status}` : ""}
+          </p>
+          <p className="mt-1 text-head font-bold text-[var(--ink-black)]">
+            ${(due ?? 0).toFixed(2)}
+          </p>
+          <p className="text-fine text-[var(--ink-muted)]">
+            {quote.total !== undefined && due !== quote.total
+              ? `Due now, of a $${quote.total.toFixed(2)} total. `
+              : "Total due. "}
+            If that&rsquo;s wrong, fix it in Printavo and check again.
+          </p>
+          <p className="mt-1 text-fine text-[var(--ink-muted)]">
+            Approving moves it to the &ldquo;{quote.invoiceStatus || "Invoice"}&rdquo; status in Printavo.
+          </p>
+        </div>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]"
+        >
+          {error}
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button
+          type="button"
+          disabled={busy || !pin || !quoteId}
+          onClick={() => call("read")}
+          className="min-h-[56px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-5 text-body font-bold text-[var(--ink-black)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {quote ? "Check again" : "Check Printavo's total"}
+        </button>
+        {quote && (
+          <button
+            type="button"
+            disabled={busy || !pin}
+            onClick={() => call("approve")}
+            className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Approve ${(due ?? 0).toFixed(2)} and make it an invoice
+          </button>
+        )}
+      </div>
+      {!quoteId && (
+        <p className="mt-3 text-fine text-[var(--ink-muted)]">
+          This order has no Printavo quote to approve. Price it in Printavo.
+        </p>
       )}
     </div>
   );

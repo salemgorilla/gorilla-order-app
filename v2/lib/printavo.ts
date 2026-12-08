@@ -554,6 +554,278 @@ export async function findOrCreateContactId(customer: AnyRecord): Promise<{
   }
 }
 
+/**
+ * ── THE PRO DESK'S PRICE CHECK AND INVOICE APPROVAL ───────────────────────
+ * Gabe, 2026-12-07: "I need the end result to be an invoice they can pay,
+ * not a quote. I will be approving the cost, so I won't proceed unless its
+ * pricing is right."
+ *
+ * In Printavo a quote and an invoice are the SAME order; which list it sits
+ * in is a property of its status (PRINTAVO-PROBE.md, answered 2026-09-17).
+ * So "make it an invoice" is one statusUpdate to a status that is set up as
+ * an invoice status. Nothing is emailed and no payment request is raised —
+ * the counter register shows the order's own pay page instead.
+ *
+ * Two calls, both reached only through app/api/kiosk-invoice behind the
+ * approver PIN:
+ *
+ *   readQuoteForApproval   READ ONLY. Printavo's own total, so the price is
+ *                          checked against the invoice figure, never against
+ *                          a number this app worked out.
+ *   approveQuoteAsInvoice  Moves the order to PRINTAVO_INVOICE_STATUS_ID.
+ *
+ * The statusUpdate signature comes from the schema probe's mutation list,
+ * not from a live run: the first real approval is its check.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+export type QuoteForApproval = {
+  ok: boolean;
+  error?: string;
+  quoteId?: string;
+  visualId?: string;
+  nickname?: string;
+  total?: number;
+  amountOutstanding?: number;
+  status?: string;
+};
+
+type PrintavoRequester = <T = AnyRecord>(query: string, variables?: AnyRecord) => Promise<T>;
+
+export async function readQuoteForApproval(
+  quoteId: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<QuoteForApproval> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+
+  try {
+    const data = await request<{ quote: AnyRecord | null }>(
+      `query GorillaQuoteForApproval($id: ID!) {
+         quote(id: $id) {
+           id
+           visualId
+           nickname
+           total
+           amountOutstanding
+           status { name }
+         }
+       }`,
+      { id: quoteId }
+    );
+
+    const quote = data.quote;
+    if (!quote?.id) {
+      return { ok: false, error: `Printavo has no quote ${quoteId}.` };
+    }
+
+    return {
+      ok: true,
+      quoteId: str(quote.id),
+      visualId: str(quote.visualId),
+      nickname: str(quote.nickname),
+      total: num(quote.total),
+      amountOutstanding: num(quote.amountOutstanding, num(quote.total)),
+      status: str((quote.status as AnyRecord | null)?.name),
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
+export async function approveQuoteAsInvoice(
+  input: { quoteId: string; statusId: string },
+  request: PrintavoRequester = printavoRequest
+): Promise<{ ok: boolean; error?: string; status?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+  if (!input.statusId) {
+    return { ok: false, error: "No invoice status is set up." };
+  }
+
+  try {
+    const data = await request<{ statusUpdate: AnyRecord | null }>(
+      `mutation GorillaApproveAsInvoice($parentId: ID!, $statusId: ID!) {
+         statusUpdate(parentId: $parentId, statusId: $statusId) {
+           ... on Quote { id status { name } }
+           ... on Invoice { id status { name } }
+         }
+       }`,
+      { parentId: input.quoteId, statusId: input.statusId }
+    );
+
+    const order = data.statusUpdate;
+    if (!order?.id) {
+      return { ok: false, error: "Printavo did not confirm the status change." };
+    }
+
+    return { ok: true, status: str((order.status as AnyRecord | null)?.name) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
+/**
+ * The approved-invoice status, found by NAME.
+ *
+ * Gabe, 2026-12-07, asked which status means "approved invoice": "it's just
+ * invoice." So rather than make him dig an id out of Printavo, the app looks
+ * the status up by that name (PRINTAVO_INVOICE_STATUS, default "Invoice").
+ * PRINTAVO_INVOICE_STATUS_ID, if set, wins and skips the lookup.
+ *
+ * Fails closed: no match, or more than one, is an error and nothing moves.
+ * The `statuses` query shape is unproven against the live account; the first
+ * approval is its check, and the error names the id variable as the way out.
+ */
+export async function findStatusIdByName(
+  name: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<{ ok: boolean; id?: string; name?: string; error?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+  const wanted = name.trim().toLowerCase();
+  if (!wanted) return { ok: false, error: "No status name to look up." };
+
+  try {
+    // Printavo caps a page at 25, so walk at most four pages.
+    const nodes: AnyRecord[] = [];
+    let after: string | null = null;
+    for (let page = 0; page < 4; page += 1) {
+      const data: {
+        statuses: {
+          nodes?: AnyRecord[];
+          pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
+        } | null;
+      } = await request(
+        `query GorillaStatuses($after: String) {
+           statuses(first: 25, after: $after) {
+             nodes { id name }
+             pageInfo { hasNextPage endCursor }
+           }
+         }`,
+        { after }
+      );
+      nodes.push(...(data.statuses?.nodes || []));
+      if (!data.statuses?.pageInfo?.hasNextPage || !data.statuses.pageInfo.endCursor) break;
+      after = data.statuses.pageInfo.endCursor;
+    }
+    const matches = nodes.filter(
+      (node) => str(node?.name).trim().toLowerCase() === wanted
+    );
+    if (matches.length !== 1) {
+      return {
+        ok: false,
+        error:
+          matches.length === 0
+            ? `Printavo has no status called "${name}". Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`
+            : `Printavo has ${matches.length} statuses called "${name}". Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`,
+      };
+    }
+    return { ok: true, id: str(matches[0].id), name: str(matches[0].name) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: `Couldn't read Printavo's statuses (${
+        error instanceof Error ? error.message : "unknown error"
+      }). Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`,
+    };
+  }
+}
+
+/**
+ * ── HAS THE COUNTER CUSTOMER PAID? ────────────────────────────────────────
+ * Gabe, 2026-12-07: "once the person pays, they can send a receipt to their
+ * email, or I can print one out in the office? or they can get no receipt."
+ *
+ * The register cannot see the card go through: the payment happens on
+ * Printavo's own page. So the kiosk asks Printavo, and Printavo's
+ * `amountOutstanding` is the only authority. `total` and `amountOutstanding`
+ * on `quote(id)` are proven (createPaymentRequest bills against them, and
+ * says it takes a quote OR invoice id). Once the approver has moved an order
+ * to an invoice status, `invoice(id)` is asked too if `quote(id)` comes back
+ * empty; that fallback is unproven until a real approved order is paid.
+ *
+ * Reads only. The contact email is returned for the receipt email and is
+ * never sent back to the browser in full.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+export type OrderPayment = {
+  ok: boolean;
+  error?: string;
+  quoteId?: string;
+  visualId?: string;
+  nickname?: string;
+  total?: number;
+  amountOutstanding?: number;
+  amountPaid?: number;
+  /** Nothing left to pay, on an order that had something to pay. */
+  paidInFull?: boolean;
+  /** Some, not all, of it paid: a deposit. */
+  paidSome?: boolean;
+  contactEmail?: string;
+  contactName?: string;
+};
+
+const ORDER_PAYMENT_FIELDS = `id visualId nickname total amountOutstanding contact { fullName email }`;
+
+export async function readOrderPayment(
+  quoteId: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<OrderPayment> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+
+  let order: AnyRecord | null = null;
+  let lastError = "";
+
+  for (const kind of ["quote", "invoice"] as const) {
+    try {
+      const data = await request<Record<string, AnyRecord | null>>(
+        `query GorillaOrderPayment($id: ID!) { ${kind}(id: $id) { ${ORDER_PAYMENT_FIELDS} } }`,
+        { id: quoteId }
+      );
+      if (data?.[kind]?.id) {
+        order = data[kind] as AnyRecord;
+        break;
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown Printavo error.";
+    }
+  }
+
+  if (!order) {
+    return { ok: false, error: lastError || `Printavo has no order ${quoteId}.` };
+  }
+
+  const total = num(order.total);
+  const outstanding = Math.max(0, num(order.amountOutstanding, total));
+  const paid = Math.round(Math.max(0, total - outstanding) * 100) / 100;
+  const contact = (order.contact as AnyRecord | null) || {};
+
+  return {
+    ok: true,
+    quoteId: str(order.id),
+    visualId: str(order.visualId),
+    nickname: str(order.nickname),
+    total,
+    amountOutstanding: outstanding,
+    amountPaid: paid,
+    paidInFull: total > 0 && outstanding < 0.005,
+    paidSome: paid >= 0.005 && outstanding >= 0.005,
+    contactEmail: str(contact.email),
+    contactName: str(contact.fullName),
+  };
+}
+
 export type PaymentRequestResult = {
   sent: boolean;
   error?: string;

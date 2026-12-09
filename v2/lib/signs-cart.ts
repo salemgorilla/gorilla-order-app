@@ -233,7 +233,12 @@ export function quoteSignsCart(designs: SignsDesign[]): SignsCartQuote {
     feeTotal: signsFeeTotal(lines),
     unitPrice: quantity > 0 ? round2(chargedTotal / quantity) : 0,
     quantity,
-    note: signsPricingConfig.taxNote,
+    // Posters say "on the posters" (Gabe, 2026-12-08: fix the leftover
+    // "sign" wording on the poster page). Same sentence otherwise.
+    note:
+      family === "posters"
+        ? signsPricingConfig.taxNote.replace("on the signs", "on the posters")
+        : signsPricingConfig.taxNote,
     hasQuotedExtras: priced.some((entry) => entry.pricing.hasQuotedExtras),
     // Deduped: three big banners should not say the same thing about
     // reinforcement three times.

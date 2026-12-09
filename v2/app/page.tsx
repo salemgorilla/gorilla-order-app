@@ -4799,7 +4799,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                       "active:translate-x-[2px] active:translate-y-[2px]",
                     ].join(" ")}
                   >
-                    + Add another sign
+                    {/* The family's own noun: the poster page said "sign"
+                        (Gabe, 2026-12-08: "fix the wording"). */}
+                    + Add another{" "}
+                    {signsFamily === "posters" ? "poster" : "sign"}
                     <span className="ml-2 font-normal text-[var(--ink-muted)]">
                       adds ${signsPricingConfig.setupFee} setup
                     </span>

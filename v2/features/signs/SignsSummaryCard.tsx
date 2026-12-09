@@ -60,7 +60,11 @@ export default function SignsSummaryCard({
   return (
     <div className=" border border-[var(--rule)] bg-white p-6">
       <p className="eyebrow">
-        Signs Summary
+        {/* Posters have their own card since 2026-12-08, so their page
+            says so (Gabe: "fix the wording"). Banners and signs unchanged. */}
+        {getSignProduct(designs[0]?.productId).family === "posters"
+          ? "Poster Summary"
+          : "Signs Summary"}
       </p>
 
       {isCart && (

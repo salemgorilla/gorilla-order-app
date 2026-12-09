@@ -160,3 +160,23 @@ describe("an id the catalogue does not sell is never billed as a banner", () => 
     for (const product of signProducts) assert.equal(isSignProductId(product.id), true);
   });
 });
+
+describe("the poster page says poster", () => {
+  test("the estimate note names posters, not signs", () => {
+    const cart = quoteSignsCart([poster()]);
+    assert.match(cart.note, /on the posters/);
+    assert.doesNotMatch(cart.note, /sign/i);
+  });
+
+  test("other families keep their note", () => {
+    const yard = createSignsDesign({
+      productId: "yard-sign",
+      quantity: 1,
+      customWidthInches: 24,
+      customHeightInches: 18,
+      material: "Coroplast",
+      finishing: "Signs Only",
+    });
+    assert.match(quoteSignsCart([yard]).note, /on the signs/);
+  });
+});

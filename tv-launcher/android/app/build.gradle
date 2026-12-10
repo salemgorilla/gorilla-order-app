@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.gorilla.boxlauncher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.gorilla.boxlauncher"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.assets.srcDirs += "$buildDir/generated/launcher-assets"
+    }
+}
+
+// Bundle the launcher page (../../index.html) into the app so there is one source of truth.
+tasks.register('copyLauncherPage', Copy) {
+    from rootProject.file('../index.html')
+    into "$buildDir/generated/launcher-assets"
+}
+preBuild.dependsOn 'copyLauncherPage'

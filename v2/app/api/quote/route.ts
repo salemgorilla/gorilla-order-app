@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { rateLimited, requestKey } from "../../../lib/rate-limit";
 
 import { MAX_ATTACHED_ARTWORK_BYTES } from "../../../lib/upload-limits";
@@ -20,12 +20,20 @@ import { describeRepricing } from "../../../lib/repricing-note";
 import { repriceSigns } from "../../../lib/signs-repricing";
 import {
   isSpecialOrder,
+  decideDealAutoBill,
   decideSignsAutoBill,
   decideStickersAutoBill,
+  isFixedPriceDealOrder,
   isSignsOrder,
   shopPaymentNote,
 } from "../../../lib/auto-bill";
 import { getEmailError } from "../../../lib/validation";
+import {
+  HOODIE_SPECIAL,
+  hoodieSpecialSubmissionProblem,
+} from "../../../lib/hoodie-special";
+import { teeDealSubmissionProblem } from "../../../lib/tee-deal";
+import { isStickerDeal, stickerDealProblem } from "../../../lib/sticker-deal";
 import { isPaperProduct } from "../../../lib/order-flow";
 import {
   paperQuoteOrder,
@@ -33,6 +41,13 @@ import {
   validatePaperSpec,
 } from "../../../lib/paper";
 import { describeSubmission } from "../../../lib/submission-log";
+import { orderUsageFromPayload } from "../../../lib/order-usage";
+import {
+  isUsageTrackingEnabled,
+  recordOrder,
+  vercelUsageStore,
+} from "../../../lib/order-usage-store";
+import { isTestIdentity } from "../../../lib/usage-beacon";
 import { earliestNeedBy, turnaroundLaneFor } from "../../../lib/turnaround";
 import {
   isNewsletterConfigured,
@@ -41,6 +56,7 @@ import {
 } from "../../../lib/newsletter";
 import { unsubscribeUrl } from "../../../lib/unsubscribe-token";
 import { describeKioskSource, readKioskSession } from "../../../lib/kiosk";
+import { decideKioskRegister } from "../../../lib/kiosk-register";
 import {
   createPrintavoQuote,
   createCheckout,
@@ -382,6 +398,70 @@ export async function POST(request: Request) {
     const submittedProduct =
       ((order as Record<string, unknown>).product as Record<string, unknown> | undefined) ?? {};
 
+    /**
+     * THE 50 HOODIE SPECIAL'S RULES ARE HARD (lib/hoodie-special.ts).
+     *
+     * Gabe, 2026-11-23: "there's the limit of two colors printing, so
+     * there's no breaking that rule." The form holds to it; this holds to
+     * it for any caller that skipped the form: one front, at most one back,
+     * 2 inks a side, the special's colours, 50 or more, the flat price.
+     */
+    if (String(submittedProduct.promo ?? "") === HOODIE_SPECIAL.id) {
+      const problem = hoodieSpecialSubmissionProblem(
+        submittedProduct,
+        (order as Record<string, unknown>).pricing as Record<string, unknown> | undefined
+      );
+
+      if (problem) {
+        return NextResponse.json(
+          { success: false, message: problem },
+          { status: 400 }
+        );
+      }
+    }
+
+    /**
+     * THE STICKER DEAL IS THE SERVER'S CALL (lib/sticker-deal.ts). An order
+     * that claims "50 stickers for $25" but does not fit it (more designs,
+     * another count, over 3", another stock) is refused here, before the
+     * duplicate check and anything that writes, rather than billed at either
+     * price: a payment link goes out with no one looking. repriceStickers
+     * makes the same call again further down and bills $25 only on a fit.
+     */
+    {
+      const raw = order as Record<string, unknown>;
+      if (isStickerDeal(raw.deal)) {
+        const dealItems = Array.isArray(raw.items)
+          ? (raw.items as Record<string, unknown>[])
+          : [submittedProduct];
+        const problem = stickerDealProblem(dealItems);
+        if (problem) {
+          return NextResponse.json(
+            { success: false, message: problem },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
+    /**
+     * THE TEE DEALS' RULES (lib/tee-deal.ts): a set count, one front print,
+     * never more than 2 screens with the underbase, no setup fee. The form
+     * holds to them; this holds to them for any caller that skipped it.
+     */
+    {
+      const problem = teeDealSubmissionProblem(
+        submittedProduct,
+        (order as Record<string, unknown>).pricing as Record<string, unknown> | undefined
+      );
+      if (problem) {
+        return NextResponse.json(
+          { success: false, message: problem },
+          { status: 400 }
+        );
+      }
+    }
+
     if (isPaperProduct(submittedProduct)) {
       const spec = paperSpecFromProduct(submittedProduct);
       const problems = spec
@@ -658,10 +738,21 @@ export async function POST(request: Request) {
 
     for (const [index, part] of partOrder.entries()) {
       const number = designNumber.get(part.id) ?? index + 1;
+      // The 50 Hoodie Special can carry a separate back file (part id
+      // "back" beside the front's "order"). Name them for what they are, not
+      // as "Design 1 / Design 2": a cart's second design is a second product,
+      // this is the other side of the same hoodie.
+      const hoodieSide =
+        part.id === "back"
+          ? "Back art"
+          : part.id === "order" && artworkParts.some((other) => other.id === "back")
+          ? "Front art"
+          : null;
       const label =
-        partOrder.length > 1 || part.id !== "order"
+        hoodieSide ??
+        (partOrder.length > 1 || part.id !== "order"
           ? `Design ${number}`
-          : "Artwork";
+          : "Artwork");
 
       if (part.blob) {
         /**
@@ -826,6 +917,9 @@ export async function POST(request: Request) {
         design: entry.design ?? 0,
         name: entry.fileName ?? "artwork",
         url: entry.url as string,
+        ...(entry.label === "Front art" || entry.label === "Back art"
+          ? { side: entry.label }
+          : {}),
       }));
 
     const quoteRecord = {
@@ -949,6 +1043,16 @@ export async function POST(request: Request) {
       ((pricedOrder.product as Record<string, unknown>) ?? {})
     );
 
+    // The Black Friday tee deals and the 50 Hoodie Special pay in full at
+    // checkout too (Gabe, 2026-11-23): one fixed price each, checked against
+    // the deal's own definition in lib/auto-bill.ts.
+    const isDeal = !isStickers && !isPaper && isFixedPriceDealOrder(pricedOrder);
+    const dealAutoBill = decideDealAutoBill({
+      order: pricedOrder,
+      kioskSession: Boolean(kioskSession),
+      printavoCreated: true,
+    });
+
     const stickersAutoBill = decideStickersAutoBill({
       order: pricedOrder,
       // repriceStickers() never passes a sticker order through, so this is
@@ -998,10 +1102,11 @@ export async function POST(request: Request) {
             source:
               describeKioskSource(kioskSession) ??
               "labs.gorillasalem.com quote builder",
-            // The box arrives ticked, so every record has to say so. This is
-            // the field that answers "did they choose this, or did we?" —
-            // which is the first question an ESP asks about a flagged list.
-            preChecked: true,
+            // The box starts empty (Gabe, 2026-11-25), so an opt-in here is a
+            // tick the customer made. This is the field that answers "did they
+            // choose this, or did we?", the first question an ESP asks about
+            // a flagged list.
+            preChecked: false,
           },
         })
       : { sent: false as const, skipped: true as const, reason: "Not opted in." };
@@ -1045,6 +1150,7 @@ export async function POST(request: Request) {
         order: pricedOrder,
         signs: signsAutoBill,
         stickers: stickersAutoBill,
+        deal: isDeal ? dealAutoBill : null,
       }),
       // Every design's file plus our proof of each cut, so the shop can
       // compare what was sent against what was approved — design by design.
@@ -1145,6 +1251,14 @@ export async function POST(request: Request) {
       );
     }
 
+    if (isDeal && !(dealAutoBill.bill && printavoReady)) {
+      console.log(
+        `DEAL ORDER ${quoteNumber} — no payment link: ${
+          dealAutoBill.bill ? "the quote never reached Printavo" : dealAutoBill.reason
+        }.`
+      );
+    }
+
     let checkout = null;
 
     /**
@@ -1192,18 +1306,21 @@ export async function POST(request: Request) {
     if (
       printavoReady &&
       !isPaper &&
-      (stickersAutoBill.bill || signsAutoBill.bill)
+      (stickersAutoBill.bill || signsAutoBill.bill || (isDeal && dealAutoBill.bill))
     ) {
+      const dealBills = !stickersAutoBill.bill && !signsAutoBill.bill;
       checkout = await createCheckout({
         quoteId: printavo.quoteId as string,
         publicUrl: printavo.publicUrl || "",
-        flow: signsAutoBill.bill ? "signs" : "stickers",
+        flow: signsAutoBill.bill ? "signs" : dealBills ? "deal" : "stickers",
         // Over the full-payment ceiling the customer is asked for half now
         // and the balance before the job leaves the shop (Gabe, 2026-09-07).
         // Read off whichever gate said yes, so the email, the link and the
         // shop's copy cannot disagree about which it is.
         deposit: signsAutoBill.bill
           ? signsAutoBill.deposit
+          : dealBills
+          ? dealAutoBill.deposit
           : stickersAutoBill.deposit,
         // Shipped signs pay for the goods now and settle delivery before the
         // order leaves the shop. The email has to say so.
@@ -1221,12 +1338,68 @@ export async function POST(request: Request) {
           ) || undefined,
       });
 
-      const label = signsAutoBill.bill ? "SIGNS" : "STICKER";
+      const label = signsAutoBill.bill ? "SIGNS" : dealBills ? "DEAL" : "STICKER";
 
       console.log(
         checkout.ready
           ? `${label} CHECKOUT READY for ${quoteNumber}: ${checkout.payUrl}`
           : `${label} CHECKOUT UNAVAILABLE for ${quoteNumber}: ${checkout.error}`
+      );
+    }
+
+    /**
+     * The counter register (lib/kiosk-register.ts). Kiosk orders only: for
+     * a website order this is null and nothing below it changes.
+     *
+     * The website's own bill decisions, asked again as if the customer were
+     * NOT at the counter — "would this have billed online?" — so the kiosk
+     * can never offer a pay code for something the website would not bill.
+     * No payment request is raised and nothing is emailed: the register
+     * shows the quote's public invoice page on the counter screen.
+     */
+    const counterBill = kioskSession && !isPaper
+      ? [
+          decideStickersAutoBill({
+            order: pricedOrder,
+            unpriceable: priced.unpriceable,
+            serverTotal: priced.serverTotal,
+            kioskSession: false,
+            printavoCreated: printavoReady,
+          }),
+          decideSignsAutoBill({
+            order: pricedOrder,
+            repriced: signsPriced.repriced,
+            unpriceable: signsPriced.unpriceable,
+            serverTotal: signsPriced.serverTotal,
+            kioskSession: false,
+            printavoCreated: printavoReady,
+          }),
+          ...(isDeal
+            ? [
+                decideDealAutoBill({
+                  order: pricedOrder,
+                  kioskSession: false,
+                  printavoCreated: printavoReady,
+                }),
+              ]
+            : []),
+        ].find((decision) => decision.bill) ?? null
+      : null;
+
+    const register = decideKioskRegister({
+      kiosk: kioskSession,
+      printavoCreated: printavoReady,
+      publicUrl: printavo.publicUrl || "",
+      quoteId: printavo.quoteId || "",
+      isPaper,
+      counterBill,
+    });
+
+    if (register) {
+      console.log(
+        `KIOSK REGISTER for ${quoteNumber}: ${
+          register.priced ? "priced, pay code shown" : "waits for the approver"
+        }${register.deposit ? " (50% deposit)" : ""}.`
       );
     }
 
@@ -1336,6 +1509,8 @@ export async function POST(request: Request) {
           ? stickersAutoBill.reason
           : isSignsOrder(pricedOrder)
           ? signsAutoBill.reason
+          : isDeal
+          ? dealAutoBill.reason
           : undefined,
         kiosk: Boolean(kioskSession),
       })
@@ -1359,6 +1534,38 @@ export async function POST(request: Request) {
         },
         { status: 502 }
       );
+    }
+
+    /**
+     * Count what this quote ordered, for the colour order that learns and
+     * the weekly review (lib/order-usage.ts). Apparel on the priced door
+     * only: a special order's garment fields are form defaults, not a choice.
+     * The scheduled health check's test quote is not a customer and is left
+     * out. AFTER the response, so the customer never waits on it, and it
+     * cannot fail the quote.
+     */
+    if (
+      isUsageTrackingEnabled() &&
+      !isSpecialOrder(pricedOrder) &&
+      !isTestIdentity(customerRecord.email, `${customerRecord.customerName || ""} ${customerRecord.company || ""}`)
+    ) {
+      const usage = orderUsageFromPayload(pricedOrder, quoteNumber);
+      if (usage) {
+        try {
+          after(async () => {
+            try {
+              await recordOrder(vercelUsageStore(), usage);
+            } catch (error) {
+              console.error(
+                `ORDER USAGE NOT RECORDED for ${quoteNumber}:`,
+                error instanceof Error ? error.message : String(error)
+              );
+            }
+          });
+        } catch {
+          // No request scope (a direct call in a test): nothing to count.
+        }
+      }
     }
 
     /**
@@ -1450,7 +1657,8 @@ export async function POST(request: Request) {
       printavo,
       // null for signs/apparel — the confirmation screen falls back to
       // "we'll be in touch" whenever this is absent or not ready.
-      checkout,
+      checkout,      // Kiosk orders only; null on the website. See lib/kiosk-register.ts.
+      register,
     });
   } catch (error) {
     console.error("QUOTE API ERROR");

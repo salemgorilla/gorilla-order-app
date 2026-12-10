@@ -39,7 +39,9 @@ describe("the catalog partitions cleanly", () => {
   test("every product is in exactly one family", () => {
     for (const product of signProducts) {
       assert.ok(
-        product.family === "banners" || product.family === "signs",
+        product.family === "banners" ||
+          product.family === "signs" ||
+          product.family === "posters",
         `${product.id} has no family`
       );
     }
@@ -52,7 +54,7 @@ describe("the catalog partitions cleanly", () => {
     );
     assert.deepEqual(
       getSignFamilyProducts("signs").map((p) => p.id),
-      ["yard-sign", "rigid-sign", "poster", "window-graphics"]
+      ["yard-sign", "rigid-sign", "window-graphics"]
     );
   });
 

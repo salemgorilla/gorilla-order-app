@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 
 import {
-  CARD_FEE_RATE,
   createQuoteToken,
   depositFor,
   isValidQuoteToken,
@@ -223,13 +222,17 @@ describe("sizes", () => {
 });
 
 describe("pricing - one price, from our engine", () => {
-  test("adds the 3% card fee and no tax, and the parts add up", async () => {
+  test("the total is the retail price: no card fee, no tax, and the parts add up", async () => {
+    // Gabe, 2026-11-11: no card fee ever; the 3% is in the retail price and a
+    // bank-transfer payer is refunded it (lib/retail.ts).
     const made = await newLink(setup());
     const p = priceQuoteLink(made.link, { M: 12, L: 10, "2XL": 2 });
-    assert.equal(CARD_FEE_RATE, 0.03);
     assert.equal(p.tax, 0);
-    assert.equal(p.cardFee, Math.round(p.subtotal * 0.03 * 100) / 100);
-    assert.equal(Math.round((p.subtotal + p.cardFee) * 100), Math.round(p.total * 100));
+    assert.equal("cardFee" in p, false);
+    assert.equal(p.total, p.subtotal);
+    // The refund undoes the 3% exactly: what is left is the old engine price.
+    assert.equal(p.achRefund, Math.round((p.total - p.total / 1.03) * 100) / 100);
+    assert.ok(p.achRefund > 0);
     assert.equal(
       Math.round((p.garmentTotal + p.decorationTotal + p.setupTotal + p.rushTotal) * 100),
       Math.round(p.subtotal * 100)
@@ -396,8 +399,12 @@ describe("Stripe webhook", () => {
     const lines = Math.round(order.garmentUnitPrice * pieces * 100) +
       order.feeLines.reduce((sum, f) => sum + Math.round(f.amount * 100), 0);
     assert.equal(lines, cents, "Printavo lines must equal what Stripe charged, to the cent");
-    assert.ok(order.feeLines.some((f) => f.itemNumber === "GORILLA-CARD-FEE"));
-    assert.match(order.paymentNote, /PAID ONLINE BY CARD/);
+    // No card fee line, ever (Gabe, 2026-11-11); the note tells the shop what
+    // to refund if Stripe shows a bank transfer.
+    assert.ok(!order.feeLines.some((f) => f.itemNumber === "GORILLA-CARD-FEE"));
+    assert.ok(!order.feeLines.some((f) => /card|processing|surcharge/i.test(f.description)));
+    assert.match(order.paymentNote, /PAID ONLINE \(Stripe\)/);
+    assert.match(order.paymentNote, /bank transfer \(ACH\), refund \$\d/);
     assert.ok(t.sent.some((s) => s.includes("PAID")));
   });
 

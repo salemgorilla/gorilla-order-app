@@ -2,6 +2,7 @@ import { quoteApparelCart } from "./apparel-cart";
 import { garmentPriceByMarkup, sizePriceAtMarkup } from "./apparel-blend";
 import { apparelPricingConfig } from "./apparel-pricing-config";
 import { DEPOSIT_FRACTION, FULL_PAYMENT_CEILING } from "./auto-bill";
+import { achRefund } from "./retail";
 import type { SsCatalogColor, SsCatalogSize } from "../features/types";
 
 /**
@@ -16,7 +17,7 @@ import type { SsCatalogColor, SsCatalogSize } from "../features/types";
  * "Your own pricing engine is the single source of price, and the customer
  * pays through Stripe on the quote page." So the figure on screen IS the
  * figure charged: quoteApparelCart on a catalogue snapshot taken when the
- * link was made, plus the card fee, computed on the server. The browser never
+ * link was made, computed on the server. The browser never
  * supplies a number, and Printavo plays no part until after payment, when it
  * receives the order as already paid (lib/quote-link-service.ts).
  *
@@ -26,13 +27,17 @@ import type { SsCatalogColor, SsCatalogSize } from "../features/types";
  */
 
 /**
- * Card processing fee on every quote-link order (Gabe, 2026-11-03: "3% card
- * fee", matching the CC Processing fee line on his hand quotes). Untaxed.
+ * NO CARD FEE (Gabe, 2026-11-11, replacing the 3% card fee of 2026-11-03).
+ *
+ * The engine already returns RETAIL prices (lib/retail.ts applies the 3% at
+ * the source), so the total on this page is the price, full stop. Card payers
+ * pay it; a bank-transfer (ACH) payer is refunded the 3% inside it afterwards
+ * (option A), and `achRefund` says how much. Massachusetts bans card
+ * surcharges, so nothing is ever added at checkout, under any name.
  *
  * No sales tax is added: apparel is not a taxed flow in this app
  * (lib/tax.ts isTaxableFlow) and Gabe did not ask for it here.
  */
-export const CARD_FEE_RATE = 0.03;
 
 export type QuoteLinkStatus =
   | "sent"
@@ -82,9 +87,10 @@ export type PriceBreakdown = {
   decorationTotal: number;
   setupTotal: number;
   rushTotal: number;
-  /** Goods and setup, before the card fee. */
+  /** Goods, setup and rush, at retail. With no tax this is also the total. */
   subtotal: number;
-  cardFee: number;
+  /** What a bank-transfer (ACH) payer is refunded: the 3% inside the retail price. */
+  achRefund: number;
   tax: number;
   total: number;
   /** Per-piece, all in. */
@@ -280,7 +286,7 @@ export function depositFor(
   return null;
 }
 
-/** The full price for these sizes, from the shop's engine, plus the card fee. */
+/** The full price for these sizes, from the shop's engine (retail, no card fee). */
 export function priceQuoteLink(
   link: QuoteLink,
   sizes: Record<string, number>
@@ -299,7 +305,7 @@ export function priceQuoteLink(
       setupTotal: 0,
       rushTotal: 0,
       subtotal: 0,
-      cardFee: 0,
+      achRefund: 0,
       tax: 0,
       total: 0,
       perPiece: 0,
@@ -349,8 +355,7 @@ export function priceQuoteLink(
 
   const rushTotal = quote.rushFee ?? 0;
   const subtotal = round2(quote.total + rushTotal);
-  const cardFee = round2(subtotal * CARD_FEE_RATE);
-  const total = round2(subtotal + cardFee);
+  const total = subtotal;
   const deposit = depositFor(total, link.depositPercent);
 
   return {
@@ -364,7 +369,7 @@ export function priceQuoteLink(
     setupTotal: quote.setupTotal,
     rushTotal,
     subtotal,
-    cardFee,
+    achRefund: achRefund(subtotal),
     tax: 0,
     total,
     perPiece: round2(total / pieces),

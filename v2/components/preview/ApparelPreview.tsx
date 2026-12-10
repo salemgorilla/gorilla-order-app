@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react";
 
 import { composeGarmentMockup } from "../../lib/garment-composite";
-import { getVerifiedGarmentZone } from "../../lib/garment-zones";
+import { getVerifiedGarmentZone, type GarmentZone } from "../../lib/garment-zones";
+import { getPrintPlacement } from "../../lib/print-placements";
 
 type Props = {
   artworkPreview: string | null;
   garmentType: string;
   garmentColor: string;
   garmentImage?: string | null;
+  /**
+   * The same colour's BACK photograph. A back placement is measured against
+   * the back photo (lib/garment-zones.ts), so it can only be composited onto
+   * that photo — drawn on the front photo it would sit on the chest.
+   */
+  garmentBackImage?: string | null;
   /**
    * S&S styleID, when the catalog has loaded. Keys the placement-zone lookup
    * in lib/garment-zones.ts — absent, unknown, or unverified all mean the
@@ -25,7 +32,65 @@ type Props = {
   printLocations: string[];
   inkColors: string;
   quantity: number;
+  /**
+   * Show the FRONT and the BACK together when both are picked, instead of the
+   * front alone. Off for every regular quote (the front wins there, as it
+   * always has); on for the 50 Hoodie Special, which prints front and back
+   * for one price (Gabe, 2026-11-30).
+   */
+  showBothSides?: boolean;
+  /**
+   * A separate file for the back print, when the customer added one. Without
+   * it the one file is drawn on both sides.
+   */
+  backArtworkPreview?: string | null;
 };
+
+type Face = {
+  zone: GarmentZone | null;
+  extraZones: GarmentZone[];
+  image: string | null | undefined;
+  art: string | null;
+  placement: string | null;
+};
+
+/**
+ * One composited mockup, kept WITH the inputs it was composed from and
+ * rendered only while they still match (see the note on mockupKey below).
+ * Called once per face, unconditionally, because hooks cannot be conditional.
+ */
+function useMockup(face: Face): string | null {
+  const key =
+    face.zone && face.image && face.art
+      ? `${face.image}|${face.art}|${face.placement}`
+      : null;
+  const [mockup, setMockup] = useState<{ key: string; url: string } | null>(null);
+
+  useEffect(() => {
+    if (!face.zone || !face.image || !face.art || !key) return;
+
+    let cancelled = false;
+
+    composeGarmentMockup({
+      garmentUrl: face.image,
+      artworkUrl: face.art,
+      zone: face.zone,
+      extraZones: face.extraZones,
+    }).then((url) => {
+      // A failed composite resolves null (never throws), which lands us in
+      // the side-by-side view — losing the mockup must never lose the page.
+      if (!cancelled && url) setMockup({ key, url });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // extraZones is derived from the same placement string `key` holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [face.zone, face.image, face.art, key]);
+
+  return mockup && mockup.key === key ? mockup.url : null;
+}
 
 /**
  * Garment blanks — the colour of physical product, NOT interface tokens.
@@ -82,11 +147,14 @@ export default function ApparelPreview({
   garmentType,
   garmentColor,
   garmentImage,
+  garmentBackImage,
   garmentColorHex,
   catalogStyle,
   printLocations,
   inkColors,
   quantity,
+  showBothSides = false,
+  backArtworkPreview = null,
 }: Props) {
   const swatch = getSwatchColor(garmentColor, garmentColorHex);
 
@@ -97,54 +165,84 @@ export default function ApparelPreview({
    * default this component exists for. There is no flag to remember to
    * flip: the absence of a verified zone IS the fallback trigger.
    *
-   * Front wins when both locations are picked — one composite, matching the
-   * face of the shirt a customer pictures.
+   * The front face wins when both are picked — one composite, matching the
+   * face of the shirt a customer pictures — and every placement picked on
+   * that face is drawn on it (a left chest AND a sleeve, say). Placements
+   * with no verified zone are left off; with none at all, side by side.
    */
-  const placement = printLocations.includes("Front")
-    ? ("Front" as const)
-    : printLocations.includes("Back")
-    ? ("Back" as const)
+  const frontPlacements = printLocations.filter(
+    (location) => (getPrintPlacement(location)?.side ?? "front") === "front"
+  );
+  const side = frontPlacements.length
+    ? ("front" as const)
+    : printLocations.length
+    ? ("back" as const)
     : null;
-  const zone = placement ? getVerifiedGarmentZone(catalogStyle, placement) : null;
+  const sidePlacements = side === "front"
+    ? frontPlacements
+    : printLocations.filter((location) => getPrintPlacement(location)?.side === "back");
+  const placed = sidePlacements
+    .map((location) => ({
+      location,
+      zone: getVerifiedGarmentZone(catalogStyle, location),
+    }))
+    .filter((item): item is { location: string; zone: GarmentZone } =>
+      Boolean(item.zone)
+    );
+  const zone = placed[0]?.zone ?? null;
+  const extraZones = placed.slice(1).map((item) => item.zone);
+  const placement = placed.map((item) => item.location).join(" + ") || null;
+  // The photograph the zones were measured on. No back photo, no back
+  // mockup: the side-by-side view is the honest fallback, as for any
+  // missing zone.
+  const placementImage = side === "back" ? garmentBackImage : garmentImage;
 
   /**
-   * The mockup is stored WITH the inputs it was composed from, and rendered
-   * only when they still match. That is what makes clearing unnecessary: a
-   * stale composite simply stops matching when the garment, artwork or
-   * placement changes, so the effect never has to set state synchronously to
-   * blank it (which is also what the lint rule about cascading renders
-   * forbids).
+   * Both faces, for a product that prints both for one price. Built the same
+   * way as the single face above; the back draws its own file when the
+   * customer gave one, and otherwise the one file (Gabe, 2026-11-30: one
+   * image on a front-and-back order prints on both).
    */
-  const mockupKey =
-    zone && garmentImage && artworkPreview
-      ? `${garmentImage}|${artworkPreview}|${placement}`
-      : null;
-  const [mockup, setMockup] = useState<{ key: string; url: string } | null>(
-    null
-  );
-  const mockupUrl = mockup && mockup.key === mockupKey ? mockup.url : null;
+  const placedFor = (faceSide: "front" | "back") =>
+    printLocations
+      .filter(
+        (location) =>
+          (getPrintPlacement(location)?.side ?? "front") === faceSide
+      )
+      .map((location) => ({
+        location,
+        zone: getVerifiedGarmentZone(catalogStyle, location),
+      }))
+      .filter((item): item is { location: string; zone: GarmentZone } =>
+        Boolean(item.zone)
+      );
+  const frontFacePlaced = showBothSides ? placedFor("front") : [];
+  const backFacePlaced = showBothSides ? placedFor("back") : [];
 
-  useEffect(() => {
-    // Nothing to compose; whatever is stored no longer matches and will not
-    // render.
-    if (!zone || !garmentImage || !artworkPreview || !mockupKey) return;
+  const frontFace: Face = showBothSides
+    ? {
+        zone: frontFacePlaced[0]?.zone ?? null,
+        extraZones: frontFacePlaced.slice(1).map((item) => item.zone),
+        image: garmentImage,
+        art: artworkPreview,
+        placement: frontFacePlaced.map((item) => item.location).join(" + ") || null,
+      }
+    : { zone, extraZones, image: placementImage, art: artworkPreview, placement };
+  const backFace: Face = {
+    zone: backFacePlaced[0]?.zone ?? null,
+    extraZones: backFacePlaced.slice(1).map((item) => item.zone),
+    image: garmentBackImage,
+    art: backArtworkPreview ?? artworkPreview,
+    placement: backFacePlaced.map((item) => item.location).join(" + ") || null,
+  };
 
-    let cancelled = false;
-
-    composeGarmentMockup({
-      garmentUrl: garmentImage,
-      artworkUrl: artworkPreview,
-      zone,
-    }).then((url) => {
-      // A failed composite resolves null (never throws), which lands us in
-      // the side-by-side view — losing the mockup must never lose the page.
-      if (!cancelled && url) setMockup({ key: mockupKey, url });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [zone, garmentImage, artworkPreview, mockupKey]);
+  const frontMockup = useMockup(frontFace);
+  const backMockup = useMockup(backFace);
+  const mockupUrl = frontMockup;
+  const faces = [
+    { label: frontFace.placement, url: frontMockup, name: "front" },
+    { label: backFace.placement, url: backMockup, name: "back" },
+  ].filter((face) => face.url && (showBothSides || face.name === "front"));
 
   return (
     <div className="border border-[var(--rule)] bg-white p-5 sm:p-8">
@@ -181,18 +279,32 @@ export default function ApparelPreview({
             </p>
           </div>
 
-          {mockupUrl ? (
-            <figure className="mt-4 border border-[var(--rule)] bg-[var(--paper)] p-3">
-              <img
-                src={mockupUrl}
-                alt={`Your artwork placed on the ${garmentColor} ${garmentType}`}
-                className="mx-auto max-h-80 w-full object-contain"
-              />
-              <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                {placement} placement — approximate. Gorilla Salem confirms
-                the real proof before printing.
-              </figcaption>
-            </figure>
+          {mockupUrl || faces.length ? (
+            <div
+              className={`mt-4 grid gap-3 ${faces.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+              data-testid="apparel-mockups"
+            >
+              {faces.map((face) => (
+                <figure
+                  key={face.name}
+                  className="border border-[var(--rule)] bg-[var(--paper)] p-3"
+                >
+                  <img
+                    src={face.url as string}
+                    alt={
+                      showBothSides
+                        ? `Your artwork placed on the ${face.name} of the ${garmentColor} ${garmentType}`
+                        : `Your artwork placed on the ${garmentColor} ${garmentType}`
+                    }
+                    className="mx-auto max-h-80 w-full object-contain"
+                  />
+                  <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                    {face.label} placement — approximate. Gorilla Salem
+                    confirms the real proof before printing.
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           ) : (
           <div className="mt-4 grid grid-cols-2 gap-3">
             <figure className="border border-[var(--rule)] bg-[var(--paper)] p-3">

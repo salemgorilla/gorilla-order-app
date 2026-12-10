@@ -60,7 +60,11 @@ export default function SignsSummaryCard({
   return (
     <div className=" border border-[var(--rule)] bg-white p-6">
       <p className="eyebrow">
-        Signs Summary
+        {/* Posters have their own card since 2026-12-08, so their page
+            says so (Gabe: "fix the wording"). Banners and signs unchanged. */}
+        {getSignProduct(designs[0]?.productId).family === "posters"
+          ? "Poster Summary"
+          : "Signs Summary"}
       </p>
 
       {isCart && (
@@ -201,7 +205,7 @@ export default function SignsSummaryCard({
                 floor, not a mistake, and what would make it go away. */}
             {pricing.minimumApplied ? (
               <p className="mt-4 text-fine leading-5 text-[var(--ink-muted)]">
-                {`${getSignProduct(designs[0].productId).family === "banners" ? "Banner" : "Sign"} orders start at $${pricing.minimumApplied}. Yours comes to $${(
+                {`${{ banners: "Banner", signs: "Sign", posters: "Poster" }[getSignProduct(designs[0].productId).family]} orders start at $${pricing.minimumApplied}. Yours comes to $${(
                   pricing.total -
                   (pricing.lines.find((l) => l.kind === "minimum")?.amount ?? 0)
                 ).toFixed(2)}, so it is priced at the minimum — adding to the order costs nothing until you pass it.`}

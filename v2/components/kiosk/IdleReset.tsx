@@ -8,6 +8,8 @@ type Props = {
   idleMs: number;
   /** True once the order is sent — nothing is at stake, so clear down sooner. */
   finished: boolean;
+  /** Idle limit once finished. Defaults to the customer kiosk's 45 seconds. */
+  doneIdleMs?: number;
   onReset: () => void;
 };
 
@@ -23,8 +25,13 @@ type Props = {
  * material descriptions, or talking to whoever they came in with — would be a
  * worse failure than leaving it up a little longer.
  */
-export default function IdleReset({ idleMs, finished, onReset }: Props) {
-  const limit = finished ? KIOSK_DONE_IDLE_MS : idleMs;
+export default function IdleReset({
+  idleMs,
+  finished,
+  doneIdleMs = KIOSK_DONE_IDLE_MS,
+  onReset,
+}: Props) {
+  const limit = finished ? doneIdleMs : idleMs;
   const [remaining, setRemaining] = useState<number | null>(null);
   const deadlineRef = useRef<number>(0);
 

@@ -1,6 +1,7 @@
 import { list } from "@vercel/blob";
 import { NextResponse } from "next/server";
 
+import { readClientUploadsReady } from "../../../lib/blob-health";
 import {
   handoffPrefix,
   isExpired,
@@ -29,7 +30,12 @@ export async function GET(request: Request) {
   // Reported as its own state, not as "nothing uploaded yet". The kiosk needs
   // to tell the customer the feature is off rather than leaving them staring
   // at a QR code that will never resolve.
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  // The same test the upload route uses. A connected store authenticates
+  // with OIDC and has no static BLOB_READ_WRITE_TOKEN (lib/blob-health.ts),
+  // so checking for that token alone switched this feature off on a store
+  // that works (found 2026-12-07: the counter QR said "not switched on" on
+  // the live site while artwork uploads were landing in the same store).
+  if (!readClientUploadsReady()) {
     return NextResponse.json(
       { ok: false, reason: "not-configured" },
       { status: 501 }

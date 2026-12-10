@@ -50,8 +50,18 @@ function signsPayload(productId: string, overrides = {}) {
       quantity: 3,
       customWidthInches: 24,
       customHeightInches: 18,
-      material: productId === "vinyl-banner" ? "13 oz Scrim Vinyl" : "Coroplast",
-      finishing: productId === "vinyl-banner" ? "Hemmed + Grommets" : "Signs Only",
+      material:
+        productId === "vinyl-banner"
+          ? "13 oz Scrim Vinyl"
+          : productId === "poster"
+          ? "Indoor Poster Paper"
+          : "Coroplast",
+      finishing:
+        productId === "vinyl-banner"
+          ? "Hemmed + Grommets"
+          : productId === "poster"
+          ? "Standard"
+          : "Signs Only",
       ...overrides,
     }),
   ];
@@ -90,6 +100,9 @@ function orderFor(id: string) {
   // "no link", and would have gone on passing once one of them changed.
   if (id === "signs") return signsPayload("yard-sign");
   if (id === "banners") return signsPayload("vinyl-banner");
+  // Posters (2026-12-08): their own card under Paper Printing, still billed
+  // by the signs machinery, so checked against the real poster payload.
+  if (id === "posters") return signsPayload("poster");
 
   if (id === "paper") {
     return {
@@ -168,7 +181,9 @@ describe("every card says what happens after submit", () => {
     // rather than deleted — each comes back with a one-line rollback (a
     // fulfilment string, or the auto-bill ceiling set to 0), and a model with
     // no name is one nobody remembers to check.
-    assert.equal(payOnline.length, 3);
+    // Four since 2026-12-08: posters got their own card, keeping the
+    // instant price they had on the Signs card.
+    assert.equal(payOnline.length, 4);
     // Paper printing (2026-10-23): the hand-quote model has a card again. It
     // is a quote request until 4over costs and a markup exist.
     assert.equal(handQuote.length, 1);
@@ -199,14 +214,14 @@ describe("every card says what happens after submit", () => {
 });
 
 describe("a card may only promise online payment if the server would raise one", () => {
-  it("three products claim it — stickers, banners and signs", () => {
+  it("four products claim it — stickers, banners, signs and posters", () => {
     const claiming = productCategories.filter((p) =>
       PAYS_ONLINE.test(p.fulfilment)
     );
 
     assert.deepEqual(
       claiming.map((p) => p.id).sort(),
-      ["banners", "signs", "stickers"],
+      ["banners", "posters", "signs", "stickers"],
       `unexpected pay-online set: ${claiming.map((p) => p.title).join(", ")}`
     );
   });

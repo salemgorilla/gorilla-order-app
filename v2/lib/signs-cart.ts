@@ -10,6 +10,7 @@ import { signsPricingConfig } from "./signs-pricing-config";
 import {
   getSignDimensions,
   getSignProduct,
+  isSignProductId,
   getYardSignSizeKey,
   SIGN_FAMILIES,
   type SignsDesign,
@@ -93,6 +94,25 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Price one design, driven exactly the way the builder drives it. */
 export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
+  /**
+   * A product id this catalogue does not sell is NOT priced. Without this,
+   * getSignProduct() would hand back the first product in the list and the
+   * design would be billed as a vinyl banner.
+   */
+  if (!isSignProductId(design.productId)) {
+    return {
+      priceable: false,
+      reason:
+        "This product is no longer offered here. Send the request and Gorilla Salem will reply with a quote.",
+      lines: [],
+      subtotal: 0,
+      total: 0,
+      unitPrice: 0,
+      sqftEach: 0,
+      note: "",
+    };
+  }
+
   const product = getSignProduct(design.productId);
   const { widthInches, heightInches } = getSignDimensions(design);
 
@@ -213,7 +233,12 @@ export function quoteSignsCart(designs: SignsDesign[]): SignsCartQuote {
     feeTotal: signsFeeTotal(lines),
     unitPrice: quantity > 0 ? round2(chargedTotal / quantity) : 0,
     quantity,
-    note: signsPricingConfig.taxNote,
+    // Posters say "on the posters" (Gabe, 2026-12-08: fix the leftover
+    // "sign" wording on the poster page). Same sentence otherwise.
+    note:
+      family === "posters"
+        ? signsPricingConfig.taxNote.replace("on the signs", "on the posters")
+        : signsPricingConfig.taxNote,
     hasQuotedExtras: priced.some((entry) => entry.pricing.hasQuotedExtras),
     // Deduped: three big banners should not say the same thing about
     // reinforcement three times.

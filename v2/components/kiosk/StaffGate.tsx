@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 type Props = {
+  /** The dialog's heading. The Pro Desk names itself here. */
+  title?: string;
   onCancel: () => void;
   onSignedIn: (name: string) => void;
 };
@@ -17,7 +19,11 @@ type Props = {
  * The PIN is checked on the server (app/api/kiosk-auth) so it never ships in
  * the bundle sitting on the machine in the lobby.
  */
-export default function StaffGate({ onCancel, onSignedIn }: Props) {
+export default function StaffGate({
+  title = "Write up an order for a customer",
+  onCancel,
+  onSignedIn,
+}: Props) {
   const [pin, setPin] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -73,11 +79,11 @@ export default function StaffGate({ onCancel, onSignedIn }: Props) {
           id="staff-gate-title"
           className="mt-2 text-lede font-bold text-[var(--ink-black)]"
         >
-          Write up an order for a customer
+          {title}
         </h2>
         <p className="mt-1 text-fine text-[var(--ink-muted)]">
           The order records who took it, and nothing is charged automatically —
-          you take payment at the counter as usual.
+          you take payment on the register at the end.
         </p>
 
         <label

@@ -11,8 +11,8 @@ export type ProductCategory = {
    * Three equal cards implied three equal choices, and they are not equal.
    * The honest split is not beta-vs-live, it is decoration vs large format —
    * different equipment, different substrate, different department. Stickers
-   * and apparel are decorated goods; banners, yard signs, rigid signs,
-   * posters and window graphics are large format.
+   * and apparel are decorated goods; banners, yard signs, rigid signs
+   * and window graphics are large format.
    *
    * Kept here rather than as `id === "signs"` in the view, for the same
    * reason as `fulfilment` below: a rule about the business that lives in a
@@ -180,7 +180,7 @@ export const productCategories: ProductCategory[] = [
     id: "signs",
     title: "Signs",
     description:
-      "Yard signs, rigid signs, posters and window graphics.",
+      "Yard signs, rigid signs and window graphics.",
     segment: "large-format",
     status: "active",
     // Word for word the banner's terms, because they ARE the banner's terms
@@ -203,6 +203,22 @@ export const productCategories: ProductCategory[] = [
    * When prices go live this becomes "Instant price · pay online" in the same
    * change that adds the paper auto-bill decision, not before.
    */
+  /**
+   * Posters (Gabe, 2026-12-08): moved off the Signs card into the Paper
+   * Printing part of the menu, keeping the instant price ("Keep instant
+   * price"). Priced and billed by the signs machinery exactly as before —
+   * family "posters" in lib/signs.ts — so this card makes the same promise
+   * the Signs card does, and lib/auto-bill.ts is what keeps it.
+   */
+  {
+    id: "posters",
+    title: "Posters",
+    description: "Large-format indoor posters, no lamination.",
+    segment: "paper",
+    status: "active",
+    shipping: "Ships nationwide · delivery quoted separately",
+    fulfilment: "Instant price · pay online",
+  },
   {
     id: "paper",
     title: "Paper Printing",

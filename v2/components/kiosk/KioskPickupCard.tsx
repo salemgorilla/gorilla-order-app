@@ -171,7 +171,7 @@ export default function KioskPickupCard({
           marked, because the block above is the one being read aloud. */}
       <div className="mt-6 border-t border-[var(--rule)] pt-4">
         <p className="text-fine font-bold text-[var(--ink-black)]">
-          STAFF: take payment in full now — no payment link was emailed.
+          STAFF: take payment now on the register above — no payment link was emailed.
         </p>
 
         {/* Only useful while the customer is still standing here. Matching is

@@ -9,7 +9,13 @@ import {
   signsFeeTotal,
   type SignsPricingLine,
 } from "./signs-pricing";
-import { DEPOSIT_FRACTION } from "./auto-bill";
+import { DEPOSIT_FRACTION, isDealOrder } from "./auto-bill";
+import {
+  HOODIE_SPECIAL,
+  hoodieSpecialInkRule,
+  hoodieSpecialShopArtLine,
+} from "./hoodie-special";
+import { teeDealFor, teeDealNote } from "./tee-deal";
 import { getTrackUrl } from "./order-status";
 import {
   SKU,
@@ -24,6 +30,7 @@ import { STICKER_ORDER_MINIMUM } from "./pricing";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
 import { describePaperSpec, paperProductById, paperSpecFromProduct } from "./paper";
 import { needByLabel } from "./need-by";
+import { achRefund } from "./retail";
 import { WINDOW_DAYS } from "./press-activity";
 import {
   lineItemTitle,
@@ -547,6 +554,278 @@ export async function findOrCreateContactId(customer: AnyRecord): Promise<{
   }
 }
 
+/**
+ * ── THE PRO DESK'S PRICE CHECK AND INVOICE APPROVAL ───────────────────────
+ * Gabe, 2026-12-07: "I need the end result to be an invoice they can pay,
+ * not a quote. I will be approving the cost, so I won't proceed unless its
+ * pricing is right."
+ *
+ * In Printavo a quote and an invoice are the SAME order; which list it sits
+ * in is a property of its status (PRINTAVO-PROBE.md, answered 2026-09-17).
+ * So "make it an invoice" is one statusUpdate to a status that is set up as
+ * an invoice status. Nothing is emailed and no payment request is raised —
+ * the counter register shows the order's own pay page instead.
+ *
+ * Two calls, both reached only through app/api/kiosk-invoice behind the
+ * approver PIN:
+ *
+ *   readQuoteForApproval   READ ONLY. Printavo's own total, so the price is
+ *                          checked against the invoice figure, never against
+ *                          a number this app worked out.
+ *   approveQuoteAsInvoice  Moves the order to PRINTAVO_INVOICE_STATUS_ID.
+ *
+ * The statusUpdate signature comes from the schema probe's mutation list,
+ * not from a live run: the first real approval is its check.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+export type QuoteForApproval = {
+  ok: boolean;
+  error?: string;
+  quoteId?: string;
+  visualId?: string;
+  nickname?: string;
+  total?: number;
+  amountOutstanding?: number;
+  status?: string;
+};
+
+type PrintavoRequester = <T = AnyRecord>(query: string, variables?: AnyRecord) => Promise<T>;
+
+export async function readQuoteForApproval(
+  quoteId: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<QuoteForApproval> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+
+  try {
+    const data = await request<{ quote: AnyRecord | null }>(
+      `query GorillaQuoteForApproval($id: ID!) {
+         quote(id: $id) {
+           id
+           visualId
+           nickname
+           total
+           amountOutstanding
+           status { name }
+         }
+       }`,
+      { id: quoteId }
+    );
+
+    const quote = data.quote;
+    if (!quote?.id) {
+      return { ok: false, error: `Printavo has no quote ${quoteId}.` };
+    }
+
+    return {
+      ok: true,
+      quoteId: str(quote.id),
+      visualId: str(quote.visualId),
+      nickname: str(quote.nickname),
+      total: num(quote.total),
+      amountOutstanding: num(quote.amountOutstanding, num(quote.total)),
+      status: str((quote.status as AnyRecord | null)?.name),
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
+export async function approveQuoteAsInvoice(
+  input: { quoteId: string; statusId: string },
+  request: PrintavoRequester = printavoRequest
+): Promise<{ ok: boolean; error?: string; status?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+  if (!input.statusId) {
+    return { ok: false, error: "No invoice status is set up." };
+  }
+
+  try {
+    const data = await request<{ statusUpdate: AnyRecord | null }>(
+      `mutation GorillaApproveAsInvoice($parentId: ID!, $statusId: ID!) {
+         statusUpdate(parentId: $parentId, statusId: $statusId) {
+           ... on Quote { id status { name } }
+           ... on Invoice { id status { name } }
+         }
+       }`,
+      { parentId: input.quoteId, statusId: input.statusId }
+    );
+
+    const order = data.statusUpdate;
+    if (!order?.id) {
+      return { ok: false, error: "Printavo did not confirm the status change." };
+    }
+
+    return { ok: true, status: str((order.status as AnyRecord | null)?.name) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown Printavo error.",
+    };
+  }
+}
+
+/**
+ * The approved-invoice status, found by NAME.
+ *
+ * Gabe, 2026-12-07, asked which status means "approved invoice": "it's just
+ * invoice." So rather than make him dig an id out of Printavo, the app looks
+ * the status up by that name (PRINTAVO_INVOICE_STATUS, default "Invoice").
+ * PRINTAVO_INVOICE_STATUS_ID, if set, wins and skips the lookup.
+ *
+ * Fails closed: no match, or more than one, is an error and nothing moves.
+ * The `statuses` query shape is unproven against the live account; the first
+ * approval is its check, and the error names the id variable as the way out.
+ */
+export async function findStatusIdByName(
+  name: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<{ ok: boolean; id?: string; name?: string; error?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+  const wanted = name.trim().toLowerCase();
+  if (!wanted) return { ok: false, error: "No status name to look up." };
+
+  try {
+    // Printavo caps a page at 25, so walk at most four pages.
+    const nodes: AnyRecord[] = [];
+    let after: string | null = null;
+    for (let page = 0; page < 4; page += 1) {
+      const data: {
+        statuses: {
+          nodes?: AnyRecord[];
+          pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
+        } | null;
+      } = await request(
+        `query GorillaStatuses($after: String) {
+           statuses(first: 25, after: $after) {
+             nodes { id name }
+             pageInfo { hasNextPage endCursor }
+           }
+         }`,
+        { after }
+      );
+      nodes.push(...(data.statuses?.nodes || []));
+      if (!data.statuses?.pageInfo?.hasNextPage || !data.statuses.pageInfo.endCursor) break;
+      after = data.statuses.pageInfo.endCursor;
+    }
+    const matches = nodes.filter(
+      (node) => str(node?.name).trim().toLowerCase() === wanted
+    );
+    if (matches.length !== 1) {
+      return {
+        ok: false,
+        error:
+          matches.length === 0
+            ? `Printavo has no status called "${name}". Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`
+            : `Printavo has ${matches.length} statuses called "${name}". Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`,
+      };
+    }
+    return { ok: true, id: str(matches[0].id), name: str(matches[0].name) };
+  } catch (error) {
+    return {
+      ok: false,
+      error: `Couldn't read Printavo's statuses (${
+        error instanceof Error ? error.message : "unknown error"
+      }). Set PRINTAVO_INVOICE_STATUS_ID in Vercel.`,
+    };
+  }
+}
+
+/**
+ * ── HAS THE COUNTER CUSTOMER PAID? ────────────────────────────────────────
+ * Gabe, 2026-12-07: "once the person pays, they can send a receipt to their
+ * email, or I can print one out in the office? or they can get no receipt."
+ *
+ * The register cannot see the card go through: the payment happens on
+ * Printavo's own page. So the kiosk asks Printavo, and Printavo's
+ * `amountOutstanding` is the only authority. `total` and `amountOutstanding`
+ * on `quote(id)` are proven (createPaymentRequest bills against them, and
+ * says it takes a quote OR invoice id). Once the approver has moved an order
+ * to an invoice status, `invoice(id)` is asked too if `quote(id)` comes back
+ * empty; that fallback is unproven until a real approved order is paid.
+ *
+ * Reads only. The contact email is returned for the receipt email and is
+ * never sent back to the browser in full.
+ * ──────────────────────────────────────────────────────────────────────────
+ */
+export type OrderPayment = {
+  ok: boolean;
+  error?: string;
+  quoteId?: string;
+  visualId?: string;
+  nickname?: string;
+  total?: number;
+  amountOutstanding?: number;
+  amountPaid?: number;
+  /** Nothing left to pay, on an order that had something to pay. */
+  paidInFull?: boolean;
+  /** Some, not all, of it paid: a deposit. */
+  paidSome?: boolean;
+  contactEmail?: string;
+  contactName?: string;
+};
+
+const ORDER_PAYMENT_FIELDS = `id visualId nickname total amountOutstanding contact { fullName email }`;
+
+export async function readOrderPayment(
+  quoteId: string,
+  request: PrintavoRequester = printavoRequest
+): Promise<OrderPayment> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { ok: false, error: "Printavo is not configured." };
+  }
+
+  let order: AnyRecord | null = null;
+  let lastError = "";
+
+  for (const kind of ["quote", "invoice"] as const) {
+    try {
+      const data = await request<Record<string, AnyRecord | null>>(
+        `query GorillaOrderPayment($id: ID!) { ${kind}(id: $id) { ${ORDER_PAYMENT_FIELDS} } }`,
+        { id: quoteId }
+      );
+      if (data?.[kind]?.id) {
+        order = data[kind] as AnyRecord;
+        break;
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Unknown Printavo error.";
+    }
+  }
+
+  if (!order) {
+    return { ok: false, error: lastError || `Printavo has no order ${quoteId}.` };
+  }
+
+  const total = num(order.total);
+  const outstanding = Math.max(0, num(order.amountOutstanding, total));
+  const paid = Math.round(Math.max(0, total - outstanding) * 100) / 100;
+  const contact = (order.contact as AnyRecord | null) || {};
+
+  return {
+    ok: true,
+    quoteId: str(order.id),
+    visualId: str(order.visualId),
+    nickname: str(order.nickname),
+    total,
+    amountOutstanding: outstanding,
+    amountPaid: paid,
+    paidInFull: total > 0 && outstanding < 0.005,
+    paidSome: paid >= 0.005 && outstanding >= 0.005,
+    contactEmail: str(contact.email),
+    contactName: str(contact.fullName),
+  };
+}
+
 export type PaymentRequestResult = {
   sent: boolean;
   error?: string;
@@ -727,7 +1006,7 @@ export async function createCheckout(input: {
    * order has to be told that delivery is billed separately (lib/auto-bill.ts
    * says why that is safe). The AMOUNT is Printavo's in both cases.
    */
-  flow?: "stickers" | "signs";
+  flow?: "stickers" | "signs" | "deal";
   /** True when the customer chose shipping rather than pickup. */
   shipped?: boolean;
   /**
@@ -749,7 +1028,8 @@ export async function createCheckout(input: {
   }
 
   const signs = input.flow === "signs";
-  const what = signs ? "order" : "sticker quote";
+  const deal = input.flow === "deal";
+  const what = signs || deal ? "order" : "sticker quote";
   const deposit = Boolean(input.deposit);
 
   try {
@@ -765,7 +1045,7 @@ export async function createCheckout(input: {
         : `Your Gorilla Salem ${what} — ready to pay`,
       body:
         "Thanks for your order.\n\n" +
-        `Your ${signs ? "signs are" : "stickers are"} priced and ready to pay ` +
+        `Your ${signs ? "signs are" : deal ? "Black Friday deal is" : "stickers are"} priced and ready to pay ` +
         "using the link below. " +
         "Once you pay we'll send a proof before anything goes to print — if " +
         "we can't print your artwork, you get a full refund.\n\n" +
@@ -884,7 +1164,17 @@ function describeStickerSpec(spec: AnyRecord, quantity: number) {
  * "we mailed you the file" and "here is a link to the file" are different
  * promises and the note used to render them as one sentence.
  */
-export type ArtworkLink = { design: number; name: string; url: string };
+export type ArtworkLink = {
+  design: number;
+  name: string;
+  url: string;
+  /**
+   * Which side of a garment the file is for ("Front art" / "Back art"), set
+   * only on the 50 Hoodie Special's two-file order. Absent everywhere else,
+   * where "Design n" is the heading.
+   */
+  side?: string;
+};
 
 export type PrintavoQuotePlan = {
   nickname: string;
@@ -1056,6 +1346,8 @@ export function buildPrintavoQuotePlan(input: {
     str(product.family) === "banners" ||
     str(product.type).toLowerCase().includes("banner")
       ? "banners"
+      : str(product.family) === "posters"
+      ? "posters"
       : "signs";
   const signsProductLine = signsCart ? undefined : signsLines[0];
 
@@ -1263,6 +1555,8 @@ export function buildPrintavoQuotePlan(input: {
   const needsHandPricing =
     productNeedsHandPricing || addOns.some((a) => Boolean(a.quoteRequired));
   const isSpecialOrder = Boolean(product.specialOrder);
+  // A Black Friday tee deal (lib/tee-deal.ts), or null on every other quote.
+  const teeDeal = teeDealFor(product.promo);
 
   /**
    * The nickname is what the shop scans in the Printavo list, so a counter
@@ -1301,7 +1595,13 @@ export function buildPrintavoQuotePlan(input: {
       // the job list as eleven banners. The sticker branch below has said
       // "/ N designs" since carts existed; signs are the sibling that did not.
       `${nicknamePrefix} ${quoteNumber} - ${quantity} ${
-        signsCart ? (signsFamily === "banners" ? "Banners" : "Signs") : signLabel
+        signsCart
+          ? signsFamily === "banners"
+            ? "Banners"
+            : signsFamily === "posters"
+            ? "Posters"
+            : "Signs"
+          : signLabel
       }${signsCart ? ` / ${signsDesigns.length} designs` : ""}${
         productNeedsHandPricing ? " (NEEDS PRICING)" : ""
       }`
@@ -1389,6 +1689,44 @@ export function buildPrintavoQuotePlan(input: {
         : []),
     ].join("\n");
   };
+
+  /**
+   * What the shop buys the blank off, and the deal's screen rule: shop-only.
+   * The customer note and the row description are both printed on the quote
+   * the customer opens to pay, so these ride in the production note instead
+   * (Gabe's Nov 24 test-run fix 4: the customer saw the blank's cost).
+   */
+  const apparelShopLines: string[] = apparel
+    ? [
+        // A flat-rate offer names its own blank and where it comes from:
+        // the 50 Hoodie Special's is ordered from Cutter & Buck, not S&S.
+        str(product.promo) === HOODIE_SPECIAL.id
+          ? `Blank: ${str(supplier.supplierProductName, "N/A")}, order from ${str(
+              supplier.source,
+              "N/A"
+            )}`
+          : `S&S style: ${str(supplier.catalogStyle, "N/A")} / SKU ${str(
+              supplier.sku,
+              "N/A"
+            )} / sample ${str(supplier.sampleSize, "N/A")} @ $${num(
+              supplier.markedUpGarmentPrice
+            ).toFixed(2)}`,
+        ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
+        ...(str(product.promo) === HOODIE_SPECIAL.id
+          ? [`*** ${hoodieSpecialInkRule()} ***`]
+          : []),
+        ...(str(product.promo) === HOODIE_SPECIAL.id &&
+        Array.isArray(product.printLocations)
+          ? (() => {
+              const art = hoodieSpecialShopArtLine(
+                product.printLocations.map(String),
+                str(product.backArtworkFileName) || undefined
+              );
+              return art ? [`*** ${art} ***`] : [];
+            })()
+          : []),
+      ]
+    : [];
 
   const description = paper
     ? [
@@ -1480,16 +1818,19 @@ export function buildPrintavoQuotePlan(input: {
         ...(str(product.garmentLines)
           ? []
           : [`Sizes: ${str(product.sizeBreakdown, "Not provided")}`]),
-        // The blank-ordering details live HERE and only here — the quote
-        // email dropped them (Gabe, 31 Aug) because it is the surface the
-        // shop replies to customers from, and these four facts price the
-        // blank for anyone who sees them. The internal note is shop-only.
-        `S&S style: ${str(supplier.catalogStyle, "N/A")} / SKU ${str(
-          supplier.sku,
-          "N/A"
-        )} / sample ${str(supplier.sampleSize, "N/A")} @ $${num(
-          supplier.markedUpGarmentPrice
-        ).toFixed(2)}`,
+        // The blank-ordering details (S&S style, SKU, blank cost) and the
+        // deal's screen rule go in the PRODUCTION note, not here. This text
+        // is the customer note AND the row's description, and Printavo shows
+        // both on the quote the customer opens to pay: the Nov 24 and Nov 28
+        // test runs found "sample S @ $5.67" on the customer's page. See
+        // apparelShopLines below.
+        ...(teeDeal || str(product.promoName)
+          ? [
+              `*** ${str(product.promoName)}: flat $${num(
+                pricing.unitPrice
+              ).toFixed(2)} each, printing and setup included ***`,
+            ]
+          : []),
         // The whole point of a special order — what they actually asked for.
         ...(isSpecialOrder
           ? [
@@ -1554,6 +1895,8 @@ export function buildPrintavoQuotePlan(input: {
       : signs
       ? signsFamily === "banners"
         ? "BANNERS"
+        : signsFamily === "posters"
+        ? "POSTERS"
         : "SIGNS"
       : "STICKERS",
     description,
@@ -1594,6 +1937,18 @@ export function buildPrintavoQuotePlan(input: {
       ? [
           `Tax (${SALES_TAX.ratePercent}% on $${quoteTotals.taxableSubtotal.toFixed(2)}): $${quoteTotals.estimatedTax.toFixed(2)}`,
           `Total incl. tax: $${quoteTotals.estimatedTotal.toFixed(2)}`,
+        ]
+      : []),
+    /**
+     * THE 3% (Gabe, 2026-11-11): the figures above are retail, and a customer
+     * who pays by bank transfer (ACH) is refunded the 3% in them afterwards.
+     * Written onto the quote so whoever issues the refund has the figure and
+     * never works it out; tax is on the retail price and is not refunded.
+     * Omitted when nothing is priced (paper, hand quotes).
+     */
+    ...(!paper && !needsHandPricing && !isDealOrder(order) && achRefund(total) > 0
+      ? [
+          `Pay by bank transfer (ACH) and save $${achRefund(total).toFixed(2)}: refund the 3% after payment clears.`,
         ]
       : []),
     // One "each" across three different stickers is a blended average of
@@ -1660,7 +2015,7 @@ export function buildPrintavoQuotePlan(input: {
           "",
           "ARTWORK FILES - OPEN THESE",
           ...artworkLinks.flatMap((link) => [
-            `Design ${link.design}: ${link.name}`,
+            `${link.side ?? `Design ${link.design}`}: ${link.name}`,
             `  ${link.url}`,
           ]),
           // One line, parseable, for the reorder flow to read a past order's
@@ -1691,6 +2046,9 @@ export function buildPrintavoQuotePlan(input: {
       : artworkLinks.length
       ? "Artwork links are in the customer note, under ARTWORK FILES. They are permanent — open them from here, no need to find the email."
       : "Artwork came in as an email attachment; there is no link to open. See the quote email.",
+    ...(apparelShopLines.length
+      ? ["", "BLANK AND DEAL (shop only)", ...apparelShopLines]
+      : []),
   ].join("\n");
 
   /**
@@ -3246,6 +3604,41 @@ export async function discoverInvoiceOrdering(
 }
 
 /**
+ * DID THIS PAGE COME BACK NEWEST-FIRST, ALLOWING FOR A FEW STRAGGLERS?
+ *
+ * 2026-10-23, from production: sorted by order number descending, the page's
+ * dates were
+ *
+ *   2025-07-21 2025-12-10 2025-07-23 2025-07-22 2025-07-21 2025-07-21
+ *   2025-06-12 2024-09-16 | 2026-10-22 2026-10-22 2026-10-20 2026-10-14
+ *   2026-10-07 2026-10-05 2026-10-05 2026-09-29 ... 2026-09-16 2026-09-16
+ *
+ * Eight OLD orders carry higher order numbers than anything current (hand-
+ * numbered or imported ones), and after them the page descends cleanly all
+ * the way down. The first version of this check compared the first row with
+ * the last and refused it, which threw away exactly the page it was written
+ * to find. What matters is the trend: here 22 of 24 steps do not go up.
+ *
+ * So the page passes when at least three quarters of its dated steps are not
+ * ascending. A page sorted the wrong way round fails by a wide margin (none
+ * of its steps descend), so the tolerance costs nothing it was guarding.
+ */
+export function pageTrendsNewestFirst(nodes: AnyRecord[]): boolean {
+  const stamps = nodes
+    .map((node) => (typeof node?.createdAt === "string" ? Date.parse(node.createdAt) : NaN))
+    .filter((at) => !Number.isNaN(at));
+
+  if (stamps.length < 2) return true;
+
+  let notAscending = 0;
+  for (let i = 1; i < stamps.length; i += 1) {
+    if (stamps[i] <= stamps[i - 1]) notAscending += 1;
+  }
+
+  return notAscending / (stamps.length - 1) >= 0.75;
+}
+
+/**
  * WHAT THE NEXT ROUND NEEDS WHEN THE ORDER NUMBER IS NOT CREATION ORDER.
  *
  * 2026-10-22: invoices sorted by VISUAL_ID descending came back with the first
@@ -3423,34 +3816,41 @@ export async function fetchRecentInvoicesForPress(
     }
 
     // A proxy sort is only worth anything if it really put the newest first.
-    // Checked on the first page: the first row must not be older than the last.
-    if (pages === 0 && ordering.proxy && nodes.length > 1) {
-      const stamp = (node: AnyRecord | undefined) =>
-        typeof node?.createdAt === "string" ? Date.parse(node.createdAt) : NaN;
-      const head = stamp(nodes[0]);
-      const tail = stamp(nodes[nodes.length - 1]);
+    // Judged on the first page, by the TREND of the dates and not by its two
+    // ends: see pageTrendsNewestFirst for why a strict first-versus-last test
+    // refused a perfectly good page.
+    if (pages === 0 && ordering.proxy && nodes.length > 1 && !pageTrendsNewestFirst(nodes)) {
+      const day = (node: AnyRecord | undefined) => {
+        const at = typeof node?.createdAt === "string" ? Date.parse(node.createdAt) : NaN;
+        return Number.isNaN(at) ? "?" : new Date(at).toISOString().slice(0, 10);
+      };
 
-      if (!Number.isNaN(head) && !Number.isNaN(tail) && head < tail) {
-        return {
-          orders: [],
-          error: `Printavo: sorting invoices by ${ordering.label} did not return newest-first (first row ${new Date(head).toISOString().slice(0, 10)}, last row ${new Date(tail).toISOString().slice(0, 10)}). ${await describeOrderingFailure(nodes, request)}`,
-          pages,
-          raw: data,
-        };
-      }
+      return {
+        orders: [],
+        error: `Printavo: sorting invoices by ${ordering.label} did not return newest-first (first row ${day(nodes[0])}, last row ${day(nodes[nodes.length - 1])}). ${await describeOrderingFailure(nodes, request)}`,
+        pages,
+        raw: data,
+      };
     }
 
     pages += 1;
     if (pages === 1) raw = data;
     collected.push(...nodes);
 
+    // Reached back past the window: everything older is irrelevant. With a
+    // proxy sort this is judged by the LAST row (the lowest order number),
+    // because a handful of old orders can sit at the top of the page (see
+    // pageTrendsNewestFirst) and would otherwise look like "already past it".
+    const stampOf = (node: AnyRecord | undefined) =>
+      typeof node?.createdAt === "string" ? Date.parse(node.createdAt) : NaN;
+    const tailAt = stampOf(nodes[nodes.length - 1]);
     const oldest = nodes.reduce((least, node) => {
-      const at = typeof node?.createdAt === "string" ? Date.parse(node.createdAt) : NaN;
+      const at = stampOf(node);
       return Number.isNaN(at) ? least : Math.min(least, at);
     }, Number.POSITIVE_INFINITY);
+    const reach = ordering.proxy && !Number.isNaN(tailAt) ? tailAt : oldest;
 
-    // Reached back past the window: everything older is irrelevant.
-    if (oldest < windowStart) break;
+    if (reach < windowStart) break;
 
     const info = data.invoices?.pageInfo;
     const cursor = info?.endCursor;

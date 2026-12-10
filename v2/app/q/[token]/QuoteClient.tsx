@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { PublicQuote } from "../../../lib/quote-link";
+import { BankTransferNote } from "../../../features/BankTransferNote";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -199,7 +200,6 @@ export default function QuoteClient({ token, initial }: { token: string; initial
             <dt>Printing</dt><dd className="spec text-right">{money(p.decorationTotal)}</dd>
             <dt>Screens / setup</dt><dd className="spec text-right">{money(p.setupTotal)}</dd>
             {p.rushTotal > 0 && (<><dt>Rush</dt><dd className="spec text-right">{money(p.rushTotal)}</dd></>)}
-            {p.cardFee > 0 && (<><dt>Card processing (3%)</dt><dd className="spec text-right">{money(p.cardFee)}</dd></>)}
             {p.tax > 0 && (<><dt>Tax</dt><dd className="spec text-right">{money(p.tax)}</dd></>)}
             <dt className="border-t border-[var(--rule-faint)] pt-2 text-value font-bold">Total</dt>
             <dd className="spec border-t border-[var(--rule-faint)] pt-2 text-right text-value font-bold">
@@ -212,6 +212,7 @@ export default function QuoteClient({ token, initial }: { token: string; initial
                 <dd className="spec text-right font-bold">{money(p.amountDue)}</dd></>
             )}
           </dl>
+          {!saving && <BankTransferNote refund={p.achRefund} />}
           {quote.belowMinimum && !locked && (
             <p className="mt-3 border border-[var(--rule)] bg-[var(--surface-rush)] p-3 text-fine font-bold text-[var(--rush-red-dark)]">
               {quote.belowMinimum}

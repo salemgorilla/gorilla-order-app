@@ -149,7 +149,7 @@ Size: core loop M (a few weeks). Everything in the matrix: L (a quarter).
 
 ## Merged with the Squidward plan (2026-11-22)
 
-The earlier project is the Gorilla Apparel App Plan (https://claude.ai/artifact/59T4Xs1oi6ZjesSPwJEKGs) and the branch `claude/customer-quote-link` (4 commits, 2026-11-02 to 11-03, no pull request, 8 commits behind main, one merge conflict in `v2/.env.local.example`). That plan listed "Squeej reference" as an open question because the site could not be found then. This map answers it.
+The earlier project is the Gorilla Apparel App Plan (https://claude.ai/artifact/59T4Xs1oi6ZjesSPwJEKGs) and the branch `claude/customer-quote-link` (4 commits, 2026-11-02 to 11-03, no pull request; brought up to date with main on 2026-12-10). That plan listed "Squeej reference" as an open question because the site could not be found then. This map answers it.
 
 Parity against Squeej today: 20.2 / 100, 0 of 22 must-haves fully done, 14 partly done. Statuses come from the plan doc, file lists and commit history; nothing was run.
 
@@ -166,4 +166,4 @@ Parity against Squeej today: 20.2 / 100, 0 of 22 must-haves fully done, 14 partl
 | Bank transfer payment | not in the plan | not built; fits the 2026-11-11 cash-discount decision |
 | Team stores | not in the plan | not built |
 
-Conflict to settle before phase 1 ships: the branch charges a 3% card fee (`CARD_FEE_RATE` in `v2/lib/quote-link.ts`, decided 2026-11-02). The cash-discount decision of 2026-11-11 says there is never a card fee.
+Card fee: settled 2026-12-10. The branch was merged with main and its 3% card fee (decided 2026-11-02) replaced by the 2026-11-11 cash-discount rule: retail price, no fee, bank-transfer payers refunded 3% (commit c254380 on `claude/customer-quote-link`). The email thread is now phase 5 of the plan.

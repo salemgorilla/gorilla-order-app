@@ -161,6 +161,7 @@ import {
   sendAnalyticsEvent,
   type AnalyticsFlow,
 } from "../lib/analytics";
+import { sendQuoteConversion } from "../lib/google-ads";
 import {
   flushUsage,
   isTestIdentity,
@@ -3721,6 +3722,16 @@ export default function Home() {
             ? "special"
             : "priced",
       });
+
+      // Google Ads "Gorilla quote request". Not at the counter, not for a
+      // test identity, and not for a retry the server already had.
+      if (
+        !kiosk.enabled &&
+        !result.duplicate &&
+        !isTestIdentity(order.customer.email, `${order.customer.customerName} ${order.customer.company}`)
+      ) {
+        sendQuoteConversion();
+      }
 
       // Bottom of the shop's funnel, sent now rather than when the tab
       // closes: a finished visit is the one most worth not losing.

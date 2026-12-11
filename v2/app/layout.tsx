@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { seasonThemeScript, themeStylesheet } from "../lib/season";
 import { DecorDrift } from "../components/SeasonDecor";
 import { ThemeCursor } from "../components/ThemeCursor";
 import { THEME_CALENDAR } from "../lib/theme-calendar";
+import { GOOGLE_ADS_ID, googleAdsBootstrapScript } from "../lib/google-ads";
 
 // Which holiday brings which mouse character (decor.cursor). A few bytes;
 // the drawings themselves load only on a computer with a mouse, and only
@@ -81,6 +83,16 @@ export default function RootLayout({
          * events, no PII, and totals as a band rather than a figure.
          */}
         <Analytics />
+        {/* Google Ads tag, so the quote-request conversion can be matched to
+            an ad click. The event itself is sent only after a quote is
+            accepted; see lib/google-ads.ts for what is (and is not) sent. */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads-gtag" strategy="afterInteractive">
+          {googleAdsBootstrapScript()}
+        </Script>
       </body>
     </html>
   );

@@ -6,9 +6,15 @@ const nextConfig: NextConfig = {
    * (index.html plus its pictures and intro clip). Next serves public files
    * only by full name, so this maps the short address to it. Nothing else
    * in the app reads or links to /go.
+   * /get-a-quote is the same page with its own intro, for the map ad and
+   * Google Ads traffic; it also loads the Google tag and passes gclid/utm
+   * through to the order app links.
    */
   async rewrites() {
-    return [{ source: "/go", destination: "/go/index.html" }];
+    return [
+      { source: "/go", destination: "/go/index.html" },
+      { source: "/get-a-quote", destination: "/get-a-quote/index.html" },
+    ];
   },
   images: {
     /**

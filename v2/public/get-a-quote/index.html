@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gorilla Printing · Get a quote</title>
+<meta name="description" content="Custom shirts, stickers, banners and signs, printed right here on Canal St in Salem, MA. Tap to start your order.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/go/favicon.png">
+<link rel="apple-touch-icon" href="/go/apple-touch-icon.png">
+<link rel="preload" as="image" href="/go/logo-256.png">
+<style>
+  :root{--black:#0b0b0b;--orange:#fc581c;--white:#fff;--grey:#a9a9a9;--card:#161616}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--black);color:var(--white)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100svh}
+  a{color:inherit}
+
+  /* ---------- intro ---------- */
+  #intro{position:fixed;inset:0;z-index:20;background:var(--black);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+  #intro.out{opacity:0;pointer-events:none}
+  #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #intro .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.75) 100%)}
+  #intro .badge{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center}
+  #intro .badge img{width:112px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+  #intro .tag{position:absolute;left:22px;right:22px;bottom:calc(92px + env(safe-area-inset-bottom));font-weight:900;font-size:clamp(30px,8.6vw,44px);line-height:.98;letter-spacing:-.02em;text-transform:uppercase}
+  #intro .tag span{color:var(--orange)}
+  #intro::after{content:'';position:absolute;inset:0;border:6px solid var(--orange);pointer-events:none}
+  #intro .badge2{position:absolute;left:22px;bottom:calc(196px + env(safe-area-inset-bottom));background:var(--orange);color:var(--black);font:800 14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;border-radius:4px}
+  #skip{position:absolute;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));background:var(--white);color:var(--black);border:0;border-radius:999px;font:800 17px/1 inherit;font-family:inherit;padding:14px 22px;cursor:pointer}
+  #skip:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .bar{position:absolute;left:22px;bottom:calc(46px + env(safe-area-inset-bottom));width:calc(100% - 160px);height:4px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--white)}
+
+  /* ---------- page ---------- */
+  main{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  header img{width:78px;height:auto}
+  header .shop{font:700 13px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--grey);text-transform:uppercase}
+  h1{font-weight:900;font-size:clamp(34px,10vw,52px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase;margin:6px 0 20px}
+  h1 span{color:var(--orange)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .tile{position:relative;display:block;text-decoration:none;border-radius:18px;overflow:hidden;background:var(--card);aspect-ratio:4/3;box-shadow:0 0 0 2px #222 inset;transition:transform .12s ease}
+  .tile:active{transform:scale(.98)}
+  .tile:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tile .lab{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(180deg,rgba(11,11,11,0) 0%,rgba(11,11,11,.88) 55%);display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .tile .lab b{font-weight:900;font-size:clamp(22px,6.6vw,30px);line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+  .tile .lab b em{font-style:normal;color:var(--orange)}
+  .tile .go{flex:none;width:46px;height:46px;border-radius:50%;background:var(--orange);color:var(--black);display:grid;place-items:center;font-weight:900;font-size:24px}
+  @media (min-width:520px){.grid{grid-template-columns:1fr 1fr}.tile .lab b{font-size:22px}}
+  .more{margin-top:22px;border-top:2px solid #222;padding-top:18px;display:grid;gap:10px}
+  .more a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-weight:800;font-size:18px;padding:16px 18px;border-radius:14px;background:var(--card)}
+  .more a span{color:var(--grey);font-weight:600;font-size:15px}
+  footer{margin-top:22px;font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#777;letter-spacing:.04em;text-transform:uppercase;text-align:center}
+  @media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1026866959"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','AW-1026866959');</script>
+</head>
+<body>
+
+<div id="intro" aria-label="Short video of our shop printing Salem hoodies">
+  <video id="introVideo" muted playsinline autoplay preload="auto" poster="/get-a-quote/intro-quote-poster.jpg">
+    <source src="/get-a-quote/intro-quote.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+  <div class="badge"><img src="/go/logo-256.png" alt="Gorilla Printing"></div>
+  <div class="badge2">Quote desk</div>
+  <div class="tag">Let's get you<br><span>a quote</span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <button id="skip" type="button">Skip &rsaquo;</button>
+</div>
+
+<main>
+  <header>
+    <img src="/go/logo-256.png" alt="Gorilla Printing">
+    <div class="shop">Gorilla Printing<br>47 Canal St · Salem MA<br>Since 2003</div>
+  </header>
+
+  <h1>What can we<br><span>quote for you?</span></h1>
+
+  <nav class="grid" aria-label="Start an order">
+    <a class="tile" href="https://labs.gorillasalem.com/?start=apparel">
+      <img src="/go/shirts.jpg" alt="Kaiju Fest tees fresh off our press" width="800" height="600">
+      <div class="lab"><b>Let's print<br><em>some shirts</em></b><span class="go" aria-hidden="true">&rarr;</span></div>
+    </a>
+    <a class="tile" href="https://labs.gorillasalem.com/?start=stickers">
+      <img src="/go/stickers.jpg" alt="Stacks of die cut stickers we printed" width="800" height="600" loading="lazy">
+      <div class="lab"><b>Let's make<br><em>some stickers</em></b><span class="go" aria-hidden="true">&rarr;</span></div>
+    </a>
+    <a class="tile" href="https://labs.gorillasalem.com/?start=banners">
+      <img src="/go/banners.jpg" alt="Vinyl banner with grommets" width="800" height="600" loading="lazy">
+      <div class="lab"><b>Let's make<br><em>a banner</em></b><span class="go" aria-hidden="true">&rarr;</span></div>
+    </a>
+    <a class="tile" href="https://labs.gorillasalem.com/?start=signs">
+      <img src="/go/signs.jpg" alt="Candlelit Ghostly Walking Tour sign we made" width="800" height="600" loading="lazy">
+      <div class="lab"><b>Get a<br><em>sign quote</em></b><span class="go" aria-hidden="true">&rarr;</span></div>
+    </a>
+  </nav>
+
+  <div class="more">
+    <a href="tel:+19787457755">Call the shop <span>(978) 745-7755</span></a>
+    <a href="https://labs.gorillasalem.com/">Something else? <span>See everything &rarr;</span></a>
+  </div>
+
+  <footer>Screen printing · Embroidery · DTF · Signs<br>gorillasalem.com · @salemgorilla</footer>
+</main>
+
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), keep=new URLSearchParams();
+  q.forEach(function(v,k){ if(/^(gclid|gbraid|wbraid|utm_[a-z]+)$/.test(k)) keep.set(k,v); });
+  if(!keep.toString()) return;
+  document.querySelectorAll('a[href^="https://labs.gorillasalem.com/"]').forEach(function(a){
+    var u=new URL(a.href); keep.forEach(function(v,k){ u.searchParams.set(k,v); }); a.href=u.toString();
+  });
+})();
+(function(){
+  var intro=document.getElementById('intro'), v=document.getElementById('introVideo'),
+      fill=document.getElementById('barFill'), done=false;
+  function close(){ if(done) return; done=true; intro.classList.add('out');
+    try{ v.pause(); }catch(e){} setTimeout(function(){ intro.remove(); },500);
+    try{ sessionStorage.setItem('gorillaQuoteIntroSeen','1'); }catch(e){} }
+  var seen=false; try{ seen=sessionStorage.getItem('gorillaQuoteIntroSeen')==='1'; }catch(e){}
+  if(seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ intro.remove(); return; }
+  document.getElementById('skip').addEventListener('click',close);
+  v.addEventListener('ended',close);
+  v.addEventListener('error',close,true);
+  v.addEventListener('timeupdate',function(){ if(v.duration) fill.style.width=(100*v.currentTime/v.duration)+'%'; });
+  var p=v.play(); if(p && p.catch) p.catch(close);          // autoplay blocked: go straight to the buttons
+  setTimeout(function(){ if(v.currentTime<0.1) close(); },3500); // slow network: don't make them wait
+  setTimeout(close,9000);                                     // hard stop
+})();
+</script>
+</body>
+</html>

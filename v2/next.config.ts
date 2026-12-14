@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /**
+   * /go is the garage-door QR start page: a static page in public/go/
+   * (index.html plus its pictures and intro clip). Next serves public files
+   * only by full name, so this maps the short address to it. Nothing else
+   * in the app reads or links to /go.
+   */
+  async rewrites() {
+    return [{ source: "/go", destination: "/go/index.html" }];
+  },
   images: {
     /**
      * The S&S product photography hosts. The apparel catalog came live on

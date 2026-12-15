@@ -19,7 +19,8 @@
 
 import { describePaperSpec, paperProductById, type PaperSpec } from "./paper";
 import { paperPricingConfig, type PaperPricingConfig } from "./paper-pricing-config";
-import { paperShippingFor } from "./paper-shipping";
+import { checkPaperDate } from "./paper-delivery";
+import { isPaperShipMethod, paperShippingFor } from "./paper-shipping";
 
 export type PaperPrice =
   | {
@@ -176,7 +177,7 @@ export function paperShippingQuote(
  */
 export function paperShippingLines(
   spec: PaperSpec,
-  production: { deliveryMethod?: string; shipZip?: string },
+  production: { deliveryMethod?: string; shipZip?: string; needBy?: string },
   config: PaperPricingConfig = paperPricingConfig
 ): string[] {
   const sell = paperSellPrice(spec, config);
@@ -186,5 +187,37 @@ export function paperShippingLines(
   return [
     shipping.note,
     `Listed total with shipping: ${formatPaperPrice(cents(sell + shipping.price))} (not yet charged)`,
+    ...paperArrivalLines(spec, production),
+  ];
+}
+
+/**
+ * When the run should arrive, for the shop (Gabe, 2026-12-15): the day to
+ * place the 4over order, the day 4over ships, the arrival, and whether that
+ * meets the customer's date. Worked out on the server at submit.
+ */
+export function paperArrivalLines(
+  spec: PaperSpec,
+  production: { deliveryMethod?: string; shipZip?: string; needBy?: string }
+): string[] {
+  const check = checkPaperDate({
+    productId: spec.productId,
+    deliveryMethod: String(production.deliveryMethod ?? ""),
+    shipZip: production.shipZip,
+    method: isPaperShipMethod(spec.shipMethod) ? spec.shipMethod : "ground",
+    needBy: production.needBy,
+  });
+  if (!check) return [];
+  const { orderedOn, shipsOn, arrivesOn } = check.arrival;
+  const verdict =
+    check.kind === "on-time"
+      ? "on time for the need-by date"
+      : check.kind === "late"
+      ? `AFTER the need-by date${
+          check.faster ? ` (${check.faster.method} would arrive ${check.faster.arrival.arrivesOn})` : ""
+        }`
+      : "no need-by date given";
+  return [
+    `Order from the print partner by ${orderedOn} (1 PM ET); it ships ${shipsOn}; estimated arrival ${arrivesOn}, ${verdict}.`,
   ];
 }

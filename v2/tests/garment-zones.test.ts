@@ -81,12 +81,12 @@ describe("the seeded table is coherent", () => {
     // A new garment added to the catalog without a zone entry silently
     // never composites; an entry for a removed garment is a stale guess
     // waiting to be verified against a photo that no longer exists.
-    // The one extra is the 50 Hoodie Special's Cutter & Buck hoodie
-    // (MQK00107): not an S&S style, so not in the catalog, but it has its own
-    // photographs and zones (lib/hoodie-special.ts).
+    // The one extra is the Gildan 18500 (S&S "395"), parked on 2026-12-15
+    // when the Cutter & Buck hoodie (MQK00107) took its place in the builder.
+    // Its zones are measured and kept so it can come back as it was.
     assert.deepEqual(
       Object.keys(garmentZones).sort(),
-      [...apparelCatalogItems.map((item) => item.style), "MQK00107"].sort()
+      [...apparelCatalogItems.map((item) => item.style), "395"].sort()
     );
   });
 

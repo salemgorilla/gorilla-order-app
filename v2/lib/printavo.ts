@@ -1705,6 +1705,16 @@ export function buildPrintavoQuotePlan(input: {
               supplier.source,
               "N/A"
             )}`
+          : // A blank bought direct (the Cutter & Buck hoodie in the regular
+          // builder, 2026-12-15) says where to order it, not "S&S style".
+          str(supplier.source) && str(supplier.source) !== "S&S Activewear"
+          ? `Blank: ${str(supplier.supplierProductName, "N/A")} (style ${str(
+              supplier.catalogStyle,
+              "N/A"
+            )}), order from ${str(supplier.source, "N/A")} / sample ${str(
+              supplier.sampleSize,
+              "N/A"
+            )} @ $${num(supplier.markedUpGarmentPrice).toFixed(2)}`
           : `S&S style: ${str(supplier.catalogStyle, "N/A")} / SKU ${str(
               supplier.sku,
               "N/A"

@@ -313,8 +313,7 @@ It lives in `businessCardSheet` (lib/paper-pricing-config.ts); retail becomes
 over cost + markup) and cost becomes `paperShopCosts`. Cost and margin go
 ONLY in the Printavo production note ("PAPER COST AND MARGIN (shop only)"),
 never the customer note or the shop email. The sheet has one price per
-quantity, entered for single and double sided alike until Gabe says
-otherwise. A listed price
+quantity, the same for single and double sided (Gabe confirmed the same day). A listed price
 is SHOWN (builder, bar, review, confirmation) and written on the shop email and
 the Printavo description ("Listed price: ..."), but paper still raises NO
 payment link: the shop invoices by hand. Pay online for business cards would be

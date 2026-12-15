@@ -97,15 +97,15 @@ describe("the retail price table", () => {
     assert.equal(paperSellPrice({ ...spec, quantity: 500 }, config), null);
   });
 
-  test("matches Gabe's sheet, row for row, on both sides", () => {
+  test("matches Gabe's sheet at twice cost (Gabe: double yes), row for row, on both sides", () => {
     const sheet: Array<[number, number, number, number]> = [
-      [25, 0.21, 5.25, 57.75],
-      [50, 0.125, 6.25, 68.75],
-      [100, 0.0825, 8.25, 90.75],
-      [250, 0.037, 9.25, 101.75],
-      [500, 0.0338, 16.91, 186.0],
-      [1000, 0.0216, 21.64, 238.04],
-      [2500, 0.0122, 30.44, 334.84],
+      [25, 0.21, 5.25, 10.5],
+      [50, 0.125, 6.25, 12.5],
+      [100, 0.0825, 8.25, 16.5],
+      [250, 0.037, 9.25, 18.5],
+      [500, 0.0338, 16.91, 33.82],
+      [1000, 0.0216, 21.64, 43.28],
+      [2500, 0.0122, 30.44, 60.88],
     ];
     assert.deepEqual(
       businessCardSheet.map((r) => [r.quantity, r.costEach, r.costTotal, r.retail]),
@@ -130,10 +130,11 @@ describe("the retail price table", () => {
     const lines = paperShopCostLines({ ...defaultPaperSpec("business-cards"), quantity: 1000 });
     assert.deepEqual(lines, [
       "Our cost: $0.0216 each, $21.64 total",
-      "Retail: $238.04",
-      "Margin: $216.40 (90.9% of retail)",
+      "Retail: $43.28",
+      "Margin: $21.64 (50.0% of retail)",
     ]);
-    assert.deepEqual(paperShopCostLines(defaultPaperSpec("postcards")), []);
+    // A run size off the sheet has no listed price, so no cost lines.
+    assert.deepEqual(paperShopCostLines({ ...defaultPaperSpec("business-cards"), quantity: 7 }), []);
   });
 
   test("it does not need the 4over cost switch, and does not turn it on", () => {
@@ -151,7 +152,7 @@ describe("the retail price table", () => {
     assert.ok(lines.includes("Listed price: $1,234.50 (not yet charged)"));
     assert.equal(lines.at(-1), "Notes: rush", "the price sits above the notes");
     assert.ok(
-      !describePaperSpecWithPrice(defaultPaperSpec("postcards")).some((line) =>
+      !describePaperSpecWithPrice({ ...defaultPaperSpec("business-cards"), quantity: 7 }).some((line) =>
         line.startsWith("Listed price")
       )
     );
@@ -178,10 +179,15 @@ describe("blank on back", () => {
     }
   });
 
-  test("other paper keeps the plain single and double sided choice", () => {
+  test("4over products offer printed or blank on the second side, or state their one way", () => {
     assert.deepEqual(
       paperSidesChoices("postcards").map((choice) => choice.label),
-      [SINGLE_SIDED, DOUBLE_SIDED]
+      ["Printed on back", "Blank on back"]
     );
+    assert.deepEqual(
+      paperSidesChoices("greeting-cards").map((choice) => choice.label),
+      ["Printed inside", "Blank inside"]
+    );
+    assert.equal(paperProductById("envelopes")?.sidesFixed, "Printed on the front");
   });
 });

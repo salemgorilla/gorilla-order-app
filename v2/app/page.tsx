@@ -195,6 +195,7 @@ import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
 import {
   formatPaperPrice,
   paperSellPrice,
+  paperShippingQuote,
 } from "../lib/paper-pricing";
 import {
   PAPER_PRODUCT_TYPE,
@@ -332,6 +333,9 @@ export default function Home() {
         }
       : defaultOrder
   );
+  // Shipping at 4over cost for the delivery chosen (lib/paper-shipping.ts).
+  const paperShipping = paperShippingQuote(paperSpec, order.production);
+  const paperShippingPrice = paperShipping.ok ? paperShipping.price : null;
 
   const [apparelQuoteState, setApparelQuoteState] = useState(defaultApparelQuote);
   // Lazy, so the first quote gets its own design rather than sharing the
@@ -1112,7 +1116,9 @@ export default function Home() {
         detail:
           paperListedPrice === null
             ? "Send it over and we'll price it"
-            : `${formatPaperPrice(paperListedPrice)} · we confirm before charging`,
+            : paperShippingPrice !== null
+            ? `${formatPaperPrice(paperListedPrice)} + ${formatPaperPrice(paperShippingPrice)} shipping · we confirm before charging`
+            : `${formatPaperPrice(paperListedPrice)} + shipping · we confirm before charging`,
       };
     }
 
@@ -1197,6 +1203,7 @@ export default function Home() {
     isPaperSelected,
     paperSpec,
     paperListedPrice,
+    paperShippingPrice,
     // The noun in the cart label ("2 designs · 11 banners") reads this.
     signsFamily,
     signsQuote,
@@ -2823,6 +2830,7 @@ export default function Home() {
           sides: paperSpec.sides,
           finishing: paperSpec.finishing,
           paperNotes: paperSpec.notes,
+          shipMethod: paperSpec.shipMethod ?? "ground",
         },
         artwork: { fileName: order.artwork.file?.name ?? "" },
         pricing: {
@@ -4003,7 +4011,9 @@ ESTIMATE
 ${
   paperListedPrice === null
     ? "Priced by hand. Gorilla Salem will reply with the price."
-    : `Listed price: ${formatPaperPrice(paperListedPrice)}. Not charged until Gorilla Salem confirms it.`
+    : `Listed price: ${formatPaperPrice(paperListedPrice)}.${
+        paperShipping.ok ? ` ${paperShipping.note}.` : " Shipping added at cost."
+      } Not charged until Gorilla Salem confirms it.`
 }${addOnsSection}${artworkGapSection}
 
 ${artworkSection}
@@ -4534,6 +4544,17 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               : `${formatPaperPrice(paperListedPrice)} · not charged until we confirm`}
           </dd>
         </div>
+
+        {paperListedPrice !== null && (
+          <div className="flex justify-between gap-4">
+            <dt className="font-medium text-[var(--ink-muted)]">Shipping</dt>
+            <dd className="text-right font-bold text-[var(--ink-black)]">
+              {paperShipping.ok
+                ? `${formatPaperPrice(paperShipping.price)} · at our cost, estimate`
+                : "Added at our cost"}
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
   ) : isSignsSelected ? (
@@ -4869,6 +4890,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 <PaperRequestBuilder
                   spec={paperSpec}
                   fieldErrors={fieldErrors}
+                  deliveryMethod={order.production.deliveryMethod}
+                  shipZip={order.production.shipZip ?? ""}
+                  shipZipError={showFieldErrors ? fieldErrors.shipZip : undefined}
+                  onSelectDeliveryMethod={(deliveryMethod) => updateProduction({ deliveryMethod })}
+                  onShipZipChange={(shipZip) => updateProduction({ shipZip })}
                   onSelectProduct={(productId: PaperProductId) =>
                     setPaperSpec((current) => paperSpecForProduct(current, productId))
                   }

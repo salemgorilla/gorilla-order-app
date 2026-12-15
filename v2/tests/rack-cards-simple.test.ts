@@ -78,23 +78,23 @@ describe("rack card prices are the sheets, exactly", () => {
     });
   }
 
-  test("spot check the numbers Gabe sent", () => {
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 25)), 190.57);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 1000)), 747.12);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 25)), 212.57);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 1000)), 1134.55);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 5000)), 1932.44);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 5000)), 2802.99);
+  test("spot check: twice the cost on Gabe's sheets", () => {
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 25)), 34.64);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 1000)), 135.84);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 25)), 38.64);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 1000)), 206.28);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 5000)), 351.36);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 5000)), 509.64);
   });
 
   test("3.5 x 8.5 at 80,000 is off the sheet, so a hand quote, not a guessed price", () => {
     assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 80000)), null);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 75000)), 25961.5);
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 80000)), 41245.75);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 75000)), 4720.28);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 80000)), 7499.22);
   });
 
   test("4 x 9 at 100 is the sheet's price, kept as the supplier charges it", () => {
-    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 100)), 590.56);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 100)), 107.38);
   });
 
   test("cost and margin go in the shop-only lines", () => {

@@ -61,24 +61,29 @@
    c: [colorA, colorB] gradient for the tile
    url: web link, or an Android intent URL for a native app, e.g.
    "intent://#Intent;package=com.google.android.youtube.tv;end"  */
-const HERO = {tag:"Featured", title:"Welcome Home", text:"Pick up where you left off, or jump into your favorite apps.",
-  btn:"Open YouTube", c:["#5b3df5","#d946ef"], url:"https://www.youtube.com/tv"};
+const BLUE_VOD="app:Blue VOD", BLUE_TV="app:Blue TV";   // found by the app's name on the box
 
+const HERO = {tag:"Blue VOD", title:"On Demand", text:"Movies and shows, ready when you are.",
+  btn:"Open On Demand", c:["#1d4ed8","#0b1e5a"], url:BLUE_VOD};
+
+/* Provider tiles open Blue VOD for now. When we learn how Blue VOD opens a filtered list,
+   put that link in each tile's url (or ask me to). */
 const SHELVES = [
-  {title:"Apps", items:[
-    {n:"YouTube", i:"▶️", c:["#ff3b30","#8a0f0a"], url:"https://www.youtube.com/tv"},
-    {n:"Netflix", i:"🎬", c:["#e50914","#2b0003"], url:"intent://#Intent;package=com.netflix.ninja;end"},
-    {n:"Music",   i:"🎵", c:["#fb5c74","#a0174a"], url:"https://music.youtube.com"},
-    {n:"Browser", i:"🌐", c:["#34aaff","#0a4fb3"], url:"https://www.google.com"},
-    {n:"Files",   i:"📁", c:["#ffc83d","#e07b00"], url:"intent://#Intent;package=com.android.documentsui;end"},
-    {n:"Photos",  i:"🖼️", c:["#43e08a","#0b7d5a"], url:"#"}
+  {title:"Watch", items:[
+    {n:"Live TV",   i:"📺", c:["#2563eb","#0b1e5a"], url:BLUE_TV},
+    {n:"On Demand", i:"🎞️", c:["#1d4ed8","#172554"], url:BLUE_VOD},
+    {n:"YouTube",   i:"▶️", c:["#ff3b30","#8a0f0a"], url:"https://www.youtube.com/tv"},
+    {n:"Files",     i:"📁", c:["#ffc83d","#e07b00"], url:"intent://#Intent;package=com.android.documentsui;end"}
   ]},
-  {title:"Games", items:[
-    {n:"Arcade",  i:"🕹️", c:["#8e5bff","#2a0f7a"], url:"#"},
-    {n:"Puzzle",  i:"🧩", c:["#00d4c8","#00587a"], url:"#"},
-    {n:"Racing",  i:"🏎️", c:["#ff7a18","#9e1d00"], url:"#"},
-    {n:"Cards",   i:"🃏", c:["#4b5563","#111827"], url:"#"},
-    {n:"Store",   i:"🛒", c:["#ff5fa2","#7a1450"], url:"#"}
+  {title:"Streaming services", items:[
+    {n:"Netflix",       i:"N",     c:["#e50914","#2b0003"], url:BLUE_VOD},
+    {n:"Max",           i:"max",   c:["#7c3aed","#1e1b4b"], url:BLUE_VOD},
+    {n:"Prime Video",   i:"prime", c:["#00a8e1","#04304a"], url:BLUE_VOD},
+    {n:"Paramount+",    i:"P+",    c:["#2563eb","#0a2a6b"], url:BLUE_VOD},
+    {n:"Disney+",       i:"D+",    c:["#1e3a8a","#0a1445"], url:BLUE_VOD},
+    {n:"Hulu",          i:"hulu",  c:["#1ce783","#0b5a37"], url:BLUE_VOD},
+    {n:"Apple TV+",     i:"tv+",   c:["#4b5563","#0b0b0d"], url:BLUE_VOD},
+    {n:"Peacock",       i:"P",     c:["#f59e0b","#78350f"], url:BLUE_VOD}
   ]},
   {title:"Settings", items:[
     {n:"Wi-Fi",   i:"📶", c:["#5ac8fa","#1c5d99"], url:"intent://#Intent;action=android.settings.WIFI_SETTINGS;end"},

@@ -2,6 +2,9 @@ package com.gorilla.boxlauncher;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import java.util.List;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -59,6 +62,13 @@ public class MainActivity extends Activity {
 
     /** intent:// links start native apps / settings screens; everything else stays in the WebView. */
     private boolean handleUrl(String url) {
+        if (url.startsWith("app:")) {              // "app:Blue VOD" = find the installed app by its name
+            String wanted = url.substring(4);
+            if (!launchByLabel(wanted)) {
+                Toast.makeText(this, "Can't find \"" + wanted + "\" on this box", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
         if (!url.startsWith("intent:")) return false;
         try {
             Intent i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
@@ -77,6 +87,28 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Can't open that on this device", Toast.LENGTH_SHORT).show();
         }
         return true;
+    }
+
+    private static String norm(String s) { return s.toLowerCase().replaceAll("[^a-z0-9]", ""); }
+
+    /** Start the installed app whose name contains the given text (spaces and case ignored). */
+    private boolean launchByLabel(String wanted) {
+        String w = norm(wanted);
+        PackageManager pm = getPackageManager();
+        String[] cats = { Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER };
+        for (String cat : cats) {
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+            List<ResolveInfo> apps = pm.queryIntentActivities(q, 0);
+            for (ResolveInfo ri : apps) {
+                if (norm(ri.loadLabel(pm).toString()).contains(w)) {
+                    Intent go = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                    go.setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
+                    go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(go); return true; } catch (Exception ignored) { }
+                }
+            }
+        }
+        return false;
     }
 
     /** Read the remote ourselves so it works on any WebView version. */

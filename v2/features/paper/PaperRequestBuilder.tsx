@@ -4,6 +4,7 @@ import Chip from "../../components/ui/Chip";
 import {
   paperProductById,
   paperSidesChoices,
+  paperSidesSamePrice,
   paperProducts,
   type PaperProductId,
   type PaperSpec,
@@ -163,7 +164,7 @@ export default function PaperRequestBuilder({
           ))}
         </div>
 
-        {listed !== null && spec.productId === "business-cards" && (
+        {listed !== null && paperSidesSamePrice(spec.productId) && (
           <p className="mt-4 text-fine text-[var(--ink-muted)]">
             Same price either way.
           </p>

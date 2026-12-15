@@ -60,6 +60,10 @@ export const SINGLE_SIDED = "Single-sided";
 export const DOUBLE_SIDED = "Double-sided";
 export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
 
+/** The one business card size and stock (Gabe, 2026-12-15). */
+export const BUSINESS_CARD_SIZE = '3.5" x 2" (US standard)';
+export const BUSINESS_CARD_STOCK = "16pt UV Coated";
+
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
   label,
   widthInches,
@@ -71,18 +75,14 @@ export const paperProducts: PaperProduct[] = [
     id: "business-cards",
     label: "Business Cards",
     singular: "Business Card",
-    blurb: "Standard 3.5 x 2 in cards on 14pt or 16pt stock.",
-    sizes: [size('3.5" x 2"', 3.5, 2)],
-    stocks: [
-      "14pt Matte",
-      "14pt Gloss",
-      "16pt Matte",
-      "16pt Gloss",
-      "16pt Soft Touch",
-      "Uncoated",
-    ],
-    quantities: [100, 250, 500, 1000, 2500],
-    finishing: ["Rounded corners"],
+    // Gabe, 2026-12-15: "really simple" — US standard size, 16 pt, UV
+    // coated, in 500, 1000, 2500 or 5000. One size and one stock, so the
+    // customer picks only a quantity and single or double sided.
+    blurb: "US standard 3.5 x 2 in cards, 16 pt, UV coated.",
+    sizes: [size(BUSINESS_CARD_SIZE, 3.5, 2)],
+    stocks: [BUSINESS_CARD_STOCK],
+    quantities: [500, 1000, 2500, 5000],
+    finishing: [],
   },
   {
     id: "rack-cards",

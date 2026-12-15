@@ -28,7 +28,8 @@ import {
 } from "./sku";
 import { STICKER_ORDER_MINIMUM } from "./pricing";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
-import { describePaperSpec, paperProductById, paperSpecFromProduct } from "./paper";
+import { paperProductById, paperSpecFromProduct } from "./paper";
+import { describePaperSpecWithPrice, paperSellPrice } from "./paper-pricing";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { WINDOW_DAYS } from "./press-activity";
@@ -1730,8 +1731,10 @@ export function buildPrintavoQuotePlan(input: {
 
   const description = paper
     ? [
-        ...(paperSpec ? describePaperSpec(paperSpec) : [`${quantity}x ${paperLabel}`]),
-        "PRICING NEEDED — paper is quoted by hand.",
+        ...(paperSpec ? describePaperSpecWithPrice(paperSpec) : [`${quantity}x ${paperLabel}`]),
+        paperSpec && paperSellPrice(paperSpec) !== null
+          ? "INVOICE BY HAND at the listed price — no payment link was sent."
+          : "PRICING NEEDED — paper is quoted by hand.",
       ].join("\n")
     : signsCart
     ? /**

@@ -52,8 +52,8 @@ function paperOrder(overrides: Record<string, unknown> = {}, product: Record<str
     product: {
       type: "Paper Printing",
       paperProductId: "business-cards",
-      size: '3.5" x 2"',
-      stock: "14pt Matte",
+      size: '3.5" x 2" (US standard)',
+      stock: "16pt UV Coated",
       quantity: 500,
       sides: "Double-sided",
       finishing: [],
@@ -200,7 +200,7 @@ describe("a paper order's money is replaced, not trusted", () => {
 describe("the Printavo quote reads as a paper hand quote", () => {
   const plan = buildPrintavoQuotePlan({
     quoteNumber: "GS-20261023-PAPER1",
-    order: paperOrder({}, { paperNotes: "Matte please", finishing: ["Rounded corners"] }) as Record<string, unknown>,
+    order: paperOrder({}, { paperNotes: "Matte please" }) as Record<string, unknown>,
     artworkAnalysis: null,
   });
 
@@ -228,9 +228,8 @@ describe("the Printavo quote reads as a paper hand quote", () => {
     const note = plan.customerNote;
 
     assert.match(note, /PAPER PRINTING/);
-    assert.match(note, /Stock: 14pt Matte/);
+    assert.match(note, /Stock: 16pt UV Coated/);
     assert.match(note, /Printing: Double-sided/);
-    assert.match(note, /Finishing: Rounded corners/);
     assert.match(note, /Notes: Matte please/);
     assert.match(note, /PRICING NEEDED/);
   });
@@ -257,7 +256,7 @@ describe("the shop email says it needs a hand quote and that no link went out", 
 
   it("has a PAPER DETAILS section with the spec", () => {
     assert.match(text, /PAPER DETAILS/);
-    assert.match(text, /14pt Matte/);
+    assert.match(text, /16pt UV Coated/);
     assert.match(text, /Double-sided/);
     assert.match(text, /Matte please/);
   });

@@ -61,11 +61,41 @@ export const paperCostTable: Readonly<Record<string, number>> = {};
  */
 export const paperFinishingCost: Readonly<Record<string, number>> = {};
 
+/**
+ * BUSINESS CARD RETAIL PRICES — what the customer pays for the whole run, in
+ * dollars, by paperCostKey(spec). Set by Gabe directly, not built from cost.
+ *
+ * Gabe, 2026-12-15: business cards are "really simple" (US standard, 16 pt,
+ * UV coated, 500 / 1000 / 2500 / 5000) and "I can give you prices for the
+ * retail cost at each option". A retail price here is shown to the customer
+ * as-is and wins over the cost-plus-markup route above.
+ *
+ * `null` = no price yet: that option stays a quote request, exactly as today.
+ * Never guess a figure in. A shown price does NOT bill: paper still raises no
+ * payment link (lib/order-flow.ts, app/api/quote/route.ts). It is shown to the
+ * customer and written on the shop email and the Printavo quote, and the shop
+ * invoices by hand.
+ */
+const BC = 'business-cards|3.5" x 2" (US standard)|16pt UV Coated';
+
+export const paperRetailPrices: Readonly<Record<string, number | null>> = {
+  [`${BC}|Single-sided|500`]: null,
+  [`${BC}|Single-sided|1000`]: null,
+  [`${BC}|Single-sided|2500`]: null,
+  [`${BC}|Single-sided|5000`]: null,
+  [`${BC}|Double-sided|500`]: null,
+  [`${BC}|Double-sided|1000`]: null,
+  [`${BC}|Double-sided|2500`]: null,
+  [`${BC}|Double-sided|5000`]: null,
+};
+
 export type PaperPricingConfig = {
   pricesConfirmed: boolean;
   markup: typeof paperMarkup;
   costs: Readonly<Record<string, number>>;
   finishingCosts: Readonly<Record<string, number>>;
+  /** Retail sell prices by paperCostKey. Optional so older fixtures still type. */
+  retail?: Readonly<Record<string, number | null>>;
 };
 
 export const paperPricingConfig: PaperPricingConfig = {
@@ -73,4 +103,5 @@ export const paperPricingConfig: PaperPricingConfig = {
   markup: paperMarkup,
   costs: paperCostTable,
   finishingCosts: paperFinishingCost,
+  retail: paperRetailPrices,
 };

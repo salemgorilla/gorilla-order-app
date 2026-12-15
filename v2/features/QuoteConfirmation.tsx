@@ -21,6 +21,7 @@ import {
 } from "../lib/signs";
 import { apparelLineSku, apparelSku, decalSku, paperSku, signSku } from "../lib/sku";
 import { paperProductById, type PaperSpec } from "../lib/paper";
+import { formatPaperPrice, paperSellPrice } from "../lib/paper-pricing";
 import { shouldListGarments } from "../lib/apparel-cart-lines";
 import ApparelMoney from "./apparel/ApparelMoney";
 import type { ApparelLineEach } from "../lib/apparel-per-line";
@@ -115,6 +116,9 @@ export default function QuoteConfirmationScreen({
   onStartNew,
   onBackToBuilder,
 }: Props) {
+  // A business card price Gabe set for this exact spec, or null (quote).
+  const paperListed = paperSpec ? paperSellPrice(paperSpec) : null;
+
   /**
    * THE FIGURE THE CUSTOMER IS CHARGED, NOT THE ONE THEIR TAB REMEMBERS.
    *
@@ -657,10 +661,12 @@ export default function QuoteConfirmationScreen({
               {isPaperSubmitted ? (
                 <>
                   <p className="mt-2 text-head font-bold text-[var(--ink-black)]">
-                    Quoted by hand
+                    {paperListed === null ? "Quoted by hand" : formatPaperPrice(paperListed)}
                   </p>
                   <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                    Gorilla Salem will reply with your price
+                    {paperListed === null
+                      ? "Gorilla Salem will reply with your price"
+                      : "Not charged yet. Gorilla Salem checks your art and sends the invoice"}
                   </p>
                 </>
               ) : isSignsSubmitted ? (

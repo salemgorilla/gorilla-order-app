@@ -25,6 +25,9 @@
  * missing price (a quote request), never a wrong one.
  */
 
+import { fourOverProducts } from "./paper-4over-catalog";
+import { fourOverCostSheets } from "./paper-4over-sheets";
+
 /**
  * Flip to true ONLY when the table and markup below are real and a test order
  * has been reconciled against the Printavo invoice to the cent.
@@ -188,6 +191,16 @@ const sheets: readonly (readonly [string, readonly PaperSheetRow[]])[] = [
   ['business-cards|3.5" x 2" (US standard)|16pt UV Coated', businessCardSheet],
   ['rack-cards|3.5" x 8.5"|16pt UV Coated', rackCardSheet],
   ['rack-cards|4" x 9"|16pt UV Coated', rackCardLargeSheet],
+  // Every other paper product, read from 4over (generated files).
+  ...fourOverProducts.map(
+    (product) =>
+      [
+        `${product.id}|${product.size.label}|${product.stock}`,
+        (fourOverCostSheets[product.id] ?? []).map(([quantity, costEach, costTotal]) =>
+          costRow(quantity, costEach, costTotal)
+        ),
+      ] as const
+  ),
 ];
 
 const sheetRows = sheets.flatMap(([prefix, sheet]) =>

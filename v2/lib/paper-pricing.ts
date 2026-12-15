@@ -19,6 +19,7 @@
 
 import { describePaperSpec, paperProductById, type PaperSpec } from "./paper";
 import { paperPricingConfig, type PaperPricingConfig } from "./paper-pricing-config";
+import { paperShippingFor } from "./paper-shipping";
 
 export type PaperPrice =
   | {
@@ -155,4 +156,35 @@ export function isPaperPriced(
   config: PaperPricingConfig = paperPricingConfig
 ): boolean {
   return priceForPaper(spec, config).ok;
+}
+
+/**
+ * Shipping at 4over cost (Gabe, 2026-12-15: "At cost") for this spec and the
+ * order's delivery choice, or a reason there is none. Server and browser use
+ * the same figure, worked out from the spec, never from a posted total.
+ */
+export function paperShippingQuote(
+  spec: PaperSpec,
+  production: { deliveryMethod?: string; shipZip?: string }
+) {
+  return paperShippingFor(spec, production, paperProductById(spec.productId));
+}
+
+/**
+ * The shipping and total lines for the shop email and the Printavo
+ * description. Empty when the run has no listed price.
+ */
+export function paperShippingLines(
+  spec: PaperSpec,
+  production: { deliveryMethod?: string; shipZip?: string },
+  config: PaperPricingConfig = paperPricingConfig
+): string[] {
+  const sell = paperSellPrice(spec, config);
+  if (sell === null) return [];
+  const shipping = paperShippingQuote(spec, production);
+  if (!shipping.ok) return [`Shipping: not estimated (${shipping.reason}), add at cost`];
+  return [
+    shipping.note,
+    `Listed total with shipping: ${formatPaperPrice(cents(sell + shipping.price))} (not yet charged)`,
+  ];
 }

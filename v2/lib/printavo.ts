@@ -33,6 +33,7 @@ import {
   describePaperSpecWithPrice,
   paperSellPrice,
   paperShopCostLines,
+  paperShippingLines,
 } from "./paper-pricing";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
@@ -1736,6 +1737,12 @@ export function buildPrintavoQuotePlan(input: {
   const description = paper
     ? [
         ...(paperSpec ? describePaperSpecWithPrice(paperSpec) : [`${quantity}x ${paperLabel}`]),
+        ...(paperSpec
+          ? paperShippingLines(paperSpec, {
+              deliveryMethod: str(production.deliveryMethod),
+              shipZip: str(production.shipZip),
+            })
+          : []),
         paperSpec && paperSellPrice(paperSpec) !== null
           ? "INVOICE BY HAND at the listed price — no payment link was sent."
           : "PRICING NEEDED — paper is quoted by hand.",

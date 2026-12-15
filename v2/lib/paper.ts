@@ -25,15 +25,11 @@
  * because "designs" contains "signs"). Do not add words to it.
  */
 
+import { fourOverProducts, type FourOverProductId } from "./paper-4over-catalog";
+
 export const PAPER_PRODUCT_TYPE = "Paper Printing";
 
-export type PaperProductId =
-  | "business-cards"
-  | "rack-cards"
-  | "postcards"
-  | "brochures"
-  | "letterhead"
-  | "menus";
+export type PaperProductId = "business-cards" | "rack-cards" | FourOverProductId;
 
 export type PaperSize = {
   /** What the customer sees, e.g. `3.5" x 2"`. */
@@ -54,6 +50,16 @@ export type PaperProduct = {
   quantities: number[];
   /** Optional extras the customer can tick. Priced separately later. */
   finishing: string[];
+  /**
+   * Shipping weight of the stock against 4over's 14pt card (1 = 14pt C2S).
+   * With the size it gives how many reference cards a piece ships as
+   * (lib/paper-shipping.ts). Missing = no shipping estimate (hand quote).
+   */
+  shipStockFactor?: number;
+  /** The exact 4over setup the cost was read for (shop-facing). */
+  spec4over?: string;
+  /** Chip wording for printed / blank second side, when both cost the same. */
+  sideLabels?: [string, string];
 };
 
 export const SINGLE_SIDED = "Single-sided";
@@ -72,10 +78,11 @@ export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
 export function paperSidesChoices(
   productId: PaperProductId
 ): { sides: (typeof PAPER_SIDES)[number]; label: string }[] {
-  if (productId === "business-cards" || productId === "rack-cards") {
+  const labels = paperProductById(productId)?.sideLabels;
+  if (labels) {
     return [
-      { sides: DOUBLE_SIDED, label: "Printed on back" },
-      { sides: SINGLE_SIDED, label: "Blank on back" },
+      { sides: DOUBLE_SIDED, label: labels[0] },
+      { sides: SINGLE_SIDED, label: labels[1] },
     ];
   }
   return PAPER_SIDES.map((sides) => ({ sides, label: sides }));
@@ -92,7 +99,7 @@ export const RACK_CARD_STOCK = "16pt UV Coated";
 
 /** Paper products whose blank-back option is the same price as printed back. */
 export function paperSidesSamePrice(productId: PaperProductId): boolean {
-  return productId === "business-cards" || productId === "rack-cards";
+  return Boolean(paperProductById(productId)?.sideLabels);
 }
 
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
@@ -115,6 +122,8 @@ export const paperProducts: PaperProduct[] = [
     stocks: [BUSINESS_CARD_STOCK],
     quantities: [25, 50, 100, 250, 500, 1000, 2500],
     finishing: [],
+    sideLabels: ["Printed on back", "Blank on back"],
+    shipStockFactor: 1.14,
   },
   {
     id: "rack-cards",
@@ -134,51 +143,27 @@ export const paperProducts: PaperProduct[] = [
       35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000,
     ],
     finishing: [],
+    sideLabels: ["Printed on back", "Blank on back"],
+    shipStockFactor: 1.14,
   },
-  {
-    id: "postcards",
-    label: "Postcards",
-    singular: "Postcard",
-    blurb: "Mailers and handouts in three common sizes.",
-    sizes: [size('4" x 6"', 4, 6), size('5" x 7"', 5, 7), size('6" x 9"', 6, 9)],
-    stocks: ["14pt Gloss", "14pt Matte", "16pt Matte"],
-    quantities: [100, 250, 500, 1000, 2500, 5000],
-    finishing: [],
-  },
-  {
-    id: "brochures",
-    label: "Trifold Brochures",
-    singular: "Trifold Brochure",
-    blurb: "8.5 x 11 in, folded in three. Folding is included.",
-    sizes: [size('8.5" x 11" (folds to 3.67" x 8.5")', 8.5, 11)],
-    stocks: ["100lb Gloss Text", "100lb Matte Text", "80lb Uncoated"],
-    quantities: [100, 250, 500, 1000],
-    finishing: [],
-  },
-  {
-    id: "letterhead",
-    label: "Letterhead",
-    singular: "Letterhead",
-    blurb: "8.5 x 11 in sheets for your office stationery.",
-    sizes: [size('8.5" x 11"', 8.5, 11)],
-    stocks: ["70lb Uncoated Text", "24lb Bond", "100lb Gloss Text"],
-    quantities: [250, 500, 1000],
-    finishing: [],
-  },
-  {
-    id: "menus",
-    label: "Menus",
-    singular: "Menu",
-    blurb: "Flat menus in three sizes, on gloss or matte text.",
-    sizes: [
-      size('8.5" x 11"', 8.5, 11),
-      size('8.5" x 14"', 8.5, 14),
-      size('11" x 17"', 11, 17),
-    ],
-    stocks: ["100lb Gloss Text", "100lb Matte Text", "14pt Gloss"],
-    quantities: [50, 100, 250, 500],
-    finishing: [],
-  },
+  // Every other paper product: one standard 4over spec each, generated from
+  // the shop's 4over account (lib/paper-4over-catalog.ts). Postcards,
+  // trifold brochures, letterhead and menus keep their old ids.
+  ...fourOverProducts.map(
+    (item): PaperProduct => ({
+      id: item.id,
+      label: item.label,
+      singular: item.singular,
+      blurb: item.blurb,
+      sizes: [size(item.size.label, item.size.widthInches, item.size.heightInches)],
+      stocks: [item.stock],
+      quantities: item.quantities,
+      finishing: [],
+      shipStockFactor: item.shipStockFactor,
+      spec4over: item.spec4over,
+      sideLabels: item.blankBackSamePrice ? item.sideLabels : undefined,
+    })
+  ),
 ];
 
 export function paperProductById(id: unknown): PaperProduct | undefined {
@@ -194,6 +179,12 @@ export type PaperSpec = {
   sides: (typeof PAPER_SIDES)[number];
   finishing: string[];
   notes: string;
+  /**
+   * How a shipped order travels (lib/paper-shipping.ts): "ground", "2day" or
+   * "nextday". Optional so older payloads and fixtures still read; missing
+   * means ground. Ignored for local pickup.
+   */
+  shipMethod?: string;
 };
 
 export function defaultPaperSpec(productId: PaperProductId = "business-cards"): PaperSpec {
@@ -233,6 +224,7 @@ export function paperSpecForProduct(
     sides: spec.sides,
     finishing: spec.finishing.filter((item) => product.finishing.includes(item)),
     notes: spec.notes,
+    shipMethod: spec.shipMethod,
   };
 }
 
@@ -319,6 +311,9 @@ export function paperSpecFromProduct(product: Record<string, unknown>): PaperSpe
     sides: text(product.sides) as PaperSpec["sides"],
     finishing: Array.isArray(product.finishing) ? product.finishing.map(text).filter(Boolean) : [],
     notes: text(product.paperNotes).slice(0, 2000),
+    shipMethod: ["ground", "2day", "nextday"].includes(text(product.shipMethod))
+      ? text(product.shipMethod)
+      : "ground",
   };
 }
 

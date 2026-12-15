@@ -76,12 +76,13 @@ export const paperProducts: PaperProduct[] = [
     label: "Business Cards",
     singular: "Business Card",
     // Gabe, 2026-12-15: "really simple" — US standard size, 16 pt, UV
-    // coated, in 500, 1000, 2500 or 5000. One size and one stock, so the
-    // customer picks only a quantity and single or double sided.
+    // coated. One size and one stock, so the customer picks only a quantity
+    // and single or double sided. Quantities are the ones on his price sheet
+    // the same day ("use these quantity options as well").
     blurb: "US standard 3.5 x 2 in cards, 16 pt, UV coated.",
     sizes: [size(BUSINESS_CARD_SIZE, 3.5, 2)],
     stocks: [BUSINESS_CARD_STOCK],
-    quantities: [500, 1000, 2500, 5000],
+    quantities: [25, 50, 100, 250, 500, 1000, 2500],
     finishing: [],
   },
   {

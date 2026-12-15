@@ -126,6 +126,29 @@ export function describePaperSpecWithPrice(
   return at === -1 ? [...lines, priceLine] : [...lines.slice(0, at), priceLine, ...lines.slice(at)];
 }
 
+/**
+ * SHOP ONLY: what this option costs the shop and the margin on the listed
+ * price, for the Printavo production note. Empty when there is no listed price
+ * or no cost on file. Never put these lines anywhere a customer can read.
+ */
+export function paperShopCostLines(
+  spec: PaperSpec,
+  config: PaperPricingConfig = paperPricingConfig
+): string[] {
+  const sell = paperSellPrice(spec, config);
+  const cost = config.shopCosts?.[paperCostKey(spec)];
+  if (sell === null || !cost || !(cost.costTotal > 0)) return [];
+
+  const margin = cents(sell - cost.costTotal);
+  const percent = ((margin / sell) * 100).toFixed(1);
+
+  return [
+    `Our cost: $${cost.costEach.toFixed(4)} each, ${formatPaperPrice(cost.costTotal)} total`,
+    `Retail: ${formatPaperPrice(sell)}`,
+    `Margin: ${formatPaperPrice(margin)} (${percent}% of retail)`,
+  ];
+}
+
 /** Whether the customer can be shown a price for this spec. */
 export function isPaperPriced(
   spec: PaperSpec,

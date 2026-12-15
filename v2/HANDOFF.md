@@ -304,10 +304,17 @@ deliberately NO authority predicate. The route replaces a paper order's
 common size (us standard), typical finish (uv coated), typical quantities (500,
 1000, 2500, 5000), and common weight (16 pt)". So business cards now offer one
 size (`BUSINESS_CARD_SIZE`), one stock (`BUSINESS_CARD_STOCK`, "16pt UV
-Coated"), no finishing, and those four runs; single or double sided stays.
-Gabe gives RETAIL prices himself ("I can give you prices for the retail cost at
-each option"), so they go in `paperRetailPrices` (sell price per
-`paperCostKey`, `null` = hand quote) and win over cost + markup. A listed price
+Coated"), no finishing; single or double sided stays.
+Same day he sent his price sheet ("use these prices, use margins for our
+backend info. and use these quantity options as well"): quantities 25, 50,
+100, 250, 500, 1000, 2500, each with cost per card, total cost and retail.
+It lives in `businessCardSheet` (lib/paper-pricing-config.ts); retail becomes
+`paperRetailPrices` (sell price per `paperCostKey`, `null` = hand quote, wins
+over cost + markup) and cost becomes `paperShopCosts`. Cost and margin go
+ONLY in the Printavo production note ("PAPER COST AND MARGIN (shop only)"),
+never the customer note or the shop email. The sheet has one price per
+quantity, entered for single and double sided alike until Gabe says
+otherwise. A listed price
 is SHOWN (builder, bar, review, confirmation) and written on the shop email and
 the Printavo description ("Listed price: ..."), but paper still raises NO
 payment link: the shop invoices by hand. Pay online for business cards would be

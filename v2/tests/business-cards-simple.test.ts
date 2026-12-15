@@ -1,11 +1,11 @@
 /**
  * Business cards, made "really simple" (Gabe, 2026-12-15): US standard size,
- * 16 pt, UV coated, in 500 / 1000 / 2500 / 5000. The customer picks only a
- * quantity and single or double sided.
+ * 16 pt, UV coated, in the quantities on his price sheet. The customer picks
+ * only a quantity and single or double sided.
  *
- * Prices are Gabe's own retail figures (paperRetailPrices). Until he gives
- * them every entry is null and business cards stay a hand quote, exactly as
- * before. A shown price never bills: paper raises no payment link.
+ * Prices are Gabe's own sheet: retail is what the customer sees, cost and
+ * margin are shop-only. A shown price never bills: paper raises no payment
+ * link.
  */
 
 import assert from "node:assert/strict";
@@ -27,7 +27,12 @@ import {
   paperSellPrice,
   priceForPaper,
 } from "../lib/paper-pricing";
-import { paperPricingConfig, paperRetailPrices } from "../lib/paper-pricing-config";
+import {
+  businessCardSheet,
+  paperPricingConfig,
+  paperRetailPrices,
+} from "../lib/paper-pricing-config";
+import { paperShopCostLines } from "../lib/paper-pricing";
 
 const cards = paperProductById("business-cards")!;
 
@@ -40,9 +45,9 @@ describe("business cards offer one standard spec", () => {
     assert.deepEqual(cards.finishing, []);
   });
 
-  test("quantities are 500, 1000, 2500 and 5000 only", () => {
-    assert.deepEqual(cards.quantities, [500, 1000, 2500, 5000]);
-    for (const quantity of [100, 250, 750, 10000]) {
+  test("quantities are the ones on Gabe's sheet only", () => {
+    assert.deepEqual(cards.quantities, [25, 50, 100, 250, 500, 1000, 2500]);
+    for (const quantity of [10, 750, 5000, 10000]) {
       assert.ok(validatePaperSpec({ ...defaultPaperSpec("business-cards"), quantity }).quantity);
     }
   });
@@ -88,6 +93,45 @@ describe("the retail price table", () => {
     assert.equal(paperSellPrice({ ...spec, quantity: 500 }, config), null);
   });
 
+  test("matches Gabe's sheet, row for row, on both sides", () => {
+    const sheet: Array<[number, number, number, number]> = [
+      [25, 0.21, 5.25, 57.75],
+      [50, 0.125, 6.25, 68.75],
+      [100, 0.0825, 8.25, 90.75],
+      [250, 0.037, 9.25, 101.75],
+      [500, 0.0338, 16.91, 186.0],
+      [1000, 0.0216, 21.64, 238.04],
+      [2500, 0.0122, 30.44, 334.84],
+    ];
+    assert.deepEqual(
+      businessCardSheet.map((r) => [r.quantity, r.costEach, r.costTotal, r.retail]),
+      sheet
+    );
+    for (const [quantity, , , retail] of sheet) {
+      for (const sides of [SINGLE_SIDED, DOUBLE_SIDED] as const) {
+        assert.equal(
+          paperSellPrice({ ...defaultPaperSpec("business-cards"), quantity, sides }),
+          retail,
+          `${quantity} ${sides}`
+        );
+      }
+    }
+  });
+
+  test("every retail price is above cost", () => {
+    for (const row of businessCardSheet) assert.ok(row.retail > row.costTotal, String(row.quantity));
+  });
+
+  test("shop-only cost lines give cost and margin", () => {
+    const lines = paperShopCostLines({ ...defaultPaperSpec("business-cards"), quantity: 1000 });
+    assert.deepEqual(lines, [
+      "Our cost: $0.0216 each, $21.64 total",
+      "Retail: $238.04",
+      "Margin: $216.40 (90.9% of retail)",
+    ]);
+    assert.deepEqual(paperShopCostLines(defaultPaperSpec("postcards")), []);
+  });
+
   test("it does not need the 4over cost switch, and does not turn it on", () => {
     const spec = { ...defaultPaperSpec("business-cards"), quantity: 500 };
     const config = { ...paperPricingConfig, pricesConfirmed: false, retail: { [paperCostKey(spec)]: 40 } };
@@ -102,6 +146,10 @@ describe("the retail price table", () => {
 
     assert.ok(lines.includes("Listed price: $1,234.50 (not yet charged)"));
     assert.equal(lines.at(-1), "Notes: rush", "the price sits above the notes");
-    assert.ok(!describePaperSpecWithPrice(spec).some((line) => line.startsWith("Listed price")));
+    assert.ok(
+      !describePaperSpecWithPrice(defaultPaperSpec("postcards")).some((line) =>
+        line.startsWith("Listed price")
+      )
+    );
   });
 });

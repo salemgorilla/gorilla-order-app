@@ -62,32 +62,57 @@ export const paperCostTable: Readonly<Record<string, number>> = {};
 export const paperFinishingCost: Readonly<Record<string, number>> = {};
 
 /**
- * BUSINESS CARD RETAIL PRICES — what the customer pays for the whole run, in
- * dollars, by paperCostKey(spec). Set by Gabe directly, not built from cost.
+ * BUSINESS CARD PRICES — Gabe's own price sheet, 2026-12-15 ("use these
+ * prices, use margins for our backend info").
  *
- * Gabe, 2026-12-15: business cards are "really simple" (US standard, 16 pt,
- * UV coated, 500 / 1000 / 2500 / 5000) and "I can give you prices for the
- * retail cost at each option". A retail price here is shown to the customer
- * as-is and wins over the cost-plus-markup route above.
+ * Each row: quantity, the shop's cost per card, the shop's total cost, and
+ * the RETAIL price the customer pays for the whole run. Retail is shown to the
+ * customer as-is (it is not rebuilt from cost). Cost is shop-only: it goes in
+ * the Printavo PRODUCTION note with the margin, never on anything a customer
+ * sees (not the customer note, not the shop email the shop replies from).
  *
- * `null` = no price yet: that option stays a quote request, exactly as today.
- * Never guess a figure in. A shown price does NOT bill: paper still raises no
- * payment link (lib/order-flow.ts, app/api/quote/route.ts). It is shown to the
- * customer and written on the shop email and the Printavo quote, and the shop
- * invoices by hand.
+ * A shown price does NOT bill: paper still raises no payment link
+ * (lib/order-flow.ts, app/api/quote/route.ts). The shop invoices by hand.
+ *
+ * The sheet gives one price per quantity; it is entered for single and
+ * double sided alike until Gabe says otherwise.
  */
-const BC = 'business-cards|3.5" x 2" (US standard)|16pt UV Coated';
-
-export const paperRetailPrices: Readonly<Record<string, number | null>> = {
-  [`${BC}|Single-sided|500`]: null,
-  [`${BC}|Single-sided|1000`]: null,
-  [`${BC}|Single-sided|2500`]: null,
-  [`${BC}|Single-sided|5000`]: null,
-  [`${BC}|Double-sided|500`]: null,
-  [`${BC}|Double-sided|1000`]: null,
-  [`${BC}|Double-sided|2500`]: null,
-  [`${BC}|Double-sided|5000`]: null,
+export type PaperSheetRow = {
+  quantity: number;
+  /** Shop cost per card, as on the sheet. */
+  costEach: number;
+  /** Shop cost for the whole run, as on the sheet. */
+  costTotal: number;
+  /** Customer price for the whole run. */
+  retail: number;
 };
+
+export const businessCardSheet: readonly PaperSheetRow[] = [
+  { quantity: 25, costEach: 0.21, costTotal: 5.25, retail: 57.75 },
+  { quantity: 50, costEach: 0.125, costTotal: 6.25, retail: 68.75 },
+  { quantity: 100, costEach: 0.0825, costTotal: 8.25, retail: 90.75 },
+  { quantity: 250, costEach: 0.037, costTotal: 9.25, retail: 101.75 },
+  { quantity: 500, costEach: 0.0338, costTotal: 16.91, retail: 186.0 },
+  { quantity: 1000, costEach: 0.0216, costTotal: 21.64, retail: 238.04 },
+  { quantity: 2500, costEach: 0.0122, costTotal: 30.44, retail: 334.84 },
+];
+
+const BC = 'business-cards|3.5" x 2" (US standard)|16pt UV Coated';
+const sheetKeys = (side: string) =>
+  businessCardSheet.map((row) => [`${BC}|${side}|${row.quantity}`, row] as const);
+const businessCardRows = [...sheetKeys("Single-sided"), ...sheetKeys("Double-sided")];
+
+/** Customer price for the whole run, by paperCostKey(spec). `null` = hand quote. */
+export const paperRetailPrices: Readonly<Record<string, number | null>> = Object.fromEntries(
+  businessCardRows.map(([key, row]) => [key, row.retail])
+);
+
+/** Shop-only cost of each priced option, by paperCostKey(spec). Never shown to a customer. */
+export const paperShopCosts: Readonly<
+  Record<string, { costEach: number; costTotal: number }>
+> = Object.fromEntries(
+  businessCardRows.map(([key, row]) => [key, { costEach: row.costEach, costTotal: row.costTotal }])
+);
 
 export type PaperPricingConfig = {
   pricesConfirmed: boolean;
@@ -96,6 +121,8 @@ export type PaperPricingConfig = {
   finishingCosts: Readonly<Record<string, number>>;
   /** Retail sell prices by paperCostKey. Optional so older fixtures still type. */
   retail?: Readonly<Record<string, number | null>>;
+  /** Shop-only cost of a retail-priced option, by paperCostKey. */
+  shopCosts?: Readonly<Record<string, { costEach: number; costTotal: number }>>;
 };
 
 export const paperPricingConfig: PaperPricingConfig = {
@@ -104,4 +131,5 @@ export const paperPricingConfig: PaperPricingConfig = {
   costs: paperCostTable,
   finishingCosts: paperFinishingCost,
   retail: paperRetailPrices,
+  shopCosts: paperShopCosts,
 };

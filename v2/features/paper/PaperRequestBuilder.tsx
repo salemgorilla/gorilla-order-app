@@ -2,12 +2,13 @@
 
 import Chip from "../../components/ui/Chip";
 import {
-  PAPER_SIDES,
   paperProductById,
+  paperSidesChoices,
   paperProducts,
   type PaperProductId,
   type PaperSpec,
 } from "../../lib/paper";
+import { formatPaperPrice, paperSellPrice } from "../../lib/paper-pricing";
 import type { FieldErrors } from "../../lib/validation";
 
 type Props = {
@@ -37,6 +38,15 @@ export default function PaperRequestBuilder({
   onUpdate,
 }: Props) {
   const product = paperProductById(spec.productId) ?? paperProducts[0];
+  // Business cards (Gabe, 2026-12-15) have one size and one stock, so there
+  // is nothing to pick there: the spec is stated, not offered.
+  const fixedSpec = product.sizes.length === 1 && product.stocks.length === 1;
+  // A retail price Gabe set for this exact option, or null (hand quote).
+  const listed = paperSellPrice(spec);
+  const listedFor = (quantity: number) => paperSellPrice({ ...spec, quantity });
+  const sidesChoices = paperSidesChoices(product.id);
+  const sidesLabel =
+    sidesChoices.find((choice) => choice.sides === spec.sides)?.label ?? spec.sides;
 
   return (
     <div className="space-y-8">
@@ -55,6 +65,12 @@ export default function PaperRequestBuilder({
         </div>
 
         <p className="mt-4 text-fine text-[var(--ink-muted)]">{product.blurb}</p>
+
+        {fixedSpec && (
+          <p className="spec mt-3 text-spec font-bold text-[var(--ink-black)]">
+            {product.sizes[0].label} · {product.stocks[0]}
+          </p>
+        )}
       </div>
 
       {product.sizes.length > 1 && (
@@ -75,35 +91,58 @@ export default function PaperRequestBuilder({
         </div>
       )}
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
-        <h3 className="text-lede font-bold">Paper stock</h3>
+      {product.stocks.length > 1 && (
+        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+          <h3 className="text-lede font-bold">Paper stock</h3>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {product.stocks.map((stock) => (
-            <Chip
-              key={stock}
-              label={stock}
-              selected={spec.stock === stock}
-              onSelect={() => onUpdate({ stock })}
-            />
-          ))}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {product.stocks.map((stock) => (
+              <Chip
+                key={stock}
+                label={stock}
+                selected={spec.stock === stock}
+                onSelect={() => onUpdate({ stock })}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
         <h3 className="text-lede font-bold">How many?</h3>
 
-        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {product.quantities.map((quantity) => (
-            <Chip
-              key={quantity}
-              label={quantity.toLocaleString("en-US")}
-              spec
-              selected={spec.quantity === quantity}
-              onSelect={() => onUpdate({ quantity })}
-            />
-          ))}
+        <div
+          className={
+            listed === null
+              ? "mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4"
+              : "mt-5 grid grid-cols-2 gap-3"
+          }
+        >
+          {product.quantities.map((quantity) => {
+            const price = listedFor(quantity);
+
+            return (
+              <Chip
+                key={quantity}
+                label={
+                  price === null
+                    ? quantity.toLocaleString("en-US")
+                    : `${quantity.toLocaleString("en-US")} · ${formatPaperPrice(price)}`
+                }
+                spec
+                selected={spec.quantity === quantity}
+                onSelect={() => onUpdate({ quantity })}
+              />
+            );
+          })}
         </div>
+
+        {listed !== null && (
+          <p className="mt-4 text-lede font-bold text-[var(--ink-black)]">
+            Your price: {formatPaperPrice(listed)} for{" "}
+            {spec.quantity.toLocaleString("en-US")}, {sidesLabel.toLowerCase()}
+          </p>
+        )}
 
         <p className="mt-4 text-fine text-[var(--ink-muted)]">
           Need a different amount? Pick the closest and say so in the notes.
@@ -114,15 +153,21 @@ export default function PaperRequestBuilder({
         <h3 className="text-lede font-bold">Printing</h3>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          {PAPER_SIDES.map((sides) => (
+          {sidesChoices.map(({ sides, label }) => (
             <Chip
               key={sides}
-              label={sides}
+              label={label}
               selected={spec.sides === sides}
               onSelect={() => onUpdate({ sides })}
             />
           ))}
         </div>
+
+        {listed !== null && spec.productId === "business-cards" && (
+          <p className="mt-4 text-fine text-[var(--ink-muted)]">
+            Same price either way.
+          </p>
+        )}
 
         {product.finishing.length > 0 && (
           <div className="mt-6">
@@ -182,11 +227,18 @@ export default function PaperRequestBuilder({
 
       {/* Said plainly and up front: a customer who expected a number needs to
           know there isn't one yet, and that is the intent, not a failure. */}
-      <p className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-4 text-fine font-bold text-[var(--ink-warn)]">
-        Paper printing is quoted by hand — there is no instant price on this one
-        yet. Send it over and Gorilla Salem will reply with a price. Nothing is
-        charged until you agree to it.
-      </p>
+      {listed === null ? (
+        <p className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-4 text-fine font-bold text-[var(--ink-warn)]">
+          Paper printing is quoted by hand — there is no instant price on this one
+          yet. Send it over and Gorilla Salem will reply with a price. Nothing is
+          charged until you agree to it.
+        </p>
+      ) : (
+        <p className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] p-4 text-fine font-bold text-[var(--ink-black)]">
+          Send it over with your art. Gorilla Salem checks it and sends the
+          invoice for {formatPaperPrice(listed)}. Nothing is charged until then.
+        </p>
+      )}
     </div>
   );
 }

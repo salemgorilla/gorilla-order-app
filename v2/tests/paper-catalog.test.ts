@@ -86,9 +86,11 @@ describe("a spec is always checked against the catalogue", () => {
   test("finishing that the product does not offer is refused", () => {
     const spec: PaperSpec = { ...defaultPaperSpec("rack-cards"), finishing: ["Rounded corners"] };
     assert.ok(validatePaperSpec(spec).finishing);
-    assert.deepEqual(
-      validatePaperSpec({ ...defaultPaperSpec("business-cards"), finishing: ["Rounded corners"] }),
-      {}
+    // Business cards dropped rounded corners (Gabe, 2026-12-15: "really
+    // simple"), so nothing sells it any more.
+    assert.ok(
+      validatePaperSpec({ ...defaultPaperSpec("business-cards"), finishing: ["Rounded corners"] })
+        .finishing
     );
   });
 
@@ -143,8 +145,8 @@ describe("the shop-facing description", () => {
 
     assert.deepEqual(lines, [
       "Product: Business Cards",
-      'Size: 3.5" x 2"',
-      "Stock: 14pt Matte",
+      'Size: 3.5" x 2" (US standard)',
+      "Stock: 16pt UV Coated",
       "Quantity: 1,000",
       "Printing: Double-sided",
       "Notes: matte please",

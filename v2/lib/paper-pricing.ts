@@ -17,7 +17,7 @@
  * test order reconciled against Printavo (see HANDOFF.md).
  */
 
-import { paperProductById, type PaperSpec } from "./paper";
+import { describePaperSpec, paperProductById, type PaperSpec } from "./paper";
 import { paperPricingConfig, type PaperPricingConfig } from "./paper-pricing-config";
 
 export type PaperPrice =
@@ -28,6 +28,13 @@ export type PaperPrice =
       /** The markup applied, as a fraction. */
       markup: number;
       /** What the customer pays, rounded to cents. */
+      sell: number;
+    }
+  | {
+      ok: true;
+      /** A retail price the shop set directly (paperRetailPrices). */
+      retail: true;
+      /** What the customer pays for the whole run, in dollars. */
       sell: number;
     }
   | { ok: false; reason: string };
@@ -43,11 +50,26 @@ export function priceForPaper(
   spec: PaperSpec,
   config: PaperPricingConfig = paperPricingConfig
 ): PaperPrice {
+  const product = paperProductById(spec.productId);
+
+  // A retail price the shop set for exactly this option (business cards,
+  // Gabe 2026-12-15). Only with no finishing ticked, since the retail table
+  // prices the bare card; anything else falls through to the cost route.
+  const retail = config.retail?.[paperCostKey(spec)];
+  if (
+    product &&
+    spec.finishing.length === 0 &&
+    typeof retail === "number" &&
+    Number.isFinite(retail) &&
+    retail > 0
+  ) {
+    return { ok: true, retail: true, sell: cents(retail) };
+  }
+
   if (!config.pricesConfirmed) {
     return { ok: false, reason: "paper prices are not confirmed" };
   }
 
-  const product = paperProductById(spec.productId);
   if (!product) return { ok: false, reason: "unknown paper product" };
 
   const run = config.costs[paperCostKey(spec)];
@@ -71,6 +93,60 @@ export function priceForPaper(
   }
 
   return { ok: true, cost: cents(cost), markup, sell: cents(cost * (1 + markup)) };
+}
+
+/** The customer price for this spec in dollars, or null when there is none. */
+export function paperSellPrice(
+  spec: PaperSpec,
+  config: PaperPricingConfig = paperPricingConfig
+): number | null {
+  const price = priceForPaper(spec, config);
+  return price.ok ? price.sell : null;
+}
+
+/** $1,234.50 — how a listed paper price is written everywhere. */
+export const formatPaperPrice = (value: number) =>
+  value.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/**
+ * describePaperSpec plus the listed price, for the shop email and the Printavo
+ * description: the shop should invoice the figure the customer was shown.
+ * Worked out here on the server from the spec, never from the browser's total.
+ */
+export function describePaperSpecWithPrice(
+  spec: PaperSpec,
+  config: PaperPricingConfig = paperPricingConfig
+): string[] {
+  const lines = describePaperSpec(spec);
+  const sell = paperSellPrice(spec, config);
+  if (sell === null) return lines;
+
+  const at = lines.findIndex((line) => line.startsWith("Finishing:") || line.startsWith("Notes:"));
+  const priceLine = `Listed price: ${formatPaperPrice(sell)} (not yet charged)`;
+  return at === -1 ? [...lines, priceLine] : [...lines.slice(0, at), priceLine, ...lines.slice(at)];
+}
+
+/**
+ * SHOP ONLY: what this option costs the shop and the margin on the listed
+ * price, for the Printavo production note. Empty when there is no listed price
+ * or no cost on file. Never put these lines anywhere a customer can read.
+ */
+export function paperShopCostLines(
+  spec: PaperSpec,
+  config: PaperPricingConfig = paperPricingConfig
+): string[] {
+  const sell = paperSellPrice(spec, config);
+  const cost = config.shopCosts?.[paperCostKey(spec)];
+  if (sell === null || !cost || !(cost.costTotal > 0)) return [];
+
+  const margin = cents(sell - cost.costTotal);
+  const percent = ((margin / sell) * 100).toFixed(1);
+
+  return [
+    `Our cost: $${cost.costEach.toFixed(4)} each, ${formatPaperPrice(cost.costTotal)} total`,
+    `Retail: ${formatPaperPrice(sell)}`,
+    `Margin: ${formatPaperPrice(margin)} (${percent}% of retail)`,
+  ];
 }
 
 /** Whether the customer can be shown a price for this spec. */

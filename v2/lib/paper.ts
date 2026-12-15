@@ -60,6 +60,30 @@ export const SINGLE_SIDED = "Single-sided";
 export const DOUBLE_SIDED = "Double-sided";
 export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
 
+/**
+ * How the sides choice reads to the customer, in the order it is offered.
+ *
+ * Business cards (Gabe, 2026-12-15: "offer blank on back, but no price
+ * difference") read as printed back or blank back, printed first. The stored
+ * value is still Single-sided / Double-sided, so the shop email, Printavo and
+ * the price table are unchanged; only the wording on the chip differs.
+ */
+export function paperSidesChoices(
+  productId: PaperProductId
+): { sides: (typeof PAPER_SIDES)[number]; label: string }[] {
+  if (productId === "business-cards") {
+    return [
+      { sides: DOUBLE_SIDED, label: "Printed on back" },
+      { sides: SINGLE_SIDED, label: "Blank on back" },
+    ];
+  }
+  return PAPER_SIDES.map((sides) => ({ sides, label: sides }));
+}
+
+/** The one business card size and stock (Gabe, 2026-12-15). */
+export const BUSINESS_CARD_SIZE = '3.5" x 2" (US standard)';
+export const BUSINESS_CARD_STOCK = "16pt UV Coated";
+
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
   label,
   widthInches,
@@ -71,18 +95,15 @@ export const paperProducts: PaperProduct[] = [
     id: "business-cards",
     label: "Business Cards",
     singular: "Business Card",
-    blurb: "Standard 3.5 x 2 in cards on 14pt or 16pt stock.",
-    sizes: [size('3.5" x 2"', 3.5, 2)],
-    stocks: [
-      "14pt Matte",
-      "14pt Gloss",
-      "16pt Matte",
-      "16pt Gloss",
-      "16pt Soft Touch",
-      "Uncoated",
-    ],
-    quantities: [100, 250, 500, 1000, 2500],
-    finishing: ["Rounded corners"],
+    // Gabe, 2026-12-15: "really simple" — US standard size, 16 pt, UV
+    // coated. One size and one stock, so the customer picks only a quantity
+    // and single or double sided. Quantities are the ones on his price sheet
+    // the same day ("use these quantity options as well").
+    blurb: "US standard 3.5 x 2 in cards, 16 pt, UV coated.",
+    sizes: [size(BUSINESS_CARD_SIZE, 3.5, 2)],
+    stocks: [BUSINESS_CARD_STOCK],
+    quantities: [25, 50, 100, 250, 500, 1000, 2500],
+    finishing: [],
   },
   {
     id: "rack-cards",

@@ -193,6 +193,10 @@ import ApparelCartLines from "../features/apparel/ApparelCartLines";
 import ApparelRequestBuilder from "../features/apparel/ApparelRequestBuilder";
 import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
 import {
+  formatPaperPrice,
+  paperSellPrice,
+} from "../lib/paper-pricing";
+import {
   PAPER_PRODUCT_TYPE,
   defaultPaperSpec,
   describePaperSpec,
@@ -308,6 +312,8 @@ export default function Home() {
   const [submittedProductId, setSubmittedProductId] = useState("stickers");
   // Paper printing: a quote request with its own spec (lib/paper.ts).
   const [paperSpec, setPaperSpec] = useState<PaperSpec>(() => defaultPaperSpec());
+  // A retail price Gabe set for this exact spec (business cards), or null.
+  const paperListedPrice = paperSellPrice(paperSpec);
   /**
    * The newsletter box ships pre-ticked on the website — defensible when the
    * person ticking it owns the address. On a kiosk it is not: in staff mode
@@ -1099,8 +1105,14 @@ export default function Home() {
       return {
         label: `${paperSpec.quantity.toLocaleString()} × ${product?.label ?? "Paper"}`,
         total: 0,
+        // Still not "priceable": paper raises no payment link, and the bar's
+        // priceable state is the instant-price, pay-online promise. A listed
+        // business card price is shown in the detail line instead.
         priceable: false,
-        detail: "Send it over and we'll price it",
+        detail:
+          paperListedPrice === null
+            ? "Send it over and we'll price it"
+            : `${formatPaperPrice(paperListedPrice)} · we confirm before charging`,
       };
     }
 
@@ -1184,6 +1196,7 @@ export default function Home() {
     isApparelSelected,
     isPaperSelected,
     paperSpec,
+    paperListedPrice,
     // The noun in the cart label ("2 designs · 11 banners") reads this.
     signsFamily,
     signsQuote,
@@ -3987,7 +4000,11 @@ ${describePaperSpec(paperSpec).join("\n")}
 ${timelineSection}
 
 ESTIMATE
-Priced by hand. Gorilla Salem will reply with the price.${addOnsSection}${artworkGapSection}
+${
+  paperListedPrice === null
+    ? "Priced by hand. Gorilla Salem will reply with the price."
+    : `Listed price: ${formatPaperPrice(paperListedPrice)}. Not charged until Gorilla Salem confirms it.`
+}${addOnsSection}${artworkGapSection}
 
 ${artworkSection}
 
@@ -4511,7 +4528,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
         <div className="flex justify-between gap-4">
           <dt className="font-medium text-[var(--ink-muted)]">Price</dt>
-          <dd className="font-bold text-[var(--ink-black)]">Quoted by hand</dd>
+          <dd className="text-right font-bold text-[var(--ink-black)]">
+            {paperListedPrice === null
+              ? "Quoted by hand"
+              : `${formatPaperPrice(paperListedPrice)} · not charged until we confirm`}
+          </dd>
         </div>
       </dl>
     </div>

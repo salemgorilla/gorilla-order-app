@@ -10,15 +10,16 @@
   html,body{height:100%;overflow:hidden}
   body{font-family:-apple-system,"SF Pro Display","Inter",system-ui,Segoe UI,Roboto,sans-serif;color:var(--text);background:#000}
   /* blurred backdrop that follows the focused item */
-  #bg{position:fixed;inset:0;transition:background .6s ease;filter:saturate(1.1)}
-  #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 100%)}
-  #scroller{position:absolute;inset:0;overflow:hidden}
+  #bg{position:fixed;top:0;left:0;right:0;bottom:0;background:#14102e;transition:background .6s ease;filter:saturate(1.1)}
+  #bg::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.8) 100%)}
+  #scroller{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+  #dbg{position:fixed;right:1vw;bottom:1vh;font-size:1.1vw;color:#ffffff99;z-index:9;font-family:monospace}
   #page{position:absolute;left:0;right:0;top:0;padding:0 4.5vw 10vh;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 
   header{height:11vh;display:flex;align-items:center;justify-content:space-between}
   .brand{font-size:1.5vw;font-weight:600;opacity:.9}
-  .pills{display:flex;gap:.6vw;background:#ffffff1f;backdrop-filter:blur(20px);padding:.35vw;border-radius:99px}
-  .pills span{padding:.5vw 1.5vw;border-radius:99px;font-size:1.3vw;font-weight:500;color:var(--muted)}
+  .pills{display:flex;background:rgba(255,255,255,.12);padding:.35vw;border-radius:99px}
+  .pills span{margin:0 .3vw;padding:.5vw 1.5vw;border-radius:99px;font-size:1.3vw;font-weight:500;color:var(--muted)}
   .pills span.on{background:#ffffffe6;color:#111}
   #clock{font-size:1.5vw;font-weight:500;opacity:.9;min-width:8vw;text-align:right}
 
@@ -35,13 +36,13 @@
   /* Shelves */
   .shelf{margin-top:4.5vh}
   .shelf h2{font-size:1.7vw;font-weight:600;margin:0 0 1.4vw .4vw}
-  .row{display:flex;gap:1.8vw;padding:1.2vw .4vw 3.2vw;margin:-1.2vw -.4vw -3.2vw}
-  .card{flex:0 0 17vw;position:relative}
+  .row{display:flex;padding:1.2vw .4vw 3.2vw;margin:-1.2vw -.4vw -3.2vw}
+  .card{flex:0 0 17vw;margin-right:1.8vw;position:relative}
   .art{height:9.6vw;border-radius:1.1vw;display:flex;align-items:center;justify-content:center;font-size:4.6vw;
     position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
     box-shadow:0 .6vw 1.4vw #0006}
-  .art::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff40 0%,#ffffff00 45%,#0000003d 100%)}
-  .art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,0%),#ffffff66,#fff0 55%);opacity:0;transition:opacity .3s}
+  .art::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(160deg,#ffffff40 0%,#ffffff00 45%,#0000003d 100%)}
+  .art::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at var(--mx,30%) var(--my,0%),#ffffff66,#fff0 55%);opacity:0;transition:opacity .3s}
   .label{position:absolute;left:0;right:0;top:100%;margin-top:.9vw;text-align:center;font-size:1.3vw;font-weight:500;
     opacity:0;transform:translateY(-.4vw);transition:opacity .25s,transform .25s}
   .card.focus .art{transform:scale(1.12) translateY(-.2vw);box-shadow:0 2.2vw 3.6vw #000a}
@@ -53,6 +54,7 @@
 <body>
 <div id="bg"></div>
 <div id="scroller"><div id="page"></div></div>
+<div id="dbg">waiting for a button...</div>
 
 <script>
 /* ---- EDIT YOUR MENU HERE ----
@@ -123,19 +125,35 @@ function focus(){
   const target=r===0?0:(cur.el.closest('.shelf')||cur.el).offsetTop-vh*0.14;
   page.style.transform=`translateY(${-Math.max(0,target)}px)`;
 }
-function open(){ const u=rows[r][c].data.url; if(u&&u!=='#') location.href=u; }
+function open(){
+  const u=rows[r][c].data.url; if(!u||u==='#') return;
+  // Prefer the Android app's own opener (reliable); fall back to a normal link in a browser.
+  if(window.Launcher&&Launcher.open) Launcher.open(u); else location.href=u;
+}
 
-addEventListener('keydown',e=>{
-  switch(e.key){
-    case 'ArrowRight': c=Math.min(c+1,rows[r].length-1); break;
-    case 'ArrowLeft':  c=Math.max(c-1,0); break;
-    case 'ArrowDown':  if(r<rows.length-1){r++; c=Math.min(c,rows[r].length-1);} break;
-    case 'ArrowUp':    if(r>0){r--; c=Math.min(c,rows[r].length-1);} break;
-    case 'Enter': open(); break;
-    case 'Escape': case 'Backspace': r=0;c=0; break;
+// One entry point for every button: 'Left' 'Right' 'Up' 'Down' 'Enter' 'Back'.
+// The Android app calls this directly, and the keydown listener below calls it too.
+window.launcherKey=function(name,code){
+  $('#dbg').textContent='button: '+name+(code!=null?' ('+code+')':'')+(window.Launcher?' · app':' · web');
+  switch(name){
+    case 'Right': c=Math.min(c+1,rows[r].length-1); break;
+    case 'Left':  c=Math.max(c-1,0); break;
+    case 'Down':  if(r<rows.length-1){r++; c=Math.min(c,rows[r].length-1);} break;
+    case 'Up':    if(r>0){r--; c=Math.min(c,rows[r].length-1);} break;
+    case 'Enter': open(); return;
+    case 'Back':  r=0;c=0; break;
     default: return;
   }
-  e.preventDefault(); focus();
+  focus();
+};
+
+// Browser fallback: accept both modern key names and old numeric key codes.
+const KEYMAP={37:'Left',38:'Up',39:'Right',40:'Down',13:'Enter',23:'Enter',27:'Back',8:'Back',
+  ArrowLeft:'Left',ArrowUp:'Up',ArrowRight:'Right',ArrowDown:'Down',Enter:'Enter',Escape:'Back',Backspace:'Back'};
+addEventListener('keydown',e=>{
+  const name=KEYMAP[e.key]||KEYMAP[e.keyCode];
+  if(!name) return;
+  e.preventDefault(); launcherKey(name,e.keyCode);
 });
 rows.forEach((row,ri)=>row.forEach((it,ci)=>{
   it.el.addEventListener('click',()=>{r=ri;c=ci;focus();open();});

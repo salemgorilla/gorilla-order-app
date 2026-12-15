@@ -2,9 +2,10 @@ package com.gorilla.boxlauncher;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -12,6 +13,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
+    private static final String HOME_PAGE = "file:///android_asset/index.html";
     private WebView web;
 
     @Override
@@ -26,6 +28,18 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
 
+        // The page calls Launcher.open(url) to start an app.
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void open(final String url) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (!handleUrl(url)) web.loadUrl(url);
+                    }
+                });
+            }
+        }, "Launcher");
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -33,9 +47,14 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(HOME_PAGE);
         web.requestFocus();
         hideSystemBars();
+    }
+
+    private boolean onHomePage() {
+        String u = web.getUrl();
+        return u != null && u.startsWith("file:///android_asset");
     }
 
     /** intent:// links start native apps / settings screens; everything else stays in the WebView. */
@@ -43,7 +62,7 @@ public class MainActivity extends Activity {
         if (!url.startsWith("intent:")) return false;
         try {
             Intent i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
-            Intent launch = null;
+            Intent launch;
             // Package-only link (no explicit action): open that app's main screen.
             if (i.getPackage() != null && !url.contains("action=")) {
                 launch = getPackageManager().getLeanbackLaunchIntentForPackage(i.getPackage());
@@ -60,22 +79,46 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    /** Read the remote ourselves so it works on any WebView version. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (!onHomePage()) return super.dispatchKeyEvent(e);   // other pages keep normal key handling
+        String name = null;
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:   name = "Left"; break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:  name = "Right"; break;
+            case KeyEvent.KEYCODE_DPAD_UP:     name = "Up"; break;
+            case KeyEvent.KEYCODE_DPAD_DOWN:   name = "Down"; break;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:    name = "Enter"; break;
+            case KeyEvent.KEYCODE_ESCAPE:
+            case KeyEvent.KEYCODE_DEL:         name = "Back"; break;
+        }
+        if (name == null) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+            sendKey(name, e.getKeyCode());
+        }
+        return true;   // swallow both DOWN and UP so the WebView never double-handles it
+    }
+
+    private void sendKey(String name, int code) {
+        web.evaluateJavascript("window.launcherKey&&launcherKey('" + name + "'," + code + ")", null);
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // Home pressed while already open: jump back to the top row.
-        sendKey("Escape");
+        // Home pressed while already open: go back to the launcher's top row.
+        if (!onHomePage()) web.loadUrl(HOME_PAGE); else sendKey("Back", -1);
     }
 
     @Override
     public void onBackPressed() {
-        // A launcher must never exit; Back just returns to the top.
-        sendKey("Escape");
-    }
-
-    private void sendKey(String key) {
-        web.evaluateJavascript(
-            "window.dispatchEvent(new KeyboardEvent('keydown',{key:'" + key + "'}))", null);
+        // A launcher must never exit. Away from the home page, Back returns to it.
+        if (!onHomePage()) { if (web.canGoBack()) web.goBack(); else web.loadUrl(HOME_PAGE); }
+        else sendKey("Back", KeyEvent.KEYCODE_BACK);
     }
 
     private void hideSystemBars() {

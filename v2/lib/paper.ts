@@ -60,6 +60,11 @@ export type PaperProduct = {
   spec4over?: string;
   /** Chip wording for printed / blank second side, when both cost the same. */
   sideLabels?: [string, string];
+  /**
+   * The one way this product is printed (e.g. "Printed on the front"), when
+   * there is no printed-or-blank choice. The form shows it instead of chips.
+   */
+  sidesFixed?: string;
 };
 
 export const SINGLE_SIDED = "Single-sided";
@@ -162,6 +167,7 @@ export const paperProducts: PaperProduct[] = [
       shipStockFactor: item.shipStockFactor,
       spec4over: item.spec4over,
       sideLabels: item.blankBackSamePrice ? item.sideLabels : undefined,
+      sidesFixed: item.sidesFixed,
     })
   ),
 ];
@@ -280,7 +286,7 @@ export function describePaperSpec(spec: PaperSpec): string[] {
     `Size: ${spec.size}`,
     `Stock: ${spec.stock}`,
     `Quantity: ${spec.quantity.toLocaleString("en-US")}`,
-    `Printing: ${spec.sides}`,
+    `Printing: ${product?.sidesFixed ?? spec.sides}`,
     ...(spec.finishing.length ? [`Finishing: ${spec.finishing.join(", ")}`] : []),
     ...(spec.notes.trim() ? [`Notes: ${spec.notes.trim()}`] : []),
   ];

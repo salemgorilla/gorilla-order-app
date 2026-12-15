@@ -11,6 +11,7 @@ import {
 } from "../../lib/paper";
 import { formatPaperPrice, paperSellPrice, paperShippingQuote } from "../../lib/paper-pricing";
 import { PAPER_SHIP_METHODS } from "../../lib/paper-shipping";
+import { stateFromZip } from "../../lib/us-zip-state";
 import type { FieldErrors } from "../../lib/validation";
 
 type Props = {
@@ -157,7 +158,8 @@ export default function PaperRequestBuilder({
         {listed !== null && (
           <p className="mt-4 text-lede font-bold text-[var(--ink-black)]">
             Your price: {formatPaperPrice(listed)} for{" "}
-            {spec.quantity.toLocaleString("en-US")}, {sidesLabel.toLowerCase()}
+            {spec.quantity.toLocaleString("en-US")}
+            {product.sidesFixed ? "" : `, ${sidesLabel.toLowerCase()}`}
           </p>
         )}
 
@@ -169,16 +171,22 @@ export default function PaperRequestBuilder({
       <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
         <h3 className="text-lede font-bold">Printing</h3>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          {sidesChoices.map(({ sides, label }) => (
-            <Chip
-              key={sides}
-              label={label}
-              selected={spec.sides === sides}
-              onSelect={() => onUpdate({ sides })}
-            />
-          ))}
-        </div>
+        {product.sidesFixed ? (
+          <p className="spec mt-3 text-spec font-bold text-[var(--ink-black)]">
+            {product.sidesFixed}
+          </p>
+        ) : (
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            {sidesChoices.map(({ sides, label }) => (
+              <Chip
+                key={sides}
+                label={label}
+                selected={spec.sides === sides}
+                onSelect={() => onUpdate({ sides })}
+              />
+            ))}
+          </div>
+        )}
 
         {listed !== null && paperSidesSamePrice(spec.productId) && (
           <p className="mt-4 text-fine text-[var(--ink-muted)]">
@@ -253,7 +261,11 @@ export default function PaperRequestBuilder({
               )}
 
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {PAPER_SHIP_METHODS.map((method) => {
+                {PAPER_SHIP_METHODS.filter(
+                  // With a ZIP in, offer only the speeds 4over quotes there
+                  // (Alaska and Hawaii have no next day by 5pm).
+                  (method) => !stateFromZip(shipZip) || shippingFor(method.id).ok
+                ).map((method) => {
                   const quote = shippingFor(method.id);
                   return (
                     <Chip
@@ -274,7 +286,11 @@ export default function PaperRequestBuilder({
               ? `Shipping: ${formatPaperPrice(shipping.price)} · Total ${formatPaperPrice(
                   Math.round((listed + shipping.price) * 100) / 100
                 )}`
-              : "Shipping: enter your ZIP to see it"}
+              : deliveryMethod === "Ship" && stateFromZip(shipZip)
+              ? "Shipping: pick a shipping speed"
+              : deliveryMethod === "Ship"
+              ? "Shipping: enter your ZIP to see it (US only)"
+              : "Shipping: added at our cost"}
           </p>
           <p className="mt-2 text-fine text-[var(--ink-muted)]">
             {deliveryMethod === "Ship"

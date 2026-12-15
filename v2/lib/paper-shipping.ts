@@ -21,7 +21,7 @@
  * note say which method, state and run it was read for.
  *
  * Local pickup: 4over still ships to the shop in Salem, so pickup orders carry
- * the Salem ground price (the shop's own default address on 4over).
+ * the ground price 4over quoted to the shop's own default address (SHOP row).
  */
 
 import { stateFromZip } from "./us-zip-state";
@@ -64,7 +64,11 @@ export type PaperShippingQuote =
       state: string;
       method: PaperShipMethod;
       pickup: boolean;
-      /** One line for the shop email and Printavo. */
+      /**
+       * One line for the shop email and the Printavo description. The
+       * customer can read the description, so it names no supplier and no
+       * cost: just the figure, the speed and where it goes.
+       */
       note: string;
     }
   | { ok: false; reason: string };
@@ -78,10 +82,11 @@ export function quotePaperShipping(input: {
 }): PaperShippingQuote {
   const pickup = input.deliveryMethod !== "Ship";
   const method: PaperShipMethod = pickup ? "ground" : input.method ?? "ground";
-  const state = pickup ? SHOP_STATE : stateFromZip(input.shipZip);
+  const state = pickup ? "MA" : stateFromZip(input.shipZip);
 
   if (!state) return { ok: false, reason: "enter a US ZIP to price shipping" };
-  const table = REF_RATES[state === "DC" ? "MD" : state];
+  // Pickup reads the shop's own row (4over to 47 Canal St); DC reads Maryland.
+  const table = REF_RATES[pickup ? SHOP_STATE : state === "DC" ? "MD" : state];
   if (!table) return { ok: false, reason: `no shipping table for ${state}` };
   const curve = table[method];
   if (!curve || !(input.referenceCards > 0)) {
@@ -97,8 +102,8 @@ export function quotePaperShipping(input: {
     method,
     pickup,
     note: pickup
-      ? `Shipping: $${price.toFixed(2)} to the shop in Salem for pickup (4over ground, estimate, at cost)`
-      : `Shipping: $${price.toFixed(2)} ${label} to ${state} (4over, estimate, at cost)`,
+      ? `Shipping: $${price.toFixed(2)} to our Salem shop for pickup (estimate)`
+      : `Shipping: $${price.toFixed(2)} ${label} to ${state} (estimate)`,
   };
 }
 

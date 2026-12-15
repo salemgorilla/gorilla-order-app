@@ -233,14 +233,14 @@ describe("the Printavo quote reads as a paper hand quote", () => {
     assert.match(note, /Notes: Matte please/);
     // Business cards carry Gabe's listed price (2026-12-15) and are invoiced
     // by hand at it; other paper still says PRICING NEEDED.
-    assert.match(note, /Listed price: \$186\.00 \(not yet charged\)/);
+    assert.match(note, /Listed price: \$33\.82 \(not yet charged\)/);
     assert.match(note, /INVOICE BY HAND at the listed price/);
   });
 
   it("puts cost and margin in the shop-only production note, never the customer note", () => {
     assert.match(plan.productionNote, /PAPER COST AND MARGIN \(shop only\)/);
     assert.match(plan.productionNote, /Our cost: \$0\.0338 each, \$16\.91 total/);
-    assert.match(plan.productionNote, /Margin: \$169\.09/);
+    assert.match(plan.productionNote, /Margin: \$16\.91/);
     assert.doesNotMatch(plan.customerNote, /cost|margin/i);
   });
 

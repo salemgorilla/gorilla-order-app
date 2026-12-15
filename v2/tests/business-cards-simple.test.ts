@@ -133,7 +133,8 @@ describe("the retail price table", () => {
       "Retail: $43.28",
       "Margin: $21.64 (50.0% of retail)",
     ]);
-    assert.deepEqual(paperShopCostLines(defaultPaperSpec("postcards")), []);
+    // A run size off the sheet has no listed price, so no cost lines.
+    assert.deepEqual(paperShopCostLines({ ...defaultPaperSpec("business-cards"), quantity: 7 }), []);
   });
 
   test("it does not need the 4over cost switch, and does not turn it on", () => {
@@ -151,7 +152,7 @@ describe("the retail price table", () => {
     assert.ok(lines.includes("Listed price: $1,234.50 (not yet charged)"));
     assert.equal(lines.at(-1), "Notes: rush", "the price sits above the notes");
     assert.ok(
-      !describePaperSpecWithPrice(defaultPaperSpec("postcards")).some((line) =>
+      !describePaperSpecWithPrice({ ...defaultPaperSpec("business-cards"), quantity: 7 }).some((line) =>
         line.startsWith("Listed price")
       )
     );
@@ -178,10 +179,15 @@ describe("blank on back", () => {
     }
   });
 
-  test("other paper keeps the plain single and double sided choice", () => {
+  test("4over products offer printed or blank on the second side, or state their one way", () => {
     assert.deepEqual(
       paperSidesChoices("postcards").map((choice) => choice.label),
-      [SINGLE_SIDED, DOUBLE_SIDED]
+      ["Printed on back", "Blank on back"]
     );
+    assert.deepEqual(
+      paperSidesChoices("greeting-cards").map((choice) => choice.label),
+      ["Printed inside", "Blank inside"]
+    );
+    assert.equal(paperProductById("envelopes")?.sidesFixed, "Printed on the front");
   });
 });

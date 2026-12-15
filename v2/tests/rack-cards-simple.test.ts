@@ -123,6 +123,6 @@ describe("blank on back for rack cards", () => {
       { sides: SINGLE_SIDED, label: "Blank on back" },
     ]);
     assert.equal(paperSidesSamePrice("rack-cards"), true);
-    assert.equal(paperSidesSamePrice("postcards"), false);
+    assert.equal(paperSidesSamePrice("envelopes"), false);
   });
 });

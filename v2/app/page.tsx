@@ -335,6 +335,7 @@ export default function Home() {
   );
   // Shipping at 4over cost for the delivery chosen (lib/paper-shipping.ts).
   const paperShipping = paperShippingQuote(paperSpec, order.production);
+  const paperShippingPrice = paperShipping.ok ? paperShipping.price : null;
 
   const [apparelQuoteState, setApparelQuoteState] = useState(defaultApparelQuote);
   // Lazy, so the first quote gets its own design rather than sharing the
@@ -1115,8 +1116,8 @@ export default function Home() {
         detail:
           paperListedPrice === null
             ? "Send it over and we'll price it"
-            : paperShipping.ok
-            ? `${formatPaperPrice(paperListedPrice)} + ${formatPaperPrice(paperShipping.price)} shipping · we confirm before charging`
+            : paperShippingPrice !== null
+            ? `${formatPaperPrice(paperListedPrice)} + ${formatPaperPrice(paperShippingPrice)} shipping · we confirm before charging`
             : `${formatPaperPrice(paperListedPrice)} + shipping · we confirm before charging`,
       };
     }
@@ -1202,6 +1203,7 @@ export default function Home() {
     isPaperSelected,
     paperSpec,
     paperListedPrice,
+    paperShippingPrice,
     // The noun in the cart label ("2 designs · 11 banners") reads this.
     signsFamily,
     signsQuote,

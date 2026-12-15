@@ -19,10 +19,34 @@ import {
 import { classifyOrderFlow, isStickerFlow, maySignsAutoBill } from "../lib/order-flow";
 
 describe("the catalogue", () => {
-  test("offers exactly what Gabe asked for on 2026-10-23", () => {
+  test("offers business and rack cards, then one standard 4over product of each kind (2026-12-15)", () => {
     assert.deepEqual(
       paperProducts.map((p) => p.id),
-      ["business-cards", "rack-cards", "postcards", "brochures", "letterhead", "menus"]
+      [
+        "business-cards",
+        "rack-cards",
+        "greeting-cards",
+        "postcards",
+        "flyers",
+        "brochures",
+        "presentation-folders",
+        "announcement-cards",
+        "booklets",
+        "bookmarks",
+        "door-hangers",
+        "envelopes",
+        "event-tickets",
+        "hang-tags",
+        "letterhead",
+        "magnets",
+        "menus",
+        "ncr-forms",
+        "notepads",
+        "social-cards",
+        "table-tents",
+        "trading-cards",
+        "calendars",
+      ]
     );
   });
 
@@ -127,11 +151,11 @@ describe("switching product keeps only what still applies", () => {
 
   test("a stock both products sell is kept", () => {
     const next = paperSpecForProduct(
-      { ...defaultPaperSpec("postcards"), stock: "14pt Gloss" },
-      "menus"
+      { ...defaultPaperSpec("postcards"), stock: "14pt UV Coated" },
+      "trading-cards"
     );
 
-    assert.equal(next.stock, "14pt Gloss");
+    assert.equal(next.stock, "14pt UV Coated");
   });
 });
 

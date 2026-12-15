@@ -328,6 +328,36 @@ in lib/paper-pricing-config.ts (to 75,000 and 80,000). Every run size 25 to
 the sheet, so a hand quote. The 4 x 9 sheet's 100 row costs more per card than
 75 ($0.5369 vs $0.3390); Gabe: keep it, that is what the supplier charges.
 
+**Every 4over product, 2x cost, shipping at cost, 2026-12-15 (Gabe):** "add
+every product to the paper section, with 100% markup", then "double yes"
+(customer price = 2 x 4over cost, business and rack cards repriced too), then
+shipping "simulate various orders and the cost of shipping to each state, usa
+only", charged "At cost". What changed:
+
+- **Price.** Sheets keep only 4over cost; `costRow()` sets retail to
+  `PAPER_MARKUP_MULTIPLIER` (2) x cost total. Business and rack cards dropped
+  4over's "Markup Price" column (about 11x cost).
+- **Products.** One standard 4over spec per kind (21 products), read from the
+  shop's 4over account and kept in `gorilla-lab/4over/products.json` (shared
+  project folder). `gen4over.py` (same folder) generates
+  `lib/paper-4over-catalog.ts` (catalogue, `spec4over` = exact 4over setup,
+  shop-facing) and `lib/paper-4over-sheets.ts` (cost rows). Do not hand-edit the
+  generated files. Postcards, brochures, letterhead and menus kept their ids.
+  Products with one way of printing set `sidesFixed`; the rest offer printed
+  or blank on the second side at the same price. Odd 4over rows are kept as
+  4over shows them (hang tags 7,500 cheaper than 5,000).
+- **Shipping.** `lib/paper-shipping.ts` + generated `lib/paper-shipping-data.ts`
+  (`genship.py` from `gorilla-lab/4over/shipping-raw-2026-12-15.txt`): 4over's
+  quotes for one reference order (7x10 14pt greeting cards) at 8 run sizes to
+  every state capitol and to the shop (SHOP row). A product ships as
+  area x `shipStockFactor` reference cards; the price is read off the state's
+  row (straight line between runs, proportional past 10,000). Ground, 2-day air,
+  next day by 5pm (none for AK/HI). State comes from the ZIP
+  (`lib/us-zip-state.ts`). Pickup carries the SHOP ground price (4over ships to
+  the shop either way). It is an estimate; email and Printavo say so, and name
+  no supplier and no cost (the Printavo description is customer-visible).
+- Paper still raises NO payment link: the shop invoices by hand.
+
 **What turns instant pricing on (not done, needs Gabe):**
 1. 4over trade costs per product/size/stock/sides/quantity: an export, or API
    credentials plus their docs (a public + private key pair issued by 4over's

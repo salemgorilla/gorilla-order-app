@@ -74,8 +74,10 @@ export const paperFinishingCost: Readonly<Record<string, number>> = {};
  * A shown price does NOT bill: paper still raises no payment link
  * (lib/order-flow.ts, app/api/quote/route.ts). The shop invoices by hand.
  *
- * The sheet gives one price per quantity; it is entered for single and
- * double sided alike until Gabe says otherwise.
+ * Gabe, same day: "Single costs less. I'll add that matrix now." So this first
+ * sheet is DOUBLE sided, and single sided has its own sheet. Until that sheet
+ * is entered, single sided has no price (a hand quote), never the double
+ * sided price.
  */
 export type PaperSheetRow = {
   quantity: number;
@@ -88,6 +90,7 @@ export type PaperSheetRow = {
 };
 
 export const businessCardSheet: readonly PaperSheetRow[] = [
+  // Double sided.
   { quantity: 25, costEach: 0.21, costTotal: 5.25, retail: 57.75 },
   { quantity: 50, costEach: 0.125, costTotal: 6.25, retail: 68.75 },
   { quantity: 100, costEach: 0.0825, costTotal: 8.25, retail: 90.75 },
@@ -98,9 +101,15 @@ export const businessCardSheet: readonly PaperSheetRow[] = [
 ];
 
 const BC = 'business-cards|3.5" x 2" (US standard)|16pt UV Coated';
-const sheetKeys = (side: string) =>
-  businessCardSheet.map((row) => [`${BC}|${side}|${row.quantity}`, row] as const);
-const businessCardRows = [...sheetKeys("Single-sided"), ...sheetKeys("Double-sided")];
+/** Single sided sheet: empty until Gabe sends it (single sided is then a hand quote). */
+export const businessCardSingleSheet: readonly PaperSheetRow[] = [];
+
+const sheetKeys = (side: string, sheet: readonly PaperSheetRow[]) =>
+  sheet.map((row) => [`${BC}|${side}|${row.quantity}`, row] as const);
+const businessCardRows = [
+  ...sheetKeys("Single-sided", businessCardSingleSheet),
+  ...sheetKeys("Double-sided", businessCardSheet),
+];
 
 /** Customer price for the whole run, by paperCostKey(spec). `null` = hand quote. */
 export const paperRetailPrices: Readonly<Record<string, number | null>> = Object.fromEntries(

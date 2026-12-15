@@ -63,13 +63,28 @@ describe("business cards offer one standard spec", () => {
 });
 
 describe("the retail price table", () => {
-  test("has exactly one entry per quantity and side, and every key matches a real spec", () => {
-    const expected = cards.quantities.flatMap((quantity) =>
-      ([SINGLE_SIDED, DOUBLE_SIDED] as const).map((sides) =>
-        paperCostKey({ ...defaultPaperSpec("business-cards"), quantity, sides })
-      )
+  test("every key matches a real double sided spec, one per quantity", () => {
+    const expected = cards.quantities.map((quantity) =>
+      paperCostKey({ ...defaultPaperSpec("business-cards"), quantity, sides: DOUBLE_SIDED })
     );
-    assert.deepEqual(Object.keys(paperRetailPrices).sort(), expected.sort());
+    const keys = Object.keys(paperRetailPrices).filter((key) => key.includes(DOUBLE_SIDED));
+    assert.deepEqual(keys.sort(), expected.sort());
+  });
+
+  test("single sided never borrows the double sided price", () => {
+    for (const quantity of cards.quantities) {
+      const single = paperSellPrice({
+        ...defaultPaperSpec("business-cards"),
+        quantity,
+        sides: SINGLE_SIDED,
+      });
+      const double = paperSellPrice({
+        ...defaultPaperSpec("business-cards"),
+        quantity,
+        sides: DOUBLE_SIDED,
+      });
+      assert.notEqual(single, double, String(quantity));
+    }
   });
 
   test("an entry that is not a positive number is no price (hand quote)", () => {
@@ -93,7 +108,7 @@ describe("the retail price table", () => {
     assert.equal(paperSellPrice({ ...spec, quantity: 500 }, config), null);
   });
 
-  test("matches Gabe's sheet, row for row, on both sides", () => {
+  test("matches Gabe's double sided sheet, row for row", () => {
     const sheet: Array<[number, number, number, number]> = [
       [25, 0.21, 5.25, 57.75],
       [50, 0.125, 6.25, 68.75],
@@ -108,13 +123,11 @@ describe("the retail price table", () => {
       sheet
     );
     for (const [quantity, , , retail] of sheet) {
-      for (const sides of [SINGLE_SIDED, DOUBLE_SIDED] as const) {
-        assert.equal(
-          paperSellPrice({ ...defaultPaperSpec("business-cards"), quantity, sides }),
-          retail,
-          `${quantity} ${sides}`
-        );
-      }
+      assert.equal(
+        paperSellPrice({ ...defaultPaperSpec("business-cards"), quantity, sides: DOUBLE_SIDED }),
+        retail,
+        String(quantity)
+      );
     }
   });
 

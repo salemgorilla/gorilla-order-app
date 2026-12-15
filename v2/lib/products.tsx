@@ -193,7 +193,12 @@ export const productCategories: ProductCategory[] = [
    * trifold brochures, letterhead and menus, printed through the shop's 4over
    * trade account.
    *
-   * A HAND QUOTE for now, deliberately. Gabe chose "instant price, pay online"
+   * 2026-12-15 (PR 252): every 4over product now has an instant listed
+   * price (2x 4over cost) and shipping at cost, so the card says so (Gabe:
+   * "Update the card"). Still no payment link: the shop confirms the order
+   * and sends the invoice, so the line is the invoiced model, not pay online.
+   *
+   * Before that, a HAND QUOTE, deliberately. Gabe chose "instant price, pay online"
    * with prices built from 4over cost plus his markup, and that needs 4over's
    * real costs, which this repo has never seen. Until
    * lib/paper-pricing-config.ts holds them and a test order has been
@@ -223,10 +228,10 @@ export const productCategories: ProductCategory[] = [
     id: "paper",
     title: "Paper Printing",
     description:
-      "Business cards, rack cards, postcards, brochures, letterhead and menus.",
+      "Business cards, greeting cards, postcards, flyers, brochures, menus and more.",
     segment: "paper",
     status: "request",
-    shipping: "Ships nationwide · delivery quoted separately",
-    fulfilment: "Hand quote · we reply with a price",
+    shipping: "Ships nationwide at our cost · or pick up in Salem",
+    fulfilment: "Instant price · we confirm, then invoice",
   },
 ];

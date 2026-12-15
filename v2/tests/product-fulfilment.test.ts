@@ -184,12 +184,14 @@ describe("every card says what happens after submit", () => {
     // Four since 2026-12-08: posters got their own card, keeping the
     // instant price they had on the Signs card.
     assert.equal(payOnline.length, 4);
-    // Paper printing (2026-10-23): the hand-quote model has a card again. It
-    // is a quote request until 4over costs and a markup exist.
-    assert.equal(handQuote.length, 1);
-    assert.deepEqual(handQuote.map((p) => p.id), ["paper"]);
+    // Paper printing: a hand quote from 2026-10-23, and since 2026-12-15
+    // (every 4over product priced) an instant price the shop confirms and
+    // then invoices. So the hand-quote model has no card again, and the
+    // invoiced model has paper.
+    assert.equal(handQuote.length, 0);
     assert.equal(estimated.length, 1);
-    assert.equal(invoiced.length, 0);
+    assert.equal(invoiced.length, 1);
+    assert.deepEqual(invoiced.map((p) => p.id), ["paper"]);
     assert.equal(
       payOnline.length + handQuote.length + estimated.length + invoiced.length,
       productCategories.length

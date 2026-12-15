@@ -64,14 +64,15 @@ export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
  * How the sides choice reads to the customer, in the order it is offered.
  *
  * Business cards (Gabe, 2026-12-15: "offer blank on back, but no price
- * difference") read as printed back or blank back, printed first. The stored
+ * difference") and rack cards (same day, same pattern) read as printed back
+ * or blank back, printed first. The stored
  * value is still Single-sided / Double-sided, so the shop email, Printavo and
  * the price table are unchanged; only the wording on the chip differs.
  */
 export function paperSidesChoices(
   productId: PaperProductId
 ): { sides: (typeof PAPER_SIDES)[number]; label: string }[] {
-  if (productId === "business-cards") {
+  if (productId === "business-cards" || productId === "rack-cards") {
     return [
       { sides: DOUBLE_SIDED, label: "Printed on back" },
       { sides: SINGLE_SIDED, label: "Blank on back" },
@@ -83,6 +84,16 @@ export function paperSidesChoices(
 /** The one business card size and stock (Gabe, 2026-12-15). */
 export const BUSINESS_CARD_SIZE = '3.5" x 2" (US standard)';
 export const BUSINESS_CARD_STOCK = "16pt UV Coated";
+
+/** The two rack card sizes and one stock (Gabe's two price sheets, 2026-12-15). */
+export const RACK_CARD_SIZE = '3.5" x 8.5"';
+export const RACK_CARD_SIZE_LARGE = '4" x 9"';
+export const RACK_CARD_STOCK = "16pt UV Coated";
+
+/** Paper products whose blank-back option is the same price as printed back. */
+export function paperSidesSamePrice(productId: PaperProductId): boolean {
+  return productId === "business-cards" || productId === "rack-cards";
+}
 
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
   label,
@@ -109,10 +120,19 @@ export const paperProducts: PaperProduct[] = [
     id: "rack-cards",
     label: "Rack Cards",
     singular: "Rack Card",
-    blurb: "4 x 9 in cards for counters, racks and handouts.",
-    sizes: [size('4" x 9"', 4, 9)],
-    stocks: ["14pt Gloss", "16pt Matte", "100lb Text"],
-    quantities: [100, 250, 500, 1000, 2500],
+    // Gabe's two rack card price sheets, 2026-12-15: 3.5 x 8.5 in and 4 x 9
+    // in, both 16 pt C2S, full color both sides, UV coated, no drill hole.
+    // One stock, so the customer picks a size, a quantity and printed or
+    // blank on back. Gabe, same day: "go all the way to 80k". The 3.5 x 8.5
+    // sheet stops at 75,000, so 80,000 in that size has no listed price and
+    // is a hand quote.
+    blurb: "3.5 x 8.5 or 4 x 9 in cards for counters, racks and handouts. 16 pt, UV coated.",
+    sizes: [size(RACK_CARD_SIZE, 3.5, 8.5), size(RACK_CARD_SIZE_LARGE, 4, 9)],
+    stocks: [RACK_CARD_STOCK],
+    quantities: [
+      25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000, 30000,
+      35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000,
+    ],
     finishing: [],
   },
   {

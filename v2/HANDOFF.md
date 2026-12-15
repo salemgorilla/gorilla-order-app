@@ -319,6 +319,15 @@ the Printavo description ("Listed price: ..."), but paper still raises NO
 payment link: the shop invoices by hand. Pay online for business cards would be
 item 3 below, scoped to the retail table.
 
+**Rack cards the same way, 2026-12-15 (Gabe's two price sheets):** 3.5" x 8.5"
+and 4" x 9", both "16pt UV Coated" (16PT C2S, 4/4, UV on the 4-color side,
+no drill hole), printed or blank on back at the same price
+(`paperSidesSamePrice`). Sheets are `rackCardSheet` and `rackCardLargeSheet`
+in lib/paper-pricing-config.ts (to 75,000 and 80,000). Every run size 25 to
+80,000 is offered (Gabe: "go all the way to 80k"); 3.5 x 8.5 at 80,000 is off
+the sheet, so a hand quote. The 4 x 9 sheet's 100 row costs more per card than
+75 ($0.5369 vs $0.3390); Gabe: keep it, that is what the supplier charges.
+
 **What turns instant pricing on (not done, needs Gabe):**
 1. 4over trade costs per product/size/stock/sides/quantity: an export, or API
    credentials plus their docs (a public + private key pair issued by 4over's

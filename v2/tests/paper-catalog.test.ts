@@ -127,8 +127,8 @@ describe("switching product keeps only what still applies", () => {
 
   test("a stock both products sell is kept", () => {
     const next = paperSpecForProduct(
-      { ...defaultPaperSpec("rack-cards"), stock: "14pt Gloss" },
-      "postcards"
+      { ...defaultPaperSpec("postcards"), stock: "14pt Gloss" },
+      "menus"
     );
 
     assert.equal(next.stock, "14pt Gloss");

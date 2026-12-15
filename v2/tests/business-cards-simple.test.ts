@@ -70,7 +70,10 @@ describe("the retail price table", () => {
         paperCostKey({ ...defaultPaperSpec("business-cards"), quantity, sides })
       )
     );
-    assert.deepEqual(Object.keys(paperRetailPrices).sort(), expected.sort());
+    const businessCardKeys = Object.keys(paperRetailPrices).filter((key) =>
+      key.startsWith("business-cards|")
+    );
+    assert.deepEqual(businessCardKeys.sort(), expected.sort());
   });
 
   test("an entry that is not a positive number is no price (hand quote)", () => {

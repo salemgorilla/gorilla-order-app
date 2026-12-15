@@ -60,6 +60,26 @@ export const SINGLE_SIDED = "Single-sided";
 export const DOUBLE_SIDED = "Double-sided";
 export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
 
+/**
+ * How the sides choice reads to the customer, in the order it is offered.
+ *
+ * Business cards (Gabe, 2026-12-15: "offer blank on back, but no price
+ * difference") read as printed back or blank back, printed first. The stored
+ * value is still Single-sided / Double-sided, so the shop email, Printavo and
+ * the price table are unchanged; only the wording on the chip differs.
+ */
+export function paperSidesChoices(
+  productId: PaperProductId
+): { sides: (typeof PAPER_SIDES)[number]; label: string }[] {
+  if (productId === "business-cards") {
+    return [
+      { sides: DOUBLE_SIDED, label: "Printed on back" },
+      { sides: SINGLE_SIDED, label: "Blank on back" },
+    ];
+  }
+  return PAPER_SIDES.map((sides) => ({ sides, label: sides }));
+}
+
 /** The one business card size and stock (Gabe, 2026-12-15). */
 export const BUSINESS_CARD_SIZE = '3.5" x 2" (US standard)';
 export const BUSINESS_CARD_STOCK = "16pt UV Coated";

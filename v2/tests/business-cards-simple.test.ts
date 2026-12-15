@@ -18,6 +18,7 @@ import {
   SINGLE_SIDED,
   defaultPaperSpec,
   paperProductById,
+  paperSidesChoices,
   validatePaperSpec,
   type PaperSpec,
 } from "../lib/paper";
@@ -150,6 +151,34 @@ describe("the retail price table", () => {
       !describePaperSpecWithPrice(defaultPaperSpec("postcards")).some((line) =>
         line.startsWith("Listed price")
       )
+    );
+  });
+});
+
+describe("blank on back", () => {
+  test("business cards offer printed back or blank back, mapped to the stored sides", () => {
+    assert.deepEqual(paperSidesChoices("business-cards"), [
+      { sides: DOUBLE_SIDED, label: "Printed on back" },
+      { sides: SINGLE_SIDED, label: "Blank on back" },
+    ]);
+  });
+
+  test("blank on back is the same price as printed on back", () => {
+    for (const quantity of cards.quantities) {
+      const spec = { ...defaultPaperSpec("business-cards"), quantity };
+      assert.equal(
+        paperSellPrice({ ...spec, sides: SINGLE_SIDED }),
+        paperSellPrice({ ...spec, sides: DOUBLE_SIDED }),
+        String(quantity)
+      );
+      assert.ok(paperSellPrice({ ...spec, sides: SINGLE_SIDED }) !== null);
+    }
+  });
+
+  test("other paper keeps the plain single and double sided choice", () => {
+    assert.deepEqual(
+      paperSidesChoices("postcards").map((choice) => choice.label),
+      [SINGLE_SIDED, DOUBLE_SIDED]
     );
   });
 });

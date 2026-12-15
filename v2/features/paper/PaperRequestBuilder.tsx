@@ -2,8 +2,8 @@
 
 import Chip from "../../components/ui/Chip";
 import {
-  PAPER_SIDES,
   paperProductById,
+  paperSidesChoices,
   paperProducts,
   type PaperProductId,
   type PaperSpec,
@@ -44,6 +44,9 @@ export default function PaperRequestBuilder({
   // A retail price Gabe set for this exact option, or null (hand quote).
   const listed = paperSellPrice(spec);
   const listedFor = (quantity: number) => paperSellPrice({ ...spec, quantity });
+  const sidesChoices = paperSidesChoices(product.id);
+  const sidesLabel =
+    sidesChoices.find((choice) => choice.sides === spec.sides)?.label ?? spec.sides;
 
   return (
     <div className="space-y-8">
@@ -137,7 +140,7 @@ export default function PaperRequestBuilder({
         {listed !== null && (
           <p className="mt-4 text-lede font-bold text-[var(--ink-black)]">
             Your price: {formatPaperPrice(listed)} for{" "}
-            {spec.quantity.toLocaleString("en-US")}, {spec.sides.toLowerCase()}
+            {spec.quantity.toLocaleString("en-US")}, {sidesLabel.toLowerCase()}
           </p>
         )}
 
@@ -150,15 +153,21 @@ export default function PaperRequestBuilder({
         <h3 className="text-lede font-bold">Printing</h3>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          {PAPER_SIDES.map((sides) => (
+          {sidesChoices.map(({ sides, label }) => (
             <Chip
               key={sides}
-              label={sides}
+              label={label}
               selected={spec.sides === sides}
               onSelect={() => onUpdate({ sides })}
             />
           ))}
         </div>
+
+        {listed !== null && spec.productId === "business-cards" && (
+          <p className="mt-4 text-fine text-[var(--ink-muted)]">
+            Same price either way.
+          </p>
+        )}
 
         {product.finishing.length > 0 && (
           <div className="mt-6">

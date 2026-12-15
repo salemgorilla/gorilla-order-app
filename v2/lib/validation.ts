@@ -854,3 +854,43 @@ export function getPaperValidationSummary(
 
   return orderProblemsByStep(problems);
 }
+
+/**
+ * ── ARTWORK IS OPTIONAL ON THE PRO DESK ───────────────────────────────────
+ *
+ * Gabe, 2026-12-15: "no need to add art, unless we have it present. It's
+ * optional." Staff at the counter price a job and write it up before the
+ * customer has sent a file; the art follows by the phone QR or by email.
+ *
+ * Every flow's rule reads "is there a file?" off the thing it validates, so
+ * the Pro Desk hands the rules a copy where a missing file reads as "to
+ * follow". VALIDATION ONLY: the payload is always built from the real order,
+ * so nothing is attached, uploaded or named that was not uploaded, and the
+ * quote says "No file uploaded" exactly as the apparel request flow's does.
+ *
+ * Nothing after the form needs art: /api/quote accepts a quote with no file,
+ * and the Pro Desk's price check and invoice approval (app/api/kiosk-invoice)
+ * read only Printavo's total. A file that IS there is still checked — the
+ * hoodie special's colour rule reads the art reader's count, which is null
+ * with no file and so never fires on a waived one.
+ */
+export const ARTWORK_TO_FOLLOW = Object.freeze({ artworkToFollow: true });
+
+export function waiveMissingArtwork<T extends { artwork: { file: unknown } }>(
+  holder: T
+): T {
+  if (holder.artwork.file) return holder;
+  // A stand-in, never a File: the rules only ask whether it is there.
+  return {
+    ...holder,
+    artwork: { ...holder.artwork, file: ARTWORK_TO_FOLLOW },
+  } as unknown as T;
+}
+
+/** The same, for a whole order: its own slot and every sticker design. */
+export function waiveMissingArtworkOnOrder(order: Order): Order {
+  return {
+    ...waiveMissingArtwork(order),
+    items: order.items.map((item) => waiveMissingArtwork(item)),
+  };
+}

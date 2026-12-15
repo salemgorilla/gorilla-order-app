@@ -1108,11 +1108,14 @@ export default function Home() {
 
       return {
         label: `${paperSpec.quantity.toLocaleString()} × ${product?.label ?? "Paper"}`,
-        total: 0,
-        // Still not "priceable": paper raises no payment link, and the bar's
-        // priceable state is the instant-price, pay-online promise. A listed
-        // business card price is shown in the detail line instead.
-        priceable: false,
+        // 2026-12-15: every paper product has a listed price, so the bar
+        // shows it (with shipping once it is known) instead of "Priced by
+        // hand". Nothing is charged here: the shop confirms, then invoices.
+        total:
+          paperListedPrice === null
+            ? 0
+            : paperListedPrice + (paperShippingPrice ?? 0),
+        priceable: paperListedPrice !== null,
         detail:
           paperListedPrice === null
             ? "Send it over and we'll price it"
@@ -4325,7 +4328,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     : {};
 
   const step = getStep(currentStepId);
-  const flowLabel = isPaperSelected || isApparelRequest
+  const flowLabel = isPaperSelected && paperListedPrice !== null
+    ? "Instant price"
+    : isPaperSelected || isApparelRequest
     ? "Quoted by hand"
     : isApparelSelected && (teeDeal || isHoodieSpecial)
     ? "Pay in full"
@@ -4753,7 +4758,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           {currentStepId === "details" && isApparelRequest
             ? "Enough for us to price it by hand, and when you need it."
             : currentStepId === "details" && isPaperSelected
-            ? "Product, stock and quantity, and when you need it. We price it by hand."
+            ? "Product, quantity and delivery, and when you need it. Prices show as you choose."
             : step.blurb}
         </p>
       </div>

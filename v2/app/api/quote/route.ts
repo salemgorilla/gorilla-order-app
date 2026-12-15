@@ -61,8 +61,17 @@ import {
   createPrintavoQuote,
   createCheckout,
   findExistingQuote,
+  type CheckoutResult,
+  type PrintavoResult,
 } from "../../../lib/printavo";
 import { quoteNumberFor } from "../../../lib/idempotency";
+import {
+  buildShopRecordFor,
+  paperLinesFor,
+  recordShopOrder,
+  shopFlowFor,
+} from "../../../lib/shop-order-intake";
+import { createStripeCheckout, isStripeConfigured } from "../../../lib/stripe-checkout";
 import { printFileName } from "../../../lib/print-file-name";
 import { decalSku } from "../../../lib/sku";
 
@@ -1063,6 +1072,28 @@ export async function POST(request: Request) {
       printavoCreated: true,
     });
 
+    /**
+     * STRIPE INSTEAD OF PRINTAVO, for every non-garment order that would bill
+     * (Gabe, 2026-12-15). Only when both Stripe keys are set, never for a
+     * kiosk order (the counter takes payment its own way), and only where
+     * the server can stand behind the price: the same sticker and signs
+     * decisions that gate the Printavo links, and a listed price plus
+     * shipping for paper. Everything else, apparel and hand quotes included,
+     * goes to Printavo exactly as before.
+     */
+    const shopFlow = shopFlowFor(pricedOrder);
+    const stripeBillable =
+      isStripeConfigured() &&
+      !kioskSession &&
+      shopFlow !== null &&
+      (shopFlow === "paper"
+        ? paperLinesFor(pricedOrder, true) !== null
+        : isStickers
+        ? stickersAutoBill.bill
+        : isSignsOrder(pricedOrder)
+        ? signsAutoBill.bill
+        : false);
+
     // Newsletter sign-up, if they left the box ticked.
     //
     // Fired here rather than from the browser so a customer closing the tab
@@ -1146,12 +1177,14 @@ export async function POST(request: Request) {
       // row reads Declined / Not opted in and this is never rendered.
       newsletterNote: optedIn ? newsletterGap(newsletter) : null,
       // "Charged automatically", or why not and what to do about it.
-      paymentNote: shopPaymentNote({
-        order: pricedOrder,
-        signs: signsAutoBill,
-        stickers: stickersAutoBill,
-        deal: isDeal ? dealAutoBill : null,
-      }),
+      paymentNote: stripeBillable
+        ? "Paying by card on the order page (Stripe). Not in Printavo. Once paid it shows on the production page (/production) with the files and a PDF invoice."
+        : shopPaymentNote({
+            order: pricedOrder,
+            signs: signsAutoBill,
+            stickers: stickersAutoBill,
+            deal: isDeal ? dealAutoBill : null,
+          }),
       // Every design's file plus our proof of each cut, so the shop can
       // compare what was sent against what was approved — design by design.
       attachments: [
@@ -1200,18 +1233,23 @@ export async function POST(request: Request) {
     }
 
     // Push into Printavo as a draft/unconfirmed quote (best-effort too).
-    const printavo = await createPrintavoQuote({
-      quoteNumber,
-      order: pricedOrder,
-      artworkAnalysis,
-      attachmentInfo,
-      artworkLinks,
-    });
+    // A Stripe-paid order skips Printavo entirely (Gabe, 2026-12-15).
+    const printavo: PrintavoResult = stripeBillable
+      ? { created: false, skipped: true }
+      : await createPrintavoQuote({
+          quoteNumber,
+          order: pricedOrder,
+          artworkAnalysis,
+          attachmentInfo,
+          artworkLinks,
+        });
 
     if (printavo.created) {
       console.log(
         `PRINTAVO QUOTE CREATED for ${quoteNumber}: ${printavo.publicUrl || printavo.quoteId}`
       );
+    } else if (stripeBillable) {
+      console.log(`PRINTAVO SKIPPED for ${quoteNumber}: paid by Stripe on the order page.`);
     } else if (printavo.skipped) {
       console.log(
         `PRINTAVO SKIPPED for ${quoteNumber} (set PRINTAVO_EMAIL / PRINTAVO_TOKEN / PRINTAVO_CUSTOMER_ID in .env.local to enable).`
@@ -1220,6 +1258,60 @@ export async function POST(request: Request) {
       console.error(
         `PRINTAVO FAILED for ${quoteNumber}: ${printavo.error}`
       );
+    }
+
+    /**
+     * The Stripe checkout for this order: the shop's record (server prices
+     * only) carried in the session, which the production page lists once it
+     * is paid. Built only on the Stripe path; never throws.
+     */
+    let stripeCheckout: Awaited<ReturnType<typeof createStripeCheckout>> | null = null;
+
+    if (stripeBillable) {
+      const record = buildShopRecordFor({
+        quoteNumber,
+        receivedAt,
+        order: pricedOrder,
+        artworkAnalysis,
+        artworkLinks,
+        source: describeKioskSource(kioskSession) ?? "labs.gorillasalem.com",
+        printavo: {},
+      });
+
+      stripeCheckout = record
+        ? await createStripeCheckout({
+            record,
+            origin: new URL(request.url).origin,
+            deposit: isStickers
+              ? stickersAutoBill.deposit
+              : isSignsOrder(pricedOrder)
+              ? signsAutoBill.deposit
+              : undefined,
+          })
+        : { ready: false, provider: "stripe", error: "could not build the order record" };
+
+      console.log(
+        stripeCheckout.ready
+          ? `STRIPE CHECKOUT READY for ${quoteNumber}: ${stripeCheckout.sessionId} ($${stripeCheckout.amount.toFixed(2)}${stripeCheckout.deposit ? ", 50% deposit" : ""})`
+          : `STRIPE CHECKOUT UNAVAILABLE for ${quoteNumber}: ${stripeCheckout.error}`
+      );
+    }
+
+    // The shop's own record of a non-garment order, for the production page
+    // (lib/shop-order-intake.ts). Beside Printavo, never instead of it yet;
+    // bounded and fail-quiet, and a no-op with no private order store.
+    const shopOrder = stripeBillable ? { saved: false as const, reason: "" } : await recordShopOrder({
+      quoteNumber,
+      receivedAt,
+      order: pricedOrder,
+      artworkAnalysis,
+      artworkLinks,
+      source: describeKioskSource(kioskSession) ?? "labs.gorillasalem.com",
+      printavo: { quoteId: printavo.quoteId, publicUrl: printavo.publicUrl },
+    });
+
+    if (!shopOrder.saved && shopOrder.reason && !shopOrder.reason.startsWith("No order store") && !shopOrder.reason.startsWith("Not a shop order")) {
+      console.error(`SHOP ORDER NOT SAVED for ${quoteNumber}: ${shopOrder.reason}`);
     }
 
     // The Printavo half of both gates: there has to be something to bill
@@ -1231,7 +1323,7 @@ export async function POST(request: Request) {
     // that quietly stops self-checking-out is otherwise invisible until a
     // customer asks where their payment link went. Printavo failing is
     // reported one branch up, so it is named here rather than repeated.
-    if (isSignsOrder(pricedOrder) && !(signsAutoBill.bill && printavoReady)) {
+    if (!stripeBillable && isSignsOrder(pricedOrder) && !(signsAutoBill.bill && printavoReady)) {
       console.log(
         `SIGNS ORDER ${quoteNumber} — no payment link: ${
           signsAutoBill.bill ? "the quote never reached Printavo" : signsAutoBill.reason
@@ -1243,7 +1335,7 @@ export async function POST(request: Request) {
     // ceiling. The kiosk and unpriceable cases below keep their own, more
     // specific lines as well — this one exists so that NO sticker order can
     // fail to bill without the reason being in the log.
-    if (isStickers && !(stickersAutoBill.bill && printavoReady)) {
+    if (!stripeBillable && isStickers && !(stickersAutoBill.bill && printavoReady)) {
       console.log(
         `STICKER ORDER ${quoteNumber} — no payment link: ${
           stickersAutoBill.bill ? "the quote never reached Printavo" : stickersAutoBill.reason
@@ -1259,7 +1351,10 @@ export async function POST(request: Request) {
       );
     }
 
-    let checkout = null;
+    // A Stripe order's checkout is the embedded one; a Printavo order's is a
+    // pay link, raised below.
+    let checkout: CheckoutResult | Extract<NonNullable<typeof stripeCheckout>, { ready: true }> | null =
+      stripeCheckout?.ready ? stripeCheckout : null;
 
     /**
      * A kiosk order is never emailed a payment link.
@@ -1414,7 +1509,10 @@ export async function POST(request: Request) {
     //
     // An email that is SKIPPED (no provider configured) is not a delivery, so
     // it does not count here either.
-    const reachedShop = Boolean(notification.sent) || Boolean(printavo.created);
+    // A Stripe checkout counts: its session holds the whole order, and once
+    // paid it is on the production page even if the shop email failed.
+    const reachedShop =
+      Boolean(notification.sent) || Boolean(printavo.created) || Boolean(stripeCheckout?.ready);
 
     /**
      * ONE GREP-ABLE LINE PER SUBMISSION.
@@ -1584,7 +1682,8 @@ export async function POST(request: Request) {
       quoteNumber,
       customerEmail: String(customerRecord.email || ""),
       customerName: String(customerRecord.customerName || ""),
-      paymentEmailSent: Boolean(checkout?.ready),
+      // A Stripe checkout is paid on screen, not by an emailed link.
+      paymentEmailSent: Boolean(checkout?.ready) && !stripeCheckout?.ready,
       printavoCreated: Boolean(printavo.created),
       kiosk: Boolean(kioskSession),
       /**

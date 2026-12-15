@@ -2,6 +2,7 @@
 
 import { describeInkColors } from "../lib/apparel-pricing";
 import Header from "../components/Header";
+import StripeEmbeddedPay from "../components/StripeEmbeddedPay";
 import KioskPickupCard from "../components/kiosk/KioskPickupCard";
 import KioskRegister from "../components/kiosk/KioskRegister";
 import { useKiosk } from "../components/kiosk/KioskProvider";
@@ -224,7 +225,10 @@ export default function QuoteConfirmationScreen({
   // render without somewhere to send the customer.
   const payUrl = checkout?.ready ? checkout.payUrl : undefined;
   const payAmount = checkout?.amount;
-  const canPayNow = Boolean(payUrl);
+  // Stripe's embedded checkout pays on this screen; no link to follow.
+  const stripeSecret =
+    checkout?.ready && checkout.provider === "stripe" ? checkout.clientSecret : undefined;
+  const canPayNow = Boolean(payUrl) || Boolean(stripeSecret);
 
   /**
    * Half now, the rest before it leaves the shop — Gabe, 2026-09-07, on
@@ -284,10 +288,29 @@ export default function QuoteConfirmationScreen({
 
             <p className="mx-auto mt-5 max-w-2xl text-lede leading-8 text-[var(--ink-muted)]">
               {canPayNow
-                ? "Your price is set, so there's nothing to wait for. Pay below and we'll send a proof before anything goes to print."
+                ? stripeSecret
+                  ? "Your price is set, so there's nothing to wait for. Pay below by card and we'll send a proof before anything goes to print."
+                  : "Your price is set, so there's nothing to wait for. Pay below and we'll send a proof before anything goes to print."
                 : "We received your quote request. Gorilla Salem will review your artwork, timeline, and details before production."}
             </p>
           </div>
+
+          {stripeSecret && (
+            <div className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4 sm:p-6">
+              <p className="mb-4 text-center text-fine font-bold leading-6 text-[var(--ink-black)]">
+                {isDeposit ? "50% deposit" : "Total"}
+                {typeof payAmount === "number" && payAmount > 0 ? ` $${payAmount.toFixed(2)}` : ""}, including{" "}
+                {SALES_TAX.label} where it applies.
+              </p>
+              {isDeposit && (
+                <p className="mb-4 text-center text-fine font-medium leading-6 text-[var(--ink-muted)]">
+                  This is a 50% deposit to get your job started. The balance is
+                  due before your order ships or is collected.
+                </p>
+              )}
+              <StripeEmbeddedPay clientSecret={stripeSecret} />
+            </div>
+          )}
 
           {payUrl && (
             <div className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--surface-ok)] p-6 text-center">

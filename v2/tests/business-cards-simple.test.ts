@@ -19,6 +19,7 @@ import {
   defaultPaperSpec,
   paperProductById,
   validatePaperSpec,
+  type PaperSpec,
 } from "../lib/paper";
 import {
   describePaperSpecWithPrice,
@@ -59,7 +60,7 @@ describe("business cards offer one standard spec", () => {
 describe("the retail price table", () => {
   test("has exactly one entry per quantity and side, and every key matches a real spec", () => {
     const expected = cards.quantities.flatMap((quantity) =>
-      [SINGLE_SIDED, DOUBLE_SIDED].map((sides) =>
+      ([SINGLE_SIDED, DOUBLE_SIDED] as const).map((sides) =>
         paperCostKey({ ...defaultPaperSpec("business-cards"), quantity, sides })
       )
     );
@@ -75,8 +76,8 @@ describe("the retail price table", () => {
   });
 
   test("a set retail price is shown as-is, per quantity and side", () => {
-    const spec = { ...defaultPaperSpec("business-cards"), quantity: 1000, sides: DOUBLE_SIDED };
-    const other = { ...spec, sides: SINGLE_SIDED };
+    const spec: PaperSpec = { ...defaultPaperSpec("business-cards"), quantity: 1000, sides: DOUBLE_SIDED };
+    const other: PaperSpec = { ...spec, sides: SINGLE_SIDED };
     const config = {
       ...paperPricingConfig,
       retail: { [paperCostKey(spec)]: 64.5, [paperCostKey(other)]: 49 },

@@ -105,9 +105,8 @@ export const businessCardSheet: readonly PaperSheetRow[] = [
  * Same rules as business cards: retail shown, cost and margin shop-only,
  * same price printed or blank on back.
  *
- * The full sheet is kept (25 to 75,000). Only the run sizes listed on the
- * product in lib/paper.ts are offered; the rest are here so offering more is
- * a one-line change there.
+ * The sheet runs 25 to 75,000. All run sizes are offered (Gabe: "go all the
+ * way to 80k"); 80,000 in this size is not on the sheet, so it is a hand quote.
  */
 export const rackCardSheet: readonly PaperSheetRow[] = [
   { quantity: 25, costEach: 0.693, costTotal: 17.32, retail: 190.57 },
@@ -139,8 +138,8 @@ export const rackCardSheet: readonly PaperSheetRow[] = [
  * RACK CARDS 4" x 9" — Gabe's second rack card sheet, same day, same stock,
  * colors and coating. Note the 100 row: the sheet's cost per card there
  * ($0.5369) is higher than at 75 ($0.3390), so 100 retails well above 75.
- * Copied as the sheet shows it; Gabe was asked whether it is right. Full
- * sheet kept (25 to 80,000); lib/paper.ts decides which run sizes are offered.
+ * Kept exactly as the sheet shows it (Gabe: "that is their pricing they will
+ * charge me that rate so we have to keep it"). Full sheet, 25 to 80,000.
  */
 export const rackCardLargeSheet: readonly PaperSheetRow[] = [
   { quantity: 25, costEach: 0.773, costTotal: 19.32, retail: 212.57 },

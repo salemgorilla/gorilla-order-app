@@ -47,7 +47,11 @@ describe("rack cards offer Gabe's two sizes in one stock", () => {
   test("two sizes, one stock, the sheet's run sizes", () => {
     assert.deepEqual(rack.sizes.map((s) => s.label), [RACK_CARD_SIZE, RACK_CARD_SIZE_LARGE]);
     assert.deepEqual(rack.stocks, [RACK_CARD_STOCK]);
-    assert.deepEqual(rack.quantities, [25, 50, 75, 100, 250, 500, 1000, 2500, 5000]);
+    assert.deepEqual(
+      rack.quantities,
+      rackCardLargeSheet.map((r) => r.quantity),
+      "every run size on the 4 x 9 sheet, 25 to 80,000"
+    );
     assert.deepEqual(rack.finishing, []);
   });
 
@@ -55,7 +59,7 @@ describe("rack cards offer Gabe's two sizes in one stock", () => {
     assert.deepEqual(validatePaperSpec(spec(RACK_CARD_SIZE, 25)), {});
     assert.deepEqual(validatePaperSpec(spec(RACK_CARD_SIZE_LARGE, 1000)), {});
     assert.ok(validatePaperSpec({ ...spec(RACK_CARD_SIZE, 25), stock: "14pt Gloss" }).stock);
-    assert.ok(validatePaperSpec(spec(RACK_CARD_SIZE, 10000)).quantity);
+    assert.ok(validatePaperSpec(spec(RACK_CARD_SIZE, 90000)).quantity);
   });
 });
 
@@ -65,8 +69,7 @@ describe("rack card prices are the sheets, exactly", () => {
     [RACK_CARD_SIZE_LARGE, rackCardLargeSheet],
   ] as const) {
     test(`${size}: every run size shows its sheet retail, printed or blank on back`, () => {
-      const sheetQuantities = sheet.map((r) => r.quantity);
-      for (const quantity of rack.quantities) assert.ok(sheetQuantities.includes(quantity), String(quantity));
+      for (const row of sheet) assert.ok(rack.quantities.includes(row.quantity), String(row.quantity));
       for (const row of sheet) {
         assert.equal(paperSellPrice(spec(size, row.quantity, DOUBLE_SIDED)), row.retail);
         assert.equal(paperSellPrice(spec(size, row.quantity, SINGLE_SIDED)), row.retail);
@@ -82,6 +85,16 @@ describe("rack card prices are the sheets, exactly", () => {
     assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 1000)), 1134.55);
     assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 5000)), 1932.44);
     assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 5000)), 2802.99);
+  });
+
+  test("3.5 x 8.5 at 80,000 is off the sheet, so a hand quote, not a guessed price", () => {
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 80000)), null);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE, 75000)), 25961.5);
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 80000)), 41245.75);
+  });
+
+  test("4 x 9 at 100 is the sheet's price, kept as the supplier charges it", () => {
+    assert.equal(paperSellPrice(spec(RACK_CARD_SIZE_LARGE, 100)), 590.56);
   });
 
   test("cost and margin go in the shop-only lines", () => {

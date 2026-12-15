@@ -123,13 +123,16 @@ export const paperProducts: PaperProduct[] = [
     // Gabe's two rack card price sheets, 2026-12-15: 3.5 x 8.5 in and 4 x 9
     // in, both 16 pt C2S, full color both sides, UV coated, no drill hole.
     // One stock, so the customer picks a size, a quantity and printed or
-    // blank on back. His sheets run to 75,000 and 80,000; 25 to 5,000 are
-    // offered until he says how far up to go (the rest are priced in
-    // lib/paper-pricing-config.ts already).
+    // blank on back. Gabe, same day: "go all the way to 80k". The 3.5 x 8.5
+    // sheet stops at 75,000, so 80,000 in that size has no listed price and
+    // is a hand quote.
     blurb: "3.5 x 8.5 or 4 x 9 in cards for counters, racks and handouts. 16 pt, UV coated.",
     sizes: [size(RACK_CARD_SIZE, 3.5, 8.5), size(RACK_CARD_SIZE_LARGE, 4, 9)],
     stocks: [RACK_CARD_STOCK],
-    quantities: [25, 50, 75, 100, 250, 500, 1000, 2500, 5000],
+    quantities: [
+      25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000, 30000,
+      35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000,
+    ],
     finishing: [],
   },
   {

@@ -29,7 +29,8 @@ import type { RepricingNote } from "./repricing-note";
 export { looksLikeEmailAddress } from "./email-address";
 import { looksLikeEmailAddress } from "./email-address";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
-import { describePaperSpec, paperProductById, paperSpecFromProduct } from "./paper";
+import { paperProductById, paperSpecFromProduct } from "./paper";
+import { describePaperSpecWithPrice, paperShippingLines } from "./paper-pricing";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { isDealOrder } from "./auto-bill";
@@ -466,13 +467,23 @@ export function buildQuoteEmail(input: {
     productLines.push(
       line("Type", "Paper Printing"),
       ...(paperSpec
-        ? describePaperSpec(paperSpec)
+        ? describePaperSpecWithPrice(paperSpec)
             .filter((entry) => !entry.startsWith("Notes: "))
             .map((entry) => {
               const at = entry.indexOf(": ");
               return line(entry.slice(0, at), entry.slice(at + 2));
             })
         : [line("Product", "Not understood — see the customer's notes")]),
+      ...(paperSpec
+        ? paperShippingLines(paperSpec, {
+            deliveryMethod: str(production.deliveryMethod),
+            shipZip: str(production.shipZip),
+            needBy: str(production.needBy),
+          }).map((entry) => {
+            const at = entry.indexOf(": ");
+            return line(entry.slice(0, at), entry.slice(at + 2));
+          })
+        : []),
       ...(paperSpec?.notes.trim() ? [line("Print notes", paperSpec.notes.trim())] : [])
     );
   } else if (signs && signsDesigns.length > 1) {

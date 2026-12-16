@@ -25,15 +25,11 @@
  * because "designs" contains "signs"). Do not add words to it.
  */
 
+import { fourOverProducts, type FourOverProductId } from "./paper-4over-catalog";
+
 export const PAPER_PRODUCT_TYPE = "Paper Printing";
 
-export type PaperProductId =
-  | "business-cards"
-  | "rack-cards"
-  | "postcards"
-  | "brochures"
-  | "letterhead"
-  | "menus";
+export type PaperProductId = "business-cards" | "rack-cards" | FourOverProductId;
 
 export type PaperSize = {
   /** What the customer sees, e.g. `3.5" x 2"`. */
@@ -54,11 +50,62 @@ export type PaperProduct = {
   quantities: number[];
   /** Optional extras the customer can tick. Priced separately later. */
   finishing: string[];
+  /**
+   * Shipping weight of the stock against 4over's 14pt card (1 = 14pt C2S).
+   * With the size it gives how many reference cards a piece ships as
+   * (lib/paper-shipping.ts). Missing = no shipping estimate (hand quote).
+   */
+  shipStockFactor?: number;
+  /** The exact 4over setup the cost was read for (shop-facing). */
+  spec4over?: string;
+  /** Chip wording for printed / blank second side, when both cost the same. */
+  sideLabels?: [string, string];
+  /**
+   * The one way this product is printed (e.g. "Printed on the front"), when
+   * there is no printed-or-blank choice. The form shows it instead of chips.
+   */
+  sidesFixed?: string;
 };
 
 export const SINGLE_SIDED = "Single-sided";
 export const DOUBLE_SIDED = "Double-sided";
 export const PAPER_SIDES = [SINGLE_SIDED, DOUBLE_SIDED] as const;
+
+/**
+ * How the sides choice reads to the customer, in the order it is offered.
+ *
+ * Business cards (Gabe, 2026-12-15: "offer blank on back, but no price
+ * difference") and rack cards (same day, same pattern) read as printed back
+ * or blank back, printed first. The stored
+ * value is still Single-sided / Double-sided, so the shop email, Printavo and
+ * the price table are unchanged; only the wording on the chip differs.
+ */
+export function paperSidesChoices(
+  productId: PaperProductId
+): { sides: (typeof PAPER_SIDES)[number]; label: string }[] {
+  const labels = paperProductById(productId)?.sideLabels;
+  if (labels) {
+    return [
+      { sides: DOUBLE_SIDED, label: labels[0] },
+      { sides: SINGLE_SIDED, label: labels[1] },
+    ];
+  }
+  return PAPER_SIDES.map((sides) => ({ sides, label: sides }));
+}
+
+/** The one business card size and stock (Gabe, 2026-12-15). */
+export const BUSINESS_CARD_SIZE = '3.5" x 2" (US standard)';
+export const BUSINESS_CARD_STOCK = "16pt UV Coated";
+
+/** The two rack card sizes and one stock (Gabe's two price sheets, 2026-12-15). */
+export const RACK_CARD_SIZE = '3.5" x 8.5"';
+export const RACK_CARD_SIZE_LARGE = '4" x 9"';
+export const RACK_CARD_STOCK = "16pt UV Coated";
+
+/** Paper products whose blank-back option is the same price as printed back. */
+export function paperSidesSamePrice(productId: PaperProductId): boolean {
+  return Boolean(paperProductById(productId)?.sideLabels);
+}
 
 const size = (label: string, widthInches: number, heightInches: number): PaperSize => ({
   label,
@@ -71,73 +118,58 @@ export const paperProducts: PaperProduct[] = [
     id: "business-cards",
     label: "Business Cards",
     singular: "Business Card",
-    blurb: "Standard 3.5 x 2 in cards on 14pt or 16pt stock.",
-    sizes: [size('3.5" x 2"', 3.5, 2)],
-    stocks: [
-      "14pt Matte",
-      "14pt Gloss",
-      "16pt Matte",
-      "16pt Gloss",
-      "16pt Soft Touch",
-      "Uncoated",
-    ],
-    quantities: [100, 250, 500, 1000, 2500],
-    finishing: ["Rounded corners"],
+    // Gabe, 2026-12-15: "really simple" — US standard size, 16 pt, UV
+    // coated. One size and one stock, so the customer picks only a quantity
+    // and single or double sided. Quantities are the ones on his price sheet
+    // the same day ("use these quantity options as well").
+    blurb: "US standard 3.5 x 2 in cards, 16 pt, UV coated.",
+    sizes: [size(BUSINESS_CARD_SIZE, 3.5, 2)],
+    stocks: [BUSINESS_CARD_STOCK],
+    quantities: [25, 50, 100, 250, 500, 1000, 2500],
+    finishing: [],
+    sideLabels: ["Printed on back", "Blank on back"],
+    shipStockFactor: 1.14,
   },
   {
     id: "rack-cards",
     label: "Rack Cards",
     singular: "Rack Card",
-    blurb: "4 x 9 in cards for counters, racks and handouts.",
-    sizes: [size('4" x 9"', 4, 9)],
-    stocks: ["14pt Gloss", "16pt Matte", "100lb Text"],
-    quantities: [100, 250, 500, 1000, 2500],
-    finishing: [],
-  },
-  {
-    id: "postcards",
-    label: "Postcards",
-    singular: "Postcard",
-    blurb: "Mailers and handouts in three common sizes.",
-    sizes: [size('4" x 6"', 4, 6), size('5" x 7"', 5, 7), size('6" x 9"', 6, 9)],
-    stocks: ["14pt Gloss", "14pt Matte", "16pt Matte"],
-    quantities: [100, 250, 500, 1000, 2500, 5000],
-    finishing: [],
-  },
-  {
-    id: "brochures",
-    label: "Trifold Brochures",
-    singular: "Trifold Brochure",
-    blurb: "8.5 x 11 in, folded in three. Folding is included.",
-    sizes: [size('8.5" x 11" (folds to 3.67" x 8.5")', 8.5, 11)],
-    stocks: ["100lb Gloss Text", "100lb Matte Text", "80lb Uncoated"],
-    quantities: [100, 250, 500, 1000],
-    finishing: [],
-  },
-  {
-    id: "letterhead",
-    label: "Letterhead",
-    singular: "Letterhead",
-    blurb: "8.5 x 11 in sheets for your office stationery.",
-    sizes: [size('8.5" x 11"', 8.5, 11)],
-    stocks: ["70lb Uncoated Text", "24lb Bond", "100lb Gloss Text"],
-    quantities: [250, 500, 1000],
-    finishing: [],
-  },
-  {
-    id: "menus",
-    label: "Menus",
-    singular: "Menu",
-    blurb: "Flat menus in three sizes, on gloss or matte text.",
-    sizes: [
-      size('8.5" x 11"', 8.5, 11),
-      size('8.5" x 14"', 8.5, 14),
-      size('11" x 17"', 11, 17),
+    // Gabe's two rack card price sheets, 2026-12-15: 3.5 x 8.5 in and 4 x 9
+    // in, both 16 pt C2S, full color both sides, UV coated, no drill hole.
+    // One stock, so the customer picks a size, a quantity and printed or
+    // blank on back. Gabe, same day: "go all the way to 80k". The 3.5 x 8.5
+    // sheet stops at 75,000, so 80,000 in that size has no listed price and
+    // is a hand quote.
+    blurb: "3.5 x 8.5 or 4 x 9 in cards for counters, racks and handouts. 16 pt, UV coated.",
+    sizes: [size(RACK_CARD_SIZE, 3.5, 8.5), size(RACK_CARD_SIZE_LARGE, 4, 9)],
+    stocks: [RACK_CARD_STOCK],
+    quantities: [
+      25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000, 30000,
+      35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000,
     ],
-    stocks: ["100lb Gloss Text", "100lb Matte Text", "14pt Gloss"],
-    quantities: [50, 100, 250, 500],
     finishing: [],
+    sideLabels: ["Printed on back", "Blank on back"],
+    shipStockFactor: 1.14,
   },
+  // Every other paper product: one standard 4over spec each, generated from
+  // the shop's 4over account (lib/paper-4over-catalog.ts). Postcards,
+  // trifold brochures, letterhead and menus keep their old ids.
+  ...fourOverProducts.map(
+    (item): PaperProduct => ({
+      id: item.id,
+      label: item.label,
+      singular: item.singular,
+      blurb: item.blurb,
+      sizes: [size(item.size.label, item.size.widthInches, item.size.heightInches)],
+      stocks: [item.stock],
+      quantities: item.quantities,
+      finishing: [],
+      shipStockFactor: item.shipStockFactor,
+      spec4over: item.spec4over,
+      sideLabels: item.blankBackSamePrice ? item.sideLabels : undefined,
+      sidesFixed: item.sidesFixed,
+    })
+  ),
 ];
 
 export function paperProductById(id: unknown): PaperProduct | undefined {
@@ -153,6 +185,12 @@ export type PaperSpec = {
   sides: (typeof PAPER_SIDES)[number];
   finishing: string[];
   notes: string;
+  /**
+   * How a shipped order travels (lib/paper-shipping.ts): "ground", "2day" or
+   * "nextday". Optional so older payloads and fixtures still read; missing
+   * means ground. Ignored for local pickup.
+   */
+  shipMethod?: string;
 };
 
 export function defaultPaperSpec(productId: PaperProductId = "business-cards"): PaperSpec {
@@ -192,6 +230,7 @@ export function paperSpecForProduct(
     sides: spec.sides,
     finishing: spec.finishing.filter((item) => product.finishing.includes(item)),
     notes: spec.notes,
+    shipMethod: spec.shipMethod,
   };
 }
 
@@ -247,7 +286,7 @@ export function describePaperSpec(spec: PaperSpec): string[] {
     `Size: ${spec.size}`,
     `Stock: ${spec.stock}`,
     `Quantity: ${spec.quantity.toLocaleString("en-US")}`,
-    `Printing: ${spec.sides}`,
+    `Printing: ${product?.sidesFixed ?? spec.sides}`,
     ...(spec.finishing.length ? [`Finishing: ${spec.finishing.join(", ")}`] : []),
     ...(spec.notes.trim() ? [`Notes: ${spec.notes.trim()}`] : []),
   ];
@@ -278,6 +317,9 @@ export function paperSpecFromProduct(product: Record<string, unknown>): PaperSpe
     sides: text(product.sides) as PaperSpec["sides"],
     finishing: Array.isArray(product.finishing) ? product.finishing.map(text).filter(Boolean) : [],
     notes: text(product.paperNotes).slice(0, 2000),
+    shipMethod: ["ground", "2day", "nextday"].includes(text(product.shipMethod))
+      ? text(product.shipMethod)
+      : "ground",
   };
 }
 

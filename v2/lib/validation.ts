@@ -809,7 +809,7 @@ export function getPaperFieldErrors(
   spec: PaperSpec,
   order: {
     customer: { customerName: string; email: string };
-    production: { needBy: string };
+    production: { needBy: string; deliveryMethod?: string; shipZip?: string };
   },
   today: string = todayIso()
 ): FieldErrors {
@@ -818,6 +818,12 @@ export function getPaperFieldErrors(
   const specErrors = Object.values(validatePaperSpec(spec));
   if (specErrors.length > 0) {
     errors.paperSpec = String(specErrors[0]);
+  }
+
+  // Paper ships from 4over and its shipping is priced by state (Gabe,
+  // 2026-12-15), so a shipped order needs the ZIP it goes to.
+  if (order.production.deliveryMethod === "Ship" && !isUsZip(order.production.shipZip)) {
+    errors.shipZip = "Enter the 5-digit ZIP code we're shipping to.";
   }
 
   if (!order.customer.customerName.trim()) {
@@ -831,8 +837,8 @@ export function getPaperFieldErrors(
 
   if (!order.production.needBy.trim()) {
     errors.needBy = "Enter the date you need this in hand.";
-  } else if (isNeedByRefused(order.production.needBy, "slow", today)) {
-    errors.needBy = needByRefusedError("slow", today);
+  } else if (isNeedByRefused(order.production.needBy, "paper", today)) {
+    errors.needBy = needByRefusedError("paper", today);
   }
 
   return errors;
@@ -848,6 +854,7 @@ export function getPaperValidationSummary(
   const problems: FieldProblem[] = [];
 
   if (fields.paperSpec) problems.push({ field: "paperSpec", message: fields.paperSpec });
+  if (fields.shipZip) problems.push({ field: "shipZip", message: fields.shipZip });
   if (fields.needBy) problems.push({ field: "needBy", message: fields.needBy });
   if (fields.customerName) problems.push({ field: "customerName", message: fields.customerName });
   if (fields.customerEmail) problems.push({ field: "customerEmail", message: fields.customerEmail });

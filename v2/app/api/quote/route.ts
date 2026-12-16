@@ -1461,8 +1461,9 @@ export async function POST(request: Request) {
         ),
         earliest: earliestNeedBy(
           turnaroundLaneFor({
-            isApparel: !isStickers && !isSignsOrder(pricedOrder),
+            isApparel: !isStickers && !isPaper && !isSignsOrder(pricedOrder),
             isSigns: isSignsOrder(pricedOrder),
+            isPaper,
             signsFamily:
               String(
                 (pricedOrder.product as Record<string, unknown> | undefined)

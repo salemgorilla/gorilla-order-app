@@ -28,7 +28,13 @@ import {
 } from "./sku";
 import { STICKER_ORDER_MINIMUM } from "./pricing";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
-import { describePaperSpec, paperProductById, paperSpecFromProduct } from "./paper";
+import { paperProductById, paperSpecFromProduct } from "./paper";
+import {
+  describePaperSpecWithPrice,
+  paperSellPrice,
+  paperShopCostLines,
+  paperShippingLines,
+} from "./paper-pricing";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { WINDOW_DAYS } from "./press-activity";
@@ -1740,8 +1746,17 @@ export function buildPrintavoQuotePlan(input: {
 
   const description = paper
     ? [
-        ...(paperSpec ? describePaperSpec(paperSpec) : [`${quantity}x ${paperLabel}`]),
-        "PRICING NEEDED — paper is quoted by hand.",
+        ...(paperSpec ? describePaperSpecWithPrice(paperSpec) : [`${quantity}x ${paperLabel}`]),
+        ...(paperSpec
+          ? paperShippingLines(paperSpec, {
+              deliveryMethod: str(production.deliveryMethod),
+              shipZip: str(production.shipZip),
+              needBy: str(production.needBy),
+            })
+          : []),
+        paperSpec && paperSellPrice(paperSpec) !== null
+          ? "INVOICE BY HAND at the listed price — no payment link was sent."
+          : "PRICING NEEDED — paper is quoted by hand.",
       ].join("\n")
     : signsCart
     ? /**
@@ -2058,6 +2073,12 @@ export function buildPrintavoQuotePlan(input: {
       : "Artwork came in as an email attachment; there is no link to open. See the quote email.",
     ...(apparelShopLines.length
       ? ["", "BLANK AND DEAL (shop only)", ...apparelShopLines]
+      : []),
+    // Paper cost and margin (Gabe, 2026-12-15: "use margins for our backend
+    // info"). Production note only: the customer note is on the page the
+    // customer opens, so cost never goes there.
+    ...(paperSpec && paperShopCostLines(paperSpec).length
+      ? ["", "PAPER COST AND MARGIN (shop only)", ...paperShopCostLines(paperSpec)]
       : []),
   ].join("\n");
 

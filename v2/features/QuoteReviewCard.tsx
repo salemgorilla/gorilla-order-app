@@ -22,6 +22,7 @@ import {
 } from "../lib/sku";
 import { shouldListGarments } from "../lib/apparel-cart-lines";
 import { paperProductById, type PaperSpec } from "../lib/paper";
+import { formatPaperPrice, paperSellPrice } from "../lib/paper-pricing";
 import ApparelMoney from "./apparel/ApparelMoney";
 import type { ApparelLineEach } from "../lib/apparel-per-line";
 
@@ -116,6 +117,9 @@ export default function QuoteReviewCard({
   catalogStyle,
   isReady,
 }: Props) {
+  // A business card price Gabe set for this exact spec, or null (quote).
+  const paperListed = paperSpec ? paperSellPrice(paperSpec) : null;
+
   /**
    * List every garment, or describe the configured one? See
    * shouldListGarments — "more than one line" is not the same question,
@@ -200,7 +204,7 @@ export default function QuoteReviewCard({
             <div className="flex justify-between gap-4">
               <span>Estimate</span>
               <span className="text-right font-bold text-[var(--gorilla-green)]">
-                Quoted by hand
+                {paperListed === null ? "Quoted by hand" : formatPaperPrice(paperListed)}
               </span>
             </div>
           </>

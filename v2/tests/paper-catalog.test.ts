@@ -19,10 +19,34 @@ import {
 import { classifyOrderFlow, isStickerFlow, maySignsAutoBill } from "../lib/order-flow";
 
 describe("the catalogue", () => {
-  test("offers exactly what Gabe asked for on 2026-10-23", () => {
+  test("offers business and rack cards, then one standard 4over product of each kind (2026-12-15)", () => {
     assert.deepEqual(
       paperProducts.map((p) => p.id),
-      ["business-cards", "rack-cards", "postcards", "brochures", "letterhead", "menus"]
+      [
+        "business-cards",
+        "rack-cards",
+        "greeting-cards",
+        "postcards",
+        "flyers",
+        "brochures",
+        "presentation-folders",
+        "announcement-cards",
+        "booklets",
+        "bookmarks",
+        "door-hangers",
+        "envelopes",
+        "event-tickets",
+        "hang-tags",
+        "letterhead",
+        "magnets",
+        "menus",
+        "ncr-forms",
+        "notepads",
+        "social-cards",
+        "table-tents",
+        "trading-cards",
+        "calendars",
+      ]
     );
   });
 
@@ -86,9 +110,11 @@ describe("a spec is always checked against the catalogue", () => {
   test("finishing that the product does not offer is refused", () => {
     const spec: PaperSpec = { ...defaultPaperSpec("rack-cards"), finishing: ["Rounded corners"] };
     assert.ok(validatePaperSpec(spec).finishing);
-    assert.deepEqual(
-      validatePaperSpec({ ...defaultPaperSpec("business-cards"), finishing: ["Rounded corners"] }),
-      {}
+    // Business cards dropped rounded corners (Gabe, 2026-12-15: "really
+    // simple"), so nothing sells it any more.
+    assert.ok(
+      validatePaperSpec({ ...defaultPaperSpec("business-cards"), finishing: ["Rounded corners"] })
+        .finishing
     );
   });
 
@@ -125,11 +151,11 @@ describe("switching product keeps only what still applies", () => {
 
   test("a stock both products sell is kept", () => {
     const next = paperSpecForProduct(
-      { ...defaultPaperSpec("rack-cards"), stock: "14pt Gloss" },
-      "postcards"
+      { ...defaultPaperSpec("postcards"), stock: "14pt UV Coated" },
+      "trading-cards"
     );
 
-    assert.equal(next.stock, "14pt Gloss");
+    assert.equal(next.stock, "14pt UV Coated");
   });
 });
 
@@ -143,8 +169,8 @@ describe("the shop-facing description", () => {
 
     assert.deepEqual(lines, [
       "Product: Business Cards",
-      'Size: 3.5" x 2"',
-      "Stock: 14pt Matte",
+      'Size: 3.5" x 2" (US standard)',
+      "Stock: 16pt UV Coated",
       "Quantity: 1,000",
       "Printing: Double-sided",
       "Notes: matte please",

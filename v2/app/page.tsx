@@ -7,7 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { SALES_TAX, getSignsTotals, getStickerTotals } from "../lib/tax";
+import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
 import { describeInkColors } from "../lib/apparel-pricing";
 import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
@@ -194,6 +194,13 @@ import ApparelCartLines from "../features/apparel/ApparelCartLines";
 import ApparelRequestBuilder from "../features/apparel/ApparelRequestBuilder";
 import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
 import {
+  formatPaperPrice,
+  paperSellPrice,
+  paperShippingQuote,
+} from "../lib/paper-pricing";
+import { checkPaperDate, paperDateMessage } from "../lib/paper-delivery";
+import { isPaperShipMethod } from "../lib/paper-shipping";
+import {
   PAPER_PRODUCT_TYPE,
   defaultPaperSpec,
   describePaperSpec,
@@ -309,6 +316,8 @@ export default function Home() {
   const [submittedProductId, setSubmittedProductId] = useState("stickers");
   // Paper printing: a quote request with its own spec (lib/paper.ts).
   const [paperSpec, setPaperSpec] = useState<PaperSpec>(() => defaultPaperSpec());
+  // A retail price Gabe set for this exact spec (business cards), or null.
+  const paperListedPrice = paperSellPrice(paperSpec);
   /**
    * The newsletter box ships pre-ticked on the website — defensible when the
    * person ticking it owns the address. On a kiosk it is not: in staff mode
@@ -326,6 +335,38 @@ export default function Home() {
           customer: { ...defaultOrder.customer, newsletterOptIn: false },
         }
       : defaultOrder
+  );
+  // Shipping at 4over cost for the delivery chosen (lib/paper-shipping.ts).
+  const paperShipping = paperShippingQuote(paperSpec, order.production);
+  const paperShippingPrice = paperShipping.ok ? paperShipping.price : null;
+
+  /**
+   * Will the paper order arrive by the customer's date? (Gabe, 2026-12-15.)
+   * 4over's turnaround and transit for the chosen delivery, worked out in
+   * lib/paper-delivery.ts, with the faster speed named when the chosen one
+   * misses. Shown under the date picker.
+   */
+  const paperPickup = order.production.deliveryMethod !== "Ship";
+  const paperArrivalCheck = paperDateMessage(
+    checkPaperDate({
+      productId: paperSpec.productId,
+      deliveryMethod: String(order.production.deliveryMethod ?? ""),
+      shipZip: order.production.shipZip ?? "",
+      method: isPaperShipMethod(paperSpec.shipMethod) ? paperSpec.shipMethod : "ground",
+      needBy: order.production.needBy,
+    }),
+    {
+      pickup: paperPickup,
+      method:
+        paperPickup || !isPaperShipMethod(paperSpec.shipMethod)
+          ? "ground"
+          : paperSpec.shipMethod,
+      needBy: order.production.needBy,
+      priceOf: (method) => {
+        const quote = paperShippingQuote({ ...paperSpec, shipMethod: method }, order.production);
+        return quote.ok ? formatPaperPrice(quote.price) : null;
+      },
+    }
   );
 
   const [apparelQuoteState, setApparelQuoteState] = useState(defaultApparelQuote);
@@ -1099,9 +1140,27 @@ export default function Home() {
 
       return {
         label: `${paperSpec.quantity.toLocaleString()} × ${product?.label ?? "Paper"}`,
-        total: 0,
-        priceable: false,
-        detail: "Send it over and we'll price it",
+        // 2026-12-15: every paper product has a listed price, so the bar
+        // shows it (with shipping once it is known) instead of "Priced by
+        // hand". Nothing is charged here: the shop confirms, then invoices.
+        // With tax: paper is a taxable flow, so the invoice the shop sends
+        // carries MA sales tax on the printing (not on shipping).
+        total:
+          paperListedPrice === null
+            ? 0
+            : Math.round(
+                (paperListedPrice +
+                  (paperShippingPrice ?? 0) +
+                  estimateSalesTax(paperListedPrice)) *
+                  100
+              ) / 100,
+        priceable: paperListedPrice !== null,
+        detail:
+          paperListedPrice === null
+            ? "Send it over and we'll price it"
+            : paperShippingPrice !== null
+            ? `${formatPaperPrice(paperListedPrice)} + ${formatPaperPrice(paperShippingPrice)} shipping + ${formatPaperPrice(estimateSalesTax(paperListedPrice))} tax · we confirm before charging`
+            : `${formatPaperPrice(paperListedPrice)} + shipping + tax · we confirm before charging`,
       };
     }
 
@@ -1185,6 +1244,8 @@ export default function Home() {
     isApparelSelected,
     isPaperSelected,
     paperSpec,
+    paperListedPrice,
+    paperShippingPrice,
     // The noun in the cart label ("2 designs · 11 banners") reads this.
     signsFamily,
     signsQuote,
@@ -2811,6 +2872,7 @@ export default function Home() {
           sides: paperSpec.sides,
           finishing: paperSpec.finishing,
           paperNotes: paperSpec.notes,
+          shipMethod: paperSpec.shipMethod ?? "ground",
         },
         artwork: { fileName: order.artwork.file?.name ?? "" },
         pricing: {
@@ -3993,7 +4055,13 @@ ${describePaperSpec(paperSpec).join("\n")}
 ${timelineSection}
 
 ESTIMATE
-Priced by hand. Gorilla Salem will reply with the price.${addOnsSection}${artworkGapSection}
+${
+  paperListedPrice === null
+    ? "Priced by hand. Gorilla Salem will reply with the price."
+    : `Listed price: ${formatPaperPrice(paperListedPrice)}.${
+        paperShipping.ok ? ` ${paperShipping.note}.` : " Shipping added at cost."
+      } Estimated ${SALES_TAX.label}: ${formatPaperPrice(estimateSalesTax(paperListedPrice))}. Not charged until Gorilla Salem confirms it.`
+}${addOnsSection}${artworkGapSection}
 
 ${artworkSection}
 
@@ -4304,7 +4372,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     : {};
 
   const step = getStep(currentStepId);
-  const flowLabel = isPaperSelected || isApparelRequest
+  const flowLabel = isPaperSelected && paperListedPrice !== null
+    ? "Instant price"
+    : isPaperSelected || isApparelRequest
     ? "Quoted by hand"
     : isApparelSelected && (teeDeal || isHoodieSpecial)
     ? "Pay in full"
@@ -4517,8 +4587,32 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
         <div className="flex justify-between gap-4">
           <dt className="font-medium text-[var(--ink-muted)]">Price</dt>
-          <dd className="font-bold text-[var(--ink-black)]">Quoted by hand</dd>
+          <dd className="text-right font-bold text-[var(--ink-black)]">
+            {paperListedPrice === null
+              ? "Quoted by hand"
+              : `${formatPaperPrice(paperListedPrice)} · not charged until we confirm`}
+          </dd>
         </div>
+
+        {paperListedPrice !== null && (
+          <div className="flex justify-between gap-4">
+            <dt className="font-medium text-[var(--ink-muted)]">Shipping</dt>
+            <dd className="text-right font-bold text-[var(--ink-black)]">
+              {paperShipping.ok
+                ? `${formatPaperPrice(paperShipping.price)} · at our cost`
+                : "Added at our cost"}
+            </dd>
+          </div>
+        )}
+
+        {paperListedPrice !== null && (
+          <div className="flex justify-between gap-4">
+            <dt className="font-medium text-[var(--ink-muted)]">{SALES_TAX.label}</dt>
+            <dd className="text-right font-bold text-[var(--ink-black)]">
+              {formatPaperPrice(estimateSalesTax(paperListedPrice))}
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
   ) : isSignsSelected ? (
@@ -4717,7 +4811,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           {currentStepId === "details" && isApparelRequest
             ? "Enough for us to price it by hand, and when you need it."
             : currentStepId === "details" && isPaperSelected
-            ? "Product, stock and quantity, and when you need it. We price it by hand."
+            ? "Product, quantity and delivery, and when you need it. Prices show as you choose."
             : step.blurb}
         </p>
       </div>
@@ -4854,6 +4948,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 <PaperRequestBuilder
                   spec={paperSpec}
                   fieldErrors={fieldErrors}
+                  deliveryMethod={order.production.deliveryMethod}
+                  shipZip={order.production.shipZip ?? ""}
+                  shipZipError={showFieldErrors ? fieldErrors.shipZip : undefined}
+                  onSelectDeliveryMethod={(deliveryMethod) => updateProduction({ deliveryMethod })}
+                  onShipZipChange={(shipZip) => updateProduction({ shipZip })}
                   onSelectProduct={(productId: PaperProductId) =>
                     setPaperSpec((current) => paperSpecForProduct(current, productId))
                   }
@@ -5184,6 +5283,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 rushChosen={
                   activeRushFee > 0 ? rushChosenNote(activeRushFee) : null
                 }
+                arrivalCheck={isPaperSelected ? paperArrivalCheck : null}
               />
     </>
   );
@@ -5796,7 +5896,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             {[
               "Stickers: setup included",
               `Signs from $${signsPricingConfig.minimumOrder.signs} · banners from $${signsPricingConfig.minimumOrder.banners}`,
-              `${SHOP.stateCode} sales tax ${SALES_TAX.ratePercent}% on stickers and signs · never on setup or rush`,
+              `${SHOP.stateCode} sales tax ${SALES_TAX.ratePercent}% on stickers, signs and paper · never on setup or rush`,
             ].map((term) => (
               <span
                 key={term}
@@ -6149,7 +6249,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           <p className="spec mt-5 border-t border-[var(--rule-faint)] pt-4 text-spec text-[var(--ink-muted)]">
             Estimates are worked out by the engine that writes the invoice.{" "}
             {SHOP.stateCode} sales tax {SALES_TAX.ratePercent}% applies to
-            stickers and signs; setup and rush are never taxed. A person
+            stickers, signs and paper; setup and rush are never taxed. A person
             checks every proof before it prints.
           </p>
 

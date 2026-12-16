@@ -27,7 +27,7 @@
  * not the enthusiasm.
  */
 
-export type TurnaroundLane = "walkin" | "fast" | "slow";
+export type TurnaroundLane = "walkin" | "fast" | "slow" | "paper";
 
 export const turnaroundRules: Record<
   TurnaroundLane,
@@ -54,8 +54,22 @@ export const turnaroundRules: Record<
   },
   slow: {
     minBusinessDays: 14,
-    products: "apparel, signs and paper printing",
+    products: "apparel and signs",
     promise: "about three weeks (14 business days)",
+  },
+  /**
+   * Paper printing, made by 4over (Gabe, 2026-12-15: check turnaround and
+   * shipping times). One business day for the shop to place the order and
+   * 4over's 4-day turnaround, so next day air lands 5 business days out at
+   * the earliest. lib/paper-delivery.ts works out the real arrival for the
+   * chosen delivery and tells the customer whether their date is met. No
+   * rush fee: faster paper is a faster shipping speed, which the customer
+   * picks and pays at cost.
+   */
+  paper: {
+    minBusinessDays: 5,
+    products: "paper printing",
+    promise: "about a week to print, plus shipping",
   },
 };
 
@@ -78,7 +92,7 @@ export function turnaroundLaneFor(flow: {
   isKiosk?: boolean;
 }): TurnaroundLane {
   if (flow.isApparel) return "slow";
-  if (flow.isPaper) return "slow";
+  if (flow.isPaper) return "paper";
   if (flow.isSigns && flow.signsFamily !== "banners") return "slow";
 
   // Fast-lane work (stickers, banners) — same day when a person is at the
@@ -166,7 +180,11 @@ export function turnaroundNote(lane: TurnaroundLane): string {
     return `Stickers and banners are ${rule.promise} — ask us about today.`;
   }
 
+  if (lane === "paper") {
+    return `Paper printing takes ${rule.promise}. Pick your date and we'll tell you if your shipping speed gets it there in time.`;
+  }
+
   return lane === "fast"
     ? `Stickers and banners are ${rule.promise}. Need it faster? Call or email us.`
-    : `Apparel, signs and paper printing take ${rule.promise}. Need it faster? Call or email us — rush is sometimes possible.`;
+    : `Apparel and signs take ${rule.promise}. Need it faster? Call or email us — rush is sometimes possible.`;
 }

@@ -78,6 +78,7 @@ import {
 } from "../lib/templates";
 import { reviews } from "../lib/reviews";
 import { createStickerItem, defaultOrder } from "../lib/order";
+import type { Order } from "../types/order";
 import { decodeReorder } from "../lib/reorder";
 import { CUSTOM_STICKER_SIZE, stickerCatalog } from "../lib/catalog";
 import { AddOnOffer, toAddOn } from "../lib/addons";
@@ -134,6 +135,8 @@ import {
   getPaperFieldErrors as getPaperFieldErrorsFor,
   getPaperValidationSummary,
   getOrderValidationErrors,
+  waiveMissingArtwork,
+  waiveMissingArtworkOnOrder,
   type FieldErrors,
   type ItemFieldErrors,
 } from "../lib/validation";
@@ -269,6 +272,14 @@ export default function Home() {
    * machine in the shop. See lib/kiosk.ts for what changes and why.
    */
   const kiosk = useKiosk();
+  /**
+   * The Pro Desk (app/kiosk/pro): staff only, every panel on one screen.
+   * The layout branch at the end of this component is most of what differs;
+   * the rest reads this flag — art is optional there (see
+   * waiveMissingArtwork in lib/validation.ts), the client's details come
+   * last, and the ink count is typed as a number.
+   */
+  const isProDesk = kiosk.enabled && kiosk.layout === "pro";
 
   /**
    * The contact details this browser remembers from a previous order.
@@ -2661,7 +2672,9 @@ export default function Home() {
       quantity: design.quantity,
       customWidthInches: design.customWidthInches,
       customHeightInches: design.customHeightInches,
-      artwork: design.artwork,
+      // Validation input only: on the Pro Desk a missing file reads as "to
+      // follow" (lib/validation.ts). Nothing is uploaded from here.
+      artwork: isProDesk ? waiveMissingArtwork(design).artwork : design.artwork,
       // Yard signs are frozen at one size and show no width/height field, so
       // they are the only product that does not owe dimensions.
       needsTypedSize:
@@ -2669,10 +2682,19 @@ export default function Home() {
     };
   }
 
+  /**
+   * The order as the RULES see it. On the Pro Desk a missing file reads as
+   * "to follow", because art is optional there (Gabe, 2026-12-15). Never
+   * used to build the payload — buildQuotePayload and submit read `order`.
+   */
+  function validationView(current: Order): Order {
+    return isProDesk ? waiveMissingArtworkOnOrder(current) : current;
+  }
+
   function getSignsFieldErrors(): FieldErrors {
     return getSignsFieldErrorsFor(
       signsQuote.designs.map(signsDesignInput),
-      order,
+      validationView(order),
       turnaroundLane,
       undefined,
       // A special order with an empty box withholds the link AND leaves the
@@ -2704,7 +2726,7 @@ export default function Home() {
         ...signsDesignInput(design),
         templateTextErrors: signsTemplateTextErrorsLive[design.id] || {},
       })),
-      order,
+      validationView(order),
       turnaroundLane,
       undefined,
       {
@@ -2732,7 +2754,7 @@ export default function Home() {
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: extraGarmentLines.length,
       },
-      order,
+      validationView(order),
       sizeQuantityTotal,
       undefined,
       extraLineErrors
@@ -2753,7 +2775,7 @@ export default function Home() {
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: extraGarmentLines.length,
       },
-      order,
+      validationView(order),
       sizeQuantityTotal,
       undefined,
       extraLineErrors
@@ -2777,7 +2799,7 @@ export default function Home() {
       return getSignsFieldErrors();
     }
 
-    return getOrderFieldErrors(order);
+    return getOrderFieldErrors(validationView(order));
   }
 
   function getCurrentValidationErrors() {
@@ -2793,7 +2815,7 @@ export default function Home() {
       return getSignsValidationErrors();
     }
 
-    return getOrderValidationErrors(order);
+    return getOrderValidationErrors(validationView(order));
   }
 
   function buildQuotePayload() {
@@ -4367,7 +4389,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   // a customer with three designs can see which one is short.
   const itemFieldErrors: Record<string, ItemFieldErrors> = showFieldErrors
     ? Object.fromEntries(
-        order.items.map((item) => [item.id, getItemFieldErrors(item)])
+        order.items.map((item) => [
+          item.id,
+          getItemFieldErrors(isProDesk ? waiveMissingArtwork(item) : item),
+        ])
       )
     : {};
 
@@ -5084,6 +5109,18 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                       },
                     })
                   }
+                  // The Pro Desk types the ink count (Gabe, 2026-12-15: "the
+                  // option to edit the print color count manually"). Auto
+                  // stays the default; a typed spot keeps its own entry.
+                  inkCountTyped={isProDesk}
+                  hasUnderbase={apparelNeedsUnderbase}
+                  onResetLocationInkColors={(location) =>
+                    setApparelQuoteState((current) => {
+                      const inkColorsByLocation = { ...current.inkColorsByLocation };
+                      delete inkColorsByLocation[location];
+                      return { ...current, inkColorsByLocation };
+                    })
+                  }
                   onUpdateSpecialOrder={(updates) =>
                     updateApparelQuote(updates)
                   }
@@ -5621,7 +5658,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 )}
               </div>
             ) : (
-              <OrderValidation order={order} />
+              <OrderValidation order={validationView(order)} />
             )}
 
             <div className="mt-6">
@@ -5676,7 +5713,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
    * globals.css. Submit still names and marks whatever is missing; with
    * every panel mounted, the marks are always on screen to scroll to.
    */
-  if (kiosk.enabled && kiosk.layout === "pro") {
+  if (isProDesk) {
     const proCard = "border border-[var(--rule)] bg-white p-4";
 
     return (
@@ -5737,27 +5774,46 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               <div className="space-y-5">{detailsPanel}</div>
             </section>
 
+            {/* Art is optional here (Gabe, 2026-12-15: "no need to add art,
+                unless we have it present"). The box and the phone QR stay for
+                when there is a file; without one the quote still goes. */}
             <div className="space-y-3 lg:col-span-3">
               <section aria-labelledby="pro-art" className={proCard}>
                 <h2 id="pro-art" className="eyebrow mb-3">
-                  Artwork
+                  Artwork{" "}
+                  <span className="font-normal normal-case tracking-normal text-[var(--ink-muted)]">
+                    · optional
+                  </span>
                 </h2>
                 <div className="space-y-4">{artworkPanel}</div>
               </section>
-
-              <section aria-labelledby="pro-customer" className={proCard}>
-                <h2 id="pro-customer" className="eyebrow mb-3">
-                  Customer
-                </h2>
-                {contactPanel}
-              </section>
             </div>
 
+            {/* PRICE FIRST, CLIENT LAST.
+                Gabe, 2026-12-15: "I want to be able to get a price without
+                having to input the client's name and company info. Maybe
+                that could be at the end once we determine what the order
+                colors like." The price never needed them — the estimate bar
+                and the summary price from the spec alone — but the Customer
+                box sat in the middle of the build, asking first. It now
+                comes after the price and before Send, which is where it is
+                needed: Send writes the Printavo quote onto the client's
+                record, so the name and email are still required there. */}
             <aside
-              aria-label="Price and send"
+              aria-label="Price, client and send"
               className="space-y-3 lg:sticky lg:top-24 lg:col-span-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
             >
               {summaryCard}
+              <section aria-labelledby="pro-customer" className={proCard}>
+                <h2 id="pro-customer" className="eyebrow mb-1">
+                  Client
+                </h2>
+                <p className="mb-3 text-spec font-medium text-[var(--ink-muted)]">
+                  Once the order is set. Needed to send it to Printavo, not
+                  for the price.
+                </p>
+                {contactPanel}
+              </section>
               {reviewPanel}
               {previewCard}
             </aside>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import OptionSelector from "../../components/OptionSelector";
 import SpecialOrderEscape from "../../components/SpecialOrderEscape";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
+import InkCountStepper from "./InkCountStepper";
 import { apparelCatalog, type ApparelQuote } from "../../lib/apparel";
 import { POPULAR_COLOR_COUNT } from "../../lib/garment-color-ranking";
 import { isLightGarment } from "../../lib/light-garments";
@@ -90,6 +91,16 @@ type Props = {
      */
     lightOnly?: boolean;
   } | null;
+  /**
+   * The Pro Desk's typed ink count (features/apparel/InkCountStepper) in
+   * place of the five ink buttons. Off on the website and the counter kiosk.
+   * Never on a deal: a deal's ink choices are the deal's.
+   */
+  inkCountTyped?: boolean;
+  /** A white underbase under the print (any dark garment on the quote). */
+  hasUnderbase?: boolean;
+  /** Hand one placement's ink back to the auto count. */
+  onResetLocationInkColors?: (location: string) => void;
 };
 
 export default function ApparelBuilder({
@@ -123,6 +134,9 @@ export default function ApparelBuilder({
   sizesEntered,
   minimumNotice,
   fixedDeal,
+  inkCountTyped = false,
+  hasUnderbase = false,
+  onResetLocationInkColors,
 }: Props) {
   // Which of the chart's placements this garment takes (a hoodie's hood and
   // pocket rule some out) — lib/print-placements.ts.
@@ -746,7 +760,40 @@ export default function ApparelBuilder({
           Before any location is chosen there is nothing to ask per
           placement, so the plain question stands in and sets the default
           every location inherits. */}
-      {apparelQuote.printLocations.length > 0 ? (
+      {inkCountTyped && !fixedDeal ? (
+        apparelQuote.printLocations.length > 0 ? (
+          apparelQuote.printLocations.map((location) => {
+            const own = apparelQuote.inkColorsByLocation?.[location];
+            return (
+              <InkCountStepper
+                key={location}
+                location={location}
+                value={own || apparelQuote.inkColors}
+                manual={Boolean(own)}
+                autoValue={apparelQuote.inkColors}
+                artCount={artworkAnalysis?.estimatedColorCount ?? null}
+                hasUnderbase={hasUnderbase}
+                onSet={(inkColors) => onSelectLocationInkColors(location, inkColors)}
+                onUseAuto={
+                  onResetLocationInkColors
+                    ? () => onResetLocationInkColors(location)
+                    : undefined
+                }
+              />
+            );
+          })
+        ) : (
+          <InkCountStepper
+            location={null}
+            value={apparelQuote.inkColors}
+            manual={false}
+            autoValue={apparelQuote.inkColors}
+            artCount={artworkAnalysis?.estimatedColorCount ?? null}
+            hasUnderbase={hasUnderbase}
+            onSet={(inkColors) => onSelectInkColors(inkColors)}
+          />
+        )
+      ) : apparelQuote.printLocations.length > 0 ? (
         apparelQuote.printLocations.map((location) => (
           <OptionSelector
             key={location}
@@ -795,7 +842,8 @@ export default function ApparelBuilder({
       />
       )}
 
-      {artworkAnalysis?.estimatedColorCount && (
+      {/* The Pro Desk's typed count says the same in one line. */}
+      {!inkCountTyped && artworkAnalysis?.estimatedColorCount && (
         <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-4">
           <p className="eyebrow">
             Auto Color Count

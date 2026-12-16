@@ -1741,6 +1741,7 @@ export function buildPrintavoQuotePlan(input: {
           ? paperShippingLines(paperSpec, {
               deliveryMethod: str(production.deliveryMethod),
               shipZip: str(production.shipZip),
+              needBy: str(production.needBy),
             })
           : []),
         paperSpec && paperSellPrice(paperSpec) !== null

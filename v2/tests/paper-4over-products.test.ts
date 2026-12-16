@@ -130,9 +130,11 @@ describe("shipping at 4over cost", () => {
 
   test("the lines for the email and Printavo name no supplier and no cost", () => {
     const lines = paperShippingLines(cards100, { deliveryMethod: "Ship", shipZip: "01970" });
-    assert.equal(lines.length, 2);
+    assert.equal(lines.length, 3);
     assert.match(lines[0], /^Shipping: \$\d/);
     assert.match(lines[1], /^Listed total with shipping: /);
+    // When it arrives (Gabe, 2026-12-15), for the shop to plan by.
+    assert.match(lines[2], /estimated arrival \d{4}-\d{2}-\d{2}/);
     for (const line of lines) assert.doesNotMatch(line, /4over|cost/i);
   });
 

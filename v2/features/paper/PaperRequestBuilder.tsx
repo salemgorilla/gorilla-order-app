@@ -10,6 +10,7 @@ import {
   type PaperSpec,
 } from "../../lib/paper";
 import { formatPaperPrice, paperSellPrice, paperShippingQuote } from "../../lib/paper-pricing";
+import { estimateSalesTax, SALES_TAX } from "../../lib/tax";
 import { PAPER_SHIP_METHODS } from "../../lib/paper-shipping";
 import { stateFromZip } from "../../lib/us-zip-state";
 import type { FieldErrors } from "../../lib/validation";
@@ -284,8 +285,8 @@ export default function PaperRequestBuilder({
           <p className="mt-4 text-lede font-bold text-[var(--ink-black)]">
             {shipping.ok
               ? `Shipping: ${formatPaperPrice(shipping.price)} · Total ${formatPaperPrice(
-                  Math.round((listed + shipping.price) * 100) / 100
-                )}`
+                  Math.round((listed + shipping.price + estimateSalesTax(listed)) * 100) / 100
+                )} with tax`
               : deliveryMethod === "Ship" && stateFromZip(shipZip)
               ? "Shipping: pick a shipping speed"
               : deliveryMethod === "Ship"
@@ -294,8 +295,8 @@ export default function PaperRequestBuilder({
           </p>
           <p className="mt-2 text-fine text-[var(--ink-muted)]">
             {deliveryMethod === "Ship"
-              ? "Shipped straight from our print partner, charged at our cost. Shipping is an estimate; we confirm it on the invoice."
-              : "Printed by our print partner and shipped to the shop in Salem, charged at our cost. We let you know when it's ready."}
+              ? `Shipped straight from our print partner, charged at our cost. ${SALES_TAX.label} is on the printing, not on shipping.`
+              : `Printed by our print partner and shipped to the shop in Salem, charged at our cost. We let you know when it's ready. ${SALES_TAX.label} is on the printing, not on shipping.`}
           </p>
         </div>
       )}
@@ -338,12 +339,15 @@ export default function PaperRequestBuilder({
         </p>
       ) : (
         <p className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] p-4 text-fine font-bold text-[var(--ink-black)]">
-          Send it over with your art. Gorilla Salem checks it and sends the
-          invoice for{" "}
           {shipping.ok
-            ? `${formatPaperPrice(Math.round((listed + shipping.price) * 100) / 100)} with shipping`
-            : formatPaperPrice(listed)}
-          . Nothing is charged until then.
+            ? `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+                Math.round((listed + shipping.price + estimateSalesTax(listed)) * 100) / 100
+              )}: ${formatPaperPrice(listed)} printing, ${formatPaperPrice(
+                shipping.price
+              )} shipping and ${formatPaperPrice(estimateSalesTax(listed))} tax. Nothing is charged until then.`
+            : `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+                listed
+              )} plus tax, with shipping at our cost. Nothing is charged until then.`}
         </p>
       )}
     </div>

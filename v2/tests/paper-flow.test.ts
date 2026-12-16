@@ -150,7 +150,7 @@ describe("a paper order's money is replaced, not trusted", () => {
       {
         total: 0,
         quoteRequired: true,
-        note: "Paper printing is priced by hand from the shop's 4over account.",
+        note: "Paper printing is priced by hand.",
       }
     );
     assert.equal((clean as { discount: unknown }).discount, null);

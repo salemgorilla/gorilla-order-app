@@ -112,7 +112,7 @@ describe("every way a missing number is refused", () => {
     const spec = { ...SPEC, finishing: ["Rounded corners"] };
     const result = priceForPaper(spec, config({ costs: { [paperCostKey(spec)]: 20 } }));
 
-    assert.deepEqual(result, { ok: false, reason: "no 4over cost for Rounded corners" });
+    assert.deepEqual(result, { ok: false, reason: "no cost for Rounded corners" });
   });
 
   test("an unknown product is refused", () => {

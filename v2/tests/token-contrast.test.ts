@@ -71,6 +71,40 @@ describe("structural borders clear the 3:1 non-text floor", () => {
   }
 });
 
+describe("the paper proof's guide lines clear the 3:1 non-text floor", () => {
+  /**
+   * `--proof-bleed` (dashed) and `--proof-safe` (dotted) are drawn as thin lines
+   * on the proof card, which is `--paper`, and the same hairlines are read
+   * against `--shirt-blank` wherever the card sits on the page ground. A line a
+   * customer cannot see is a rule they cannot follow, so both are held to the
+   * 3:1 a graphical object needs (WCAG 2.1 SC 1.4.11). The cut line is
+   * `--ink-black`, already held above. The drawing also gives every line a paper
+   * halo, which is what makes them read over dark artwork; this is the floor
+   * underneath that.
+   */
+  for (const ink of ["proof-bleed", "proof-safe"]) {
+    for (const ground of ["paper", "shirt-blank"]) {
+      it(`--${ink} on --${ground}`, () => {
+        const ratio = contrast(token(ink), token(ground));
+
+        assert.ok(
+          ratio >= 3,
+          `--${ink} ${token(ink)} on --${ground} ${token(ground)}: ${ratio.toFixed(2)}:1, below the 3:1 floor for a line`
+        );
+      });
+    }
+  }
+
+  it("are two different inks, so the two lines are told apart by more than their dashes", () => {
+    assert.notEqual(token("proof-bleed").toLowerCase(), token("proof-safe").toLowerCase());
+  });
+
+  it("and neither is the sticker cut-line magenta, which never appears on paper", () => {
+    assert.notEqual(token("proof-bleed").toLowerCase(), token("cut-line").toLowerCase());
+    assert.notEqual(token("proof-safe").toLowerCase(), token("cut-line").toLowerCase());
+  });
+});
+
 describe("text tokens clear the 4.5:1 floor", () => {
   // Not the whole table — the pairs this app actually renders, on both of the
   // two surfaces it renders them on.

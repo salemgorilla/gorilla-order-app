@@ -31,6 +31,8 @@ import { looksLikeEmailAddress } from "./email-address";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
 import { paperProductById, paperSpecFromProduct } from "./paper";
 import { describePaperSpecWithPrice, paperShippingLines } from "./paper-pricing";
+import { shopProofLines } from "./paper-proof-copy";
+import { sanitizePaperProof } from "./paper-proof-payload";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { isDealOrder } from "./auto-bill";
@@ -304,6 +306,10 @@ export function buildQuoteEmail(input: {
   // Paper printing (4over): never priced online, always a hand quote.
   const paper = isPaperProduct(product);
   const paperSpec = paper ? paperSpecFromProduct(product) : null;
+  // What the customer's paper proof showed, sanitized AGAIN here: this builder
+  // is called with whatever order it is handed, and the shop replies to
+  // customers from this email, so no word in it may come from the request.
+  const paperProof = paperSpec ? sanitizePaperProof(order.paperProof, paperSpec) : null;
   /**
    * The sticker cart. `product` above is a SYNTHESIS — design 1's spec carrying
    * the combined quantity — kept so the payload still classifies as stickers
@@ -990,6 +996,18 @@ export function buildQuoteEmail(input: {
     });
   }
 
+  // Paper: the layout the customer chose or the art decided, and what the
+  // preview said about each side. Codes in the payload, our sentences here
+  // (lib/paper-proof-copy.ts), and no word of who prints the job.
+  if (paperProof && paperSpec) {
+    artworkGroups.push({
+      title: "Proof the customer saw",
+      lines: shopProofLines(paperProof, paperSpec).map((entry) =>
+        line(entry.label, entry.value)
+      ),
+    });
+  }
+
   // Signs and apparel have no cart to file a proof under, so theirs stands on
   // its own. A cart names its proofs inside each design's block above.
   if (items.length === 0 && proofs.length > 0) {
@@ -997,7 +1015,14 @@ export function buildQuoteEmail(input: {
       title: "Our proof",
       lines: [
         line("Attached", proofs.map((proof) => proof.filename).join(", ")),
-        line("What it is", "What the customer saw and approved on screen."),
+        line(
+          "What it is",
+          // A paper proof is a layout preview, never an approval: nobody ticks
+          // anything, and it checks no fonts, colour mode or text near the edge.
+          paper
+            ? "The preview the customer saw, with the lines drawn over their art. Layout only."
+            : "What the customer saw and approved on screen."
+        ),
       ],
     });
   }

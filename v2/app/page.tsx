@@ -192,6 +192,10 @@ import ApparelBuilder from "../features/apparel/ApparelBuilder";
 import ApparelCartLines from "../features/apparel/ApparelCartLines";
 import ApparelRequestBuilder from "../features/apparel/ApparelRequestBuilder";
 import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
+import PaperBackUpload from "../features/paper/PaperBackUpload";
+import PaperProofCard from "../features/paper/PaperProofCard";
+import { usePaperProof } from "../features/paper/usePaperProof";
+import { paperGuidanceCopy } from "../lib/paper-proof-copy";
 import {
   formatPaperPrice,
   paperSellPrice,
@@ -554,6 +558,14 @@ export default function Home() {
   // place below that falls through to the sticker branch has to name it.
   const isPaperSelected = selectedProductId === "paper";
   const isPaperSubmitted = submittedProductId === "paper";
+  // The paper proof: reads the file, draws the guides, holds the layout and
+  // the optional back file. Does nothing unless this is paper on a size with
+  // measured guides, so no other flow decodes anything for it.
+  const paperProof = usePaperProof({
+    enabled: isPaperSelected,
+    spec: paperSpec,
+    frontFile: order.artwork.file ?? null,
+  });
 
   /**
    * The four product ids, narrowed for lib/analytics.ts.
@@ -2836,6 +2848,10 @@ export default function Home() {
           shipMethod: paperSpec.shipMethod ?? "ground",
         },
         artwork: { fileName: order.artwork.file?.name ?? "" },
+        // What the customer's preview showed (lib/paper-proof-payload.ts): a
+        // sibling of `artwork`, never a field of `product`, where the flow
+        // classifiers read. Empty for any size with no guides.
+        ...paperProof.orderFields,
         pricing: {
           total: 0,
           quoteRequired: true,
@@ -3434,15 +3450,23 @@ export default function Home() {
         ? signsQuote.designs
             .filter((design) => design.artwork.file)
             .map((design) => ({ id: design.id, file: design.artwork.file! }))
-        : order.artwork.file
-        ? [
-            { id: "order", file: order.artwork.file },
-            // The special's back file, only while it is printing a back.
-            ...(sendsBackArtwork && backArtwork
-              ? [{ id: "back", file: backArtwork.file }]
+        : [
+            ...(order.artwork.file
+              ? [
+                  { id: "order", file: order.artwork.file },
+                  // The special's back file, only while it is printing a back.
+                  ...(sendsBackArtwork && backArtwork
+                    ? [{ id: "back", file: backArtwork.file }]
+                    : []),
+                ]
               : []),
-          ]
-        : [];
+            // A paper card's back file, only while its back prints. Not tied to
+            // the front: either side may be sent alone, and the route already
+            // calls a "back" part "Back art".
+            ...(isPaperSelected && paperProof.backFile
+              ? [{ id: "back", file: paperProof.backFile }]
+              : []),
+          ];
 
       // Preferred path: straight to blob storage, bypassing the function and
       // its body limit entirely. Falls back on its own if no blob store is
@@ -3638,6 +3662,18 @@ export default function Home() {
         if (proofsAttached < order.items.filter((i) => getEffectivePreview(i.id)).length) {
           formData.append("proofsDropped", "true");
         }
+      }
+
+      // Paper: the preview the customer looked at, as a PNG per drawn side, so
+      // the shop sees where the lines fell on their art. Artwork claimed the
+      // body first; these take what is left, and one that does not fit costs
+      // a picture and never the order (lib/paper-proof-attach.ts).
+      if (isPaperSelected) {
+        const proofs = await paperProof.proofParts(proofBudget - proofBytesUsed);
+
+        for (const part of proofs.parts) formData.append(part.field, part.blob, part.filename);
+        proofBytesUsed += proofs.bytes;
+        if (proofs.leftOut) formData.append("proofsDropped", "true");
       }
 
       const response = await fetch("/api/quote", {
@@ -4252,6 +4288,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     setSubmittedProductId("stickers");
     setArtworkPreview(null);
     removeBackArtwork();
+    paperProof.reset();
     setArtworkAnalysis(null);
     setSizeQuantities({});
     setQuoteConfirmation(null);
@@ -4385,7 +4422,16 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   // different column and duplicating the three-way flow ternary is how the
   // two copies drift apart.
   const previewCard = isPaperSelected ? (
-    // No proof frame exists for paper: the print file is checked by hand. Show
+    paperProof.supported ? (
+      // The proof: the customer's art with the cut line, bleed and safe area
+      // drawn over it (features/paper/PaperProofCard.tsx). On the artwork step
+      // a phone shows its own copy under the upload box, so this one waits
+      // for the wide layout there, where it sits beside the step.
+      <div className={currentStepId === "artwork" ? "hidden lg:block" : undefined}>
+        <PaperProofCard model={paperProof} compact={currentStepId === "review"} />
+      </div>
+    ) : (
+    // No proof frame for this size: the print file is checked by hand. Show
     // what was chosen and the file they sent, nothing drawn on their behalf.
     <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
       <p className="eyebrow">Your request</p>
@@ -4411,6 +4457,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         </p>
       )}
     </div>
+    )
   ) : isSignsSelected ? (
     // One proof per design. Showing a single frame for a three-design quote
     // would be showing one of them and implying it was all of them.
@@ -5376,17 +5423,32 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   )}
                 </>
               ) : isPaperSelected ? (
-                // Paper is single-file, like apparel: the order-level slot.
+                // Paper's front file is the order-level slot, like apparel's.
                 // Artwork is OPTIONAL on a quote request (see
                 // getPaperFieldErrors), so there is no error prop and the
                 // kiosk phone hand-off is not offered here.
-                <UploadBox
-                  onFileSelected={handleArtworkUpload}
-                  fileName={order.artwork.file?.name || null}
-                  fileSizeBytes={order.artwork.file?.size ?? null}
-                  directUploadEnabled={directUploadEnabled}
-                  previewUrl={artworkPreview}
-                />
+                <>
+                  <UploadBox
+                    onFileSelected={handleArtworkUpload}
+                    fileName={order.artwork.file?.name || null}
+                    fileSizeBytes={order.artwork.file?.size ?? null}
+                    directUploadEnabled={directUploadEnabled}
+                    previewUrl={artworkPreview}
+                  />
+
+                  {/* The back, when the back prints. Optional, like the front. */}
+                  <PaperBackUpload proof={paperProof} directUploadEnabled={directUploadEnabled} />
+
+                  {/* On a phone the proof sits in the aside, below the step
+                      footer, so an upload would change nothing on screen. This
+                      copy sits right under the boxes instead; the wide layout
+                      keeps the one beside the step. */}
+                  {paperProof.supported && (
+                    <div className="lg:hidden">
+                      <PaperProofCard model={paperProof} testId="paper-proof-phone" />
+                    </div>
+                  )}
+                </>
               ) : (
                 // One box per design, and the file is bound to its design by
                 // closure. Deliberately NOT one multi-file input: `multiple`
@@ -5453,7 +5515,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 </div>
               )}
 
-              <ArtworkGuidance directUploadEnabled={directUploadEnabled} />
+              <ArtworkGuidance
+                directUploadEnabled={directUploadEnabled}
+                paper={paperProof.geometry ? paperGuidanceCopy(paperProof.geometry) : null}
+              />
     </>
   );
 

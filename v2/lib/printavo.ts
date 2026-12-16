@@ -29,6 +29,8 @@ import {
 import { STICKER_ORDER_MINIMUM } from "./pricing";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
 import { paperProductById, paperSpecFromProduct } from "./paper";
+import { shopProofNote } from "./paper-proof-copy";
+import { sanitizePaperProof } from "./paper-proof-payload";
 import {
   describePaperSpecWithPrice,
   paperSellPrice,
@@ -1235,6 +1237,15 @@ export type PrintavoQuotePlan = {
   salesTaxRate: number | null;
 };
 
+/** The paper proof's block for the production note, or nothing. */
+function paperProofNoteLines(
+  order: AnyRecord,
+  spec: ReturnType<typeof paperSpecFromProduct>
+): string[] {
+  const proof = spec ? sanitizePaperProof(order.paperProof, spec) : null;
+  return proof && spec ? shopProofNote(proof, spec) : [];
+}
+
 /**
  * Pure mapping from a submitted Gorilla quote to the Printavo inputs.
  * Exported so it can be tested without hitting the API.
@@ -1588,6 +1599,11 @@ export function buildPrintavoQuotePlan(input: {
 
   const paperSpec = paper ? paperSpecFromProduct(product) : null;
   const paperLabel = paperProductById(paperSpec?.productId)?.label ?? "Paper Printing";
+  // The layout and what the preview said about each side, for the shop. Built
+  // from codes after a second sanitize (the first is in the route), and only
+  // ever written to the PRODUCTION note below: never the customer note, which
+  // the customer opens, and never a line description, which is the invoice.
+  const paperProofLines = paperProofNoteLines(order, paperSpec);
 
   const nicknameBase = apparel
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${garmentLabel}${
@@ -2069,6 +2085,7 @@ export function buildPrintavoQuotePlan(input: {
     ...(paperSpec && paperShopCostLines(paperSpec).length
       ? ["", "PAPER COST AND MARGIN (shop only)", ...paperShopCostLines(paperSpec)]
       : []),
+    ...(paperProofLines.length ? ["", ...paperProofLines] : []),
   ].join("\n");
 
   /**

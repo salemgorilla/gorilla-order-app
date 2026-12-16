@@ -29,6 +29,9 @@ import {
 import { STICKER_ORDER_MINIMUM } from "./pricing";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
 import { paperProductById, paperSpecFromProduct } from "./paper";
+import { ART_PENDING_TAG, isArtPending } from "./paper-art-pending";
+import { shopProofNote } from "./paper-proof-copy";
+import { sanitizePaperProof } from "./paper-proof-payload";
 import {
   describePaperSpecWithPrice,
   paperSellPrice,
@@ -1588,6 +1591,12 @@ export function buildPrintavoQuotePlan(input: {
 
   const paperSpec = paper ? paperSpecFromProduct(product) : null;
   const paperLabel = paperProductById(paperSpec?.productId)?.label ?? "Paper Printing";
+  // The layout and what the preview said about each side, for the shop. Built
+  // from codes after a second sanitize (the first is in the route), and only
+  // ever written to the PRODUCTION note below: never the customer note, which
+  // the customer opens, and never a line description, which is the invoice.
+  const paperProof = paperSpec ? sanitizePaperProof(order.paperProof, paperSpec) : null;
+  const paperProofLines = paperProof && paperSpec ? shopProofNote(paperProof, paperSpec) : [];
 
   const nicknameBase = apparel
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${garmentLabel}${
@@ -2080,6 +2089,7 @@ export function buildPrintavoQuotePlan(input: {
     ...(paperSpec && paperShopCostLines(paperSpec).length
       ? ["", "PAPER COST AND MARGIN (shop only)", ...paperShopCostLines(paperSpec)]
       : []),
+    ...(paperProofLines.length ? ["", ...paperProofLines] : []),
   ].join("\n");
 
   /**
@@ -2125,6 +2135,11 @@ export function buildPrintavoQuotePlan(input: {
       ...(kiosk ? ["#InStore", "#PayAtCounter"] : ["#WebQuote"]),
       "#Unconfirmed",
       ...(needsHandPricing ? ["#NeedsPricing"] : []),
+      // A paper side whose art the customer said is still to come. From the
+      // same function as the shop email's subject (lib/paper-art-pending.ts),
+      // over the SANITISED proof, so the two cannot disagree. A tag only: the
+      // nickname, the customer note and every line description are untouched.
+      ...(isArtPending(paperProof) ? [ART_PENDING_TAG] : []),
       ...(addOnLines.length ? ["#Upsell"] : []),
     ],
     lineItems:

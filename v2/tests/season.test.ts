@@ -294,6 +294,22 @@ for (const theme of THEME_CALENDAR) {
       assert.equal(own["rush-red"], undefined);
       assert.equal(own["cut-line"], undefined);
     });
+    // The paper proof's two guide inks (features/paper/PaperProofCard.tsx) are
+    // functional like the cut line: a customer is told which line is which, so
+    // no calendar day may recolour either — and each must still read as a line
+    // on THIS theme's grounds, which a season does recolour.
+    it("never recolours the paper proof's guide inks, and they stay lines on its grounds", () => {
+      const own = theme.colors as Record<string, string>;
+      assert.equal(own["proof-bleed"], undefined);
+      assert.equal(own["proof-safe"], undefined);
+
+      for (const ink of ["proof-bleed", "proof-safe"]) {
+        for (const ground of ["paper", "shirt-blank"]) {
+          const r = contrast(t[ink], t[ground]);
+          assert.ok(r >= 3, `--${ink} ${t[ink]} on ${t[ground]}: ${r.toFixed(2)}:1`);
+        }
+      }
+    });
   });
 }
 

@@ -10,6 +10,7 @@
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
     "test:future": "NODE_OPTIONS=\"--import ./tests/helpers/future-clock.mjs\" tsx --test tests/*.test.ts tests/*.test.tsx",
     "test:e2e": "tsx tests/e2e/smoke.mjs",
+    "test:e2e:paper": "tsx tests/e2e/paper-proof.mjs",
     "reconcile": "tsx scripts/reconcile.ts",
     "reconcile:debt": "tsx scripts/reconciliation-debt.ts",
     "audit:oracle": "tsx verification/independent-oracle.ts",

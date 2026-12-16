@@ -75,6 +75,148 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Paper proof, stage 1, 2026-12-16 — built, branch pushed, no PR, not live
+
+Gabe, 2026-12-16, six decisions: (1) draw OUR OWN guides from numbers, never
+use or ship the supplier's template images or file names; (2) safe area is
+1/16 inch inside the cut line, no 1/8 tier; (3) a tall card or postcard is the
+SAME product at the SAME price as a wide one, so a Wide / Tall choice (follows
+the art when there is art; business cards and postcards start Wide, rack cards
+Tall) and the shop sees which; (4) customers SEND ART WITH BLEED and the shop
+does not extend edges, so the copy asks for it; (5) an optional back-art
+upload when a back prints; (6) ADVISORY ONLY: nothing blocks ordering.
+
+**Scope:** business cards 3.5 x 2, rack cards 3.5 x 8.5 and 4 x 9, postcards
+4 x 6. Plain rectangles, bleed 0.0625 and safe 0.0625 per side (measured on 44
+flat-product template sheets, worst error 0.011 inch). Every other paper
+product shows today's "Your request" preview and sends no proof: absence of a
+row in `lib/paper-proof-geometry.ts` IS the fallback.
+
+**What a customer sees** (`features/paper/PaperProofCard.tsx`): where the
+"Your request" card was, their art with the cut line (solid), bleed edge
+(dashed) and safe area (dotted) drawn over it, per side; Wide / Tall chips;
+Front / Back chips when the back prints; a "Zoom in on a corner" view; the
+checks; the three-line key; a caption that says LAYOUT PREVIEW ONLY and lists
+what is not checked (fonts, colour mode, text near the edge). Checks, all
+advisory: sharpness (pass >= 295 ppi, warn 150 to 294, "Too small" under 150),
+shape (within 1.5% of the cut size or the cut size plus bleed), bleed reach
+(only when the outer ring is coloured), "Back not added". PNG and JPG draw;
+PDF, AI, EPS and SVG show the empty template and a "Received" strip, and the
+shop checks the real file by hand. Never "approved", never "print-ready", no
+money, no supplier name (`tests/paper-proof-language.test.ts` sweeps every
+string). On a phone the artwork step shows its own copy of the card right under
+the upload boxes (the aside sits below the footer); the review step folds the
+key into a disclosure.
+
+**Where things are:** `lib/paper-proof-geometry.ts` (the numbers, wide / tall,
+the template id), `-checks.ts` (pure rules, thresholds as constants),
+`-layout.ts` (one drawing description, two renderers), `-copy.ts` (every
+sentence, customer and shop), `-payload.ts` (build and SANITIZE),
+`-read.ts` (browser: decode, outer ring), `-render.ts` (the PNG for the shop),
+`-attach.ts` (which proofs fit the body); `components/preview/PaperProofSheet.tsx`
+(the SVG); `features/paper/usePaperProof.ts` (ONE model: reads keyed by the
+File, layout, payload, back file), `PaperProofCard.tsx`, `PaperBackUpload.tsx`.
+`app/page.tsx` gained one hook call, one card, one spread and a few lines in
+the submit; the logic stays out of it.
+
+**The payload and the shop's lines:** `order.paperProof` (a sibling of
+`artwork`, NEVER inside `product`): `{v:1, templateId, layout, layoutBy,
+sides:[{side, kind, px?, ppi?, fit?, checks:[{id, code}]}]}`, codes and
+numbers only. `cleanPaperProofOrder` in the quote route and `sanitizePaperProof`
+in the email and Printavo builders keep only whitelisted codes under the check
+they belong to, re-derive the template id from the spec, clamp numbers and cap
+arrays, so a hostile payload injects no words. The shop email gets a "Proof the
+customer saw" group (layout and why, each side, "layout preview only") and the
+Printavo PRODUCTION note a `PAPER PROOF (shop only)` block beside the cost
+block; never the customer note or a line description. The back file rides as
+`artwork:back` (the route already calls it "Back art" and the order's own file
+"Front art"). Each drawn side also rides as a `proof:front` / `proof:back` PNG
+on the existing proof parts, within `remainingInlineBudget`, with
+`proofsDropped` when out of room. The email's "Our proof" row says "Layout
+only" for paper.
+
+**Invariants held:** `product.type` stays "Paper Printing" and no `supplier`,
+`garmentType` or `signType` is on a paper product; `isStickerOrder()` is false
+with a proof attached (asserted in unit tests and, on the real captured payload,
+in `tests/e2e/paper-proof.mjs`); no payment link, no money, no pricing change,
+`paperQuoteOrder` untouched. The source-regex guards in
+`tests/paper-validation.test.ts` still pass: the proof is spread from the hook
+into the paper payload, and `const previewCard = isPaperSelected` is verbatim.
+
+**How it was checked:** `npm test` and `npm run test:future` (3,781 tests; 259
+new), `npx tsc --noEmit`, `npx eslint .` (13 warnings, the baseline), `npm run
+build`. Every new guard was mutation-checked (a hand edit that breaks it, see
+the test fail, restore): 92 in the unit suite, 8 in the browser check. Of the
+survivors, four were equivalent code (one was dead and is gone) and two were
+real and are now covered: a back file left behind after switching to a blank
+back (only the browser check can see it) and the hook's skip for huge pictures
+(a source guard). `npm run test:e2e:paper` (not wired into CI) drives the real
+page at 1280 and 360 with `/api/quote` STUBBED, uploads on a business card,
+rack card and postcard, taps Wide and Tall, adds a back file, zooms, submits,
+and asserts `paperProof`, `artwork:back` and `proof:front` in the captured
+multipart body, and that the server's sanitizer keeps the browser's proof
+exactly as sent (160 checks, against the production build). `npm run test:e2e`
+(the existing smoke) still passes. Chromium only: Safari and Firefox are
+unchecked (stroke dash scaling, SVG images from blob URLs).
+
+**Follow-up the same day (Gabe, 2026-12-16): "Yes [keep Back not added] but
+give users the option to send art at a later date or via another format, size
+or email/upload".** Three changes, each easy to revert:
+- *Send a side another way.* A side with no file offers four plain choices:
+  "Upload it here" (the default), "I'll email it or send a link", "I'll send it
+  later", "I have a different file type or size and will send it separately".
+  Any but the first REPLACES that side's "no file" warning with a calm line
+  (the shop's address as the footer shows it, as a mailto link, and a request
+  to put the quote number in the message: they get it when they send the
+  request); "Upload it here" restores the checks; a side with a file is never
+  asked. It is one whitelisted word per side in `paperProof`
+  (`delivery: email | later | other`, absent means upload), kept only on a side
+  with no file, sanitised in the route and again in the email and Printavo
+  builders, and said to the shop in our own sentences ("Back: no file yet,
+  customer will email it or send a link"). The back asks once the front has
+  been dealt with (a file, or an answer) or when the Back tab is opened, so an
+  empty card is not two lists of four buttons. Advisory: nothing blocks, no
+  money, no "approved", no supplier name. The state lives in the hook; a file
+  landing on a side clears its choice, and a new quote clears them all.
+- *Paper tips for every paper product.* `ArtworkGuidance` no longer shows the
+  die-cut line and white-vinyl rows for ANY paper product: the four measured
+  sizes keep their own rows with a pixel count, every other paper product gets
+  generic paper rows (`paperGuidanceGeneric`, no count, "usually 1/16 inch").
+  It reaches the page as `paperProof.guidance`; stickers, signs and apparel
+  read exactly as before. To revert: pass `paper={null}`.
+- *"Same price either way."* under the Wide / Tall chips
+  (`LAYOUT_SAME_PRICE`). It states no amount. To revert: delete the line.
+`origin/main` (#249, #254) was merged into the branch with no conflicts.
+
+**Art pending is flagged** (Gabe, 2026-12-16: "yes to flagging orders whose art
+is still to come"). A paper order with any side that has no file and is marked
+"I'll email it or send a link", "I'll send it later" or "different file type or
+size" gets `ART PENDING` in the shop email subject, right after NEED TO QUOTE
+(`NEED TO QUOTE — ART PENDING — GS-… — 500 Business Cards — NEED BY Mar 1`),
+and the Printavo tag `#ArtPending`, after `#NeedsPricing`. One function,
+`isArtPending` in `lib/paper-art-pending.ts`, asked by BOTH builders over the
+SANITISED proof, so the two cannot disagree and a hostile payload cannot raise
+it. NOT flagged: every side has a file; sides on "Upload it here"; no file and
+no choice at all (nothing was promised). The Printavo nickname, the customer
+note and every line description are untouched. Tags are plain strings sent on
+`quoteCreate` and nothing in the code creates or registers one, so
+`#ArtPending` follows the `#NeedsPricing` convention; check that the first real
+one shows up on the quote.
+
+**Not done, and decisions that are Gabe's:**
+- Thresholds (295 / 150 ppi, 1.5% shape) and the 1/16 inch safe area are
+  advisory and not confirmed by prepress or the print partner's rep.
+- The proof PNG reaches the shop email only; Printavo gets the text block, not
+  bytes. A permanent link on the Printavo job would need the blob store.
+- There is no per-row `verified` gate: the four sizes are measured, drawn and
+  captioned as a preview. Stage 2 (other flat products), 3 (folds) and 4
+  (die-cut, booklets, PDF pages) are not started.
+- Words customers now see: "Proof preview", "bleed", "Looks right from here."
+- What the shop does with a side marked "I'll send it later" (there is no
+  reminder, no hold on the job, and nothing flags the email subject): the app
+  only tells the shop, in the proof block, and tells the customer where to
+  send it and to quote their number.
+
 ## Pro Desk ends in an approved invoice, 2026-12-07 — built, PR open, not live
 
 Gabe, 2026-12-07: "I need the end result to be an invoice they can pay, not a

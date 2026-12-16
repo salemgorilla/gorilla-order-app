@@ -6,6 +6,14 @@ import {
 type Props = {
   /** True once a blob store is connected, which raises the ceiling to 100 MB. */
   directUploadEnabled?: boolean;
+  /**
+   * The paper variant (lib/paper-proof-copy.ts, paperGuidanceCopy), passed only
+   * where the paper proof is drawn. It swaps the three rows that are about
+   * stickers (the file size row for paper, the die-cut line and the white
+   * vinyl) for the ones that are about bleed and the safe area, and changes
+   * nothing else. Absent for every other flow, which reads exactly as before.
+   */
+  paper?: { good: string; bleed: string; safe: string } | null;
 };
 
 /**
@@ -18,6 +26,7 @@ type Props = {
  */
 export default function ArtworkGuidance({
   directUploadEnabled = false,
+  paper = null,
 }: Props) {
   const ceilingLabel = directUploadEnabled
     ? MAX_BLOB_ARTWORK_LABEL
@@ -32,6 +41,7 @@ export default function ArtworkGuidance({
     {
       label: "GOOD",
       detail:
+        paper?.good ??
         "PNG or JPG at 300 DPI at the finished print size. A 2\" sticker needs roughly 600 × 600 pixels; a 3' banner needs far more.",
     },
     {
@@ -39,16 +49,20 @@ export default function ArtworkGuidance({
       detail:
         "Screenshots, images pulled from a website, or anything saved from social media. These are 72 DPI and print soft and pixelated.",
     },
-    {
-      label: "CUT LINE",
-      detail:
-        "For a custom die-cut shape, draw the cut path in pure magenta (#FF00FF). We detect it automatically and cut to it.",
-    },
-    {
-      label: "BACKGROUND",
-      detail:
-        "Stickers print on white vinyl. Save with a transparent background so nothing prints where you do not want ink.",
-    },
+    paper
+      ? { label: "BLEED", detail: paper.bleed }
+      : {
+          label: "CUT LINE",
+          detail:
+            "For a custom die-cut shape, draw the cut path in pure magenta (#FF00FF). We detect it automatically and cut to it.",
+        },
+    paper
+      ? { label: "SAFE AREA", detail: paper.safe }
+      : {
+          label: "BACKGROUND",
+          detail:
+            "Stickers print on white vinyl. Save with a transparent background so nothing prints where you do not want ink.",
+        },
     {
       label: "COLOR",
       detail:

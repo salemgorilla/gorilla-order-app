@@ -31,6 +31,18 @@
      detector would silently miss. */
   --cut-line: #ff00ff;
 
+  /* Functional, outside the palette, like --cut-line: the two guide inks on
+     the paper proof (features/paper/PaperProofCard.tsx). The cut line there is
+     --ink-black, solid; these are the bleed edge (dashed) and the safe area
+     (dotted). They must stay readable as lines on both grounds the proof is
+     drawn on (tests/token-contrast.test.ts holds them to 3:1 on --paper and
+     --shirt-blank), and a season never recolours them — a customer is told
+     which line is which, and the answer cannot change with the calendar.
+     --cut-line magenta is the sticker die-cut colour and never appears on
+     paper. */
+  --proof-bleed: #c62828;    /* bleed edge, dashed   5.6:1 on --paper */
+  --proof-safe: #1565c0;     /* safe area, dotted    5.8:1 on --paper */
+
   /* ---- Derived neutrals (deliberately few) ---- */
   --paper: #ffffff;          /* panel fill above the ground                     */
   /* Container edges. Was #d8d2c4, which measured 1.51:1 on --paper and

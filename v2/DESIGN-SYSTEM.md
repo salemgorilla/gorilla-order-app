@@ -167,6 +167,18 @@ it, and the on-screen copy tells customers to use exactly that value.
 > line" branch with no explanation. If you change this value, change all
 > three: the token, the copy, and the detector threshold.
 
+**The paper proof's two guide inks** — `--proof-bleed` (`#c62828`, the bleed
+edge, dashed) and `--proof-safe` (`#1565c0`, the safe area, dotted), drawn by
+`features/paper/PaperProofCard.tsx` over a customer's art. They are tokens, so
+no component carries a raw hex, but they are functional like the cut line, not
+palette: a season never recolours them (`tests/season.test.ts`), because the
+customer is told which line is which, and `tests/token-contrast.test.ts` holds
+them to 3:1 on `--paper` and `--shirt-blank`. The proof's own cut line is
+`--ink-black`, solid. `--cut-line` magenta is the sticker die-cut colour and
+never appears on paper. Colour is never the only signal there: each line has
+its own dash, each is drawn twice (a paper halo, then the ink) so it reads on
+dark art, and the legend repeats the dash.
+
 **`lib/email.ts`** keeps literal hexes on purpose — email clients do not
 support CSS custom properties. They derive from named constants at the top of
 the file; keep them in sync with `globals.css` by hand.

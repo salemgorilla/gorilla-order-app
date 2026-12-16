@@ -40,6 +40,7 @@ import {
   paperSpecFromProduct,
   validatePaperSpec,
 } from "../../../lib/paper";
+import { cleanPaperProofOrder } from "../../../lib/paper-proof-payload";
 import { describeSubmission } from "../../../lib/submission-log";
 import { orderUsageFromPayload } from "../../../lib/order-usage";
 import {
@@ -576,7 +577,15 @@ export async function POST(request: Request) {
     const priced = isPaperProduct(
       ((stickerPriced.order as Record<string, unknown>).product as Record<string, unknown>) ?? {}
     )
-      ? { ...stickerPriced, order: paperQuoteOrder(stickerPriced.order as Record<string, unknown>) }
+      ? {
+          ...stickerPriced,
+          // The proof the customer's browser describes is kept only as the
+          // server can recognise it (lib/paper-proof-payload.ts): whitelisted
+          // codes, a template id re-derived from the spec, nothing typed.
+          order: cleanPaperProofOrder(
+            paperQuoteOrder(stickerPriced.order as Record<string, unknown>)
+          ),
+        }
       : stickerPriced;
 
     /**

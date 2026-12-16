@@ -25,20 +25,30 @@ export const apparelCatalogItems: ApparelCatalogItem[] = [
     notes: "Bella+Canvas 3001CVC — softer retail-style tee.",
   },
   {
+    // Gabe, 2026-12-15: "use the cutter and buck hoodies price and images
+    // for kiosk, order app and pro desk". The 50 Hoodie Special's blank,
+    // bought from Cutter & Buck direct, so NOT an S&S styleID: the
+    // catalogue route builds it locally (lib/cutter-buck-catalog.ts) and
+    // never sends it to S&S. It replaced the Gildan 18500 (S&S "395"),
+    // parked below. Regular matrix pricing at any quantity (Gabe, same day:
+    // "Regular pricing"); the special's flat price stays its own button.
     label: "Classic Hoodie",
     category: "Sweatshirts",
-    style: "395",
-    notes: "Gildan 18500 Heavy Blend — pullover hoodie.",
+    style: "MQK00107",
+    notes: "Cutter & Buck Clique Stockholm — pullover hoodie.",
   },
 ];
 
 // Parked while apparel launches small — tees and hoodies only. Add back by
 // moving an entry into apparelCatalogItems above; the styles are verified.
+//   Classic Hoodie    Sweatshirts  style "395"   Gildan 18500 Heavy Blend
+//                     (replaced by the Cutter & Buck hoodie, 2026-12-15)
 //   Classic Crewneck  Sweatshirts  style "372"   Gildan 18000 Heavy Blend
 //   Long Sleeve Tee   Long Sleeves style "135"   Gildan 2400 Ultra Cotton
 //   Youth Soft Tee    Youth        style "10628" Bella+Canvas 3001YCVC
 
 export const apparelCatalogStyles = apparelCatalogItems.map((item) => item.style);
+
 
 /**
  * Garments offered ONLY on a Black Friday deal (lib/tee-deal.ts), never in

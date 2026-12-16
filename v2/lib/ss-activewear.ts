@@ -1,5 +1,6 @@
 import { RETAIL_MULTIPLIER } from "./retail";
 import { sortColorsByPopularity } from "./garment-color-ranking";
+import { cutterBuckHoodieProduct, isDirectCatalogStyle } from "./cutter-buck-catalog";
 import {
   apparelPricingConfig,
   garmentMarkupKey,
@@ -156,6 +157,21 @@ function getPriceByMarkup(customerPrice: number | undefined): Record<string, num
   }
 
   return prices;
+}
+
+/**
+ * A blank's catalogue prices from its cost: the headline price at the base
+ * markup and the price at every markup the matrix uses. The same arithmetic
+ * an S&S row gets, for a blank bought elsewhere (lib/cutter-buck-catalog.ts).
+ */
+export function catalogSizePrices(cost: number): {
+  markedUpPrice: number;
+  priceByMarkup: Record<string, number>;
+} {
+  return {
+    markedUpPrice: getMarkedUpPrice(cost, getMarkupRate()),
+    priceByMarkup: getPriceByMarkup(cost),
+  };
 }
 
 function sortSizes(a: GorillaCatalogSize, b: GorillaCatalogSize) {
@@ -340,15 +356,22 @@ export async function fetchSsActivewearCatalog(styles: string[]) {
     throw new Error("At least one S&S style or part number is required.");
   }
 
+  // A blank bought direct (the Cutter & Buck hoodie) is built here, never
+  // asked of S&S, which answers 404 for a style it does not carry.
+  const directProducts = cleanStyles
+    .filter(isDirectCatalogStyle)
+    .map(() => cutterBuckHoodieProduct());
+  const ssStyles = cleanStyles.filter((style) => !isDirectCatalogStyle(style));
+
   const settledResults = await Promise.allSettled(
-    cleanStyles.map((style) => fetchProductsForStyle(style))
+    ssStyles.map((style) => fetchProductsForStyle(style))
   );
 
   const products: SsProduct[] = [];
   const warnings: string[] = [];
 
   settledResults.forEach((result, index) => {
-    const style = cleanStyles[index];
+    const style = ssStyles[index];
 
     if (result.status === "fulfilled") {
       for (const product of result.value) {
@@ -364,7 +387,9 @@ export async function fetchSsActivewearCatalog(styles: string[]) {
     );
   });
 
-  if (products.length === 0) {
+  // S&S asked and nothing came back is still a failure, as it always was:
+  // the direct blank alone is not a catalogue.
+  if (ssStyles.length > 0 && products.length === 0) {
     throw new Error(
       warnings[0] || "S&S catalog did not return any products."
     );
@@ -374,10 +399,13 @@ export async function fetchSsActivewearCatalog(styles: string[]) {
     source: "ss-activewear",
     generatedAt: new Date().toISOString(),
     markupRate,
-    products: normalizeProducts(products, {
-      markupRate,
-      exposeWholesale,
-    }),
+    products: [
+      ...normalizeProducts(products, {
+        markupRate,
+        exposeWholesale,
+      }),
+      ...directProducts,
+    ].sort((a, b) => a.displayName.localeCompare(b.displayName)),
     ...(warnings.length > 0 ? { warnings } : {}),
   } satisfies GorillaCatalogResponse;
 }

@@ -68,6 +68,11 @@ export const hoodieSpecialZones: StyleZones = {
   "Left Chest": { verified: true, centerX: 0.645, top: 0.285, width: 0.105, maxHeight: 0.085 },
   "Center Chest": { verified: true, centerX: 0.500, top: 0.250, width: 0.200, maxHeight: 0.140 },
   Front: { verified: true, centerX: 0.500, top: 0.250, width: 0.320, maxHeight: 0.300 },
+  // Added 2026-12-15, when this hoodie became the regular builder's hoodie,
+  // which offers a sleeve print (the special does not). The wearer's LEFT
+  // sleeve, the right-hand side of the photo, as on the Gildan 18500; checked
+  // on Black, White, Red and Ash, which sits on the sleeve on all four.
+  Sleeve: { verified: true, centerX: 0.845, top: 0.330, width: 0.050, maxHeight: 0.250 },
   "Upper Back": { verified: true, centerX: 0.505, top: 0.345, width: 0.320, maxHeight: 0.090 },
   Back: { verified: true, centerX: 0.505, top: 0.345, width: 0.320, maxHeight: 0.300 },
 };
@@ -106,7 +111,8 @@ export const hoodieSpecialZones: StyleZones = {
  * right-hand side of a front photo, as the left chest is.
  */
 export const garmentZones: Record<string, StyleZones> = {
-  // The 50 Hoodie Special's Cutter & Buck hoodie (see hoodieSpecialZones).
+  // The Cutter & Buck hoodie: the 50 Hoodie Special's blank and, since
+  // 2026-12-15, the regular builder's hoodie (see hoodieSpecialZones).
   MQK00107: hoodieSpecialZones,
   // Basic Tee — Gildan 2000 Ultra Cotton
   "39": {

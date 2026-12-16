@@ -115,6 +115,7 @@ import {
   rushOffer,
 } from "../lib/rush";
 import { apparelCatalogStyles } from "../lib/apparel-catalog";
+import { isDirectCatalogStyle } from "../lib/cutter-buck-catalog";
 import { DEAL_PAYMENT_TERMS } from "../lib/deal-payment";
 import {
   garmentFamily,
@@ -2939,7 +2940,12 @@ export default function Home() {
           // rather than name the pinned default product, colour and SKU the
           // customer never chose. The shop reads this block to order blanks.
           supplier: {
-            source: "S&S Activewear",
+            // The Cutter & Buck hoodie is bought direct, not from S&S
+            // (lib/cutter-buck-catalog.ts); the shop orders it from its brand.
+            source:
+              chosenSsProduct && isDirectCatalogStyle(chosenSsProduct.catalogStyle)
+                ? chosenSsProduct.brandName
+                : "S&S Activewear",
             productName: selectedGarmentLabel || "Not selected",
             supplierProductName: chosenSsProduct?.displayName || "Not selected",
             catalogStyle: chosenSsProduct?.catalogStyle || "Not selected",

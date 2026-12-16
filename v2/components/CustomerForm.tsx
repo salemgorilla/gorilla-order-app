@@ -1,4 +1,5 @@
 import { HEARD_ABOUT_OPTIONS } from "../lib/attribution";
+import MoreOptions from "./MoreOptions";
 
 type Props = {
   customerName: string;
@@ -36,6 +37,11 @@ type Props = {
    */
   prefilledFromLastOrder?: boolean;
   onClearRemembered?: () => void;
+  /**
+   * The Pro Desk: "How did you hear about us?" and the newsletter tick go
+   * behind "More options" (Gabe, 2026-12-16). Both stay optional.
+   */
+  collapseExtras?: boolean;
 };
 
 // Split so the invalid state can swap the border rather than stack a second
@@ -76,6 +82,7 @@ export default function CustomerForm({
   errors,
   prefilledFromLastOrder = false,
   onClearRemembered,
+  collapseExtras = false,
 }: Props) {
   function toggleHeardAbout(option: string, checked: boolean) {
     onChange({
@@ -85,83 +92,9 @@ export default function CustomerForm({
     });
   }
 
-  return (
-    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
-      <h3 className="text-lede font-bold">Customer Information</h3>
 
-      <p className="spec mt-1 text-spec text-[var(--ink-muted)]">
-        REQUIRED FIELDS MARKED
-      </p>
-
-      {/* Say it happened, and offer the way out in the same breath. The exit
-          matters more than the notice: the case where somebody needs it is
-          the case where these are not their details. */}
-      {prefilledFromLastOrder && (
-        <p className="mt-3 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
-          Filled in from your last order on this device.{" "}
-          <button
-            type="button"
-            onClick={onClearRemembered}
-            className="font-bold text-[var(--ink-black)] underline underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)]"
-          >
-            Not you? Clear it.
-          </button>
-        </p>
-      )}
-
-      <div className="mt-5 space-y-4">
-        <Field
-          id="customer-name"
-          label="Your name"
-          required
-          value={customerName}
-          autoComplete="name"
-          error={errors?.customerName}
-          onChange={(v) => onChange({ customerName: v })}
-        />
-
-        <Field
-          id="customer-company"
-          label="Company"
-          hint="Optional"
-          value={company}
-          autoComplete="organization"
-          onChange={(v) => onChange({ company: v })}
-        />
-
-        <Field
-          id="customer-email"
-          label="Email"
-          required
-          type="email"
-          inputMode="email"
-          value={email}
-          autoComplete="email"
-          error={errors?.email}
-          onChange={(v) => onChange({ email: v })}
-        />
-
-        {/* Said plainly, because it is true and the customer cannot see it
-            happen: if they leave without submitting, the shop is told their
-            address so it can follow up. Quietly emailing a half-finished
-            form to the shop without saying so is the kind of thing a
-            customer should not have to discover. */}
-        <p className="text-fine text-[var(--ink-muted)] sm:col-span-2">
-          We only use this to reach you about this quote — including if you
-          leave before sending it and we can help finish it off.
-        </p>
-
-        <Field
-          id="customer-phone"
-          label="Phone"
-          hint="Optional"
-          type="tel"
-          inputMode="tel"
-          value={phone}
-          autoComplete="tel"
-          onChange={(v) => onChange({ phone: v })}
-        />
-
+  const extras = (
+    <>
         {/* A real fieldset/legend, because these are real checkboxes sharing
             one question — a screen reader announces the question with each
             box rather than reading six unrelated labels.
@@ -248,6 +181,92 @@ export default function CustomerForm({
             </span>
           </span>
         </label>
+
+    </>
+  );
+
+  return (
+    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <h3 className="text-lede font-bold">Customer Information</h3>
+
+      <p className="spec mt-1 text-spec text-[var(--ink-muted)]">
+        REQUIRED FIELDS MARKED
+      </p>
+
+      {/* Say it happened, and offer the way out in the same breath. The exit
+          matters more than the notice: the case where somebody needs it is
+          the case where these are not their details. */}
+      {prefilledFromLastOrder && (
+        <p className="mt-3 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
+          Filled in from your last order on this device.{" "}
+          <button
+            type="button"
+            onClick={onClearRemembered}
+            className="font-bold text-[var(--ink-black)] underline underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)]"
+          >
+            Not you? Clear it.
+          </button>
+        </p>
+      )}
+
+      <div className="mt-5 space-y-4">
+        <Field
+          id="customer-name"
+          label="Your name"
+          required
+          value={customerName}
+          autoComplete="name"
+          error={errors?.customerName}
+          onChange={(v) => onChange({ customerName: v })}
+        />
+
+        <Field
+          id="customer-company"
+          label="Company"
+          hint="Optional"
+          value={company}
+          autoComplete="organization"
+          onChange={(v) => onChange({ company: v })}
+        />
+
+        <Field
+          id="customer-email"
+          label="Email"
+          required
+          type="email"
+          inputMode="email"
+          value={email}
+          autoComplete="email"
+          error={errors?.email}
+          onChange={(v) => onChange({ email: v })}
+        />
+
+        {/* Said plainly, because it is true and the customer cannot see it
+            happen: if they leave without submitting, the shop is told their
+            address so it can follow up. Quietly emailing a half-finished
+            form to the shop without saying so is the kind of thing a
+            customer should not have to discover. */}
+        <p className="text-fine text-[var(--ink-muted)] sm:col-span-2">
+          We only use this to reach you about this quote — including if you
+          leave before sending it and we can help finish it off.
+        </p>
+
+        <Field
+          id="customer-phone"
+          label="Phone"
+          hint="Optional"
+          type="tel"
+          inputMode="tel"
+          value={phone}
+          autoComplete="tel"
+          onChange={(v) => onChange({ phone: v })}
+        />
+
+        {collapseExtras ? (
+          <MoreOptions className="sm:col-span-2">{extras}</MoreOptions>
+        ) : (
+          extras
+        )}
 
         <div>
           <label

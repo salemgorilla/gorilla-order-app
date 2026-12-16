@@ -219,3 +219,54 @@ describe("the typed print colour count", () => {
     assert.doesNotMatch(deal, /data-ink-count=/);
   });
 });
+
+import CustomerForm from "../components/CustomerForm";
+import NeedByDate from "../components/NeedByDate";
+
+/** Gabe, 2026-12-16: fewer entry spots — 3, 5, 6 (and 7, 8, 9 in page.tsx). */
+describe("fewer entry spots on the Pro Desk", () => {
+  const noop = () => {};
+  const customer = (collapseExtras: boolean) =>
+    renderToStaticMarkup(
+      <CustomerForm
+        customerName=""
+        company=""
+        email=""
+        phone=""
+        notes=""
+        heardAbout={[]}
+        newsletterOptIn={false}
+        onChange={noop}
+        collapseExtras={collapseExtras}
+      />
+    );
+  const date = (collapseDeadlineType: boolean) =>
+    renderToStaticMarkup(
+      <NeedByDate
+        needBy=""
+        deadlineType="Flexible"
+        onNeedByChange={noop}
+        onDeadlineTypeChange={noop}
+        minDate="2026-12-20"
+        turnaroundNote=""
+        collapseDeadlineType={collapseDeadlineType}
+      />
+    );
+
+  test("heard-about and newsletter go behind More options, still there", () => {
+    const pro = customer(true);
+    const at = pro.indexOf("data-more-options");
+    assert.ok(at > -1);
+    assert.ok(pro.indexOf("How did you hear about us?") > at);
+    assert.ok(pro.indexOf("Email me occasional") > at);
+    assert.doesNotMatch(customer(false), /data-more-options/);
+  });
+
+  test("how firm is the date goes behind More options, still there", () => {
+    const pro = date(true);
+    const at = pro.indexOf("data-more-options");
+    assert.ok(at > -1);
+    assert.ok(pro.indexOf("How firm is that date?") > at);
+    assert.doesNotMatch(date(false), /data-more-options/);
+  });
+});

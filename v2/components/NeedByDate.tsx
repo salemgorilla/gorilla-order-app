@@ -1,5 +1,7 @@
 import Chip from "./ui/Chip";
 
+import MoreOptions from "./MoreOptions";
+
 type Props = {
   needBy: string;
   deadlineType: string;
@@ -23,6 +25,12 @@ type Props = {
   rushOffer?: string | null;
   /** Named once a rush date IS picked — the fee, on the same screen. */
   rushChosen?: string | null;
+  /**
+   * The Pro Desk: "How firm is that date?" goes behind "More options"
+   * (Gabe, 2026-12-16). The answer still defaults to Flexible and still
+   * rides on the quote.
+   */
+  collapseDeadlineType?: boolean;
 };
 
 /**
@@ -42,7 +50,47 @@ export default function NeedByDate({
   turnaroundNote,
   rushOffer,
   rushChosen,
+  collapseDeadlineType = false,
 }: Props) {
+  const deadlineQuestion = (
+    <>
+      {/* Two unlabelled chips under a required date read as if one of them
+          might BE the answer to the date — pick "Flexible" and maybe you can
+          leave it blank. You cannot: the date is required either way, and
+          this pair only says how hard to hold it. Saying so removes the
+          ambiguity, and the group gets a real accessible name at the same
+          time — these are buttons, so no fieldset legend names them. */}
+      <p
+        id="deadline-type-label"
+        className="mt-5 text-fine font-semibold text-[var(--ink-black)]"
+      >
+        How firm is that date?
+      </p>
+
+      <p className="mt-1 text-fine text-[var(--ink-muted)]">
+        We need the date either way — this just tells us how much room we have
+        to schedule it.
+      </p>
+
+      <div
+        role="group"
+        aria-labelledby="deadline-type-label"
+        className="mt-3 grid grid-cols-2 gap-3"
+      >
+        <Chip
+          label="Flexible"
+          selected={deadlineType === "Flexible"}
+          onSelect={() => onDeadlineTypeChange("Flexible")}
+        />
+        <Chip
+          label="Firm deadline"
+          selected={deadlineType === "Firm"}
+          onSelect={() => onDeadlineTypeChange("Firm")}
+        />
+      </div>
+    </>
+  );
+
   return (
     <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
       <h3 className="text-lede font-bold">When do you need these in hand?</h3>
@@ -111,40 +159,11 @@ export default function NeedByDate({
         )}
       </div>
 
-      {/* Two unlabelled chips under a required date read as if one of them
-          might BE the answer to the date — pick "Flexible" and maybe you can
-          leave it blank. You cannot: the date is required either way, and
-          this pair only says how hard to hold it. Saying so removes the
-          ambiguity, and the group gets a real accessible name at the same
-          time — these are buttons, so no fieldset legend names them. */}
-      <p
-        id="deadline-type-label"
-        className="mt-5 text-fine font-semibold text-[var(--ink-black)]"
-      >
-        How firm is that date?
-      </p>
-
-      <p className="mt-1 text-fine text-[var(--ink-muted)]">
-        We need the date either way — this just tells us how much room we have
-        to schedule it.
-      </p>
-
-      <div
-        role="group"
-        aria-labelledby="deadline-type-label"
-        className="mt-3 grid grid-cols-2 gap-3"
-      >
-        <Chip
-          label="Flexible"
-          selected={deadlineType === "Flexible"}
-          onSelect={() => onDeadlineTypeChange("Flexible")}
-        />
-        <Chip
-          label="Firm deadline"
-          selected={deadlineType === "Firm"}
-          onSelect={() => onDeadlineTypeChange("Firm")}
-        />
-      </div>
+      {collapseDeadlineType ? (
+        <MoreOptions className="mt-5">{deadlineQuestion}</MoreOptions>
+      ) : (
+        deadlineQuestion
+      )}
 
       {/* Suppressed once the field is marked: the amber notice and the red
           error say the same sentence, and printing both makes the customer

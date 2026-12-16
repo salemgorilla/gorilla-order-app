@@ -23,6 +23,7 @@ import TemplateDesigner from "../components/TemplateDesigner";
 import StepFooter from "../components/StepFooter";
 import UploadBox from "../components/upload/UploadBox";
 import { useKiosk } from "../components/kiosk/KioskProvider";
+import MoreOptions from "../components/MoreOptions";
 import {
   forgetCustomer,
   getCustomerServerSnapshot,
@@ -5198,6 +5199,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               )}
 
               <NeedByDate
+                collapseDeadlineType={isProDesk}
                 needBy={order.production.needBy}
                 deadlineType={order.production.deadlineType}
                 onNeedByChange={(needBy) => updateProduction({ needBy })}
@@ -5444,6 +5446,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
   const contactPanel = (
               <CustomerForm
+                collapseExtras={isProDesk}
                 customerName={order.customer.customerName}
                 company={order.customer.company}
                 email={order.customer.email}
@@ -5472,12 +5475,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               />
   );
 
-  const reviewPanel = (
+  /** The add-ons strip and the artwork check, as one piece. */
+  const proDeskExtras = (
     <>
-            {/* Rendered once, outside the three-way flow ternary, so
-                stickers / signs / apparel all get it from one place. It sits
-                after the price on both breakpoints — an add-on is a decision
-                you make once you know what the order already costs. */}
             <AddOnsCard
               flow={selectedProductId}
               addOns={order.addOns}
@@ -5489,6 +5489,18 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             />
 
             <ArtworkAnalysisCard analysis={artworkAnalysis} />
+    </>
+  );
+
+  const reviewPanel = (
+    <>
+            {/* Rendered once, outside the three-way flow ternary, so
+                stickers / signs / apparel all get it from one place. It sits
+                after the price on both breakpoints — an add-on is a decision
+                you make once you know what the order already costs. */}
+            {/* On the Pro Desk these two live behind "More options" at
+                the foot of the price column (Gabe, 2026-12-16). */}
+            {!isProDesk && proDeskExtras}
 
             {/* Stickers only: the one flow with a price the code can come
                 off. Signs and apparel are quoted by hand, and a code the
@@ -5709,7 +5721,14 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 {contactPanel}
               </section>
               {reviewPanel}
-              {previewCard}
+              {/* Gabe, 2026-12-16: fewer entry spots. The add-ons, the
+                  artwork check and the garment mockup are rarely needed at
+                  the desk, so they wait here, shut, instead of filling the
+                  price column. Nothing in them is needed to price or send. */}
+              <MoreOptions>
+                {proDeskExtras}
+                {previewCard}
+              </MoreOptions>
             </aside>
           </div>
         </div>

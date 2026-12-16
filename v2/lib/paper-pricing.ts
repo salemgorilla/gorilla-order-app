@@ -76,7 +76,7 @@ export function priceForPaper(
 
   const run = config.costs[paperCostKey(spec)];
   if (typeof run !== "number" || !Number.isFinite(run) || run <= 0) {
-    return { ok: false, reason: "no 4over cost for this option" };
+    return { ok: false, reason: "no cost for this option" };
   }
 
   let cost = run;
@@ -84,7 +84,7 @@ export function priceForPaper(
   for (const item of spec.finishing) {
     const extra = config.finishingCosts[`${spec.productId}|${item}`];
     if (typeof extra !== "number" || !Number.isFinite(extra) || extra < 0) {
-      return { ok: false, reason: `no 4over cost for ${item}` };
+      return { ok: false, reason: `no cost for ${item}` };
     }
     cost += extra;
   }

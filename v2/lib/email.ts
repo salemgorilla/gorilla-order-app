@@ -618,7 +618,7 @@ export function buildQuoteEmail(input: {
   const estimateLines: string[] = paper
     ? [
         line("Estimated Total", "NEEDS A HAND QUOTE"),
-        line("Why", "Paper printing is priced by hand (4over). No payment link was sent."),
+        line("Why", "Paper printing is priced by hand. No payment link was sent."),
       ]
     : primaryNeedsHandQuote && !signs
     ? [

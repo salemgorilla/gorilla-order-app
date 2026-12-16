@@ -323,8 +323,8 @@ export function paperSpecFromProduct(product: Record<string, unknown>): PaperSpe
   };
 }
 
-export const PAPER_QUOTE_NOTE =
-  "Paper printing is priced by hand from the shop's 4over account.";
+/** Stored on the order. Names no supplier (Gabe, 2026-12-16: "dont name the supplier"). */
+export const PAPER_QUOTE_NOTE = "Paper printing is priced by hand.";
 
 /**
  * THE ORDER AS THE SERVER WILL STORE AND SEND IT: no money in it.

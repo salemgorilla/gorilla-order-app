@@ -196,7 +196,6 @@ import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
 import PaperBackUpload from "../features/paper/PaperBackUpload";
 import PaperProofCard from "../features/paper/PaperProofCard";
 import { usePaperProof } from "../features/paper/usePaperProof";
-import { paperGuidanceCopy } from "../lib/paper-proof-copy";
 import {
   formatPaperPrice,
   paperSellPrice,
@@ -5569,9 +5568,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 </div>
               )}
 
+              {/* Paper products get paper rows (bleed, safe area), never the sticker
+                  die-cut and white-vinyl ones; every other flow reads as before. */}
               <ArtworkGuidance
                 directUploadEnabled={directUploadEnabled}
-                paper={paperProof.geometry ? paperGuidanceCopy(paperProof.geometry) : null}
+                paper={paperProof.guidance}
               />
     </>
   );

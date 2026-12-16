@@ -24,20 +24,33 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import ArtworkGuidance from "../components/upload/ArtworkGuidance";
 import { BUSINESS_CARD_SIZE, RACK_CARD_SIZE, RACK_CARD_SIZE_LARGE } from "../lib/paper";
-import { CODE_LEVEL, evaluateProof, type ProofCheck, type ProofCode } from "../lib/paper-proof-checks";
+import {
+  CODE_LEVEL,
+  PROOF_DELIVERIES,
+  evaluateProof,
+  type ProofCheck,
+  type ProofCode,
+  type ProofDelivery,
+} from "../lib/paper-proof-checks";
 import {
   ALL_PROOF_CODES,
   BACK_UPLOAD_COPY,
+  DELIVERY_LABEL,
   LAYOUT_FROM_ART,
   LAYOUT_LABEL,
+  LAYOUT_SAME_PRICE,
   NO_ART_COPY,
   PROOF_CAPTION,
   PROOF_EYEBROW,
   SHOP_NOT_CHECKED,
   checkCopy,
+  deliveryCopy,
+  deliveryHeading,
+  deliverySideWord,
   legendCopy,
   noBackFileCopy,
   paperGuidanceCopy,
+  paperGuidanceGeneric,
   proofAriaLabel,
   proofCopyContext,
   proofHeading,
@@ -50,6 +63,7 @@ import {
 } from "../lib/paper-proof-copy";
 import { paperProofGeometry, paperProofNoun } from "../lib/paper-proof-geometry";
 import { buildPaperProofPayload } from "../lib/paper-proof-payload";
+import { SHOP } from "../lib/shop";
 
 const MAKER = ["4", "o", "v", "e", "r"].join("");
 const POSTCARD_SIZE = '4" x 6"';
@@ -111,6 +125,25 @@ describe("the customer's words, rendered for every product, layout and code", ()
           assert.equal(copy.level, CODE_LEVEL[code]);
         }
 
+        for (const delivery of PROOF_DELIVERIES) {
+          for (const side of ["front", "back"] as const) {
+            for (const printsBack of [true, false]) {
+              const word = deliverySideWord(side, printsBack);
+              const where = `${geometry.templateId} / ${delivery} / ${word}`;
+
+              assertClean(`${DELIVERY_LABEL[delivery]} ${deliveryHeading(word)}`, where);
+              assertVoice(`${DELIVERY_LABEL[delivery]} ${deliveryHeading(word)}`, where);
+
+              if (delivery !== "upload") {
+                const said = deliveryCopy(delivery, word);
+                assertClean(`${said.lead} ${said.body}`, where);
+                assertVoice(`${said.lead} ${said.body}`, where);
+                assert.ok(said.lead.endsWith("."), `${where}: a bold lead ends in a full stop`);
+              }
+            }
+          }
+        }
+
         for (const line of legendCopy(context)) {
           assertClean(`${line.name} ${line.says}`, `${geometry.templateId} legend ${line.id}`);
           assertVoice(`${line.name} ${line.says}`, `${geometry.templateId} legend ${line.id}`);
@@ -153,6 +186,9 @@ describe("the customer's words, rendered for every product, layout and code", ()
       remove: BACK_UPLOAD_COPY.remove,
       wide: LAYOUT_LABEL.wide,
       tall: LAYOUT_LABEL.tall,
+      genericGood: paperGuidanceGeneric().good,
+      genericBleed: paperGuidanceGeneric().bleed,
+      genericSafe: paperGuidanceGeneric().safe,
       summaryOne: summaryCopy([{ side: "front", kind: "image", checks: [{ id: "bleed", code: "stops-at-cut" }] }]) ?? "",
       summaryMany: summaryCopy([{ side: "front", kind: "image", checks: [{ id: "bleed", code: "stops-at-cut" }, { id: "sharpness", code: "small" }] }]) ?? "",
       summaryGood: summaryCopy([{ side: "front", kind: "image", checks: [{ id: "sharpness", code: "sharp" }] }]) ?? "",
@@ -222,6 +258,138 @@ describe("what the words promise, and what they own up to", () => {
     assert.match(checkCopy({ id: "shape", code: "mismatch" }, { ...context, art: { w: 1000, h: 1000 } }).body, /1000 x 1000 pixels; this business card is 3\.5" x 2"/);
     assert.match(checkCopy({ id: "file", code: "cannot-draw" }, { ...context, format: "eps" }).body, /can't draw EPS files/);
     assert.match(checkCopy({ id: "file", code: "cannot-draw" }, { ...context, format: "other" }).body, /can't draw this kind of file/);
+  });
+});
+
+describe("sending a side another way: what the words promise", () => {
+  const WORD = "back art";
+
+  it("the four choices read as plain words, in the order the customer is offered them", () => {
+    assert.deepEqual(
+      PROOF_DELIVERIES.map((choice) => DELIVERY_LABEL[choice]),
+      [
+        "Upload it here",
+        "I'll email it or send a link",
+        "I'll send it later",
+        "I have a different file type or size and will send it separately",
+      ]
+    );
+  });
+
+  it("names the side: front art, back art, or plain art where one side prints", () => {
+    assert.equal(deliverySideWord("front", true), "front art");
+    assert.equal(deliverySideWord("back", true), "back art");
+    assert.equal(deliverySideWord("front", false), "art");
+    assert.equal(deliveryHeading("front art"), "How will you send your front art?");
+  });
+
+  it("every calm line shows the shop's address as the rest of the app does, and asks for the quote number", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const said = deliveryCopy(delivery, WORD);
+
+      assert.ok(said.body.includes(SHOP.email), `${delivery}: the shop's address`);
+      assert.equal(SHOP.email, "quote@gorillasalem.com", "the one address the footer and the confirmation show");
+      assert.match(said.body, /put your quote number in the message\./, delivery);
+      // The number is something they GET, from this request, not something they make up.
+      assert.match(said.body, /You get the number when you send this request\./, delivery);
+    }
+  });
+
+  it("each choice is its own line, so the confirmation says what was picked", () => {
+    assert.equal(deliveryCopy("email", WORD).lead, "You'll email it.");
+    assert.equal(deliveryCopy("later", WORD).lead, "You'll send it later.");
+    assert.equal(deliveryCopy("other", WORD).lead, "You'll send it separately.");
+
+    assert.match(deliveryCopy("email", WORD).body, /^Send your back art or a link to /);
+    assert.match(deliveryCopy("later", WORD).body, /^That's fine\. When you have your back art, send it to /);
+    assert.match(deliveryCopy("other", WORD).body, /whatever file type or size you have/);
+  });
+
+  it("is calm: no alarm, no deadline, no promise about what happens next", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const said = deliveryCopy(delivery, WORD);
+      const text = `${said.lead} ${said.body}`;
+
+      assert.doesNotMatch(text, /\b(must|required|deadline|urgent|immediately|asap|warning|problem|missing|fail)\b/i, delivery);
+      assert.doesNotMatch(text, /\b(guarantee|promise|will be ready|we will print)\b/i, delivery);
+    }
+  });
+
+  it("the back warning stays, and now points at the choices under it", () => {
+    const warn = checkCopy({ id: "back", code: "no-back" }, proofCopyContext(paperProofGeometry({ productId: "business-cards", size: BUSINESS_CARD_SIZE } as never, "wide")!));
+
+    assert.equal(warn.lead, "Back not added.");
+    assert.equal(warn.level, "warn");
+    assert.match(warn.body, /pick another way to send it below/);
+    assert.match(warn.body, /tell us in the notes what goes on the back/);
+  });
+
+  it("the shop's words say it plainly, built from the code", () => {
+    const geometry = paperProofGeometry({ productId: "business-cards", size: BUSINESS_CARD_SIZE } as never, "wide");
+    assert.ok(geometry);
+    const spec = { productId: "business-cards", size: BUSINESS_CARD_SIZE } as never;
+    const lines = (delivery: ProofDelivery) =>
+      shopProofLines(
+        buildPaperProofPayload({
+          templateId: geometry.templateId,
+          layout: "wide",
+          layoutBy: "choice",
+          sides: evaluateProof({
+            geometry,
+            front: { kind: "image", w: 1050, h: 600, edgeInk: 1 },
+            back: { kind: "none" },
+            delivery: { back: delivery },
+          }),
+        }),
+        spec
+      );
+
+    assert.equal(lines("upload")[2].value, "no file added");
+    assert.equal(lines("email")[2].value, "no file yet, customer will email it or send a link");
+    assert.equal(lines("later")[2].value, "no file yet, customer will send it later");
+    assert.equal(lines("other")[2].value, "no file yet, customer has a different file type or size and will send it separately");
+
+    for (const delivery of PROOF_DELIVERIES) {
+      assertClean(lines(delivery).map((line) => line.value).join(" "), `shop / ${delivery}`);
+    }
+  });
+});
+
+describe("the one sentence about price", () => {
+  it("is 'Same price either way.' (Gabe's), states no amount, and is the only place the word appears", () => {
+    assert.equal(LAYOUT_SAME_PRICE, "Same price either way.");
+
+    // The sweep above bans the word everywhere else. This is the one exception,
+    // allowed by name and by nothing looser.
+    assert.doesNotMatch(LAYOUT_SAME_PRICE, /\$|\d/);
+    for (const text of [PROOF_CAPTION, PROOF_EYEBROW, LAYOUT_FROM_ART, NO_ART_COPY, BACK_UPLOAD_COPY.body]) {
+      assert.doesNotMatch(text, /\bprice/i);
+    }
+  });
+});
+
+describe("the artwork rows for a paper product with no guides", () => {
+  const generic = paperGuidanceGeneric();
+
+  it("ask for bleed in so many words, with no pixel count and no sticker advice", () => {
+    assert.match(generic.good, /PNG or JPG at 300 pixels per inch at the finished size, with the bleed\./);
+    assert.match(generic.bleed, /Extend your art past the cut line on every side/);
+    assert.match(generic.bleed, /We don't add it for you/);
+    assert.match(generic.safe, /at least 1\/16 inch inside the cut line/);
+
+    for (const text of Object.values(generic)) {
+      assert.doesNotMatch(text, /sticker|vinyl|magenta|die-cut|#FF00FF/i);
+      assert.doesNotMatch(text, /\d,\d{3}|×/, "no measured pixel count for a size nobody measured");
+    }
+  });
+
+  it("render in the sheet with the paper labels, and leave the rows true of every flow alone", () => {
+    const html = renderToStaticMarkup(<ArtworkGuidance paper={generic} />);
+
+    assert.match(html, /BLEED/);
+    assert.match(html, /SAFE AREA/);
+    assert.doesNotMatch(html, /CUT LINE|BACKGROUND|#FF00FF|white vinyl/);
+    for (const row of ["BEST", "AVOID", "COLOR"]) assert.ok(html.includes(row), row);
   });
 });
 

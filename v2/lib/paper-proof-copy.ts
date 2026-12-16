@@ -24,10 +24,12 @@ import {
   type PaperProofPayload,
   type ProofCheck,
   type ProofCode,
+  type ProofDelivery,
   type ProofFit,
   type ProofFormat,
   type ProofLayoutBy,
   type ProofLevel,
+  type ProofSideId,
   type ProofSideResult,
 } from "./paper-proof-checks";
 import {
@@ -40,6 +42,7 @@ import {
   type ProofGeometry,
 } from "./paper-proof-geometry";
 import type { PaperSpec } from "./paper";
+import { SHOP } from "./shop";
 
 /** What a sentence may need to fill in. */
 export type ProofCopyContext = {
@@ -130,7 +133,7 @@ export function checkCopy(
     },
     "no-back": {
       lead: "Back not added.",
-      body: `This ${noun} prints on both sides. Add your back art, or tell us in the notes what goes on the back.`,
+      body: `This ${noun} prints on both sides. Add your back art, pick another way to send it below, or tell us in the notes what goes on the back.`,
     },
     "cannot-draw": {
       lead: "We can't show this file here.",
@@ -184,6 +187,65 @@ export const LAYOUT_LABEL = { wide: "Wide", tall: "Tall" } as const;
 
 /** Said only when the art, not the customer, decided the layout. */
 export const LAYOUT_FROM_ART = "Matched to the shape of your art.";
+
+/**
+ * Said under the Wide / Tall chips (Gabe, 2026-12-16, a tall card is the same
+ * product at the same price). True by construction: the layout is a drawing
+ * choice and is not in the spec anything is priced from. It states no amount.
+ */
+export const LAYOUT_SAME_PRICE = "Same price either way.";
+
+/* ── SENDING A SIDE ANOTHER WAY ───────────────────────────────────────────
+ * Gabe, 2026-12-16: keep "Back not added", but let people send art later, or
+ * as another file type or size, or by email. A side with no file offers these
+ * four choices; any but the first replaces that side's "no file" warning with
+ * a calm line saying how to send it. */
+
+export const DELIVERY_LABEL: Record<ProofDelivery, string> = {
+  upload: "Upload it here",
+  email: "I'll email it or send a link",
+  later: "I'll send it later",
+  other: "I have a different file type or size and will send it separately",
+};
+
+/** "front art" or "back art" where two sides print, plain "art" where one does. */
+export function deliverySideWord(side: ProofSideId, printsBack: boolean): string {
+  return printsBack ? `${side} art` : "art";
+}
+
+export function deliveryHeading(word: string): string {
+  return `How will you send your ${word}?`;
+}
+
+/**
+ * The calm line that stands in for a "no file" warning once the customer has
+ * said how the art is coming. It shows the shop's address as the rest of the
+ * app does (lib/shop.ts) and asks for the quote number, which the customer
+ * gets when they send this request. It is not a check and not an approval.
+ */
+export function deliveryCopy(
+  delivery: Exclude<ProofDelivery, "upload">,
+  word: string
+): { lead: string; body: string } {
+  const number = "and put your quote number in the message. You get the number when you send this request.";
+
+  const copy: Record<Exclude<ProofDelivery, "upload">, { lead: string; body: string }> = {
+    email: {
+      lead: "You'll email it.",
+      body: `Send your ${word} or a link to ${SHOP.email}, ${number}`,
+    },
+    later: {
+      lead: "You'll send it later.",
+      body: `That's fine. When you have your ${word}, send it to ${SHOP.email}, ${number}`,
+    },
+    other: {
+      lead: "You'll send it separately.",
+      body: `That's fine. Send your ${word} in whatever file type or size you have to ${SHOP.email}, ${number}`,
+    },
+  };
+
+  return copy[delivery];
+}
 
 export const NO_ART_COPY =
   "No artwork yet — that is fine. Add a file and it shows here with the lines drawn over it, or send the request and we will sort the file out together.";
@@ -247,6 +309,23 @@ export function paperGuidanceCopy(geometry: ProofGeometry): {
   };
 }
 
+/**
+ * The same three rows for a paper product with no measured guides (flyers,
+ * folders, booklets and the rest). The die-cut line and "stickers print on
+ * white vinyl" are wrong for every paper product, measured or not, so none of
+ * them show sticker advice; but with no measured size there is no pixel count
+ * to give, and the bleed is "usually" 1/16 inch rather than a number we
+ * measured for that product.
+ */
+export function paperGuidanceGeneric(): { good: string; bleed: string; safe: string } {
+  return {
+    good: "PNG or JPG at 300 pixels per inch at the finished size, with the bleed.",
+    bleed:
+      "Extend your art past the cut line on every side. That extra is the bleed, usually 1/16 inch. We don't add it for you, so a white edge can show if it is missing.",
+    safe: "Keep text and logos at least 1/16 inch inside the cut line so nothing gets trimmed.",
+  };
+}
+
 /** The optional back-art box on the artwork step. */
 export const BACK_UPLOAD_COPY = {
   heading: "Back artwork (optional)",
@@ -297,10 +376,20 @@ function shopCode(check: ProofCheck, side: ProofSideResult): string {
   return words[check.code];
 }
 
+/** What the shop reads when a side has no file and the customer said how it is coming. */
+const SHOP_DELIVERY: Record<Exclude<ProofDelivery, "upload">, string> = {
+  email: "no file yet, customer will email it or send a link",
+  later: "no file yet, customer will send it later",
+  other: "no file yet, customer has a different file type or size and will send it separately",
+};
+
 function shopSide(side: ProofSideResult): string {
   // An empty side is "no file added" whatever the customer was told about it:
   // the "back not added" nudge is for the customer, and the shop reads facts.
-  if (side.kind === "none") return "no file added";
+  // When the customer said how it is coming, the shop is told that instead.
+  if (side.kind === "none") {
+    return side.delivery && side.delivery !== "upload" ? SHOP_DELIVERY[side.delivery] : "no file added";
+  }
   if (side.kind === "reading") return "file received, still being read";
 
   if (side.checks.length) return side.checks.map((check) => shopCode(check, side)).join(", ");

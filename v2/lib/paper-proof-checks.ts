@@ -118,15 +118,55 @@ export type ProofSideRead =
 export const PROOF_FORMATS = ["pdf", "ai", "eps", "svg", "other"] as const;
 export type ProofFormat = (typeof PROOF_FORMATS)[number];
 
+/**
+ * How a side's art is coming, for a side with no file.
+ *
+ * Gabe, 2026-12-16, asked to keep "Back not added" but to let people send art
+ * at a later date or another way: another file type or size, or by email. So a
+ * side with no file offers four plain choices, and any but the first replaces
+ * that side's "no file" warning with a calm line saying how to send it.
+ * Advisory like everything here: nothing about it blocks an order.
+ */
+export type ProofDelivery =
+  /** They will upload it here. The default, and the only one that keeps the warning. */
+  | "upload"
+  /** They will email it or send a link. */
+  | "email"
+  /** They will send it when they have it. */
+  | "later"
+  /** A different file type or size than the form takes; they will send it separately. */
+  | "other";
+
+export const PROOF_DELIVERIES: readonly ProofDelivery[] = ["upload", "email", "later", "other"];
+
+export function isProofDelivery(value: unknown): value is ProofDelivery {
+  return typeof value === "string" && (PROOF_DELIVERIES as readonly string[]).includes(value);
+}
+
 export type ProofSideResult = {
   side: ProofSideId;
   kind: "none" | "reading" | "image" | "received";
+  /**
+   * Only on a side with NO file, and only when the customer said they will
+   * send it another way. Absent means upload (the default), so a payload with
+   * no choice made is exactly the payload it was before the choice existed.
+   */
+  delivery?: ProofDelivery;
   format?: ProofFormat;
   px?: { w: number; h: number };
   ppi?: number;
   fit?: ProofFit;
   checks: ProofCheck[];
 };
+
+/**
+ * Has this side been dealt with: a file is on it (drawn, received, or still
+ * being read), or the customer has said how it will come? A side that has been
+ * dealt with is what makes "back not added" worth saying about the other one.
+ */
+export function sideAddressed(side: Pick<ProofSideResult, "kind" | "delivery">): boolean {
+  return side.kind !== "none" || side.delivery !== undefined;
+}
 
 /** Why the drawing is wide or tall. The shop reads this to know how firm it is. */
 export type ProofLayoutBy = "art" | "choice" | "default";
@@ -206,13 +246,22 @@ function bleedCode(fit: ProofFit, edgeInk: number | null): ProofCode {
   return "cannot-tell";
 }
 
-/** One side's result from what was read. */
+/**
+ * One side's result from what was read. `delivery` is what the customer said
+ * about a side with no file, and means nothing for a side that has one: a file
+ * on the side settles it.
+ */
 export function evaluateSide(
   side: ProofSideId,
   read: ProofSideRead,
-  geometry: ProofGeometry
+  geometry: ProofGeometry,
+  delivery: ProofDelivery = "upload"
 ): ProofSideResult {
-  if (read.kind === "none") return { side, kind: "none", checks: [] };
+  if (read.kind === "none") {
+    // Key order matters: lib/paper-proof-payload.ts builds the same object, and
+    // the browser's payload is checked against the server's by comparing them.
+    return { side, kind: "none", ...(delivery !== "upload" ? { delivery } : {}), checks: [] };
+  }
 
   if (read.kind === "reading") return { side, kind: "reading", checks: [] };
 
@@ -245,19 +294,24 @@ export function evaluateSide(
 /**
  * Both sides, in the order they print. `back` is null when the back does not
  * print, so nothing is said about it. A printed back with no file is a note
- * only once there is something on the front to be the other half of.
+ * only once the front has been dealt with (a file on it, or the customer
+ * saying how it will come) to be the other half of, and only while the
+ * customer has not said they will send the back another way: that choice
+ * replaces the warning, it does not sit beside it.
  */
 export function evaluateProof(input: {
   geometry: ProofGeometry;
   front: ProofSideRead;
   back: ProofSideRead | null;
+  /** What the customer said about each side with no file. Missing means upload. */
+  delivery?: Partial<Record<ProofSideId, ProofDelivery>>;
 }): ProofSideResult[] {
-  const front = evaluateSide("front", input.front, input.geometry);
+  const front = evaluateSide("front", input.front, input.geometry, input.delivery?.front);
   if (input.back === null) return [front];
 
-  const back = evaluateSide("back", input.back, input.geometry);
+  const back = evaluateSide("back", input.back, input.geometry, input.delivery?.back);
 
-  if (back.kind === "none" && front.kind !== "none") {
+  if (back.kind === "none" && back.delivery === undefined && sideAddressed(front)) {
     back.checks = [{ id: "back", code: "no-back" }];
   }
 

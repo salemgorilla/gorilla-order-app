@@ -19,6 +19,7 @@ import {
   CHECK_CODES,
   CODE_LEVEL,
   EDGE_INK_MIN,
+  PROOF_DELIVERIES,
   FIT_TIE,
   FIT_TOLERANCE,
   SHARP_MIN_PPI,
@@ -28,9 +29,11 @@ import {
   evaluateProof,
   evaluateSide,
   fitArt,
+  isProofDelivery,
   layoutFromArt,
   ppiFor,
   proofSummary,
+  sideAddressed,
   type ProofCode,
   type ProofSideRead,
 } from "../lib/paper-proof-checks";
@@ -318,6 +321,109 @@ describe("both sides, and what a file we cannot draw says", () => {
     const side = evaluateSide("front", { kind: "reading" }, cardWide);
     assert.equal(side.kind, "reading");
     assert.deepEqual(side.checks, []);
+  });
+});
+
+describe("sending a side another way", () => {
+  // Gabe, 2026-12-16: keep "Back not added", but let people send the art later,
+  // as another file type or size, or by email. The choice REPLACES the warning.
+  const photo = image(1088, 638);
+
+  it("there are four ways, and upload is the first", () => {
+    assert.deepEqual([...PROOF_DELIVERIES], ["upload", "email", "later", "other"]);
+    for (const word of PROOF_DELIVERIES) assert.equal(isProofDelivery(word), true, word);
+    for (const word of ["", "Upload", "mail", "UPLOAD", "<b>", undefined, null, 4, {}]) {
+      assert.equal(isProofDelivery(word), false, String(word));
+    }
+  });
+
+  it("a side with no file carries the choice, and upload (the default) carries nothing", () => {
+    assert.deepEqual(evaluateSide("back", { kind: "none" }, cardWide), { side: "back", kind: "none", checks: [] });
+    assert.deepEqual(evaluateSide("back", { kind: "none" }, cardWide, "upload"), { side: "back", kind: "none", checks: [] });
+
+    for (const delivery of ["email", "later", "other"] as const) {
+      assert.deepEqual(evaluateSide("back", { kind: "none" }, cardWide, delivery), {
+        side: "back",
+        kind: "none",
+        delivery,
+        checks: [],
+      });
+    }
+  });
+
+  it("a file on the side settles it: the choice means nothing, and is not carried", () => {
+    for (const read of [image(1050, 600), { kind: "received", format: "pdf" } as const, { kind: "reading" } as const]) {
+      const side = evaluateSide("front", read, cardWide, "email");
+      assert.equal("delivery" in side, false, read.kind);
+    }
+  });
+
+  it("the choice replaces the back warning instead of sitting beside it", () => {
+    const warned = evaluateProof({ geometry: cardWide, front: photo, back: { kind: "none" } });
+    assert.deepEqual(warned[1].checks, [{ id: "back", code: "no-back" }]);
+
+    for (const delivery of ["email", "later", "other"] as const) {
+      const said = evaluateProof({ geometry: cardWide, front: photo, back: { kind: "none" }, delivery: { back: delivery } });
+
+      assert.deepEqual(said[1].checks, [], delivery);
+      assert.equal(said[1].delivery, delivery);
+      // And with nothing worth a look left, the verdict follows.
+      assert.deepEqual(proofSummary(said), { drawn: 1, worthALook: 0 });
+    }
+  });
+
+  it("choosing upload restores the checks", () => {
+    const said = evaluateProof({ geometry: cardWide, front: photo, back: { kind: "none" }, delivery: { back: "email" } });
+    const back = evaluateProof({ geometry: cardWide, front: photo, back: { kind: "none" }, delivery: { back: "upload" } });
+
+    assert.deepEqual(said[1].checks, []);
+    assert.deepEqual(back[1].checks, [{ id: "back", code: "no-back" }]);
+    assert.deepEqual(back, warnedFor());
+
+    function warnedFor() {
+      return evaluateProof({ geometry: cardWide, front: photo, back: { kind: "none" } });
+    }
+  });
+
+  it("a front dealt with another way is something for the back to be the other half of", () => {
+    const sides = evaluateProof({ geometry: cardWide, front: { kind: "none" }, back: { kind: "none" }, delivery: { front: "later" } });
+
+    assert.equal(sides[0].delivery, "later");
+    assert.deepEqual(sides[0].checks, []);
+    assert.deepEqual(sides[1].checks, [{ id: "back", code: "no-back" }]);
+  });
+
+  it("but a front nobody has said anything about leaves the back unspoken for too", () => {
+    const sides = evaluateProof({ geometry: cardWide, front: { kind: "none" }, back: { kind: "none" } });
+    assert.deepEqual(sides[1].checks, []);
+  });
+
+  it("a front with nothing on it and a back with a file is checked as a back", () => {
+    const sides = evaluateProof({ geometry: cardWide, front: { kind: "none" }, back: photo, delivery: { front: "email" } });
+    assert.equal(sides[1].kind, "image");
+    assert.equal(sides[1].fit, "bleed");
+  });
+
+  it("a side is 'dealt with' by a file of any kind, or by a choice", () => {
+    assert.equal(sideAddressed({ kind: "none" }), false);
+    assert.equal(sideAddressed({ kind: "none", delivery: "email" }), true);
+    assert.equal(sideAddressed({ kind: "image" }), true);
+    assert.equal(sideAddressed({ kind: "received" }), true);
+    assert.equal(sideAddressed({ kind: "reading" }), true);
+  });
+
+  it("a one-sided product has nothing to choose about a back", () => {
+    const sides = evaluateProof({ geometry: cardWide, front: photo, back: null, delivery: { back: "email" } });
+    assert.deepEqual(sides.map((side) => side.side), ["front"]);
+  });
+
+  it("is advisory: no choice produces an error, a throw or a check that can block", () => {
+    for (const delivery of PROOF_DELIVERIES) {
+      const sides = evaluateProof({ geometry: cardWide, front: { kind: "none" }, back: { kind: "none" }, delivery: { front: delivery, back: delivery } });
+      for (const side of sides) {
+        for (const check of side.checks) assert.notEqual(CODE_LEVEL[check.code], "fail");
+      }
+    }
   });
 });
 

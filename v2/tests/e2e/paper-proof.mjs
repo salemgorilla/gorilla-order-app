@@ -160,6 +160,9 @@ async function shot(card, name) {
   const page = card.page();
   const box = await card.boundingBox();
   const scroll = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+  // From the top of the page: scrolled, the sticky bar sits wherever the
+  // viewport happens to be and a full-page capture lays it across the card.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: `${SHOTS}/${name}.png`,
     fullPage: true,
@@ -180,6 +183,17 @@ async function saveProof(part, name) {
     await writeFile(`${SHOTS}/${name}.png`, pngInfo(part).bytes);
   }
 }
+
+const SHOP_EMAIL = "quote@gorillasalem.com";
+
+/** The four ways to send a side with no file: the group for one side, and a choice in it. */
+const asks = (card, word) => card.getByRole("group", { name: `How will you send your ${word}?` });
+const choose = (card, word, label) => asks(card, word).getByRole("button", { name: label, exact: true });
+
+const UPLOAD = "Upload it here";
+const EMAIL = "I'll email it or send a link";
+const LATER = "I'll send it later";
+const OTHER = "I have a different file type or size and will send it separately";
 
 /** Contact details, review, and the stubbed submit. Returns the parts the browser sent. */
 async function submit(page, state) {
@@ -217,6 +231,16 @@ try {
   for (const width of (process.env.PROOF_WIDTHS || "1280,360").split(",").map(Number)) {
     const at = `${width}px`;
 
+    // ── The upload tips are still the sticker ones for stickers ────────────
+    {
+      const { page, context } = await openPage(width);
+      await page.click("text=Custom Stickers");
+      await page.click('button:has-text("03")');
+      const text = await page.locator("body").innerText();
+      check(`${at} stickers: the upload tips keep the die-cut line and the white vinyl, exactly as before`, /CUT LINE/.test(text) && /#FF00FF/.test(text) && /Stickers print on white vinyl/.test(text) && !/SAFE AREA/.test(text));
+      await context.close();
+    }
+
     // ── Business card: upload, wide and tall, a back file, zoom, submit ────
     {
       const { page, context, state } = await openPage(width);
@@ -227,6 +251,9 @@ try {
       check(`${at} card: a business card starts Wide`, (await pressed(card, "Wide")) && !(await pressed(card, "Tall")));
       check(`${at} card: the empty template says there is no artwork yet`, (await card.innerText()).includes("No artwork yet"));
       check(`${at} card: Finished 3.5" x 2" · bleed 1/16"`, (await card.getByTestId("paper-proof-spec").innerText()) === 'Finished 3.5" x 2" · bleed 1/16"');
+      check(`${at} card: "Same price either way." sits under the Wide / Tall chips`, (await card.innerText()).split("Same price either way.").length === 2);
+      check(`${at} card: with nothing on it, only the front asks how it will be sent`, (await asks(card, "front art").count()) === 1 && (await asks(card, "back art").count()) === 0);
+      check(`${at} card: Upload it here is the one chosen`, (await choose(card, "front art", UPLOAD).getAttribute("aria-pressed")) === "true");
 
       await toArtwork(page);
       const inputs = page.locator('input[type="file"]');
@@ -427,6 +454,103 @@ try {
       await context.close();
     }
 
+    // ── The back sent another way: the warning is replaced, and upload restores it ──
+    {
+      const { page, context, state } = await openPage(width);
+      await startPaper(page, "Business Cards");
+      await toArtwork(page);
+      const inputs = page.locator('input[type="file"]');
+      await inputs.nth(0).setInputFiles(file("front.png", await png(page, 1088, 638)));
+      await page.waitForTimeout(900);
+
+      let card = visibleCard(page);
+      check(`${at} choices: a front with a file is not asked, the back is`, (await asks(card, "front art").count()) === 0 && (await asks(card, "back art").count()) === 1);
+      check(`${at} choices: Back not added is kept while the back is being uploaded`, (await rows(card)).includes("no-back"));
+
+      await choose(card, "back art", EMAIL).click();
+      card = visibleCard(page);
+      let got = await rows(card);
+      const confirmation = card.locator('[data-delivery="email"]');
+      check(`${at} choices: email replaces the warning with a calm line`, !got.includes("no-back") && (await confirmation.count()) === 1, got.join());
+      check(`${at} choices: the line shows the shop's address as a mailto link, as the footer does`, (await confirmation.locator(`a[href="mailto:${SHOP_EMAIL}"]`).innerText()) === SHOP_EMAIL);
+      check(`${at} choices: it asks for the quote number, which they get on sending`, /quote number/.test(await confirmation.innerText()) && /You get the number when you send this request\./.test(await confirmation.innerText()));
+      check(`${at} choices: nothing is left worth a look`, (await card.innerText()).includes("Looks right from here."));
+      check(`${at} choices: the chosen one is pressed`, (await choose(card, "back art", EMAIL).getAttribute("aria-pressed")) === "true");
+
+      // Laid out for the screen: one to a row on a phone, two across where there is room.
+      const boxes = await Promise.all([UPLOAD, EMAIL, LATER, OTHER].map((label) => choose(card, "back art", label).boundingBox()));
+      const cardBox = await card.boundingBox();
+      const oneColumn = boxes.every((box) => Math.abs(box.x - boxes[0].x) < 1);
+      const twoAcross = Math.abs(boxes[0].y - boxes[1].y) < 1 && boxes[2].y > boxes[0].y + 20;
+      check(`${at} choices: ${width < 640 ? "one to a row on a phone" : "two across on a wide screen"}`, width < 640 ? oneColumn : twoAcross, JSON.stringify(boxes.map((box) => [Math.round(box.x), Math.round(box.y)])));
+      check(`${at} choices: every one fits inside the card and is at least 44px tall`, boxes.every((box) => box.x >= cardBox.x - 1 && box.x + box.width <= cardBox.x + cardBox.width + 1 && box.height >= 44));
+      await shot(card, `delivery-back-email-${width}`);
+
+      await choose(card, "back art", UPLOAD).click();
+      got = await rows(visibleCard(page));
+      check(`${at} choices: Upload it here restores the warning and drops the line`, got.includes("no-back") && (await visibleCard(page).locator("[data-delivery]").count()) === 0, got.join());
+
+      await choose(visibleCard(page), "back art", LATER).click();
+      card = visibleCard(page);
+      check(`${at} choices: later has its own line, with the address`, /You'll send it later\./.test(await card.locator('[data-delivery="later"]').innerText()) && (await card.locator(`[data-delivery="later"] a[href="mailto:${SHOP_EMAIL}"]`).count()) === 1);
+
+      // A file on the side settles it: the choice goes, the checks come, and taking the file off does not bring the choice back.
+      await inputs.nth(1).setInputFiles(file("back.png", await png(page, 1088, 638, { color: "#222222", text: "BACK" })));
+      await page.waitForTimeout(900);
+      card = visibleCard(page);
+      check(`${at} choices: a back file settles it: no question, no confirmation, real checks`, (await asks(card, "back art").count()) === 0 && (await card.locator("[data-delivery]").count()) === 0 && !(await rows(card)).includes("no-back"));
+      await page.getByRole("button", { name: "Remove back file" }).click();
+      card = visibleCard(page);
+      check(`${at} choices: after removing the file it asks afresh, upload chosen, warning back`, (await choose(card, "back art", UPLOAD).getAttribute("aria-pressed")) === "true" && (await rows(card)).includes("no-back") && (await card.locator("[data-delivery]").count()) === 0);
+
+      // And the choice goes to the shop with the order.
+      await choose(card, "back art", EMAIL).click();
+      const { parts } = await submit(page, state);
+      const order = orderOf(parts);
+      check(`${at} choices submit: the back's way of coming rides as one word on a side with no file`, order?.paperProof?.sides?.[1]?.kind === "none" && order.paperProof.sides[1].delivery === "email" && order.paperProof.sides[1].checks.length === 0, JSON.stringify(order?.paperProof?.sides));
+      check(`${at} choices submit: the front file still rides, and no back file does`, parts.some((part) => part.name === "artwork:order") && !parts.some((part) => part.name === "artwork:back"), parts.map((part) => part.name).join());
+      if (order) contract(`${at} back by email`, order);
+      check(`${at} choices submit: the stub caught exactly one request`, state.quotes.length === 1);
+      await context.close();
+    }
+
+    // ── Nothing to upload at all: the front later, the back a different type or size ──
+    {
+      const { page, context, state } = await openPage(width);
+      await startPaper(page, "Business Cards");
+      await toArtwork(page);
+
+      let card = visibleCard(page);
+      await choose(card, "front art", LATER).click();
+      card = visibleCard(page);
+      check(`${at} nothing yet: the front's line is shown, and now the back asks and warns`, (await card.locator('[data-side="front"] [data-delivery="later"]').count()) === 1 && (await asks(card, "back art").count()) === 1 && (await rows(card)).includes("no-back"));
+
+      await choose(card, "back art", OTHER).click();
+      card = visibleCard(page);
+      check(`${at} nothing yet: the back's line says it will come separately`, /You'll send it separately\./.test(await card.locator('[data-side="back"] [data-delivery="other"]').innerText()) && !(await rows(card)).includes("no-back"));
+      await shot(card, `delivery-front-later-back-other-${width}`);
+
+      const { parts } = await submit(page, state);
+      const order = orderOf(parts);
+      check(`${at} nothing yet submit: both sides carry their choice`, order?.paperProof?.sides?.[0]?.delivery === "later" && order.paperProof.sides[1].delivery === "other", JSON.stringify(order?.paperProof?.sides));
+      check(`${at} nothing yet submit: no file parts and no proof picture, and the order still goes`, !parts.some((part) => part.name.startsWith("artwork:") || part.name.startsWith("proof:")) && state.quotes.length === 1);
+      if (order) contract(`${at} nothing yet`, order);
+      await context.close();
+    }
+
+    // ── A one-sided order says "your art", and a blank back is never asked about ──
+    {
+      const { page, context } = await openPage(width);
+      await startPaper(page, "Business Cards");
+      await page.getByRole("button", { name: "Blank on back", exact: true }).click();
+      await toArtwork(page);
+      const card = visibleCard(page);
+      check(`${at} one side: asks about "your art", never front or back`, (await asks(card, "art").count()) === 1 && (await card.innerText()).indexOf("front art") < 0 && (await card.innerText()).indexOf("back art") < 0);
+      await choose(card, "art", EMAIL).click();
+      check(`${at} one side: its line says "your art"`, /Send your art or a link to/.test(await visibleCard(page).locator('[data-delivery="email"]').innerText()));
+      await context.close();
+    }
+
     // ── A size with no guides keeps today's preview and sends no proof ─────
     {
       const { page, context, state } = await openPage(width);
@@ -438,6 +562,10 @@ try {
 
       check(`${at} flyers: no proof card, today's "Your request" preview`, (await page.locator(CARD).count()) === 0 && /your request/i.test(await page.locator("body").innerText()));
       check(`${at} flyers: no back box, and one file input`, (await page.getByTestId("paper-back-upload").count()) === 0 && (await inputs.count()) === 1);
+      const sheet = await page.locator("section", { hasText: "Artwork Spec" }).last().innerText();
+      check(`${at} flyers: the upload tips are paper tips (bleed, safe area), never the sticker die-cut and white-vinyl advice`, /BLEED/.test(sheet) && /SAFE AREA/.test(sheet) && !/CUT LINE|BACKGROUND|white vinyl|#FF00FF|sticker/i.test(sheet.replace(/cut line/g, "")), sheet.slice(0, 200));
+      check(`${at} flyers: and they give no pixel count for a size nobody measured`, !/\d,\d{3} ×/.test(sheet));
+      if (SHOTS) await page.locator("section", { hasText: "Artwork Spec" }).last().screenshot({ path: `${SHOTS}/flyers-upload-tips-${width}.png` });
 
       const { parts } = await submit(page, state);
       const order = orderOf(parts);

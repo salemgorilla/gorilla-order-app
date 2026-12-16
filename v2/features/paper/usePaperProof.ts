@@ -7,11 +7,13 @@ import {
   evaluateProof,
   layoutFromArt,
   type PaperProofPayload,
+  type ProofDelivery,
   type ProofLayoutBy,
   type ProofSideId,
   type ProofSideRead,
   type ProofSideResult,
 } from "../../lib/paper-proof-checks";
+import { paperGuidanceCopy, paperGuidanceGeneric } from "../../lib/paper-proof-copy";
 import type { Corner } from "../../lib/paper-proof-layout";
 import {
   paperPrintsBack,
@@ -100,12 +102,25 @@ export type PaperProofModel = {
   corner: Corner | null;
   /** The back file, only while the back prints. Safe to ship as it stands. */
   backFile: File | null;
+  /**
+   * How each side's art is coming, for a side with no file: upload (the
+   * default), email, later, or another type or size sent separately. A file on
+   * a side settles it as upload, so this is only ever read for an empty side.
+   */
+  delivery: Record<ProofSideId, ProofDelivery>;
+  /**
+   * The artwork spec sheet's paper rows: measured ones for a size with guides,
+   * the generic ones for any other paper product, and null outside the paper
+   * flow (which keeps the sheet exactly as it was).
+   */
+  guidance: { good: string; bleed: string; safe: string } | null;
   /** What goes into the order payload, for the page to spread. Empty when unsupported. */
   orderFields: { paperProof?: PaperProofPayload };
   setLayout: (layout: ProofLayout) => void;
   setSide: (side: ProofSideId) => void;
   setCorner: (corner: Corner | null) => void;
   setBackFile: (file: File | null) => void;
+  setDelivery: (side: ProofSideId, delivery: ProofDelivery) => void;
   /**
    * The pictures the shop receives: for each side with a drawn picture, the
    * customer's art with the three lines over it, as a PNG named for its side,
@@ -151,11 +166,27 @@ export function usePaperProof(input: {
   const printsBack = supported && paperPrintsBack(spec);
 
   const [backFileState, setBackFileState] = useState<File | null>(null);
+  const [deliveryState, setDeliveryState] = useState<Record<ProofSideId, ProofDelivery>>({
+    front: "upload",
+    back: "upload",
+  });
   const [pin, setPin] = useState<Pin | null>(null);
   const [sideState, setSideState] = useState<ProofSideId>("front");
   const [corner, setCorner] = useState<Corner | null>(null);
 
   const backFile = printsBack ? backFileState : null;
+
+  // A file on a side settles it: whatever was said about sending that side
+  // another way no longer applies, and must not come back if the file is later
+  // taken off. Done while rendering, for the same reason as useSideFile's reset,
+  // and only when there is something to reset, so it settles in one pass.
+  if (frontFile && deliveryState.front !== "upload") {
+    setDeliveryState((state) => ({ ...state, front: "upload" }));
+  }
+  if (backFileState && deliveryState.back !== "upload") {
+    setDeliveryState((state) => ({ ...state, back: "upload" }));
+  }
+
   const frontLoaded = useSideFile(supported ? frontFile : null);
   const backLoaded = useSideFile(backFile);
 
@@ -175,7 +206,12 @@ export function usePaperProof(input: {
   const geometry = supported ? paperProofGeometry(spec, layout) : null;
 
   const results = geometry
-    ? evaluateProof({ geometry, front: frontRead, back: printsBack ? backRead : null })
+    ? evaluateProof({
+        geometry,
+        front: frontRead,
+        back: printsBack ? backRead : null,
+        delivery: deliveryState,
+      })
     : [];
 
   const view = (
@@ -206,6 +242,8 @@ export function usePaperProof(input: {
     },
     corner,
     backFile,
+    delivery: deliveryState,
+    guidance: enabled ? (geometry ? paperGuidanceCopy(geometry) : paperGuidanceGeneric()) : null,
     orderFields: geometry
       ? {
           paperProof: buildPaperProofPayload({
@@ -221,6 +259,7 @@ export function usePaperProof(input: {
     setSide: setSideState,
     setCorner,
     setBackFile: setBackFileState,
+    setDelivery: (side, delivery) => setDeliveryState((state) => ({ ...state, [side]: delivery })),
     proofParts: async (budgetBytes) => {
       const made: { field: string; blob: Blob; filename: string; size: number }[] = [];
 
@@ -248,6 +287,7 @@ export function usePaperProof(input: {
     },
     reset: () => {
       setBackFileState(null);
+      setDeliveryState({ front: "upload", back: "upload" });
       setPin(null);
       setSideState("front");
       setCorner(null);

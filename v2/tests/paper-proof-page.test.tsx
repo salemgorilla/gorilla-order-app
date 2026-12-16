@@ -35,13 +35,15 @@ describe("the page calls the hook once, and keeps the logic out of itself", () =
     assert.match(code, /usePaperProof\(\{\s*enabled: isPaperSelected,\s*spec: paperSpec,\s*frontFile: order\.artwork\.file \?\? null,\s*\}\)/);
   });
 
-  it("imports the hook, the card and the guidance words, and none of the proof's logic", () => {
+  it("imports the hook, the card and the back box, and none of the proof's logic or words", () => {
     assert.match(code, /from "..\/features\/paper\/usePaperProof"/);
     assert.match(code, /from "..\/features\/paper\/PaperProofCard"/);
-    assert.match(code, /from "..\/lib\/paper-proof-copy"/);
+    assert.match(code, /from "..\/features\/paper\/PaperBackUpload"/);
 
     // IMPORTS, not mentions: a comment may point at the file that explains a line.
-    for (const logic of ["checks", "read", "payload", "geometry", "layout"]) {
+    // The words are not imported either: the artwork rows reach the page through
+    // the hook (paperProof.guidance), so a sentence can change without the page.
+    for (const logic of ["checks", "read", "payload", "geometry", "layout", "copy", "render", "attach"]) {
       assert.doesNotMatch(
         code,
         new RegExp(`from "[^"]*paper-proof-${logic}"`),
@@ -148,6 +150,19 @@ describe("the hook's own limits", () => {
     assert.match(hook, /if \(!stale\) setDone\(\{ file, url, read \}\);/);
   });
 
+  it("lets a file on a side settle how that side is sent, and forgets every choice for a new quote", () => {
+    // A choice about sending a side another way must go when a file lands on it,
+    // and must not come back if the file is later taken off: so the reset is
+    // done as soon as there is a file, and not in the setter that removes one.
+    assert.match(hook, /if \(frontFile && deliveryState\.front !== "upload"\) \{\s*setDeliveryState\(\(state\) => \(\{ \.\.\.state, front: "upload" \}\)\);/);
+    assert.match(hook, /if \(backFileState && deliveryState\.back !== "upload"\) \{\s*setDeliveryState\(\(state\) => \(\{ \.\.\.state, back: "upload" \}\)\);/);
+    assert.match(hook, /reset: \(\) => \{[\s\S]*?setDeliveryState\(\{ front: "upload", back: "upload" \}\);/);
+  });
+
+  it("gives the checks the customer's choice, so the payload and the card say the same thing", () => {
+    assert.match(hook, /evaluateProof\(\{\s*geometry,\s*front: frontRead,\s*back: printsBack \? backRead : null,\s*delivery: deliveryState,\s*\}\)/);
+  });
+
   it("remembers a layout choice only for the product, size and front file it was made for", () => {
     assert.match(hook, /pin\.productId === spec\.productId && pin\.size === spec\.size && pin\.file === frontFile/);
   });
@@ -178,8 +193,9 @@ describe("the screens", () => {
     assert.doesNotMatch(code, /data-testid="paper-back-upload"|BACK_UPLOAD_COPY/);
   });
 
-  it("hands the artwork sheet the paper rows only where there are guides", () => {
-    assert.match(code, /paper=\{paperProof\.geometry \? paperGuidanceCopy\(paperProof\.geometry\) : null\}/);
+  it("hands the artwork sheet the hook's paper rows: every paper product, and only paper", () => {
+    assert.match(code, /<ArtworkGuidance\s+directUploadEnabled=\{directUploadEnabled\}\s+paper=\{paperProof\.guidance\}\s*\/>/);
+    assert.doesNotMatch(code, /paperGuidance(Copy|Generic)/);
   });
 
   it("forgets the last quote's back file and layout when a new quote starts", () => {
@@ -296,6 +312,32 @@ describe("the hook's model", () => {
   it("never puts a back file on a blank-back order", () => {
     const blank: PaperSpec = { ...card, sides: SINGLE_SIDED };
     assert.equal(modelOf({ enabled: true, spec: blank, frontFile: null }).backFile, null);
+  });
+
+  it("starts with every side set to upload, and sends no delivery key until a choice is made", () => {
+    const model = modelOf({ enabled: true, spec: card, frontFile: null });
+
+    assert.deepEqual(model.delivery, { front: "upload", back: "upload" });
+    assert.doesNotMatch(JSON.stringify(model.orderFields), /delivery/);
+  });
+
+  it("hands every paper product paper rows for the upload sheet, and every other flow none", () => {
+    // Measured size: the rows carry its own pixel count.
+    const measured = modelOf({ enabled: true, spec: card, frontFile: null }).guidance;
+    assert.match(measured?.good ?? "", /3\.5" x 2" business card with bleed is 1,088 × 638 pixels/);
+
+    // A paper product with no guides: paper rows still, with no pixel count to give.
+    for (const id of ["flyers", "brochures", "menus", "presentation-folders", "booklets", "greeting-cards", "magnets"] as const) {
+      const generic = modelOf({ enabled: true, spec: defaultPaperSpec(id), frontFile: null }).guidance;
+
+      assert.ok(generic, id);
+      assert.match(generic.bleed, /Extend your art past the cut line on every side/);
+      assert.match(generic.safe, /1\/16 inch inside the cut line/);
+      assert.doesNotMatch(JSON.stringify(generic), /sticker|vinyl|magenta|die-cut|\d,\d{3} ×/i);
+    }
+
+    // Not the paper flow: nothing, so the sheet reads exactly as it always did.
+    assert.equal(modelOf({ enabled: false, spec: card, frontFile: null }).guidance, null);
   });
 
   it("starts on the front, with no corner zoomed", () => {

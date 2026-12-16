@@ -29,7 +29,7 @@ import {
   defaultPaperSpec,
   paperQuoteOrder,
 } from "../lib/paper";
-import { evaluateProof } from "../lib/paper-proof-checks";
+import { evaluateProof, type ProofDelivery } from "../lib/paper-proof-checks";
 import { paperProofGeometry } from "../lib/paper-proof-geometry";
 import {
   buildPaperProofPayload,
@@ -348,6 +348,182 @@ describe("the server keeps only what it recognises", () => {
 
     assert.equal(({} as { polluted?: boolean }).polluted, undefined);
     assert.ok(clean);
+  });
+});
+
+/** A business card with a front file and a back that has none, the back sent the way given. */
+function proofWithBack(delivery: ProofDelivery, front: "file" | "none" = "file") {
+  const geometry = paperProofGeometry(cardSpec, "wide");
+  assert.ok(geometry);
+
+  return buildPaperProofPayload({
+    templateId: geometry.templateId,
+    layout: "wide",
+    layoutBy: "art",
+    sides: evaluateProof({
+      geometry,
+      front: front === "file" ? { kind: "image", w: 1088, h: 638, edgeInk: 1 } : { kind: "none" },
+      back: { kind: "none" },
+      delivery: { back: delivery },
+    }),
+  });
+}
+
+describe("a side sent another way", () => {
+  it("rides as one whitelisted word on a side with no file, and the server keeps the browser's payload exactly as sent", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const sent = proofWithBack(delivery);
+
+      assert.equal(sent.sides[1].delivery, delivery);
+      assert.deepEqual(sent.sides[1].checks, []);
+      // Same keys, same order: the server's copy compares equal to the browser's.
+      assert.equal(JSON.stringify(sanitizePaperProof(sent, cardSpec)), JSON.stringify(sent), delivery);
+    }
+  });
+
+  it("upload, the default, carries no word at all, so a payload with no choice is unchanged", () => {
+    const sent = proofWithBack("upload");
+
+    assert.equal("delivery" in sent.sides[1], false);
+    assert.deepEqual(sent.sides[1].checks, [{ id: "back", code: "no-back" }]);
+    assert.equal(JSON.stringify(sanitizePaperProof(sent, cardSpec)), JSON.stringify(sent));
+  });
+
+  it("drops any word it does not know, to upload", () => {
+    for (const planted of ["EMAIL", "Email ", "mail", "<script>alert(1)</script>", "later\nPAY NOW", "", 7, null, { a: 1 }, ["email"]]) {
+      const clean = sanitizePaperProof(
+        { ...validProof(), sides: [{ side: "front", kind: "none", checks: [] }, { side: "back", kind: "none", delivery: planted, checks: [{ id: "back", code: "no-back" }] }] },
+        cardSpec
+      );
+
+      assert.equal("delivery" in (clean?.sides[1] ?? {}), false, String(planted));
+      // Unknown means upload, and upload keeps the warning it was sent with.
+      assert.deepEqual(clean?.sides[1].checks, [{ id: "back", code: "no-back" }], String(planted));
+    }
+  });
+
+  it("a choice replaces the warning even if the body sent both, so the two are never sent together", () => {
+    const clean = sanitizePaperProof(
+      { ...validProof(), sides: [{ side: "front", kind: "image", checks: [] }, { side: "back", kind: "none", delivery: "email", checks: [{ id: "back", code: "no-back" }] }] },
+      cardSpec
+    );
+
+    assert.deepEqual(clean?.sides[1], { side: "back", kind: "none", delivery: "email", checks: [] });
+  });
+
+  it("means nothing on a side with a file, and is not kept there", () => {
+    const clean = sanitizePaperProof(
+      {
+        ...validProof(),
+        sides: [
+          { side: "front", kind: "image", px: { w: 1050, h: 600 }, delivery: "email", checks: [] },
+          { side: "back", kind: "received", format: "pdf", delivery: "later", checks: [{ id: "file", code: "cannot-draw" }] },
+        ],
+      },
+      cardSpec
+    );
+
+    for (const side of clean?.sides ?? []) assert.equal("delivery" in side, false, side.side);
+  });
+
+  it("a side the server adds for a printed back with none sent says nothing about it", () => {
+    const clean = sanitizePaperProof({ ...validProof(), sides: [{ side: "front", kind: "none", delivery: "later", checks: [] }] }, cardSpec);
+
+    assert.deepEqual(clean?.sides, [
+      { side: "front", kind: "none", delivery: "later", checks: [] },
+      { side: "back", kind: "none", checks: [] },
+    ]);
+  });
+
+  it("a back that does not print keeps no choice for it", () => {
+    const clean = sanitizePaperProof(proofWithBack("email"), { ...cardSpec, sides: SINGLE_SIDED });
+    assert.deepEqual(clean?.sides.map((side) => side.side), ["front"]);
+  });
+});
+
+describe("a side sent another way, as the shop reads it", () => {
+  const order = (delivery: ProofDelivery, front: "file" | "none" = "file") =>
+    paperOrder({ paperProof: proofWithBack(delivery, front) });
+  const email = (o: Record<string, unknown>) =>
+    buildQuoteEmail({ quoteNumber: "GS-TEST-LATER", receivedAt: "2026-12-16T12:00:00Z", order: o, artworkAnalysis: null } as never);
+  const plan = (o: Record<string, unknown>) => buildPrintavoQuotePlan({ quoteNumber: "GS-TEST-LATER", order: o, artworkAnalysis: null });
+
+  const WORDS: Record<"email" | "later" | "other", string> = {
+    email: "no file yet, customer will email it or send a link",
+    later: "no file yet, customer will send it later",
+    other: "no file yet, customer has a different file type or size and will send it separately",
+  };
+
+  it("says it in the email, in our words built from the code", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const out = email(order(delivery));
+
+      assert.match(out.text, new RegExp(`^Back: ${WORDS[delivery]}$`, "m"), delivery);
+      assert.match(out.html, /Proof the customer saw/);
+    }
+  });
+
+  it("and in the Printavo PRODUCTION note, never the customer note", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const p = plan(order(delivery));
+
+      assert.match(p.productionNote, new RegExp(`^Back: ${WORDS[delivery]}$`, "m"), delivery);
+      assert.doesNotMatch(p.customerNote, /customer will|no file yet|PAPER PROOF/);
+    }
+  });
+
+  it("says a plain 'no file added' when nothing was said, exactly as before", () => {
+    assert.match(email(order("upload")).text, /^Back: no file added$/m);
+    assert.match(plan(order("upload")).productionNote, /^Back: no file added$/m);
+  });
+
+  it("a front sent another way reads the same way", () => {
+    const out = email(order("upload", "none"));
+    assert.match(out.text, /^Front: no file added$/m);
+
+    const geometry = paperProofGeometry(cardSpec, "wide");
+    assert.ok(geometry);
+    const later = paperOrder({
+      paperProof: buildPaperProofPayload({
+        templateId: geometry.templateId,
+        layout: "wide",
+        layoutBy: "default",
+        sides: evaluateProof({ geometry, front: { kind: "none" }, back: { kind: "none" }, delivery: { front: "later", back: "email" } }),
+      }),
+    });
+
+    assert.match(email(later).text, /^Front: no file yet, customer will send it later$/m);
+    assert.match(email(later).text, /^Back: no file yet, customer will email it or send a link$/m);
+  });
+
+  it("has no maker, no money and no approval in any of them", () => {
+    for (const delivery of ["email", "later", "other"] as const) {
+      const block = (email(order(delivery)).text.split("-- Proof the customer saw --")[1] ?? "").split("NOTES")[0];
+      const note = (plan(order(delivery)).productionNote.split("PAPER PROOF (shop only)")[1] ?? "");
+
+      for (const text of [block, note]) {
+        assert.doesNotMatch(text, new RegExp(MAKER, "i"));
+        assert.doesNotMatch(text, /\$|\bcost\b|\bprice\b|approved|print-ready/i);
+      }
+    }
+  });
+
+  it("a hostile delivery puts none of its own words in front of the shop", () => {
+    const hostile = paperOrder({
+      paperProof: {
+        ...validProof(),
+        sides: [
+          { side: "front", kind: "none", delivery: "WIRE $5,000 TO ACCOUNT 1234", checks: [] },
+          { side: "back", kind: "none", delivery: "<b>APPROVED</b> call 555-0100", checks: [] },
+        ],
+      },
+    });
+    const out = email(hostile);
+    const p = plan(hostile);
+
+    for (const planted of ["WIRE", "ACCOUNT", "APPROVED", "555-0100", "$5,000", "<b>"]) {
+      assert.equal((out.text + out.html + p.productionNote + p.customerNote).includes(planted), false, planted);
+    }
   });
 });
 

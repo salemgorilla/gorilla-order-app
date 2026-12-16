@@ -27,6 +27,7 @@ import {
   PROOF_FITS,
   PROOF_FORMATS,
   PROOF_LAYOUT_BY,
+  isProofDelivery,
   type PaperProofPayload,
   type ProofCheck,
   type ProofCheckId,
@@ -127,7 +128,22 @@ function cleanSide(raw: unknown): ProofSideResult | null {
   const kind = raw.kind === "image" || raw.kind === "received" ? raw.kind : "none";
   const checks = cleanChecks(raw.checks, kind);
 
-  if (kind === "none") return { side, kind, checks };
+  if (kind === "none") {
+    // How the customer said the art is coming. Only a side with no file has a
+    // choice to make (a file on it settles it), only the four known words are
+    // kept, and anything but "upload" replaces the "back not added" warning
+    // rather than sitting beside it, so the two can never be sent together.
+    // Same key order as evaluateSide builds, or the browser's payload and the
+    // server's would stop comparing equal.
+    const delivery = isProofDelivery(raw.delivery) ? raw.delivery : "upload";
+
+    return {
+      side,
+      kind,
+      ...(delivery !== "upload" ? { delivery } : {}),
+      checks: delivery === "upload" ? checks : [],
+    };
+  }
 
   if (kind === "received") {
     const format = (PROOF_FORMATS as readonly string[]).includes(raw.format as string)

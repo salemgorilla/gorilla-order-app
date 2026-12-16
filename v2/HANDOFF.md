@@ -159,9 +159,36 @@ exactly as sent (160 checks, against the production build). `npm run test:e2e`
 (the existing smoke) still passes. Chromium only: Safari and Firefox are
 unchecked (stroke dash scaling, SVG images from blob URLs).
 
+**Follow-up the same day (Gabe, 2026-12-16): "Yes [keep Back not added] but
+give users the option to send art at a later date or via another format, size
+or email/upload".** Three changes, each easy to revert:
+- *Send a side another way.* A side with no file offers four plain choices:
+  "Upload it here" (the default), "I'll email it or send a link", "I'll send it
+  later", "I have a different file type or size and will send it separately".
+  Any but the first REPLACES that side's "no file" warning with a calm line
+  (the shop's address as the footer shows it, as a mailto link, and a request
+  to put the quote number in the message: they get it when they send the
+  request); "Upload it here" restores the checks; a side with a file is never
+  asked. It is one whitelisted word per side in `paperProof`
+  (`delivery: email | later | other`, absent means upload), kept only on a side
+  with no file, sanitised in the route and again in the email and Printavo
+  builders, and said to the shop in our own sentences ("Back: no file yet,
+  customer will email it or send a link"). The back asks once the front has
+  been dealt with (a file, or an answer) or when the Back tab is opened, so an
+  empty card is not two lists of four buttons. Advisory: nothing blocks, no
+  money, no "approved", no supplier name. The state lives in the hook; a file
+  landing on a side clears its choice, and a new quote clears them all.
+- *Paper tips for every paper product.* `ArtworkGuidance` no longer shows the
+  die-cut line and white-vinyl rows for ANY paper product: the four measured
+  sizes keep their own rows with a pixel count, every other paper product gets
+  generic paper rows (`paperGuidanceGeneric`, no count, "usually 1/16 inch").
+  It reaches the page as `paperProof.guidance`; stickers, signs and apparel
+  read exactly as before. To revert: pass `paper={null}`.
+- *"Same price either way."* under the Wide / Tall chips
+  (`LAYOUT_SAME_PRICE`). It states no amount. To revert: delete the line.
+`origin/main` (#249, #254) was merged into the branch with no conflicts.
+
 **Not done, and decisions that are Gabe's:**
-- The other paper products still show the sticker rows ("CUT LINE", "white
-  vinyl") in the artwork spec sheet; only the proof sizes get the paper rows.
 - Thresholds (295 / 150 ppi, 1.5% shape) and the 1/16 inch safe area are
   advisory and not confirmed by prepress or the print partner's rep.
 - The proof PNG reaches the shop email only; Printavo gets the text block, not
@@ -170,7 +197,10 @@ unchecked (stroke dash scaling, SVG images from blob URLs).
   captioned as a preview. Stage 2 (other flat products), 3 (folds) and 4
   (die-cut, booklets, PDF pages) are not started.
 - Words customers now see: "Proof preview", "bleed", "Looks right from here."
-  Whether the layout chips should say "Same price either way" is not decided.
+- What the shop does with a side marked "I'll send it later" (there is no
+  reminder, no hold on the job, and nothing flags the email subject): the app
+  only tells the shop, in the proof block, and tells the customer where to
+  send it and to quote their number.
 
 ## Pro Desk ends in an approved invoice, 2026-12-07 — built, PR open, not live
 

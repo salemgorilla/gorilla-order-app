@@ -4,12 +4,17 @@ import { useId } from "react";
 
 import PaperProofSheet from "../../components/preview/PaperProofSheet";
 import Chip from "../../components/ui/Chip";
-import type { ProofLevel } from "../../lib/paper-proof-checks";
+import { PROOF_DELIVERIES, sideAddressed, type ProofLevel } from "../../lib/paper-proof-checks";
 import {
   checkCopy,
+  DELIVERY_LABEL,
+  deliveryCopy,
+  deliveryHeading,
+  deliverySideWord,
   legendCopy,
   LAYOUT_FROM_ART,
   LAYOUT_LABEL,
+  LAYOUT_SAME_PRICE,
   NO_ART_COPY,
   noBackFileCopy,
   PROOF_CAPTION,
@@ -24,6 +29,7 @@ import {
 } from "../../lib/paper-proof-copy";
 import { paperProofNoun, PROOF_LAYOUTS } from "../../lib/paper-proof-geometry";
 import { CORNERS, GUIDE_STYLE } from "../../lib/paper-proof-layout";
+import { SHOP } from "../../lib/shop";
 import type { PaperProofModel } from "./usePaperProof";
 
 /**
@@ -70,6 +76,22 @@ const secondaryButton = [
   "active:translate-x-[2px] active:translate-y-[2px]",
 ].join(" ");
 
+/** A sentence with the shop's address in it, the address made a mailto link (as the footer does). */
+function WithShopEmail({ text }: { text: string }) {
+  const at = text.indexOf(SHOP.email);
+  if (at < 0) return <>{text}</>;
+
+  return (
+    <>
+      {text.slice(0, at)}
+      <a className="underline decoration-1 underline-offset-2" href={`mailto:${SHOP.email}`}>
+        {SHOP.email}
+      </a>
+      {text.slice(at + SHOP.email.length)}
+    </>
+  );
+}
+
 function Swatch({ line }: { line: keyof typeof GUIDE_STYLE }) {
   const { ink, dash, width } = GUIDE_STYLE[line];
 
@@ -101,8 +123,32 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
   // showing: a note about the back must not hide behind a tab the customer
   // never taps.
   const shown = [model.sides.front, model.sides.back].flatMap((entry) => (entry ? [entry] : []));
-  const withChecks = shown.filter((entry) => entry.result.checks.length > 0);
   const summary = summaryCopy(shown.map((entry) => entry.result));
+
+  // What each side has to say, and whether it asks how its art is coming. A side
+  // with no file asks; the back asks once the front has been dealt with (a file
+  // on it, or an answer of its own) or when the customer has opened the back,
+  // so a card with nothing on it yet is not met with two lists of four buttons.
+  const frontResult = model.sides.front?.result;
+  const blocks = shown
+    .map((entry) => {
+      const side = entry.result.side;
+      const delivery = entry.result.delivery ?? "upload";
+      const noFile = entry.result.kind === "none";
+      const asks =
+        noFile &&
+        (side === "front" || (frontResult ? sideAddressed(frontResult) : false) || model.side === "back");
+
+      return {
+        entry,
+        side,
+        word: deliverySideWord(side, model.printsBack),
+        delivery,
+        said: noFile && delivery !== "upload" ? delivery : null,
+        asks,
+      };
+    })
+    .filter((block) => block.entry.result.checks.length > 0 || block.said || block.asks);
 
   const hasArt = Boolean(active?.url);
   const fit = result?.fit ?? null;
@@ -153,8 +199,10 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
           ))}
         </div>
 
+        <p className="mt-2 text-fine font-medium text-[var(--ink-muted)]">{LAYOUT_SAME_PRICE}</p>
+
         {model.layoutBy === "art" && (
-          <p className="mt-2 text-fine font-medium text-[var(--ink-muted)]">{LAYOUT_FROM_ART}</p>
+          <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">{LAYOUT_FROM_ART}</p>
         )}
       </div>
 
@@ -237,34 +285,71 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
         )}
       </div>
 
-      {withChecks.length > 0 && (
-        <div className="mt-5" aria-live="polite" data-testid="paper-proof-checks">
-          {summary && <p className="text-fine font-bold text-[var(--ink-black)]">{summary}</p>}
+      {blocks.length > 0 && (
+        <div className="mt-5" data-testid="paper-proof-checks">
+          {summary && (
+            <p aria-live="polite" className="text-fine font-bold text-[var(--ink-black)]">
+              {summary}
+            </p>
+          )}
 
-          {withChecks.map((entry) => (
-            <div key={entry.result.side} className="mt-3">
+          {blocks.map(({ entry, side, word, delivery, said, asks }) => (
+            <div key={side} className="mt-3" data-side={side}>
               {model.printsBack && (
                 <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                  {entry.result.side === "front" ? "Front" : "Back"}
+                  {side === "front" ? "Front" : "Back"}
                 </p>
               )}
 
-              <ul className="mt-2 space-y-2">
-                {entry.result.checks.map((check) => {
-                  const copy = checkCopy(check, proofCopyContext(geometry, entry.result));
+              {(entry.result.checks.length > 0 || said) && (
+                <ul aria-live="polite" className="mt-2 space-y-2">
+                  {entry.result.checks.map((check) => {
+                    const copy = checkCopy(check, proofCopyContext(geometry, entry.result));
 
-                  return (
+                    return (
+                      <li
+                        key={check.id}
+                        data-check={check.code}
+                        className={`border border-[var(--rule)] border-l-4 p-3 text-fine ${LEVEL_STYLE[copy.level]}`}
+                      >
+                        <span className="font-bold">{copy.lead}</span>{" "}
+                        <span className="font-medium">{copy.body}</span>
+                      </li>
+                    );
+                  })}
+
+                  {said && (
                     <li
-                      key={check.id}
-                      data-check={check.code}
-                      className={`border border-[var(--rule)] border-l-4 p-3 text-fine ${LEVEL_STYLE[copy.level]}`}
+                      data-delivery={said}
+                      className={`border border-[var(--rule)] border-l-4 p-3 text-fine ${LEVEL_STYLE.note}`}
                     >
-                      <span className="font-bold">{copy.lead}</span>{" "}
-                      <span className="font-medium">{copy.body}</span>
+                      <span className="font-bold">{deliveryCopy(said, word).lead}</span>{" "}
+                      <span className="font-medium">
+                        <WithShopEmail text={deliveryCopy(said, word).body} />
+                      </span>
                     </li>
-                  );
-                })}
-              </ul>
+                  )}
+                </ul>
+              )}
+
+              {asks && (
+                <div className="mt-3" role="group" aria-labelledby={`${ids}-delivery-${side}`}>
+                  <p id={`${ids}-delivery-${side}`} className="text-fine font-semibold text-[var(--ink-black)]">
+                    {deliveryHeading(word)}
+                  </p>
+
+                  <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {PROOF_DELIVERIES.map((choice) => (
+                      <Chip
+                        key={choice}
+                        label={DELIVERY_LABEL[choice]}
+                        selected={delivery === choice}
+                        onSelect={() => model.setDelivery(side, choice)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

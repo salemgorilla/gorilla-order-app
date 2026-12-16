@@ -23,6 +23,12 @@ type Props = {
   rushOffer?: string | null;
   /** Named once a rush date IS picked — the fee, on the same screen. */
   rushChosen?: string | null;
+  /**
+   * Paper only (lib/paper-delivery.ts): when the order should arrive with
+   * the chosen delivery, and whether that meets the date. Red when it
+   * does not.
+   */
+  arrivalCheck?: { text: string; ok: boolean } | null;
 };
 
 /**
@@ -42,6 +48,7 @@ export default function NeedByDate({
   turnaroundNote,
   rushOffer,
   rushChosen,
+  arrivalCheck,
 }: Props) {
   return (
     <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
@@ -99,6 +106,19 @@ export default function NeedByDate({
               {rushOffer}
             </p>
           )
+        )}
+
+        {arrivalCheck && (
+          <p
+            role="status"
+            className={`mt-2 border border-[var(--rule)] border-l-4 p-3 text-fine font-bold leading-5 ${
+              arrivalCheck.ok
+                ? "border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] text-[var(--gorilla-green-dark)]"
+                : "border-l-[var(--rush-red)] bg-[var(--surface-warn)] text-[var(--rush-red)]"
+            }`}
+          >
+            {arrivalCheck.text}
+          </p>
         )}
 
         {error && (

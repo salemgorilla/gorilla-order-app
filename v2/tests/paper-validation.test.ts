@@ -48,8 +48,16 @@ describe("what it does ask for", () => {
     assert.ok(errors.paperSpec);
   });
 
-  test("a date on the slow lane: paper is made elsewhere and shipped in", () => {
-    assert.equal(turnaroundLaneFor({ isApparel: false, isSigns: false, isPaper: true, signsFamily: "signs" }), "slow");
+  test("a date on paper's own lane: made by 4over and shipped in", () => {
+    // Since 2026-12-15: one business day for the shop plus 4over's 4, so
+    // next day air lands 5 business days out at the earliest.
+    assert.equal(turnaroundLaneFor({ isApparel: false, isSigns: false, isPaper: true, signsFamily: "signs" }), "paper");
+    const fiveOut = getPaperFieldErrors(
+      defaultPaperSpec(),
+      { ...complete, production: { needBy: addBusinessDays(TODAY, 5) } },
+      TODAY
+    );
+    assert.equal(fiveOut.needBy, undefined, "five business days out is reachable by next day air");
 
     const tooSoon = getPaperFieldErrors(
       defaultPaperSpec(),

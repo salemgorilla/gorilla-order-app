@@ -59,6 +59,8 @@ import { buildUsageReport } from "../lib/usage-report";
 const BASIC_TEE = "39";
 const PREMIUM_TEE = "7584";
 const HOODIE = "395";
+/** The Cutter & Buck hoodie, the builder's hoodie since 2026-12-15. */
+const CB_HOODIE = "MQK00107";
 const TODAY = "2026-11-21";
 
 const fixture = JSON.parse(
@@ -180,7 +182,7 @@ describe("what a quote that reached the shop ordered", () => {
         pricing: {
           lines: [
             { catalogStyle: BASIC_TEE, colorName: "Black", quantity: 36, sizeBreakdown: "M-18, L-18" },
-            { catalogStyle: HOODIE, colorName: "Maroon", quantity: 24, sizeBreakdown: "L-24" },
+            { catalogStyle: CB_HOODIE, colorName: "Black", quantity: 24, sizeBreakdown: "L-24" },
           ],
         },
       },
@@ -191,7 +193,7 @@ describe("what a quote that reached the shop ordered", () => {
       usage?.lines.map((line) => [line.style, line.color, line.quantity]),
       [
         [BASIC_TEE, "Black", 36],
-        [HOODIE, "Maroon", 24],
+        [CB_HOODIE, "Black", 24],
       ]
     );
   });

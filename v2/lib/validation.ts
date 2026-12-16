@@ -837,8 +837,8 @@ export function getPaperFieldErrors(
 
   if (!order.production.needBy.trim()) {
     errors.needBy = "Enter the date you need this in hand.";
-  } else if (isNeedByRefused(order.production.needBy, "slow", today)) {
-    errors.needBy = needByRefusedError("slow", today);
+  } else if (isNeedByRefused(order.production.needBy, "paper", today)) {
+    errors.needBy = needByRefusedError("paper", today);
   }
 
   return errors;

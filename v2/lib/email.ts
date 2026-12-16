@@ -484,6 +484,7 @@ export function buildQuoteEmail(input: {
         ? paperShippingLines(paperSpec, {
             deliveryMethod: str(production.deliveryMethod),
             shipZip: str(production.shipZip),
+            needBy: str(production.needBy),
           }).map((entry) => {
             const at = entry.indexOf(": ");
             return line(entry.slice(0, at), entry.slice(at + 2));

@@ -21,8 +21,10 @@
 
 import { chromium } from "playwright";
 
-import { sanitizePaperProof } from "../../lib/paper-proof-payload";
-import { paperSpecFromProduct } from "../../lib/paper";
+import { buildQuoteEmail } from "../../lib/email";
+import { cleanPaperProofOrder, sanitizePaperProof } from "../../lib/paper-proof-payload";
+import { paperQuoteOrder, paperSpecFromProduct } from "../../lib/paper";
+import { buildPrintavoQuotePlan } from "../../lib/printavo";
 import { isStickerOrder } from "../../lib/sticker-repricing";
 
 const BASE = process.env.SMOKE_URL || "http://localhost:3100";
@@ -214,10 +216,24 @@ async function submit(page, state) {
 
 const orderOf = (parts) => JSON.parse(parts.find((part) => part.name === "order")?.body ?? "null");
 
-/** What the SERVER would keep of the browser's proof, and the classifiers' verdict on the order. */
-function contract(label, order) {
+/**
+ * What the SERVER would keep of the browser's proof, and the classifiers' verdict on the order.
+ * `pending` is whether the customer said a side's art is still to come: then the shop email's
+ * subject says ART PENDING and the Printavo quote carries #ArtPending, and otherwise neither does.
+ */
+function contract(label, order, pending = false) {
   const spec = paperSpecFromProduct(order.product);
   const clean = sanitizePaperProof(order.paperProof, spec);
+
+  // The order as the route would hand it to the builders, and what the shop would see.
+  const seen = cleanPaperProofOrder(paperQuoteOrder(order));
+  const subject = buildQuoteEmail({ quoteNumber: "GS-E2E", receivedAt: new Date().toISOString(), order: seen, artworkAnalysis: null }).subject;
+  const tags = buildPrintavoQuotePlan({ quoteNumber: "GS-E2E", order: seen, artworkAnalysis: null }).tags;
+  check(
+    `${label}: ${pending ? "the shop is told the art is pending, in the subject and the tag" : "no art-pending flag in the subject or the tags"}`,
+    /^NEED TO QUOTE — /.test(subject) && /ART PENDING/.test(subject) === pending && tags.includes("#ArtPending") === pending,
+    `${subject} | ${tags.join(" ")}`
+  );
 
   check(`${label}: the server keeps the browser's proof exactly as sent (nothing dropped, nothing invented)`, JSON.stringify(clean) === JSON.stringify(order.paperProof), JSON.stringify(order.paperProof));
   check(`${label}: still a paper order, NOT a sticker order, to the real isStickerOrder()`, isStickerOrder(order) === false);
@@ -509,7 +525,7 @@ try {
       const order = orderOf(parts);
       check(`${at} choices submit: the back's way of coming rides as one word on a side with no file`, order?.paperProof?.sides?.[1]?.kind === "none" && order.paperProof.sides[1].delivery === "email" && order.paperProof.sides[1].checks.length === 0, JSON.stringify(order?.paperProof?.sides));
       check(`${at} choices submit: the front file still rides, and no back file does`, parts.some((part) => part.name === "artwork:order") && !parts.some((part) => part.name === "artwork:back"), parts.map((part) => part.name).join());
-      if (order) contract(`${at} back by email`, order);
+      if (order) contract(`${at} back by email`, order, true);
       check(`${at} choices submit: the stub caught exactly one request`, state.quotes.length === 1);
       await context.close();
     }
@@ -534,7 +550,7 @@ try {
       const order = orderOf(parts);
       check(`${at} nothing yet submit: both sides carry their choice`, order?.paperProof?.sides?.[0]?.delivery === "later" && order.paperProof.sides[1].delivery === "other", JSON.stringify(order?.paperProof?.sides));
       check(`${at} nothing yet submit: no file parts and no proof picture, and the order still goes`, !parts.some((part) => part.name.startsWith("artwork:") || part.name.startsWith("proof:")) && state.quotes.length === 1);
-      if (order) contract(`${at} nothing yet`, order);
+      if (order) contract(`${at} nothing yet`, order, true);
       await context.close();
     }
 

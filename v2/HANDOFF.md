@@ -188,6 +188,21 @@ or email/upload".** Three changes, each easy to revert:
   (`LAYOUT_SAME_PRICE`). It states no amount. To revert: delete the line.
 `origin/main` (#249, #254) was merged into the branch with no conflicts.
 
+**Art pending is flagged** (Gabe, 2026-12-16: "yes to flagging orders whose art
+is still to come"). A paper order with any side that has no file and is marked
+"I'll email it or send a link", "I'll send it later" or "different file type or
+size" gets `ART PENDING` in the shop email subject, right after NEED TO QUOTE
+(`NEED TO QUOTE — ART PENDING — GS-… — 500 Business Cards — NEED BY Mar 1`),
+and the Printavo tag `#ArtPending`, after `#NeedsPricing`. One function,
+`isArtPending` in `lib/paper-art-pending.ts`, asked by BOTH builders over the
+SANITISED proof, so the two cannot disagree and a hostile payload cannot raise
+it. NOT flagged: every side has a file; sides on "Upload it here"; no file and
+no choice at all (nothing was promised). The Printavo nickname, the customer
+note and every line description are untouched. Tags are plain strings sent on
+`quoteCreate` and nothing in the code creates or registers one, so
+`#ArtPending` follows the `#NeedsPricing` convention; check that the first real
+one shows up on the quote.
+
 **Not done, and decisions that are Gabe's:**
 - Thresholds (295 / 150 ppi, 1.5% shape) and the 1/16 inch safe area are
   advisory and not confirmed by prepress or the print partner's rep.

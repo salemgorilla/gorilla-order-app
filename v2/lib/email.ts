@@ -31,6 +31,7 @@ import { looksLikeEmailAddress } from "./email-address";
 import { isApparelProduct, isPaperProduct, isSignsProduct } from "./order-flow";
 import { paperProductById, paperSpecFromProduct } from "./paper";
 import { describePaperSpecWithPrice, paperShippingLines } from "./paper-pricing";
+import { ART_PENDING_MARKER, isArtPending } from "./paper-art-pending";
 import { shopProofLines } from "./paper-proof-copy";
 import { sanitizePaperProof } from "./paper-proof-payload";
 import { needByLabel } from "./need-by";
@@ -380,8 +381,15 @@ export function buildQuoteEmail(input: {
   const dueLabel = needByLabel(production);
   const dueSuffix = dueLabel ? ` — ${dueLabel}` : "";
 
+  // A paper order whose customer said a side's art is still to come (by email,
+  // later, or as another type or size). Right after NEED TO QUOTE, where a
+  // narrow inbox preview still shows it. Derived from the SANITISED proof by
+  // the same function the Printavo tag asks, so the two cannot disagree. Paper
+  // is always a hand quote, so this is the only branch such an order reaches.
+  const pendingFlag = isArtPending(paperProof) ? `${ART_PENDING_MARKER} — ` : "";
+
   const subject = needsHandQuote
-    ? `${kioskPrefix}NEED TO QUOTE — ${quoteNumber} — ${quantity} ${productLabel}${suffix}${dueSuffix}`
+    ? `${kioskPrefix}NEED TO QUOTE — ${pendingFlag}${quoteNumber} — ${quantity} ${productLabel}${suffix}${dueSuffix}`
     : `${kioskPrefix}New Quote ${quoteNumber} — ${quantity} ${productLabel}${suffix}${dueSuffix}`;
 
   // ---- product section ----

@@ -1,3 +1,4 @@
+import type { AnalyticsFlow } from "./analytics";
 import { DECAL_SHIPPING_PRICE } from "./pricing";
 
 export type ProductCategory = {
@@ -235,3 +236,44 @@ export const productCategories: ProductCategory[] = [
     fulfilment: "Instant price · we confirm, then invoice",
   },
 ];
+
+/**
+ * `?start=` shortcuts that open the builder on one product's details step.
+ *
+ * Gabe, 2026-12-21: the gorillasalem.com homepage and the /go and
+ * /get-a-quote pickers link to `?start=signs`, `?start=banners`,
+ * `?start=paper` and the rest, and every one but apparel landed on step 1
+ * with Stickers selected. Any product id that is not coming-soon now opens
+ * the way `?start=apparel` always did. Singular spellings are accepted
+ * because a hand-typed link will use them. Deal values (`stickers-deal`,
+ * the tee deals, `hoodie-special`) are handled before this is consulted.
+ */
+const START_ALIASES: Record<string, string> = {
+  sticker: "stickers",
+  shirts: "apparel",
+  banner: "banners",
+  sign: "signs",
+  poster: "posters",
+};
+
+export function productForStart(start: string | null | undefined): ProductCategory | null {
+  if (!start) return null;
+  const key = start.trim().toLowerCase();
+  const id = START_ALIASES[key] ?? key;
+  const product = productCategories.find((candidate) => candidate.id === id);
+  if (!product || product.status === "coming-soon") return null;
+  return product;
+}
+
+/**
+ * The analytics flow a product belongs to. The id, never the title:
+ * "Yard signs, rigid signs & more" is copy that changes; `signs` is the
+ * thing being counted. Posters were priced under Signs and still count there.
+ */
+export function flowForProduct(id: string): AnalyticsFlow {
+  if (id === "apparel") return "apparel";
+  if (id === "banners") return "banners";
+  if (id === "signs" || id === "posters") return "signs";
+  if (id === "paper") return "paper";
+  return "stickers";
+}

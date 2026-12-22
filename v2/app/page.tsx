@@ -71,7 +71,12 @@ import {
   getReferenceStickerPrice,
   REFERENCE_STICKER,
 } from "../lib/reference-quote";
-import { productCategories, type ProductCategory } from "../lib/products";
+import {
+  flowForProduct,
+  productCategories,
+  productForStart,
+  type ProductCategory,
+} from "../lib/products";
 import {
   getTemplate,
   getTemplateTextErrors,
@@ -1801,9 +1806,10 @@ export default function Home() {
   }, []);
 
   /**
-   * `?start=` from the deals page (lib/deals.ts): open the builder already on
-   * the deal. Read once on mount, like the reorder link above. Only two
-   * values do anything; anything else leaves the page as it opens normally.
+   * `?start=` from the deals page (lib/deals.ts) and the product shortcuts:
+   * open the builder already on the deal, or on that product's details step.
+   * Read once on mount, like the reorder link above. Anything unknown leaves
+   * the page as it opens normally.
    */
   const startApplied = useRef(false);
   useEffect(() => {
@@ -1816,11 +1822,13 @@ export default function Home() {
       startStickerDeal();
     } else if (teeDealFor(start)) {
       startTeeDeal(teeDealFor(start) as TeeDeal);
-    } else if (start === "apparel") {
-      const apparel = productCategories.find((product) => product.id === "apparel");
-      if (!apparel || apparel.status !== "active") return;
-      selectProduct(apparel);
-      goToStep("details", "apparel");
+    } else {
+      // Every product shortcut: `?start=apparel`, `?start=signs`,
+      // `?start=banners`, `?start=paper` and the rest (lib/products.tsx).
+      const product = productForStart(start);
+      if (!product) return;
+      selectProduct(product);
+      goToStep("details", flowForProduct(product.id));
     }
     // Mount only: these handlers are stable in effect for the first render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4761,16 +4769,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
     // The id, never the title. "Yard signs, rigid signs & more" is copy that
     // changes; `signs` is the thing being counted.
-    const chosenFlow: AnalyticsFlow =
-      product.id === "apparel"
-        ? "apparel"
-        : product.id === "banners"
-        ? "banners"
-        : product.id === "signs" || product.id === "posters"
-        ? "signs"
-        : product.id === "paper"
-        ? "paper"
-        : "stickers";
+    const chosenFlow = flowForProduct(product.id);
     sendAnalyticsEvent({ name: "product_selected", flow: chosenFlow });
     // The shop's own funnel (lib/usage-beacon.ts): the top of it.
     recordUsageStep(chosenFlow, "product_chosen");

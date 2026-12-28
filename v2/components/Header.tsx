@@ -1,4 +1,5 @@
 import { SHOP } from "../lib/shop";
+import { NewYearBall } from "./NewYearBall";
 import { DecorCorner, DecorHeader, ThanksgivingBanner } from "./SeasonDecor";
 
 export default function Header() {
@@ -41,6 +42,9 @@ export default function Header() {
           {/* Theme decor (SeasonDecor): Christmas bells and the like. */}
           <DecorHeader className="h-[1.3em] w-[1.7em] -mt-1" />
         </p>
+
+        {/* New Year's only: the ball drop and countdown. */}
+        <NewYearBall />
 
         {/* Spec furniture, not a label. "Quote Builder" named the tool; this
             names the institution — where the desk is and what it does — in

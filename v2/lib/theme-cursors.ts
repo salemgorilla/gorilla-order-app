@@ -36,11 +36,11 @@ export interface CursorSpec {
     /** Little shapes from lib/theme-decor.ts that pop out. */
     burst?: { shapes: string[]; count: number; mode: "ring" | "shoot" };
     /** A short, quiet sound made in the browser (no audio files). */
-    sound?: "pop" | "twang" | "chime";
-    /** Spoken by the browser's own voice, quietly. Christmas only. */
+    sound?: "pop" | "twang" | "chime" | "cork";
+    /** Spoken by the browser's own voice, quietly. Santa and the champagne only. */
     say?: { text: string; pitch: number; rate: number };
-    /** The character itself does a little move. */
-    move?: "hop" | "spin" | "shake";
+    /** The character itself does a little move ("pop" uncorks the bottle). */
+    move?: "hop" | "spin" | "shake" | "pop";
   };
 }
 
@@ -227,16 +227,25 @@ const ROCKET = svg(
     `</g>`
 );
 
-/* A champagne bottle with the cork about to pop, for New Year's. */
+/* A champagne bottle that pops open on a click, for New Year's; the cork
+   is the tip. Drawn standing up with the cork at 0,0, then leaned over, so
+   "up" for the flying cork and the foam is straight out of the neck. The
+   inline origin keeps the lean clear of the fill-box rule in globals.css. */
 const BOTTLE = svg(
   48,
   48,
-  `<g class="tc-bob">` +
-    `<path d="M10 10 L16 6 L26 16 C34 20 42 28 44 36 C46 42 42 46 36 44 C28 42 20 34 16 26 Z" fill="#1d4a2c" stroke="#0f2a18" stroke-width="1"/>` +
-    `<path d="M10 10 L16 6 L20 10 L14 14 Z" fill="#e2b94b"/>` +
-    `<path d="M24 26 L34 36" stroke="#e2b94b" stroke-width="5"/>` +
-    `<g class="tc-cork"><path d="M2 2 L8 2 L10 8 L4 10 Z" fill="#c98b5a" stroke="#7a4a22" stroke-width="0.8"/></g>` +
-    `</g>`
+  `<g class="tc-bob"><g transform="translate(3 3) rotate(-45)" style="transform-box:view-box;transform-origin:0 0">` +
+    // foam, seen only while it is open
+    `<g class="tc-foam" fill="#fffaf0" stroke="#d9b65a" stroke-width="0.8"><path d="M-2.6 8 C-5 0 -10 -3 -9 -10 C-6 -8 -4 -8 -3 -16 C-1 -11 1 -13 2 -21 C4 -13 5 -10 9 -12 C10 -4 5 0 2.6 8 Z"/>` +
+    `<circle cx="-7" cy="-15" r="1.8"/><circle cx="7" cy="-18" r="2.2"/><circle cx="-1" cy="-25" r="1.6"/></g>` +
+    // bottle
+    `<path d="M-3 7 L3 7 L3.4 20 C3.6 25 8.5 26 8.5 33 L8.5 54 C8.5 56 7.5 57 6 57 L-6 57 C-7.5 57 -8.5 56 -8.5 54 L-8.5 33 C-8.5 26 -3.6 25 -3.4 20 Z" fill="#1d5a34" stroke="#0f2a18" stroke-width="1"/>` +
+    `<path d="M-3.4 7 L3.4 7 L3.9 20 L2 18.6 L0 20.4 L-2 18.6 L-3.9 20 Z" fill="#e2b94b" stroke="#8a6a12" stroke-width="0.7"/>` +
+    `<rect x="-8.5" y="35" width="17" height="13" fill="#fbf3dc" stroke="#e2b94b" stroke-width="1.2"/>` +
+    `<path d="M0 37.4 L1.2 40.4 L4.4 40.6 L1.9 42.6 L2.8 45.7 L0 44 L-2.8 45.7 L-1.9 42.6 L-4.4 40.6 L-1.2 40.4 Z" fill="#c99a2b"/>` +
+    `<path d="M-6 32 C-6 29.5 -4.6 28.4 -3.4 27" stroke="#a9d8b6" stroke-width="1.3" stroke-linecap="round" fill="none"/>` +
+    `<g class="tc-cork"><path d="M-3.8 3.4 C-4.4 -1.6 4.4 -1.6 3.8 3.4 L2.6 4 L2.8 7.4 L-2.8 7.4 L-2.6 4 Z" fill="#d8a470" stroke="#7a4a22" stroke-width="0.8"/></g>` +
+    `</g></g>`
 );
 
 export const CURSORS: Readonly<Record<string, CursorSpec>> = {
@@ -363,9 +372,11 @@ export const CURSORS: Readonly<Record<string, CursorSpec>> = {
     height: 48,
     hotspot: [2, 2],
     click: {
-      text: "Happy New Year!",
-      burst: { shapes: ["confetti", "confetti-blue", "sparkle-small"], count: 9, mode: "ring" },
-      sound: "pop",
+      text: "Cheers!",
+      say: { text: "Cheers!", pitch: 1.1, rate: 1 },
+      burst: { shapes: ["confetti-gold", "confetti-sky", "confetti-rose", "sparkle-small"], count: 12, mode: "ring" },
+      sound: "cork",
+      move: "pop",
     },
   },
 };

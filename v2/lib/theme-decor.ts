@@ -157,6 +157,21 @@ const confetti = (a: string, b: string, c: string) =>
       `<path fill="none" stroke="${a}" stroke-width="1.6" stroke-linecap="round" d="M16 20 C18 18 17 16 19 14"/>`
   );
 
+/* One piece of confetti each. Light colours only: they fall behind words. */
+const piece = (body: string) => svg("0 0 24 24", body);
+const STREAMER = piece(
+  `<path fill="none" stroke="#e58aa0" stroke-width="2.6" stroke-linecap="round" d="M5 3 C13 5 13 8 8 10 C3 12 5 15 11 15 C18 15 18 19 13 22"/>`
+);
+/* The ball: a mirrored globe with a lit crown. */
+const NEW_YEAR_BALL = svg(
+  "-24 -24 48 48",
+  `<circle r="21" fill="#e2b94b" stroke="#8a6a12" stroke-width="1.4"/>` +
+    `<path fill="#f8e7ae" d="M-15 -11 L-5 -19 L-7 -8 L-18 -4 Z M-4 -7 L5 -8 L6 2 L-5 3 Z M8 5 L18 3 L13 13 L6 14 Z"/>` +
+    `<path fill="#7d9ad6" d="M7 -18 L15 -12 L7 -9 Z M-19 5 L-8 4 L-8 14 L-14 13 Z"/>` +
+    `<path fill="#ffffff" d="M-4 5 L5 4 L4 15 L-4 15 Z M9 -7 L18 -8 L18 1 L9 3 Z"/>` +
+    `<path fill="none" stroke="#8a6a12" stroke-width="0.9" d="M-19 -9 C-8 -5 8 -5 19 -9 M-21 3 C-8 7 8 7 21 3 M-16 13 C-6 17 6 17 16 13 M-6 -20 C-10 -7 -10 7 -6 20 M6 -20 C10 -7 10 7 6 20"/>`
+);
+
 /* ---- October / Halloween / Thanksgiving ---- */
 
 const MOON = svg(
@@ -230,6 +245,12 @@ export const DECOR: Readonly<Record<string, string>> = {
   "sparkle-small": SPARKLE_SMALL,
   confetti: confetti("#e2b94b", "#22305a", "#b22234"),
   "confetti-blue": confetti("#7d9ad6", "#e2b94b", "#c9ccd8"),
+  "confetti-gold": piece(`<rect x="8" y="3" width="8" height="17" fill="#e2b94b" transform="rotate(24 12 12)"/>`),
+  "confetti-sky": piece(`<rect x="5" y="8" width="14" height="8" fill="#7d9ad6" transform="rotate(-32 12 12)"/>`),
+  "confetti-rose": piece(`<path fill="#e58aa0" d="M4 6 L19 9 L9 20 Z"/>`),
+  "confetti-silver": piece(`<circle cx="12" cy="12" r="6.5" fill="#bcc1d2"/>`),
+  streamer: STREAMER,
+  "new-year-ball": NEW_YEAR_BALL,
   moon: MOON,
   pumpkin: pumpkin(false),
   "jack-o-lantern": pumpkin(true),

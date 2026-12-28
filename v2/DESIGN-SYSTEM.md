@@ -120,6 +120,11 @@ touches `--rush-red` (alarm) or `--cut-line` (functional), and
 the house palette. Preview with `?theme=thanksgiving`, `?theme=christmas` or
 `?theme=default`.
 
+**New Year's Eve** (Gabe, 2026-12-28) runs 26 Dec to 3 Jan and takes over from
+Christmas. It is the one theme with a countdown (`decor.countdown`,
+`components/NewYearBall.tsx`): midnight in Salem, with a ball that drops once
+a minute. The dates in `lib/theme-calendar.ts` win over any written here.
+
 ## 2. Affordances
 
 `components/ui/Chip.tsx` is the canonical selection control and carries the

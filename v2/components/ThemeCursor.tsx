@@ -158,6 +158,7 @@ function follow(host: HTMLElement, spec: CursorSpec): () => void {
   };
 }
 
+let moveTimer = 0;
 /** A click on open page: bubble, burst, a little move, a sound. */
 function react(host: HTMLElement, art: HTMLElement, spec: CursorSpec, x: number, y: number, still: boolean) {
   const { click } = spec;
@@ -200,13 +201,17 @@ function react(host: HTMLElement, art: HTMLElement, spec: CursorSpec, x: number,
     }
   }
 
-  if (click.move && !still) {
+  // For less motion the bottle still opens; it just doesn't fly about.
+  if (click.move && (!still || click.move === "pop")) {
+    window.clearTimeout(moveTimer);
+    delete art.dataset.move;
+    void art.offsetWidth; // so a second click starts the move again
     art.dataset.move = click.move;
-    window.setTimeout(() => delete art.dataset.move, 600);
+    moveTimer = window.setTimeout(() => delete art.dataset.move, click.move === "pop" ? 1300 : 600);
   }
 
   if (click.say) speak(click.say);
-  else if (click.sound) beep(click.sound);
+  if (click.sound) beep(click.sound);
 
   window.setTimeout(() => later.forEach((el) => el.remove()), 1300);
 }
@@ -222,7 +227,7 @@ function decorBackground(name: string): string {
   }
 }
 
-/** Santa's voice: the browser's own, low, slow and quiet. */
+/** "Ho ho ho" and "Cheers!": the browser's own voice, kept quiet. */
 function speak(say: NonNullable<CursorSpec["click"]["say"]>) {
   try {
     const synth = window.speechSynthesis;
@@ -237,6 +242,24 @@ function speak(say: NonNullable<CursorSpec["click"]["say"]>) {
   }
 }
 
+/** The bubbles after the cork: a breath of high noise, dying away. */
+function fizz(ctx: AudioContext, at: number) {
+  const len = 0.7;
+  const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = noise;
+  const high = ctx.createBiquadFilter();
+  high.type = "highpass";
+  high.frequency.value = 5000;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.025, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  source.connect(high).connect(gain).connect(ctx.destination);
+  source.start(at);
+}
+
 let audio: AudioContext | null = null;
 /** A short, quiet sound made on the spot (no audio files). */
 function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
@@ -245,11 +268,14 @@ function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
     if (!Ctx) return;
     audio ??= new Ctx();
     const t = audio.currentTime;
+    if (kind === "cork") fizz(audio, t + 0.05);
     const notes: [number, number, number][] =
       kind === "pop"
         ? [[520, 0, 0.08]]
         : kind === "twang"
           ? [[330, 0, 0.18]]
+          : kind === "cork"
+            ? [[480, 0, 0.1]]
           : [
               [880, 0, 0.12],
               [1320, 0.08, 0.16],
@@ -260,6 +286,7 @@ function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
       osc.type = kind === "twang" ? "triangle" : "sine";
       osc.frequency.setValueAtTime(freq, t + at);
       if (kind === "twang") osc.frequency.exponentialRampToValueAtTime(180, t + at + len);
+      if (kind === "cork") osc.frequency.exponentialRampToValueAtTime(90, t + at + len);
       gain.gain.setValueAtTime(0.06, t + at);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
       osc.connect(gain).connect(audio.destination);

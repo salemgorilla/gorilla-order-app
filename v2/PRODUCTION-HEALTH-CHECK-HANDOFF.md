@@ -182,7 +182,7 @@ Never pay a test quote, so you cannot exercise the refund — only read it.
 unit    = ($0.34/piece × pieceKeep + areaSqIn × $0.04 × areaKeep)
           × shapeMultiplier × materialMultiplier
 retail  = round(round(unit, 4dp) × 1.03, 4dp)          # the 3%, 2026-11-11
-line    = round(retail × quantity, 4dp)                # Printavo stores 4dp
+line    = round(retail × quantity, 2dp), half a cent up # each ROW to the cent, then sum (2026-12-28)
 setup   = $15.45 first design + $7.73 each additional design
 minimum = tops the ORDER up to $46.35 of goods+setup, as its own line
 tax     = 6.25% on goods only — never on setup, minimum, rush or add-ons

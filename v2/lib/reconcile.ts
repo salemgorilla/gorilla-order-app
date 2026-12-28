@@ -38,6 +38,7 @@
  * that cried wolf about its own query would be worse than no harness: the
  * one thing it must never do is make a correct invoice look wrong.
  */
+import { billedRow } from "./printavo-rounding";
 
 export type ReconcileStatus = "ok" | "mismatch" | "unknown";
 
@@ -238,7 +239,10 @@ function lineSumCheck(input: ReconcileInput): ReconcileCheck {
 
   const sum = round2(
     rows.reduce(
-      (total, row) => total + Number(row.price || 0) * Number(row.quantity || 0),
+      // Each row to the cent before adding, as Printavo does. Summing the
+      // exact rows can come out a cent ABOVE a correct total and read as a
+      // mismatch below.
+      (total, row) => total + billedRow(Number(row.price || 0), Number(row.quantity || 0)),
       0
     )
   );

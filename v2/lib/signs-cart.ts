@@ -1,7 +1,10 @@
+import { billedRowFromTotal } from "./printavo-rounding";
+import { cents } from "./retail";
 import { applyRush, RUSH_LINE_LABEL } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 import {
   calculateSignsPricing,
+  isSignsFeeLine,
   signsFeeTotal,
   type SignsPricingLine,
   type SignsPricingResult,
@@ -146,12 +149,61 @@ export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
   });
 }
 
+/**
+ * One design's price, restated as the invoice will add it up.
+ *
+ * Two things put the page a cent off Printavo. The engine summed unrounded
+ * amounts and rounded at the end, while the invoice sums rows that are each
+ * already in cents. And the product row travels as a four-decimal per-piece
+ * price, which past 100 pieces can multiply back out to a different cent.
+ *
+ * So: round the product row the way Printavo will (billedRowFromTotal), then
+ * make every total the sum of the rows. The per-piece price sent to Printavo
+ * is the same one as before; what moves is what the customer is shown.
+ *
+ * What the product row holds follows lib/printavo.ts: on a one-design quote
+ * it is the product less any no-hem credit, with stakes and construction as
+ * rows of their own; on a cart it is all of the design's goods.
+ */
+function onTheInvoice(
+  pricing: SignsPricingResult,
+  quantity: number,
+  cart: boolean
+): SignsPricingResult {
+  if (!pricing.priceable || !pricing.lines.length) return pricing;
+
+  const [product, ...rest] = pricing.lines;
+  const sum = (lines: readonly SignsPricingLine[]) =>
+    cents(lines.reduce((total, line) => total + line.amount, 0));
+
+  const sharesTheRow = rest.filter((line) =>
+    cart ? !isSignsFeeLine(line) : line.amount < 0
+  );
+  const row = sum([product, ...sharesTheRow]);
+  const drift = cents(billedRowFromTotal(row, quantity) - row);
+
+  const lines = [{ ...product, amount: cents(product.amount + drift) }, ...rest];
+  const total = sum(lines);
+
+  return {
+    ...pricing,
+    lines,
+    subtotal: sum(lines.filter((line) => line.kind !== "setup")),
+    total,
+    unitPrice: round2(total / quantity),
+  };
+}
+
 export function quoteSignsCart(designs: SignsDesign[]): SignsCartQuote {
   const priced: SignsCartDesign[] = designs.map((design, index) => ({
     id: design.id,
     label: `Design ${index + 1}`,
     productLabel: getSignProduct(design.productId).label,
-    pricing: priceSignsDesign(design),
+    pricing: onTheInvoice(
+      priceSignsDesign(design),
+      Math.max(1, Math.floor(design.quantity || 1)),
+      designs.length > 1
+    ),
   }));
 
   const unpriceable = priced.find((entry) => !entry.pricing.priceable);

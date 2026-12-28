@@ -28,6 +28,7 @@ import { STICKER_ORDER_MINIMUM, getStickerMaterialPrice, getStickerUnitMaterialP
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { repriceStickers } from "../lib/sticker-repricing";
 import { describeSubmission } from "../lib/submission-log";
+import { printavoBill } from "./helpers/printavo-bill";
 
 const CODES: readonly Discount[] = [
   { code: "SALEM10", kind: "percent", percent: 10 },
@@ -45,13 +46,9 @@ const order = (extra: Record<string, unknown> = {}, items?: Record<string, unkno
   ...extra,
 });
 
-/** The repo's model of Printavo's arithmetic: 4dp unit x qty, fees, once. */
-function printavoTotal(plan: ReturnType<typeof buildPrintavoQuotePlan>) {
-  const stored = (p: number) => Number(p.toFixed(4));
-  const goods = plan.lineItems.reduce((s, l) => s + stored(l.price) * Math.max(1, l.quantity), 0);
-  const fees = plan.feeLineItems.reduce((s, f) => s + stored(f.price), 0);
-  return Math.round((goods + fees + stored(plan.shippingLineItem?.price ?? 0)) * 100) / 100;
-}
+/** What Printavo bills before tax. See tests/helpers/printavo-bill.ts. */
+const printavoTotal = (plan: ReturnType<typeof buildPrintavoQuotePlan>) =>
+  printavoBill(plan).preTax;
 
 describe("the code list", () => {
   test("Gabe's four always-working codes are built in", () => {

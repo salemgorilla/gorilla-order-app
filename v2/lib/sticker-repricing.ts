@@ -6,6 +6,7 @@ import {
   quoteStickerCart,
 } from "./pricing";
 import { isStickerFlow } from "./order-flow";
+import { cents } from "./retail";
 import { MAX_STICKER_SIZE_INCHES } from "./units";
 import {
   STICKER_DEAL,
@@ -147,10 +148,10 @@ export function repriceStickers(
       // The same line at list, for the discount row.
       lineListExact: getStickerMaterialPrice(quantity, material, size, dims, shape),
       // The line, to the cent. What the shop email prints beside the design.
-      linePrice:
-        Math.round(
-          getStickerMaterialPrice(quantity, material, size, dims, shape, discount) * 100
-        ) / 100,
+      // The same rounding Printavo gives the row, so these add up to the total.
+      linePrice: cents(
+        getStickerMaterialPrice(quantity, material, size, dims, shape, discount)
+      ),
       // The unit Printavo will store — four decimals, and THE figure
       // lib/printavo.ts puts on the row. Not derived from linePrice: dividing
       // a rounded total back into a unit is how the two came to differ.
@@ -217,12 +218,9 @@ export function repriceStickers(
     minimumListPrice,
     total: serverTotal,
   } = quoteStickerCart({
-    // The EXACT four-decimal lines, not the per-line figures rounded for the
-    // email. quoteStickerCart sums and rounds ONCE, which is Printavo's
-    // arithmetic; summing the rounded lines instead differs by a cent
-    // whenever two of them each carry half a cent — $470.56 quoted against
-    // $470.57 billed, on the flow that bills with nobody watching. One call,
-    // one rounding, and the same call the browser makes.
+    // The four-decimal lines. quoteStickerCart rounds each to the cent and
+    // sums them, which is Printavo's arithmetic (lib/printavo-rounding.ts).
+    // One call, one rounding rule, and the same call the browser makes.
     materialPrices: pricedItems.map((item) => item.lineExact),
     deliveryMethod: String(production.deliveryMethod || ""),
     // The parcel is weighed from the SERVER's view of the items, and the ZIP

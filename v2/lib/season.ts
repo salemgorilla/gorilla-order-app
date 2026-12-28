@@ -220,7 +220,7 @@ export function seasonThemeScript(): string {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** How many drift spans the page carries (components/SeasonDecor.tsx). */
-export const DRIFT_MAX = 12;
+export const DRIFT_MAX = 36;
 
 /** Throws on the first mistake in the calendar, so the build fails, not the site. */
 export function checkCalendar(): void {
@@ -249,7 +249,7 @@ export function checkCalendar(): void {
     if (d.cursor !== undefined && t.kind !== "holiday") throw new Error(`${where}: only holidays get a cursor`);
     if (d.drift) {
       const { shapes, count } = d.drift;
-      if (shapes.length < 1 || shapes.length > 3) throw new Error(`${where}: drift takes 1 to 3 shapes`);
+      if (shapes.length < 1 || shapes.length > 6) throw new Error(`${where}: drift takes 1 to 6 shapes`);
       if (!Number.isInteger(count) || count < 1 || count > DRIFT_MAX) {
         throw new Error(`${where}: drift count must be 1 to ${DRIFT_MAX}`);
       }
@@ -281,6 +281,9 @@ export function themeStylesheet(): string {
     const d = t.decor ?? {};
     if (d.header) out.push(`${sel} .decor-header{display:inline-block;background-image:${decorUrl(d.header)}}`);
     if (d.corner) out.push(`${sel} .decor-corner{display:block;background-image:${decorUrl(d.corner)}}`);
+    if (d.countdown) {
+      out.push(`${sel} .new-year{display:flex}${sel} .new-year-ball{background-image:${decorUrl("new-year-ball")}}`);
+    }
     if (d.drift) {
       const k = d.drift.shapes.length;
       out.push(`${sel} .decor-drift{display:block}`);

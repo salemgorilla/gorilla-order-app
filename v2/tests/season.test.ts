@@ -86,7 +86,9 @@ describe("which theme a shop-clock day gets", () => {
     ["2026-11-30", "thanksgiving"],
     ["2026-12-01", "christmas"],
     ["2026-12-25", "christmas"],
-    ["2026-12-31", "christmas"],
+    // New Year's Eve starts the day after (Gabe, 2026-12-28).
+    ["2026-12-26", "new-year"],
+    ["2026-12-31", "new-year"],
     // Holidays.
     ["2027-01-01", "new-year"],
     ["2027-01-03", "new-year"],
@@ -144,9 +146,11 @@ describe("the switch happens at midnight in Salem, not UTC", () => {
   it("12:05 AM on 1 Dec in Salem is Christmas", () => {
     assert.equal(themeFor(shopDate(new Date("2026-12-01T05:05:00Z"))), "christmas");
   });
-  it("New Year's Eve evening in Salem is still Christmas; 1 Jan is New Year's", () => {
-    assert.equal(themeFor(shopDate(new Date("2027-01-01T03:00:00Z"))), "christmas");
-    assert.equal(themeFor(shopDate(new Date("2027-01-01T06:00:00Z"))), "new-year");
+  it("Christmas night in Salem is still Christmas; the 26th is New Year's", () => {
+    assert.equal(themeFor(shopDate(new Date("2026-12-26T04:30:00Z"))), "christmas");
+    assert.equal(themeFor(shopDate(new Date("2026-12-26T05:05:00Z"))), "new-year");
+    assert.equal(themeFor(shopDate(new Date("2027-01-04T04:30:00Z"))), "new-year");
+    assert.equal(themeFor(shopDate(new Date("2027-01-04T05:05:00Z"))), "winter");
   });
 });
 

@@ -77,7 +77,7 @@ export interface ThemeEntry {
     header?: string;
     /** Tucked on the corner of the quote desk box and the hoodie badge. */
     corner?: string;
-    /** Drifting behind the page. One to three shapes, taken in turn. */
+    /** Drifting behind the page. One to six shapes, taken in turn. */
     drift?: { shapes: string[]; count: number; direction: "down" | "up" };
     /**
      * An animated character that follows the mouse (lib/theme-cursors.ts):
@@ -87,17 +87,21 @@ export interface ThemeEntry {
      * normal pointer.
      */
     cursor?: string;
+    /** New Year's only: the ball drop and the countdown to midnight. */
+    countdown?: boolean;
   };
 }
 
 export const THEME_CALENDAR: readonly ThemeEntry[] = [
   /* ================= HOLIDAYS (win over seasons) ================= */
   {
+    // Gabe, 2026-12-28: a New Year's Eve celebration. Starts the day after
+    // Christmas and, being higher in the list, takes over from it.
     id: "new-year",
-    name: "New Year's",
+    name: "New Year's Eve",
     kind: "holiday",
     on: true,
-    from: "01-01",
+    from: "12-26",
     to: "01-03",
     colors: {
       "ink-muted": "#575464",
@@ -115,7 +119,12 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
       cursor: "bottle",
       header: "sparkle",
       corner: "sparkle",
-      drift: { shapes: ["confetti", "confetti-blue", "sparkle-small"], count: 12, direction: "down" },
+      drift: {
+        shapes: ["confetti-gold", "confetti-sky", "streamer", "confetti-rose", "confetti-silver", "sparkle-small"],
+        count: 36,
+        direction: "down",
+      },
+      countdown: true,
     },
   },
   {

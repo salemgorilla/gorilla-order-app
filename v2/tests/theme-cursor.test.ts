@@ -34,6 +34,15 @@ describe("which holidays get which character", () => {
     assert.equal(CURSORS.santa.click.text, "Ho ho ho!");
     assert.equal(CURSORS.cupid.click.burst?.shapes[0], "heart");
   });
+  it("New Year's pops the champagne and says cheers (Gabe, 2026-12-28)", () => {
+    assert.equal(THEME_CALENDAR.find((t) => t.id === "new-year")?.decor?.cursor, "bottle");
+    assert.equal(CURSORS.bottle.click.text, "Cheers!");
+    assert.equal(CURSORS.bottle.click.move, "pop");
+    for (const part of ["tc-cork", "tc-foam"]) {
+      assert.ok(CURSORS.bottle.art.includes(part));
+      assert.ok(css.includes(`.theme-cursor-art[data-move="pop"] .${part}`));
+    }
+  });
   it("every name a theme gives has a drawing", () => {
     for (const t of THEME_CALENDAR) {
       const c = t.decor?.cursor;

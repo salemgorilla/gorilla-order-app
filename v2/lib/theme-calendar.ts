@@ -82,13 +82,18 @@ export interface ThemeEntry {
     /**
      * An animated character that follows the mouse (lib/theme-cursors.ts):
      * santa, turkey, cupid, witch, cat, leprechaun, bunny, bouquet,
-     * spatula, rocket or bottle. Mouse only; phones and tablets keep their
+     * spatula, rocket, bottle or mitten. Mouse only; phones and tablets keep their
      * normal touch, and buttons, links, swatches and fields keep the
      * normal pointer.
      */
     cursor?: string;
-    /** New Year's only: the ball drop and the countdown to midnight. */
-    countdown?: boolean;
+    /** Hanging from the bottom edge of the quote desk box, repeated across. */
+    edge?: string;
+    /**
+     * A clock in the corner: "new-year" is the ball drop and the countdown
+     * to midnight; "spring" is the snowman and the days to spring.
+     */
+    countdown?: "new-year" | "spring";
   };
 }
 
@@ -124,7 +129,36 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
         count: 36,
         direction: "down",
       },
-      countdown: true,
+      countdown: "new-year",
+    },
+  },
+  {
+    // Gabe, 2026-12-28: "plan the next theme", then "Build it". Winter's
+    // own inks with the snow turned up, from the day after New Year's to
+    // the day before Valentine's. The plain Winter below fills the rest.
+    id: "snow-day",
+    name: "Snow Day in Salem",
+    kind: "holiday",
+    on: true,
+    from: "01-04",
+    to: "02-06",
+    colors: {
+      "ink-muted": "#525a60",
+      "shirt-blank": "#f0f4f6", // frost
+      rule: "#7e878d",
+      "rule-faint": "#d7dfe3",
+      "gorilla-green": "#21606a", // winter spruce
+      "gorilla-green-dark": "#164349",
+      "green-bright": "#8fcbd6",
+      "surface-ok": "#e1edef",
+      "badge-fill": "#2b4c7e",
+    },
+    stripe: { colors: ["#21606a", "#f0f4f6", "#8fcbd6", "#f0f4f6"], angle: 90, band: "1.5rem" },
+    decor: {
+      cursor: "mitten",
+      edge: "icicles",
+      drift: { shapes: ["snowflake"], count: 26, direction: "down" },
+      countdown: "spring",
     },
   },
   {

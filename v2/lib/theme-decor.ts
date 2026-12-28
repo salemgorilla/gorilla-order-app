@@ -172,6 +172,23 @@ const NEW_YEAR_BALL = svg(
     `<path fill="none" stroke="#8a6a12" stroke-width="0.9" d="M-19 -9 C-8 -5 8 -5 19 -9 M-21 3 C-8 7 8 7 21 3 M-16 13 C-6 17 6 17 16 13 M-6 -20 C-10 -7 -10 7 -6 20 M6 -20 C10 -7 10 7 6 20"/>`
 );
 
+/* ---- Snow Day ---- */
+
+/* One stretch of icicles, repeated along the bottom of a box. */
+const ICICLES = svg(
+  "0 0 64 18",
+  `<path fill="#dff0f6" d="M0 4 C3 4 5 6 6.5 14 C8 7 10 5 13 5 C15 5 16 7 17.5 10 C19 7 20 5 23 5 C26 5 28 8 30 17 C32 8 34 5 37 5 C40 5 41 7 42.5 12 C44 7 45 5 48 5 C51 5 52.5 7 54 15 C55.5 7 58 4 64 4 L64 0 L0 0 Z"/>` +
+    // open at the sides, so the stretches join without a seam
+    `<path fill="none" stroke="#6f96a6" stroke-width="1" stroke-linejoin="round" d="M0 4 C3 4 5 6 6.5 14 C8 7 10 5 13 5 C15 5 16 7 17.5 10 C19 7 20 5 23 5 C26 5 28 8 30 17 C32 8 34 5 37 5 C40 5 41 7 42.5 12 C44 7 45 5 48 5 C51 5 52.5 7 54 15 C55.5 7 58 4 64 4"/>`
+);
+/* A snowball where it landed, and the bits that fly off it. */
+const SNOW_SPLAT = svg(
+  "-24 -24 48 48",
+  `<g fill="#ffffff" stroke="#6f8a98" stroke-width="1.3"><path d="M-1 -13 C5 -21 13 -15 10 -8 C18 -11 22 -2 15 1 C22 6 16 14 10 10 C11 19 0 20 -2 13 C-8 20 -17 14 -12 7 C-21 7 -21 -3 -13 -4 C-19 -11 -9 -18 -6 -11 C-5 -14 -3 -15 -1 -13 Z"/></g>` +
+    `<path fill="none" stroke="#c3d6de" stroke-width="2" stroke-linecap="round" d="M-6 -3 C-3 -6 2 -6 5 -4 M-4 6 C0 8 4 7 7 4"/>`
+);
+const SNOW_BIT = svg("0 0 24 24", `<circle cx="12" cy="12" r="6.5" fill="#ffffff" stroke="#6f8a98" stroke-width="1.8"/>`);
+
 /* ---- October / Halloween / Thanksgiving ---- */
 
 const MOON = svg(
@@ -251,6 +268,9 @@ export const DECOR: Readonly<Record<string, string>> = {
   "confetti-silver": piece(`<circle cx="12" cy="12" r="6.5" fill="#bcc1d2"/>`),
   streamer: STREAMER,
   "new-year-ball": NEW_YEAR_BALL,
+  icicles: ICICLES,
+  "snow-splat": SNOW_SPLAT,
+  "snow-bit": SNOW_BIT,
   moon: MOON,
   pumpkin: pumpkin(false),
   "jack-o-lantern": pumpkin(true),

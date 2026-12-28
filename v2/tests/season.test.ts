@@ -92,7 +92,7 @@ describe("which theme a shop-clock day gets", () => {
     // Holidays.
     ["2027-01-01", "new-year"],
     ["2027-01-03", "new-year"],
-    ["2027-02-06", "winter"],
+    ["2027-02-06", "snow-day"],
     ["2027-02-07", "valentines"],
     ["2027-02-14", "valentines"],
     ["2027-02-15", "winter"],
@@ -116,8 +116,11 @@ describe("which theme a shop-clock day gets", () => {
     ["2027-10-25", "halloween"],
     ["2027-10-31", "halloween"],
     ["2027-11-01", "thanksgiving"],
+    // Snow Day in Salem fills the gap to Valentine's (Gabe, 2026-12-28).
+    ["2027-01-04", "snow-day"],
+    ["2028-01-20", "snow-day"],
     // Seasons, between holidays.
-    ["2027-01-04", "winter"],
+    ["2027-03-09", "winter"],
     ["2027-03-19", "winter"],
     ["2027-03-20", "spring"],
     ["2027-08-15", "summer"],
@@ -150,7 +153,7 @@ describe("the switch happens at midnight in Salem, not UTC", () => {
     assert.equal(themeFor(shopDate(new Date("2026-12-26T04:30:00Z"))), "christmas");
     assert.equal(themeFor(shopDate(new Date("2026-12-26T05:05:00Z"))), "new-year");
     assert.equal(themeFor(shopDate(new Date("2027-01-04T04:30:00Z"))), "new-year");
-    assert.equal(themeFor(shopDate(new Date("2027-01-04T05:05:00Z"))), "winter");
+    assert.equal(themeFor(shopDate(new Date("2027-01-04T05:05:00Z"))), "snow-day");
   });
 });
 

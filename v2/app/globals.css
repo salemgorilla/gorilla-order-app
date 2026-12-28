@@ -159,13 +159,6 @@ html[data-theme] main {
   }
 }
 
-/* A phone has far less ground to fall on: half the confetti. */
-@media (max-width: 639px) {
-  .decor-drift > span:nth-child(n + 19) {
-    display: none;
-  }
-}
-
 /* ---- New Year's ball drop and countdown (components/NewYearBall.tsx) ----
    In the header, beside the quote desk (on a phone, the top right corner).
    From 1440px the page has an empty margin wide enough to hold it, so it
@@ -235,6 +228,68 @@ html[data-theme] main {
   .new-year:not([data-landed]) .new-year-ball[data-reset] {
     transition: none;
   }
+}
+
+/* ---- Snow Day (components/SpringSnowman.tsx) ----
+   The snowman and the days to spring, in the same two places as the New
+   Year's ball. His size never changes as he goes up, so nothing shifts. */
+.snowman {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  color: var(--ink-black);
+}
+.snowman-art {
+  flex: none;
+  width: 35px;
+  height: 55px;
+}
+.snowman-clock {
+  display: grid;
+  min-width: 9ch;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+@media (min-width: 1440px) {
+  .snowman {
+    position: fixed;
+    right: 8px;
+    bottom: 16px;
+    z-index: 20;
+    width: 84px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .snowman-art {
+    width: 84px;
+    height: 132px;
+  }
+  .snowman-clock {
+    font-size: 0.8125rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .snowman-piece {
+    animation: snowman-piece 0.5s ease-out;
+  }
+}
+@keyframes snowman-piece {
+  from { opacity: 0; transform: translateY(-26px); }
+  70% { opacity: 1; transform: translateY(2px); }
+}
+
+/* Along the bottom edge of the quote desk box (decor.edge: icicles). With no
+   `content` from a theme it is never drawn. */
+.quote-desk::after {
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  right: -1px;
+  height: 18px;
+  background-repeat: round no-repeat;
+  background-size: 64px 18px;
+  pointer-events: none;
 }
 
 /* The header's seasonal stripe, painted along its top edge. Unlayered, so
@@ -526,6 +581,17 @@ html[data-theme="thanksgiving"] .quote-desk {
   height: 18px;
   animation: tc-shoot 0.7s ease-in forwards;
 }
+.theme-cursor-bit[data-mode="splat"] {
+  width: 44px;
+  height: 44px;
+  animation: tc-splat 0.9s ease-out forwards;
+}
+@keyframes tc-splat {
+  0% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) scale(0.35); }
+  15% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) scale(1.15); }
+  25%, 60% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(var(--x), calc(var(--y) + 14px), 0) scale(1, 1.1); }
+}
 @keyframes tc-bubble {
   0% { opacity: 0; transform: translate3d(var(--x), calc(var(--y) + 6px), 0) scale(0.8); }
   15% { opacity: 1; transform: translate3d(var(--x), var(--y), 0) scale(1); }
@@ -545,6 +611,8 @@ html[data-theme="thanksgiving"] .quote-desk {
 .tc-foam { opacity: 0; }
 .theme-cursor-art[data-move="pop"] .tc-foam { opacity: 1; }
 .theme-cursor-art[data-move="pop"] .tc-cork { opacity: 0; }
+/* The mitten, empty: the snowball is on its way. */
+.theme-cursor-art[data-move="throw"] .tc-ball { opacity: 0; }
 /* The characters' own little movements, only for visitors who have not
    asked for less motion (the global reduce rule would otherwise spin these
    infinite loops at 0.01ms). Everything here is transform or opacity. */
@@ -566,6 +634,8 @@ html[data-theme="thanksgiving"] .quote-desk {
   .tc-cork { animation: tc-cork 1.4s ease-in-out infinite; }
   .theme-cursor-art[data-move="pop"] .tc-cork { animation: tc-cork-pop 1.3s ease-out; }
   .theme-cursor-art[data-move="pop"] .tc-foam { animation: tc-foam 1.3s ease-out; transform-origin: center bottom !important; }
+  .theme-cursor-art[data-move="throw"] .tc-ball { animation: tc-throw 1.3s linear; }
+  .theme-cursor-art[data-move="throw"] > svg { animation: tc-toss 0.35s ease-out; }
   .theme-cursor-art[data-move="hop"] { animation: tc-hop 0.45s ease-out; }
   .theme-cursor-art[data-move="spin"] { animation: tc-spin 0.5s ease-out; }
   .theme-cursor-art[data-move="shake"] { animation: tc-shake 0.45s ease-in-out; }
@@ -587,6 +657,10 @@ html[data-theme="thanksgiving"] .quote-desk {
 @keyframes tc-cork { 0%, 70%, 100% { transform: none; } 85% { transform: translateY(-1.5px); } }
 @keyframes tc-cork-pop { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(14px, -90px) rotate(420deg); } 55% { opacity: 0; transform: translate(18px, -96px) rotate(480deg); } 56%, 88% { opacity: 0; transform: none; } 100% { opacity: 1; transform: none; } }
 @keyframes tc-foam { 0% { opacity: 0; transform: scale(0.5, 0.1); } 12% { opacity: 1; transform: scale(1, 1.15); } 30% { transform: scale(1.1, 0.9); } 45% { transform: scale(1, 1.05); } 65% { opacity: 1; transform: scale(1, 0.7); } 85%, 100% { opacity: 0; transform: scale(0.7, 0.2); } }
+/* 0.3s out to where the splat is (THROW_PX in ThemeCursor.tsx, on the
+   slant), a moment with an empty mitten, then a new one. */
+@keyframes tc-throw { 0% { opacity: 1; transform: none; } 23% { opacity: 1; transform: translateY(-114px) scale(0.9); } 24%, 70% { opacity: 0; transform: translateY(-114px); } 71% { opacity: 0; transform: scale(0.2); } 90% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: none; } }
+@keyframes tc-toss { 35% { transform: translate(-7px, -7px); } }
 @keyframes tc-hop { 40% { transform: translateY(-8px); } }
 @keyframes tc-spin { to { transform: rotate(360deg); } }
 @keyframes tc-shake { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }

@@ -239,7 +239,7 @@ export function checkCalendar(): void {
     for (const c of t.stripe?.colors ?? []) if (!HEX.test(c)) throw new Error(`${where}: stripe colour ${c}`);
     if (t.stripe && !/^\d+(\.\d+)?rem$/.test(t.stripe.band)) throw new Error(`${where}: stripe band`);
     const d = t.decor ?? {};
-    for (const name of [d.header, d.corner, ...(d.drift?.shapes ?? [])]) {
+    for (const name of [d.header, d.corner, d.edge, ...(d.drift?.shapes ?? [])]) {
       if (name !== undefined && !DECOR[name]) throw new Error(`${where}: no decor called "${name}"`);
     }
     // The cursor's drawing lives in lib/theme-cursors.ts (kept out of this
@@ -281,7 +281,9 @@ export function themeStylesheet(): string {
     const d = t.decor ?? {};
     if (d.header) out.push(`${sel} .decor-header{display:inline-block;background-image:${decorUrl(d.header)}}`);
     if (d.corner) out.push(`${sel} .decor-corner{display:block;background-image:${decorUrl(d.corner)}}`);
-    if (d.countdown) {
+    if (d.edge) out.push(`${sel} .quote-desk::after{content:"";background-image:${decorUrl(d.edge)}}`);
+    if (d.countdown === "spring") out.push(`${sel} .snowman{display:flex}`);
+    if (d.countdown === "new-year") {
       out.push(`${sel} .new-year{display:flex}${sel} .new-year-ball{background-image:${decorUrl("new-year-ball")}}`);
     }
     if (d.drift) {
@@ -293,6 +295,11 @@ export function themeStylesheet(): string {
       });
       if (d.drift.count < DRIFT_MAX) {
         out.push(`${sel} .decor-drift>span:nth-child(n+${d.drift.count + 1}){display:none}`);
+      }
+      // A phone has far less ground to fall on: half of a heavy fall.
+      if (d.drift.count > 12) {
+        const half = Math.ceil(d.drift.count / 2);
+        out.push(`@media (max-width:639px){${sel} .decor-drift>span:nth-child(n+${half + 1}){display:none}}`);
       }
       if (d.drift.direction === "up") {
         out.push(

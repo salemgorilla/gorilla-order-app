@@ -41,7 +41,7 @@ const FLAKES: Array<{ x: number; y: number; size: number; dur: number; delay: nu
   { x: 82, y: 88, size: 14, dur: 25, delay: -8, drift: 20 },
   { x: 90, y: 36, size: 21, dur: 18, delay: -11, drift: -30 },
   { x: 97, y: 64, size: 15, dur: 21, delay: -4, drift: 25 },
-  // From here on, New Year's confetti only: smaller and quicker.
+  // From here on, New Year's confetti and Snow Day only: smaller and quicker.
   { x: 7, y: 15, size: 13, dur: 10, delay: -7, drift: 60 },
   { x: 48, y: 52, size: 11, dur: 9, delay: -14, drift: 45 },
   { x: 89, y: 89, size: 11, dur: 11, delay: -10, drift: -60 },

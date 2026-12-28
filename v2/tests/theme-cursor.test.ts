@@ -43,6 +43,15 @@ describe("which holidays get which character", () => {
       assert.ok(css.includes(`.theme-cursor-art[data-move="pop"] .${part}`));
     }
   });
+  it("Snow Day throws a snowball that lands (Gabe, 2026-12-28)", () => {
+    assert.equal(THEME_CALENDAR.find((t) => t.id === "snow-day")?.decor?.cursor, "mitten");
+    const { click, art } = CURSORS.mitten;
+    assert.equal(click.text, "Snow day!");
+    assert.equal(click.move, "throw");
+    assert.ok(click.splat && DECOR[click.splat], "the splat has a drawing");
+    assert.ok(art.includes("tc-ball"));
+    assert.ok(css.includes('.theme-cursor-art[data-move="throw"] .tc-ball'));
+  });
   it("every name a theme gives has a drawing", () => {
     for (const t of THEME_CALENDAR) {
       const c = t.decor?.cursor;

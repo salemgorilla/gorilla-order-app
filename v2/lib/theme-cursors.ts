@@ -36,11 +36,16 @@ export interface CursorSpec {
     /** Little shapes from lib/theme-decor.ts that pop out. */
     burst?: { shapes: string[]; count: number; mode: "ring" | "shoot" };
     /** A short, quiet sound made in the browser (no audio files). */
-    sound?: "pop" | "twang" | "chime" | "cork";
+    sound?: "pop" | "twang" | "chime" | "cork" | "thump";
     /** Spoken by the browser's own voice, quietly. Santa and the champagne only. */
     say?: { text: string; pitch: number; rate: number };
-    /** The character itself does a little move ("pop" uncorks the bottle). */
-    move?: "hop" | "spin" | "shake" | "pop";
+    /**
+     * The character itself does a little move ("pop" uncorks the bottle,
+     * "throw" lets go of the snowball).
+     */
+    move?: "hop" | "spin" | "shake" | "pop" | "throw";
+    /** With "throw": the shape left where it lands. The burst starts there too. */
+    splat?: string;
   };
 }
 
@@ -248,6 +253,24 @@ const BOTTLE = svg(
     `</g></g>`
 );
 
+/* A mitten with a snowball, for Snow Day; the snowball is the tip. Drawn
+   standing up and leaned over like the bottle, so "up" for a thrown
+   snowball is straight ahead of the mitten. */
+const MITTEN = svg(
+  48,
+  48,
+  `<g class="tc-bob"><g transform="translate(3 3) rotate(-45)" style="transform-box:view-box;transform-origin:0 0">` +
+    `<g class="tc-ball"><circle cx="0" cy="9.5" r="9.5" fill="#ffffff" stroke="#6f8a98" stroke-width="1.2"/>` +
+    `<path d="M-5.5 7 C-4.5 4 -2 2.6 1 2.8" stroke="#c3d6de" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>` +
+    // mitten: fingers, then the thumb across the ball
+    `<path d="M-9 40 L-9.5 24 C-10 17 -7 14.5 -3 14.5 L3 14.5 C8 14.5 10 18 9.5 24 L9 40 Z" fill="#a11a2e" stroke="#6f0f1e" stroke-width="1.1" stroke-linejoin="round"/>` +
+    `<path d="M8 33 C13 31 16.5 26 16 20.5 C15.7 17 11.5 16.6 10.6 20 C10 23 9 25 7 27" fill="#a11a2e" stroke="#6f0f1e" stroke-width="1.1" stroke-linejoin="round"/>` +
+    `<path d="M-4 23 L0 27 L4 23 M-4 29 L0 33 L4 29" stroke="#fbe9ec" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` +
+    `<rect x="-11" y="39" width="22" height="9.5" rx="3" fill="#ffffff" stroke="#6f0f1e" stroke-width="1.1"/>` +
+    `<path d="M-5.5 41.5 L-5.5 46 M0 41.5 L0 46 M5.5 41.5 L5.5 46" stroke="#c9b3b8" stroke-width="1.2" stroke-linecap="round"/>` +
+    `</g></g>`
+);
+
 export const CURSORS: Readonly<Record<string, CursorSpec>> = {
   santa: {
     name: "Santa in his sleigh",
@@ -377,6 +400,20 @@ export const CURSORS: Readonly<Record<string, CursorSpec>> = {
       burst: { shapes: ["confetti-gold", "confetti-sky", "confetti-rose", "sparkle-small"], count: 12, mode: "ring" },
       sound: "cork",
       move: "pop",
+    },
+  },
+  mitten: {
+    name: "Mitten with a snowball",
+    art: MITTEN,
+    width: 48,
+    height: 48,
+    hotspot: [3, 3],
+    click: {
+      text: "Snow day!",
+      splat: "snow-splat",
+      burst: { shapes: ["snow-bit"], count: 8, mode: "ring" },
+      sound: "thump",
+      move: "throw",
     },
   },
 };

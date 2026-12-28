@@ -1,5 +1,6 @@
 import { SHOP } from "../lib/shop";
 import { NewYearBall } from "./NewYearBall";
+import { SpringSnowman } from "./SpringSnowman";
 import { DecorCorner, DecorHeader, ThanksgivingBanner } from "./SeasonDecor";
 
 export default function Header() {
@@ -45,6 +46,8 @@ export default function Header() {
 
         {/* New Year's only: the ball drop and countdown. */}
         <NewYearBall />
+        {/* Snow Day only: the snowman and the days to spring. */}
+        <SpringSnowman />
 
         {/* Spec furniture, not a label. "Quote Builder" named the tool; this
             names the institution — where the desk is and what it does — in

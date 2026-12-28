@@ -36,6 +36,10 @@ const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 /** At most one reaction this often, however fast the clicks come. */
 const REACTION_GAP_MS = 700;
+/** A thrown snowball lands this far up and left of the click, after this long
+    (tc-throw in app/globals.css flies it there). */
+const THROW_PX = 74;
+const THROW_S = 0.3;
 
 export function ThemeCursor({ cursors }: { cursors: Readonly<Record<string, string>> }) {
   const layer = useRef<HTMLDivElement>(null);
@@ -182,6 +186,28 @@ function react(host: HTMLElement, art: HTMLElement, spec: CursorSpec, x: number,
     later.push(bubble);
   }
 
+  // A thrown snowball does everything where, and when, it lands.
+  const thrown = click.splat !== undefined;
+  const cx = thrown ? x - THROW_PX : x;
+  const cy = thrown ? y - THROW_PX : y;
+  if (click.splat) {
+    const splat = document.createElement("span");
+    splat.className = "theme-cursor-bit";
+    splat.dataset.mode = "splat";
+    splat.style.backgroundImage = decorBackground(click.splat);
+    splat.style.setProperty("--x", `${cx - 22}px`);
+    splat.style.setProperty("--y", `${cy - 22}px`);
+    if (still) {
+      splat.style.animation = "none";
+      splat.style.opacity = "1";
+      splat.style.transform = `translate3d(${cx - 22}px, ${cy - 22}px, 0)`;
+    } else {
+      splat.style.animationDelay = `${THROW_S}s`;
+    }
+    host.append(splat);
+    later.push(splat);
+  }
+
   if (click.burst && !still) {
     const { shapes, count, mode } = click.burst;
     for (let i = 0; i < count; i++) {
@@ -191,23 +217,26 @@ function react(host: HTMLElement, art: HTMLElement, spec: CursorSpec, x: number,
       bit.style.backgroundImage = decorBackground(shapes[i % shapes.length]);
       const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       const reach = 34 + Math.random() * 18;
-      bit.style.setProperty("--x", `${x - 8}px`);
-      bit.style.setProperty("--y", `${y - 8}px`);
+      bit.style.setProperty("--x", `${cx - 8}px`);
+      bit.style.setProperty("--y", `${cy - 8}px`);
       bit.style.setProperty("--dx", `${Math.cos(angle) * reach}px`);
       bit.style.setProperty("--dy", `${Math.sin(angle) * reach}px`);
       bit.style.setProperty("--rot", `${Math.round(Math.random() * 240 - 120)}deg`);
+      if (thrown) bit.style.animationDelay = `${THROW_S}s`;
       host.append(bit);
       later.push(bit);
     }
   }
 
-  // For less motion the bottle still opens; it just doesn't fly about.
-  if (click.move && (!still || click.move === "pop")) {
+  // For less motion the bottle still opens and the snowball still leaves the
+  // mitten; nothing flies about.
+  const long = click.move === "pop" || click.move === "throw";
+  if (click.move && (!still || long)) {
     window.clearTimeout(moveTimer);
     delete art.dataset.move;
     void art.offsetWidth; // so a second click starts the move again
     art.dataset.move = click.move;
-    moveTimer = window.setTimeout(() => delete art.dataset.move, click.move === "pop" ? 1300 : 600);
+    moveTimer = window.setTimeout(() => delete art.dataset.move, long ? 1300 : 600);
   }
 
   if (click.say) speak(click.say);
@@ -242,21 +271,23 @@ function speak(say: NonNullable<CursorSpec["click"]["say"]>) {
   }
 }
 
-/** The bubbles after the cork: a breath of high noise, dying away. */
-function fizz(ctx: AudioContext, at: number) {
-  const len = 0.7;
+/**
+ * A breath of noise, dying away: the bubbles after the cork (long and high)
+ * or a snowball's crunch (short and low).
+ */
+function hiss(ctx: AudioContext, at: number, len: number, type: "highpass" | "lowpass", freq: number) {
   const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   const source = ctx.createBufferSource();
   source.buffer = noise;
-  const high = ctx.createBiquadFilter();
-  high.type = "highpass";
-  high.frequency.value = 5000;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.025, at);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  source.connect(high).connect(gain).connect(ctx.destination);
+  source.connect(filter).connect(gain).connect(ctx.destination);
   source.start(at);
 }
 
@@ -268,7 +299,8 @@ function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
     if (!Ctx) return;
     audio ??= new Ctx();
     const t = audio.currentTime;
-    if (kind === "cork") fizz(audio, t + 0.05);
+    if (kind === "cork") hiss(audio, t + 0.05, 0.7, "highpass", 5000);
+    if (kind === "thump") hiss(audio, t + THROW_S, 0.16, "lowpass", 1200);
     const notes: [number, number, number][] =
       kind === "pop"
         ? [[520, 0, 0.08]]
@@ -276,6 +308,8 @@ function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
           ? [[330, 0, 0.18]]
           : kind === "cork"
             ? [[480, 0, 0.1]]
+            : kind === "thump"
+              ? [[170, THROW_S, 0.14]]
           : [
               [880, 0, 0.12],
               [1320, 0.08, 0.16],
@@ -287,6 +321,7 @@ function beep(kind: NonNullable<CursorSpec["click"]["sound"]>) {
       osc.frequency.setValueAtTime(freq, t + at);
       if (kind === "twang") osc.frequency.exponentialRampToValueAtTime(180, t + at + len);
       if (kind === "cork") osc.frequency.exponentialRampToValueAtTime(90, t + at + len);
+      if (kind === "thump") osc.frequency.exponentialRampToValueAtTime(55, t + at + len);
       gain.gain.setValueAtTime(0.06, t + at);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
       osc.connect(gain).connect(audio.destination);

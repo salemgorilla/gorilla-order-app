@@ -9,7 +9,8 @@ import { SNOWMAN_PIECES, springClock } from "../lib/spring";
 const at = (iso: string) => springClock(new Date(iso));
 
 describe("the days to spring", () => {
-  it("75 on the first day of the theme, 42 on the last", () => {
+  it("77 on the first day of the theme, 42 on the last", () => {
+    assert.equal(at("2027-01-02T17:00:00Z").days, 77);
     assert.equal(at("2027-01-04T17:00:00Z").days, 75);
     assert.equal(at("2027-02-06T17:00:00Z").days, 42);
   });

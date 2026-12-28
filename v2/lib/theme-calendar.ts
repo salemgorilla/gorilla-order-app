@@ -107,7 +107,7 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     kind: "holiday",
     on: true,
     from: "12-26",
-    to: "01-03",
+    to: "01-01",
     colors: {
       "ink-muted": "#575464",
       "shirt-blank": "#f5f4f8",
@@ -134,13 +134,13 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
   },
   {
     // Gabe, 2026-12-28: "plan the next theme", then "Build it". Winter's
-    // own inks with the snow turned up, from the day after New Year's to
-    // the day before Valentine's. The plain Winter below fills the rest.
+    // own inks with the snow turned up, from 2 January (Gabe, 2026-12-28)
+    // to the day before Valentine's. The plain Winter below fills the rest.
     id: "snow-day",
     name: "Snow Day in Salem",
     kind: "holiday",
     on: true,
-    from: "01-04",
+    from: "01-02",
     to: "02-06",
     colors: {
       "ink-muted": "#525a60",

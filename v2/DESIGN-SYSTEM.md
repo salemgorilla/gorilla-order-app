@@ -120,12 +120,12 @@ touches `--rush-red` (alarm) or `--cut-line` (functional), and
 the house palette. Preview with `?theme=thanksgiving`, `?theme=christmas` or
 `?theme=default`.
 
-**New Year's Eve** (Gabe, 2026-12-28) runs 26 Dec to 3 Jan and takes over from
+**New Year's Eve** (Gabe, 2026-12-28) runs 26 Dec to 1 Jan and takes over from
 Christmas. Its countdown (`decor.countdown: "new-year"`,
 `components/NewYearBall.tsx`) runs to midnight in Salem, with a ball that drops once
 a minute. The dates in `lib/theme-calendar.ts` win over any written here.
 
-**Snow Day in Salem** (Gabe, 2026-12-28) runs 4 Jan to 6 Feb, over the plain
+**Snow Day in Salem** (Gabe, 2026-12-28) runs 2 Jan to 6 Feb, over the plain
 Winter theme and in its inks. Its countdown (`"spring"`,
 `components/SpringSnowman.tsx`) is the days until the calendar's Spring, under
 a snowman who goes up a piece at a time each minute.

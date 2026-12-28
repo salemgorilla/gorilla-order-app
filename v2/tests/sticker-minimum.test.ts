@@ -20,6 +20,7 @@ import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { SKU } from "../lib/sku";
 import { repriceStickers } from "../lib/sticker-repricing";
 import { getStickerTotals } from "../lib/tax";
+import { printavoBill } from "./helpers/printavo-bill";
 
 const small = (deliveryMethod = "Pickup") => ({
   customer: { customerName: "Dana", email: "dana@example.com" },
@@ -31,13 +32,9 @@ const small = (deliveryMethod = "Pickup") => ({
   pricing: { total: 0 },
 });
 
-// The repo's model of Printavo's arithmetic: 4dp unit x qty, fees, once.
-function printavoTotal(plan: ReturnType<typeof buildPrintavoQuotePlan>) {
-  const stored = (p: number) => Number(p.toFixed(4));
-  const goods = plan.lineItems.reduce((s, l) => s + stored(l.price) * Math.max(1, l.quantity), 0);
-  const fees = plan.feeLineItems.reduce((s, f) => s + stored(f.price), 0);
-  return Math.round((goods + fees + stored(plan.shippingLineItem?.price ?? 0)) * 100) / 100;
-}
+/** What Printavo bills before tax. See tests/helpers/printavo-bill.ts. */
+const printavoTotal = (plan: ReturnType<typeof buildPrintavoQuotePlan>) =>
+  printavoBill(plan).preTax;
 
 describe("the minimum is a line, and the lines add up", () => {
   test("a small order is topped up to exactly the minimum ($46.35 retail), and says so", () => {

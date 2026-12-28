@@ -30,6 +30,8 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | GS-20260910-U38N3 | 2026-09-10 | stickers | #108 #129 #133 | ✅ **matched** — 100 × 3" circle, matte, pickup. App quoted $53.80; Printavo invoice #102567 collected **$55.60**, which is $28.80 of stickers + 6.25% MA tax + untaxed $25 setup, to the cent. Read off the Printavo payment email, not typed in. |
 | GS-20260912-81PI1 | 2026-09-12 | stickers | **#149 #151 (re-rate + volume curve)** | ✅ **matched** — Gabe's own test, same spec as Lexi's: 100 × 3" circle, pickup. App: Stickers $45.00 + Setup $40.00 = **$85.00**. Printavo Request #10568 asked for **$87.81** = $45.00 × 1.0625 + $40.00, to the cent. Read off Printavo's payment-request email. Voided by Gabe the same day. |
 | _(none yet)_ | | stickers | **#153–#158 (setup $15, the cent fix, per-sticker term, v1 modifiers, die-cut 20%, two curves, $45 minimum)** | **owed** — #153 moved money between the two invoice lines AND changed how per-line unit prices are sent to Printavo (`lineUnitPrice`, 4 dp). A **multi-design cart** is the one to check: three designs at mixed sizes, expect Printavo to match the website to the cent. Reference gloss circle $85.00 pre-tax; the die-cut pack $97.60; Lexi's matte circle $88.50 |
+| GS-20260928-2IESH8SB | 2026-09-28 | stickers | the first multi-design cart anyone paid | ❌ **2 cents over** — 4 designs, pickup. The app's rule gave $159.17 plus $7.60 tax = $166.77 (worked out from the filed unit prices, not seen on a screen); Printavo collected **$166.79** on #102592. Read off the Printavo payment email on 2026-12-28. Cause: row rounding, see "The page and the bill, 2026-12-28" below. |
+| GS-20261218-FG35KRX1 | 2026-12-18 | stickers | retail prices, on a multi-design cart | ❌ **1 cent under** — health-check order, 2 × 65 die cut 4 x 4, pickup. App showed $190.49; the payment request asked **$190.48**. Same cause. With the fix the app works out $190.48 for this order. **Still to void in Printavo.** |
 | _(none yet)_ | | apparel | #98 #132 #134 | **owed** — one catalogue garment, and one CART so the per-line size rows can be seen |
 | _(none yet)_ | | stickers | #159 #162 #163 #184 | **owed** — computed by `npm run reconcile:debt`, not recalled. USPS weight×zone shipping, discount codes folded in before Printavo, and the re-rate. One sticker order WITH a code applied and shipping chosen is the one to place |
 | _(none yet)_ | | signs | #160 #161 | **owed** — computed. Dibond at $15/sqft and +$4/sqft on every rigid material. A rigid sign, not a banner: the banner rates did not move |
@@ -74,6 +76,44 @@ the payload, the per-line `taxed` flags and Printavo's arithmetic all agree,
 to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
+
+## The page and the bill, 2026-12-28 — built, draft PR, not live
+
+A health-check order for two sticker designs showed $190.49 and asked for
+$190.48. The page was wrong, not the bill.
+
+**Cause.** Printavo rounds each invoice row to the cent and then adds. The app
+added the exact rows and rounded once, on a belief written down on 2026-09-12
+and never checked against a multi-design invoice. The tests' own model of
+Printavo rounded once too, so they agreed with the app. Two real bills settle
+it (the two ❌ rows above); the arithmetic is in `lib/printavo-rounding.ts`.
+
+**Three places it showed:**
+
+- stickers with 2 or more designs: `quoteStickerCart` now rounds each row;
+- signs, banners and posters: the engine summed unrounded amounts, and past
+  100 pieces the four-decimal per-piece price can multiply back to a different
+  cent. `onTheInvoice` in `lib/signs-cart.ts` restates each design as its rows;
+- tax on any flow: 6.25% of some amounts is exactly half a cent, and binary
+  rounded it down (`estimateSalesTax(2.32)` gave $0.14, not $0.15).
+
+**What moves for a customer.** The page moves to meet the bill. The bill itself
+moves by one cent on a small share of orders: where a row or a no-hem credit
+sat on exactly half a cent, and on carts at the $46.35 minimum, where the
+top-up row now makes the total come out at the minimum exactly.
+
+**Held by** `tests/printavo-line-rounding.test.ts`, which sweeps the taxed
+total for every flow that raises its own payment link, against a model of
+Printavo that shares no code with the app (`tests/helpers/printavo-bill.ts`).
+
+**Not covered.** Paper. Its rows divide a run into a four-decimal unit, so
+500 business cards at $33.82 file in Printavo as $33.80. No payment link is
+raised for paper today and the shop invoices it by hand; the Stripe draft
+(PR 255) charges the server's own figure instead.
+
+**Not proven.** Whether Printavo takes tax on the sum of the rows or on each
+row. Every bill read so far fits both. **Owed after merge:** one real sticker
+cart of 3 or more designs, read against its invoice.
 
 ## Paper proof, stage 1, 2026-12-16 — built, branch pushed, no PR, not live
 

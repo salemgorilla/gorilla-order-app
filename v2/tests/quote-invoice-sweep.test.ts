@@ -34,51 +34,16 @@ import { quoteSignsCart, withSignsRush } from "../lib/signs-cart";
 import { buildSignsPayloadParts } from "../lib/signs-payload";
 import { repriceStickers } from "../lib/sticker-repricing";
 import { getSignsTotals, getStickerTotals } from "../lib/tax";
+import { printavoBill } from "./helpers/printavo-bill";
 
 type Plan = ReturnType<typeof buildPrintavoQuotePlan>;
 
-/**
- * What Printavo will actually invoice, pre-tax.
- *
- * Every price goes through toFixed(4) FIRST, because that is what Printavo
- * stores — a unit price at four decimals, multiplied by the count. Summing
- * raw floats would reproduce our own arithmetic and agree no matter what we
- * sent. (The same reasoning, and the same helper, as money-path.)
- */
-function invoiceTotal(plan: Plan): number {
-  const stored = (price: number) => Number(price.toFixed(4));
-
-  const goods = plan.lineItems.reduce(
-    (sum, line) => sum + stored(line.price) * Math.max(1, line.quantity),
-    0
-  );
-  const fees = plan.feeLineItems.reduce((sum, fee) => sum + stored(fee.price), 0);
-  const shipping = stored(plan.shippingLineItem?.price ?? 0);
-
-  return Math.round((goods + fees + shipping) * 100) / 100;
-}
+/** What Printavo bills before tax. See tests/helpers/printavo-bill.ts. */
+const invoiceTotal = (plan: Plan) =>
+  printavoBill(plan).preTax;
 
 /** What Printavo will tax: the lines whose own flag says so. */
-function invoiceTaxableBase(plan: Plan): number {
-  const goods =
-    plan.salesTaxRate !== null
-      ? plan.lineItems.reduce(
-          (sum, line) => sum + line.price * Math.max(1, line.quantity),
-          0
-        )
-      : 0;
-  const fees = plan.feeLineItems
-    .filter((fee) => fee.taxed)
-    .reduce((sum, fee) => sum + fee.price, 0);
-
-  // Half a cent rounds UP, as lib/retail.ts `cents` does. A cart whose goods
-  // come to an exact half cent ($358.555 = 100 x 0.7571 + 250 x 0.4351 +
-  // 100 x 1.7407, a retail unit at four decimals times a count that is not a
-  // hundred) sums in binary to 358.55499999999995, and a bare Math.round
-  // would read it as 358.55 against the app's 358.56. The nudge is far below
-  // a cent, so it cannot hide a real one-cent drift.
-  return Math.round((goods + fees) * 100 + 1e-6) / 100;
-}
+const invoiceTaxableBase = (plan: Plan) => printavoBill(plan).taxable;
 
 const CONTACT = { customerName: "Sweep", email: "sweep@example.com" };
 

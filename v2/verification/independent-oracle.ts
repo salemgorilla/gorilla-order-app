@@ -245,7 +245,8 @@ export function oracleTotal(order: OracleOrder): number {
  *
  * The rules, from the documentation rather than the code:
  *
- *   goods   = sum of each design's line (4dp unit x quantity, per design)
+ *   goods   = sum of each design's line (4dp unit x quantity, TO THE CENT,
+ *             per design: Printavo rounds each row before adding them up)
  *   setup   = $15 for the first design + $7.50 for each after
  *   minimum = tops GOODS + SETUP up to $45, as its own line, and 0 above it
  *   pre-tax = goods + setup + minimum
@@ -260,9 +261,14 @@ export function oracleCartTotal(designs: readonly OracleOrder[]): {
   minimum: number;
   preTax: number;
 } {
+  // Whole cents, half up, one row at a time. Summing first and rounding once
+  // is what this said until 2026-12-28, and a real two-design bill came out a
+  // cent away from it (GS-20261218-FG35KRX1: $157.46 of stickers, not $157.47).
   const goods =
-    Math.round(
-      designs.reduce((sum, design) => sum + lineFor(design), 0) * 100
+    designs.reduce(
+      (sum, design) =>
+        sum + Math.floor((Math.round(lineFor(design) * 10_000) + 50) / 100),
+      0
     ) / 100;
 
   const setup =
@@ -370,6 +376,15 @@ const CARTS: Array<{ label: string; designs: OracleOrder[] }> = [
     designs: [
       { quantity: 25, widthInches: 2, heightInches: 2, material: "Gloss White Vinyl", shape: "Die Cut" },
       { quantity: 25, widthInches: 2, heightInches: 2, material: "Gloss White Vinyl", shape: "Die Cut" },
+    ],
+  },
+  {
+    // GS-20261218-FG35KRX1. Each row is $78.7345, so summing first and
+    // rounding once lands a cent above what Printavo asked for.
+    label: "two designs whose rows each carry a fraction of a cent",
+    designs: [
+      { quantity: 65, widthInches: 4, heightInches: 4, material: "Gloss White Vinyl", shape: "Die Cut" },
+      { quantity: 65, widthInches: 4, heightInches: 4, material: "Gloss White Vinyl", shape: "Die Cut" },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { signsFeeTotal, type SignsPricingLine } from "./signs-pricing";
 import { isApparelProduct, isSignsProduct, namesStickers } from "./order-flow";
-import { achRefund } from "./retail";
+import { achRefund, cents } from "./retail";
 
 /**
  * Sales tax.
@@ -90,7 +90,10 @@ export function isTaxableFlow(flow: "stickers" | "signs" | "apparel" | "paper") 
  * to show a customer what to expect, never to decide what to bill.
  */
 export function estimateSalesTax(taxableSubtotal: number) {
-  return Math.round(taxableSubtotal * (SALES_TAX.ratePercent / 100) * 100) / 100;
+  // `cents`, not a bare Math.round: 6.25% of $2.32 is exactly 14.5 cents, and
+  // binary stores it as 14.4999…, which rounded DOWN and showed the customer a
+  // cent less than Printavo bills. About 4 amounts in 1,000 land there.
+  return cents(taxableSubtotal * (SALES_TAX.ratePercent / 100));
 }
 
 /**

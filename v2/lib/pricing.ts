@@ -108,7 +108,7 @@
  */
 import { applyDiscountToUnit, discountFactor, type Discount } from "./discount";
 import { quoteStickerShipping } from "./shipping";
-import { retail2, retail4 } from "./retail";
+import { cents, retail2, retail4 } from "./retail";
 
 const MATERIAL_RATE_PER_SQ_IN = 0.04;
 
@@ -436,10 +436,9 @@ export function getStickerMaterialPrice(
 
   // EXACT, to four decimals — not rounded to the cent here. See
   // getStickerUnitMaterialPrice: the line is the unit Printavo stores times
-  // the quantity, and that product can carry sub-cent digits. Rounding it
-  // per line and then summing is how the website came to quote $470.56 for a
-  // cart Printavo would bill at $470.57. The cart sums these exact figures
-  // and rounds ONCE (quoteStickerCart), which is what Printavo does.
+  // the quantity, and that product can carry sub-cent digits. The cart rounds
+  // each of these to the cent and THEN sums (quoteStickerCart), which is what
+  // Printavo does — lib/printavo-rounding.ts has the two bills that prove it.
   return Math.round(getStickerUnitMaterialPrice(qty, material, size, dims, shape, discount) * qty * 10000) / 10000;
 }
 
@@ -557,11 +556,17 @@ export function describeStickerSize(size: string, dims?: StickerDimensions) {
  * a "PRICE MISMATCH" line in a function log.
  *
  * ── THE ROUNDING IS PART OF THE CONTRACT ──────────────────────────────────
- * Rounded once on the material subtotal and once on the total, in that order.
- * Not cosmetic: 72.7 + 4.54 is 77.24000000000001 in binary floating point, and
- * changing WHERE the rounding happens moves cents. Both callers did it in
- * exactly this order, and that is preserved rather than tidied.
+ * Each design's line to the cent, then summed, then the total. Not cosmetic:
+ * WHERE the rounding happens moves cents. Until 2026-12-28 the lines were
+ * summed exact and rounded once, and a two-design cart read $190.49 on the
+ * page while Printavo asked for $190.48 — see lib/printavo-rounding.ts.
  */
+
+/** Per-design lines as Printavo adds them up: each to the cent, then summed. */
+function sumOfRows(lines: readonly number[]): number {
+  return cents(lines.reduce((sum, line) => sum + cents(line), 0));
+}
+
 /**
  * THE ORDER MINIMUM — Gabe, 2026-09-12: "Let's have a minimum of $45 for
  * stickers."
@@ -644,9 +649,7 @@ export function quoteStickerCart(input: {
     // tiered exactly as for any sticker order.
     return quoteStickerCartDeal(input);
   }
-  const stickerPrice =
-    Math.round(input.materialPrices.reduce((sum, price) => sum + price, 0) * 100) /
-    100;
+  const stickerPrice = sumOfRows(input.materialPrices);
 
   // STICKER_SETUP_FEE for the first design, STICKER_SETUP_FEE_ADDITIONAL for
   // each after. One design returns exactly STICKER_SETUP_FEE, so a
@@ -666,7 +669,7 @@ export function quoteStickerCart(input: {
    */
   const factor = discountFactor(input.discount);
   const stickerListPrice = input.listPrices
-    ? Math.round(input.listPrices.reduce((sum, price) => sum + price, 0) * 100) / 100
+    ? sumOfRows(input.listPrices)
     : stickerPrice;
   const minimumListPrice =
     Math.max(0, Math.round((STICKER_ORDER_MINIMUM - stickerListPrice - setupListPrice) * 100)) / 100;
@@ -715,8 +718,7 @@ function quoteStickerCartDeal(input: {
   items?: ReadonlyArray<{ quantity: number; widthInches: number; heightInches: number }>;
   destZip?: string;
 }): StickerCartQuote {
-  const stickerPrice =
-    Math.round(input.materialPrices.reduce((sum, price) => sum + price, 0) * 100) / 100;
+  const stickerPrice = sumOfRows(input.materialPrices);
   const shipping = quoteStickerShipping({
     deliveryMethod: input.deliveryMethod,
     goodsSubtotal: stickerPrice,

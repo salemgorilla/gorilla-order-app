@@ -7,6 +7,7 @@ import { readKioskSession } from "../lib/kiosk";
 import { calculateSignsPricing } from "../lib/signs-pricing";
 import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { apparelCatalog } from "../lib/apparel";
+import { printavoBill } from "./helpers/printavo-bill";
 
 /**
  * The path that takes money, with nobody watching.
@@ -46,33 +47,9 @@ function stickerOrder(
   };
 }
 
-/**
- * What Printavo will actually invoice, from the plan we hand it.
- *
- * Every price goes through toFixed(4) FIRST, because that is what Printavo
- * stores — it keeps a unit price at four decimal places and multiplies by the
- * count. Summing the raw JavaScript floats instead would reproduce our own
- * arithmetic and agree with itself no matter what we sent.
- *
- * That is not hypothetical. Before this line existed the apparel cases below
- * passed against the blended single-line code they were written to catch: the
- * blend only drifts once it is truncated to 4dp.
- */
-function printavoTotal(plan: ReturnType<typeof buildPrintavoQuotePlan>) {
-  const stored = (price: number) => Number(price.toFixed(4));
-
-  const goods = plan.lineItems.reduce(
-    (sum, line) => sum + stored(line.price) * line.quantity,
-    0
-  );
-  const fees = plan.feeLineItems.reduce(
-    (sum, fee) => sum + stored(fee.price),
-    0
-  );
-  const shipping = stored(plan.shippingLineItem?.price ?? 0);
-
-  return Math.round((goods + fees + shipping) * 100) / 100;
-}
+/** What Printavo bills before tax. See tests/helpers/printavo-bill.ts. */
+const printavoTotal = (plan: ReturnType<typeof buildPrintavoQuotePlan>) =>
+  printavoBill(plan).preTax;
 
 describe("server repricing", () => {
   test("overrules a tampered client total", () => {

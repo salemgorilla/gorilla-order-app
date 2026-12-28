@@ -167,11 +167,9 @@ describe("the server really does route through it", () => {
         lineExact: number;
       }>;
 
-      // lineExact, not linePrice. The server sums the EXACT four-decimal
-      // lines and rounds once — Printavo's arithmetic — and linePrice is the
-      // per-line figure rounded for the shop email. Three 25 x 1" lines each
-      // carrying a fraction of a cent add up differently depending on which
-      // you sum, and the cent that fell out was the whole finding.
+      // lineExact, because that is what the server passes. The cart rounds
+      // each line to the cent and then sums, which is Printavo's arithmetic
+      // (lib/printavo-rounding.ts), so linePrice would give the same total.
       const direct = quoteStickerCart({
         materialPrices: items.map((item) => item.lineExact),
         deliveryMethod: cart.deliveryMethod,

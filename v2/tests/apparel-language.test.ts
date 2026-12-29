@@ -94,10 +94,9 @@ describe("the Printavo internal note carries what the email gave up", () => {
 
   // The production note: Printavo shows the customer note on the quote the
   // customer opens to pay (Nov 24 and Nov 28 test runs).
-  it("style, stock code, sample size and blank cost — shop-only", () => {
-    assert.match(plan.productionNote, /S&S style: 39/);
-    assert.match(plan.productionNote, /SKU B00760004/);
+  it("who to order the blank from, sample size and garment price — shop-only", () => {
+    assert.match(plan.productionNote, /Blank: Gildan 2000, order from SanMar, style 2000, color White \(White\)/);
     assert.match(plan.productionNote, /sample M @ \$3\.49/);
-    assert.doesNotMatch(plan.customerNote, /S&S style|SKU B00760004|sample M @/);
+    assert.doesNotMatch(plan.customerNote, /S&S|SanMar|Blank: |sample M @/);
   });
 });

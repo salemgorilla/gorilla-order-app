@@ -19,6 +19,8 @@
  */
 
 import { looksLikeEmailAddress } from "./email";
+import { GARMENT_PRICE_LIST } from "./garment-price-list";
+import { missingSanmarSettings } from "./sanmar-live";
 import { readClientUploadsReady } from "./blob-health";
 import { subscriberStoreKind } from "./subscriber-store";
 
@@ -246,17 +248,38 @@ export function getConfigHealth(): {
 
   // ---- apparel -------------------------------------------------------------
   /**
-   * The garment catalogue, and — when it is dark — enough to tell WHY.
+   * The garment catalogue: SanMar first, S&S next (lib/garment-price-list.ts).
    *
-   * This section header existed with no capability under it, so the apparel
-   * catalogue being down was the one integration the health check could not
-   * report. It has been 401ing in production and nothing here said so.
+   * It always prices, from the dated list, so what this has to say is
+   * WHICH figures the shop is quoting on: SanMar's live ones, or the list and
+   * how old it is. Names of settings only, never what they hold.
+   */
+  const sanmarMissing = missingSanmarSettings();
+  const listReadOn = GARMENT_PRICE_LIST.map((style) => style.readOn).sort()[0];
+
+  capabilities.push({
+    key: "garment-prices",
+    name: "SanMar garment prices",
+    state: sanmarMissing.length === 0 ? "live" : "degraded",
+    summary:
+      sanmarMissing.length === 0
+        ? `SanMar's live prices and stock are asked for. The list read ${listReadOn} prices any garment they do not answer for.`
+        : `Garments are priced from the list read off the shop's accounts on ${listReadOn}. It has no stock, and it does not follow a price change until somebody updates it.`,
+    fix: sanmarMissing,
+  });
+
+  /**
+   * S&S's own data feed, and, when it is dark, enough to tell WHY.
+   *
+   * No garment the page offers today is priced from it: S&S is the second
+   * choice, from the same dated list. It is asked only about a style that is
+   * not on that list.
    *
    * S&S credentials are concatenated into a Basic auth token, so a trailing
    * newline on either value produces a 401 byte-identical to a wrong key.
    * That is invisible in the Vercel UI and invisible in the error, which
    * makes "re-paste the key" reproduce it exactly. The character counts below
-   * are what distinguishes the two — a count one higher than the value you
+   * are what distinguishes the two: a count one higher than the value you
    * pasted is whitespace, not a bad credential.
    *
    * Counts and a whitespace flag only, never content. Same rule as every
@@ -271,7 +294,7 @@ export function getConfigHealth(): {
 
   capabilities.push({
     key: "apparel-catalog",
-    name: "S&S garment catalogue",
+    name: "S&S data feed (second choice)",
     state: ssPairComplete ? "degraded" : "off",
     summary: ssPairComplete
       ? [
@@ -283,7 +306,7 @@ export function getConfigHealth(): {
             ? "AT LEAST ONE CARRIED SURROUNDING WHITESPACE, which is now stripped before use — if the catalogue was 401ing, this was very likely why."
             : "Neither carries stray whitespace, so a 401 means the value itself is wrong or the account is not API-enabled.",
         ].join(" ")
-      : "Apparel cannot load garment prices. The two values are a pair — setting one without the other fails exactly like setting neither.",
+      : "Garments on the price list are not affected. The two values are a pair: setting one without the other fails exactly like setting neither.",
     fix: ssPairComplete ? [] : ["SS_ACCOUNT_NUMBER", "SS_API_KEY"],
   });
 

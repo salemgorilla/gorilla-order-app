@@ -5,7 +5,12 @@ export type ApparelCatalogItem = {
   notes: string;
 };
 
-// `style` is the S&S **styleID** (S&S's own numeric id, verified against the
+// `style` is the app's key for the garment: orders, print zones and the color
+// ranking are filed under it. Its price comes from lib/garment-price-list.ts,
+// SanMar first and S&S next (Gabe, 2026-12-29), so a new garment needs an
+// entry there too, or it is priced from S&S's feed alone.
+//
+// It began as the S&S **styleID** (S&S's own numeric id, verified against the
 // live API). The products endpoint accepts either the styleID (e.g. "39") or
 // the zero-padded partNumber (e.g. "00760"); manufacturer model names like
 // "2000" or "3001CVC" do NOT work and return 404. To add a garment, look up

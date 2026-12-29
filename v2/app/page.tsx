@@ -3061,12 +3061,15 @@ export default function Home() {
           // rather than name the pinned default product, colour and SKU the
           // customer never chose. The shop reads this block to order blanks.
           supplier: {
-            // The Cutter & Buck hoodie is bought direct, not from S&S
-            // (lib/cutter-buck-catalog.ts); the shop orders it from its brand.
+            // The Cutter & Buck hoodie is bought direct (lib/cutter-buck-catalog.ts);
+            // the shop orders it from its brand. Every other blank is empty
+            // here: the server knows who it was priced from and writes it on
+            // the production note (lib/garment-price-list.ts). This page and
+            // its script name no supplier.
             source:
               chosenSsProduct && isDirectCatalogStyle(chosenSsProduct.catalogStyle)
                 ? chosenSsProduct.brandName
-                : "S&S Activewear",
+                : "",
             productName: selectedGarmentLabel || "Not selected",
             supplierProductName: chosenSsProduct?.displayName || "Not selected",
             catalogStyle: chosenSsProduct?.catalogStyle || "Not selected",

@@ -5,6 +5,7 @@ import {
   SALES_TAX,
 } from "./tax";
 import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
+import { garmentOrderLines } from "./garment-price-list";
 import {
   SIGNS_FEE_KINDS,
   signsFeeTotal,
@@ -15,6 +16,7 @@ import {
   HOODIE_SPECIAL,
   hoodieSpecialInkRule,
   hoodieSpecialShopArtLine,
+  isDirectCatalogStyle,
 } from "./hoodie-special";
 import { teeDealFor, teeDealNote } from "./tee-deal";
 import { getTrackUrl } from "./order-status";
@@ -1714,6 +1716,42 @@ export function buildPrintavoQuotePlan(input: {
   };
 
   /**
+   * Who to buy each garment from. SanMar first, S&S next, and a line for each
+   * one its price came from (lib/garment-price-list.ts), so a total priced
+   * from both suppliers says so. Every garment in a cart, not only the first.
+   */
+  const garmentsToOrder: string[] = (() => {
+    const inCart = Array.isArray(pricing.lines)
+      ? (pricing.lines as AnyRecord[]).filter((line) => num(line.quantity) > 0)
+      : [];
+    const garments = inCart.length > 0 ? inCart : [{} as AnyRecord];
+
+    return garments.flatMap((line) => {
+      const style = str(line.catalogStyle, str(supplier.catalogStyle));
+      const color = str(line.colorName, str(product.garmentColor, str(supplier.colorName)));
+      const sizes = str(line.sizeBreakdown, garments.length === 1 ? str(product.sizeBreakdown) : "");
+
+      // Bought direct (the Cutter & Buck hoodie, 2026-12-15).
+      if (isDirectCatalogStyle(style)) {
+        return [
+          `Blank: ${HOODIE_SPECIAL.supplierProductName} (style ${style}), order from ${
+            HOODIE_SPECIAL.supplier
+          }: ${color || "no color chosen"}, ${sizes || "sizes not entered"}`,
+        ];
+      }
+      if (!style || style === "Not selected") {
+        return ["Blank: none chosen. SanMar first, S&S next."];
+      }
+      return (
+        garmentOrderLines(style, color, sizes) ?? [
+          // Not on the price list, so only S&S's feed could have priced it.
+          `S&S style: ${style} / SKU ${str(supplier.sku, "N/A")}`,
+        ]
+      );
+    });
+  })();
+
+  /**
    * What the shop buys the blank off, and the deal's screen rule: shop-only.
    * The customer note and the row description are both printed on the quote
    * the customer opens to pay, so these ride in the production note instead
@@ -1722,28 +1760,20 @@ export function buildPrintavoQuotePlan(input: {
   const apparelShopLines: string[] = apparel
     ? [
         // A flat-rate offer names its own blank and where it comes from:
-        // the 50 Hoodie Special's is ordered from Cutter & Buck, not S&S.
-        str(product.promo) === HOODIE_SPECIAL.id
-          ? `Blank: ${str(supplier.supplierProductName, "N/A")}, order from ${str(
-              supplier.source,
-              "N/A"
-            )}`
-          : // A blank bought direct (the Cutter & Buck hoodie in the regular
-          // builder, 2026-12-15) says where to order it, not "S&S style".
-          str(supplier.source) && str(supplier.source) !== "S&S Activewear"
-          ? `Blank: ${str(supplier.supplierProductName, "N/A")} (style ${str(
-              supplier.catalogStyle,
-              "N/A"
-            )}), order from ${str(supplier.source, "N/A")} / sample ${str(
-              supplier.sampleSize,
-              "N/A"
-            )} @ $${num(supplier.markedUpGarmentPrice).toFixed(2)}`
-          : `S&S style: ${str(supplier.catalogStyle, "N/A")} / SKU ${str(
-              supplier.sku,
-              "N/A"
-            )} / sample ${str(supplier.sampleSize, "N/A")} @ $${num(
-              supplier.markedUpGarmentPrice
-            ).toFixed(2)}`,
+        // the 50 Hoodie Special's is ordered from Cutter & Buck.
+        ...(str(product.promo) === HOODIE_SPECIAL.id
+          ? [
+              `Blank: ${str(supplier.supplierProductName, "N/A")}, order from ${str(
+                supplier.source,
+                "N/A"
+              )}`,
+            ]
+          : [
+              ...garmentsToOrder,
+              `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
+                supplier.markedUpGarmentPrice
+              ).toFixed(2)}`,
+            ]),
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]

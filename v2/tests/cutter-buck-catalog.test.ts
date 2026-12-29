@@ -12,7 +12,7 @@
  * Buck. The 50 Hoodie Special's flat price is its own file and untouched.
  */
 import { strict as assert } from "node:assert";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
@@ -21,9 +21,8 @@ import { calculateApparelPricing } from "../lib/apparel-pricing";
 import {
   CUTTER_BUCK_HOODIE,
   cutterBuckHoodieProduct,
-  isDirectCatalogStyle,
 } from "../lib/cutter-buck-catalog";
-import { HOODIE_SPECIAL, quoteHoodieSpecial } from "../lib/hoodie-special";
+import { HOODIE_SPECIAL, isDirectCatalogStyle, quoteHoodieSpecial } from "../lib/hoodie-special";
 import { isLightGarment } from "../lib/light-garments";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { fetchSsActivewearCatalog } from "../lib/ss-activewear";
@@ -165,5 +164,14 @@ describe("the shop orders it from Cutter & Buck", () => {
     );
     assert.doesNotMatch(plan.productionNote, /S&S style/);
     assert.doesNotMatch(plan.customerNote, /Cutter & Buck|Blank: /);
+  });
+});
+
+describe("the shop's cost stays on the server", () => {
+  test("the order page does not import the file that holds it", () => {
+    const page = readFileSync(join(__dirname, "../app/page.tsx"), "utf8");
+    assert.doesNotMatch(page, /from "[^"]*cutter-buck-catalog"/);
+    const special = readFileSync(join(__dirname, "../lib/hoodie-special.ts"), "utf8");
+    assert.doesNotMatch(special, /from "\.\/cutter-buck-catalog"/);
   });
 });

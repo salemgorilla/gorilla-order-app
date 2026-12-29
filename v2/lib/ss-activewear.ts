@@ -1,6 +1,7 @@
 import { RETAIL_MULTIPLIER } from "./retail";
 import { sortColorsByPopularity } from "./garment-color-ranking";
-import { cutterBuckHoodieProduct, isDirectCatalogStyle } from "./cutter-buck-catalog";
+import { cutterBuckHoodieProduct } from "./cutter-buck-catalog";
+import { isDirectCatalogStyle } from "./hoodie-special";
 import {
   apparelPricingConfig,
   garmentMarkupKey,

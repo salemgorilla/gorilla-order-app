@@ -120,7 +120,6 @@ import {
   rushOffer,
 } from "../lib/rush";
 import { apparelCatalogStyles } from "../lib/apparel-catalog";
-import { isDirectCatalogStyle } from "../lib/cutter-buck-catalog";
 import { DEAL_PAYMENT_TERMS } from "../lib/deal-payment";
 import {
   garmentFamily,
@@ -234,6 +233,7 @@ import {
   hoodieSpecialPhotos,
   hoodieSpecialSides,
   hoodieSpecialUnitPrice,
+  isDirectCatalogStyle,
   isHoodieSpecialOpen,
   quoteHoodieSpecial,
   type HoodieSpecialSides,

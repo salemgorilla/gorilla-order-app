@@ -140,6 +140,11 @@ export const HOODIE_SPECIAL = {
   backPlacements: ["Back", "Upper Back"],
 };
 
+/** True for a catalogue style that is bought direct, not from S&S. */
+export function isDirectCatalogStyle(style: string): boolean {
+  return style === HOODIE_SPECIAL.catalogStyle;
+}
+
 export type HoodieSpecialSides = "front" | "frontAndBack";
 
 /**

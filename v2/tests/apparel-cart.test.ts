@@ -46,6 +46,9 @@ describe("THE INVARIANT: one line prices exactly as today", () => {
    * $4.64 × 24 = $111.36 and the screen $25.75, so $83.76 + $111.36 + $25.75
    * = $220.87. The old-book figures in the comments below carry their retail
    * value in the assertions.
+   *
+   * THE 2027 MATRIX, 2026-12-29: the 1c cell at 24 is $7.85, $8.09 retail, so
+   * $83.76 + $194.16 + $25.75 = $303.67.
    */
   test("24 tees at $3.49 is $303.67, as one garment is ($297.16 old book)", () => {
     const cart = quoteApparelCart([line("a", 3.49, 24)], FRONT_ONE_COLOR);
@@ -86,13 +89,12 @@ describe("several garments, one run", () => {
 
   test("the print tier is read from the COMBINED count", () => {
     // 20 + 20 is a 40-piece run, tiered as one — the matrix's 24 row
-    // ($4.50 old book, $4.64 retail), not two 12-row runs at $6.00 ($6.18).
+    // ($7.85 old book, $8.09 retail), not two 12-row runs at $9.90 ($10.20).
     // This is what the press actually does.
     //
     // Never-pay-more (4 Sep) still rides it: the 48 row's minimum, 48 ×
-    // $4.12 = $197.76, is dearer than 40 × $4.64 = $185.60 (old book $192 vs
-    // $180), so the run stays on its own tier this time. Was $4.75 × 50
-    // under the formula table.
+    // $6.97 = $334.56, is dearer than 40 × $8.09 = $323.60, so the run stays
+    // on its own tier this time.
     const cart = quoteApparelCart(twoLines, FRONT_ONE_COLOR);
 
     assert.equal(cart.quantity, 40);

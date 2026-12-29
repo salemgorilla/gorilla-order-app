@@ -262,21 +262,28 @@ the source of our app pricing."** Confirmed markup included. So the 22 Aug
 corrected Printavo matrix IS `lib/apparel-pricing-config.ts` now, cell for
 cell, and the two-day-old formula table (§4c) is retired. Live since #118.
 
-**The matrix — print per piece, one location:**
+**The 2027 matrix — print per piece, one location, before the 3%** (2026-12-29;
+the shop's contract sheet + 10%, x 1.5, the file made for Printavo; 1 to 11
+pieces keep the 22 Aug row because the new file starts at 12):
 
-| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c | Blank markup |
+| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c | Blank |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 21.00 | 41.00 | 61.00 | 71.00 | 80.00 | 91.00 | 101.00 | 150% |
-| 12 | 6.00 | 13.00 | 16.00 | 19.00 | 22.00 | 25.00 | 28.00 | 150% |
-| 24 | 4.50 | 6.65 | 8.20 | 9.70 | 11.25 | 12.75 | 14.30 | 150% |
-| 48 | 4.00 | 5.00 | 6.00 | 7.00 | 8.00 | 9.00 | 10.00 | 150% |
-| 72 | 3.25 | 4.25 | 5.25 | 6.25 | 7.25 | 8.25 | 9.25 | 150% |
-| 144 | 3.00 | 4.00 | 5.00 | 6.00 | 7.00 | 8.00 | 9.00 | 140% |
-| 288 | 2.50 | 3.50 | 4.50 | 5.50 | 6.50 | 7.50 | 8.50 | 130% |
-| 360 | 2.25 | 2.90 | 3.70 | 4.50 | 5.35 | 6.15 | 6.95 | 140% |
-| 840 | 1.15 | 1.25 | 1.65 | 2.00 | 2.35 | 2.70 | 3.05 | 140% |
-| 2496 | 1.05 | 1.15 | 1.25 | 1.35 | 1.45 | 1.55 | 1.65 | 130% |
-| 5001 | 1.00 | 1.10 | 1.12 | 1.15 | 1.17 | 1.20 | 1.22 | 130% |
+| 1 | 21.00 | 41.00 | 61.00 | 71.00 | 80.00 | 91.00 | 101.00 | 150 |
+| 12 | 9.90 | 10.73 | 11.55 | 12.38 | 13.20 | 14.03 | 14.85 | 150 |
+| 24 | 7.85 | 8.58 | 9.24 | 9.90 | 10.56 | 11.22 | 11.88 | 150 |
+| 48 | 6.77 | 7.10 | 7.43 | 7.92 | 8.25 | 8.67 | 8.91 | 150 |
+| 72 | 6.44 | 6.77 | 7.10 | 7.35 | 7.59 | 7.85 | 8.10 | 150 |
+| 144 | 3.96 | 4.29 | 4.62 | 4.95 | 5.28 | 5.61 | 5.94 | 140 |
+| 360 | 3.30 | 3.63 | 3.96 | 4.29 | 4.62 | 4.95 | 5.28 | 140 |
+| 840 | 2.81 | 2.97 | 3.14 | 3.30 | 3.47 | 3.63 | 3.80 | 140 |
+| 2496 | 2.48 | 2.57 | 2.64 | 2.73 | 2.81 | 2.90 | 2.97 | 130 |
+| 5001 | 1.65 | 1.74 | 1.82 | 1.91 | 1.98 | 2.07 | 2.15 | 130 |
+
+Ten cells have no contract price and are estimates (12 at 4-7c, 24 at 5-7c,
+48 at 6-7c, 72 at 7c). No 288 row: 288 to 359 price at the 144 row, or at the
+360 row's minimum once that is less (300 pieces for one colour).
+
+The 22 Aug matrix it replaced is `tests/fixtures/printavo-screen-print-matrix-2026-09-06.csv`.
 
 **The rules beside it** (`lib/apparel-pricing.ts`), each a decision the
 matrix's own basis implies rather than a number invented here:
@@ -302,23 +309,29 @@ browser-verified anchors:
 | Kurt: 1 white, front + back, 1c | $64.60 | $99.30 |
 | the blank: Gildan 2000 White M | $3.49 | $6.23 (150%) · $5.98 (140%) · $5.73 (130%) |
 
-**What moved, 29 Dec** — the blank only, retail (3%) included. Printing,
-screens and the never-pay-more rule did not move: a run costs one blank's
-cost less per piece (`tests/blank-markup.test.ts`):
+**What moved, 29 Dec** — the blank (cost × 1.5, was × 2.5) and the printing
+(the 2027 matrix) together, retail (3%) included. Screens and the
+never-pay-more rule did not move:
 
-| job | blank × 2.5 | blank × 1.5 |
+| job | before | after |
 |---|---|---|
-| 24 white Basic Tees, front 1c | $318.31 | $246.31 |
-| 24 black Basic Tees, front 1c + underbase | $417.50 | $337.10 |
-| 48 black Basic Tees, chest + back 1c + underbase | $1,000.60 | $839.80 |
-| 144 black Basic Tees, front 1c + underbase | $1,803.98 | $1,321.58 |
-| 24 black Cutter & Buck hoodies, front 1c + underbase | $809.90 | $572.30 |
+| 12 white Basic Tees, front 1c | $190.51 | $202.75 |
+| 12 black Basic Tees, front 1c + underbase | $312.98 | $244.70 |
+| 24 white Basic Tees, front 1c | $318.31 | $329.11 |
+| 24 black Basic Tees, front 1c + underbase | $417.50 | $384.86 |
+| 48 black Basic Tees, front 1c + underbase | $701.90 | $644.78 |
+| 48 black Basic Tees, front + back 1c + underbase | $1,000.60 | $1,047.16 |
+| 48 white Basic Tees, front + back 1c | $809.42 | $939.02 |
+| 144 black Basic Tees, front 1c + underbase | $1,803.98 | $1,364.78 |
+| 50 black Cutter & Buck hoodies, front 1c + underbase | $1,545.00 | $1,158.50 |
 
-The gross margin on a blank goes from 60% to 33%. Two flat offers were set
-against the old figures and read wrong beside the new ones: the 50 Hoodie
-Special ($27 front, $33 both sides) is dearer than the regular price for the
-same 50 ($21.03 / $27.21, 1 colour), and the tee deals' struck-through
-"regular" prices (lib/tee-deal.ts) are higher than the app now charges.
+**What went UP:** one-colour work, most of all on two sides. The new sheet
+charges far more for a first colour and less for each one after it. The worst
+common case is 72 white tees with one colour front and back, +24%.
+
+The 50 Hoodie Special moved with it, to $21 and $28 (§ lib/hoodie-special.ts),
+and the tee deals' struck-through regular prices were reworked
+(lib/tee-deal.ts). The gross margin on a blank goes from 60% to 33%.
 
 Every one is pinned in `tests/apparel-price-sheet.test.ts` (318 literals,
 regenerated) and re-verified on screen the same day.

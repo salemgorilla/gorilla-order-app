@@ -9,6 +9,15 @@
  * 21 Aug and was confirmed "the default for now" on the 4th — for two days.
  * PRICING.md carries both, and why one replaced the other.
  *
+ * THE 2027 MATRIX, 2026-12-29. Printing moved to the matrix worked out from
+ * the shop's contract sheet (+10%, x 1.5), the same file made for loading into
+ * Printavo (tests/fixtures/printavo-screen-print-2027.csv; Gabe said yes to
+ * moving the app and the hoodie special together that day). It starts at 12
+ * pieces, so 1 to 11 keep the 22 Aug row, which almost nobody
+ * meets: the minimum is 12, and 6 pieces already cost less at the 12 row. It has no
+ * 288 row: 288 to 359 price at the 144 row, or at the 360 row's minimum once
+ * that is less, so no count in that stretch costs more than a bigger one.
+ *
  * ── THE SHAPE ─────────────────────────────────────────────────────────────
  * Quantity tiers down, colour count across, a garment markup per tier.
  * Every cell is PRINT PER PIECE FOR ONE LOCATION. Everything the matrix

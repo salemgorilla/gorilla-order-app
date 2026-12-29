@@ -32,6 +32,7 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | _(none yet)_ | | stickers | **#153–#158 (setup $15, the cent fix, per-sticker term, v1 modifiers, die-cut 20%, two curves, $45 minimum)** | **owed** — #153 moved money between the two invoice lines AND changed how per-line unit prices are sent to Printavo (`lineUnitPrice`, 4 dp). A **multi-design cart** is the one to check: three designs at mixed sizes, expect Printavo to match the website to the cent. Reference gloss circle $85.00 pre-tax; the die-cut pack $97.60; Lexi's matte circle $88.50 |
 | GS-20260928-2IESH8SB | 2026-09-28 | stickers | the first multi-design cart anyone paid | ❌ **2 cents over** — 4 designs, pickup. The app's rule gave $159.17 plus $7.60 tax = $166.77 (worked out from the filed unit prices, not seen on a screen); Printavo collected **$166.79** on #102592. Read off the Printavo payment email on 2026-12-28. Cause: row rounding, see "The page and the bill, 2026-12-28" below. |
 | GS-20261218-FG35KRX1 | 2026-12-18 | stickers | retail prices, on a multi-design cart | ❌ **1 cent under** — health-check order, 2 × 65 die cut 4 x 4, pickup. App showed $190.49; the payment request asked **$190.48**. Same cause. With the fix the app works out $190.48 for this order. **Still to void in Printavo.** |
+| _(none yet)_ | | apparel | **#263 (2027 printing matrix, blank at cost x 1.5, Hoodie Special $21 / $28)** | **owed** — one 50 Hoodie Special (50 black, front print = $1,050.00, the only garment price here that takes a card), and one regular garment quote |
 | _(none yet)_ | | apparel | #98 #132 #134 | **owed** — one catalogue garment, and one CART so the per-line size rows can be seen |
 | _(none yet)_ | | stickers | #159 #162 #163 #184 | **owed** — computed by `npm run reconcile:debt`, not recalled. USPS weight×zone shipping, discount codes folded in before Printavo, and the re-rate. One sticker order WITH a code applied and shipping chosen is the one to place |
 | _(none yet)_ | | signs | #160 #161 | **owed** — computed. Dibond at $15/sqft and +$4/sqft on every rigid material. A rigid sign, not a banner: the banner rates did not move |
@@ -384,7 +385,7 @@ Gabe, 2026-11-23: "a button in the apparel section, for the 50 hoody special.
 It should be a flat fee, nothing will change the end price ... as long as it's
 2 colors or under, there should be 2 pricing outcomes."
 
-- **Offer:** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
+- **Offer (now $21 / $28, 2026-12-29, #263):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
   one price, up to 2 inks per side, setup included, 50 pieces or more, the
   8 colours on his special art. All numbers in that one object.
 - **One blank, hard rule (Gabe, Nov 23):** Cutter & Buck's Clique Stockholm

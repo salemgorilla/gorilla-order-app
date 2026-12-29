@@ -355,7 +355,7 @@ quantity-only Printavo matrix of 22 Aug (D4) is not used here.
 | Prints | each placement is its own size and its own cell; a left chest plus a full back is two cells added |
 | Tier lookup, never pay more | as screen printing (§4a) |
 | Setup | $45 per quote for a first run of a design, none on a repeat (Gabe). `setupFeeFirstRun` |
-| The blank | cost x 1.4: the table's 140 column as Printavo reads it. `garmentMarkup` |
+| The blank | cost x 1.5 at every quantity (Gabe, 2026-12-29, over the table's 140 column). `garmentMarkup` |
 | Colours, underbase, garment colour | change nothing |
 | Minimum | none stated; the table prices from one piece, and the ink-colour minimums do not apply |
 | Bigger than 330 sq in | special order |

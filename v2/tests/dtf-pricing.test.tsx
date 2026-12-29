@@ -166,14 +166,14 @@ describe("pricing a run", () => {
 
   test("the blank uses the DTF markup, and the catalogue serves it", () => {
     assert.ok(garmentMarkups().includes(dtfPricingConfig.garmentMarkup));
-    // A $6.08 blank sells at cost x 1.4 in Printavo ($8.51), plus the 3%.
+    // Gabe, 2026-12-29: cost x 1.5. A $6.08 blank is $9.12, plus the 3%.
     const { priceByMarkup } = catalogSizePrices(6.08);
-    assert.equal(priceByMarkup[garmentMarkupKey(dtfPricingConfig.garmentMarkup)], 8.77);
+    assert.equal(priceByMarkup[garmentMarkupKey(dtfPricingConfig.garmentMarkup)], 9.39);
     const quote = quoteApparelCart(
       [{ id: "a", garmentLabel: "Tee", colorName: "White", garmentPriceByMarkup: priceByMarkup, quantity: 24 }],
       apparelPrintSpec(dtf(), [])
     );
-    assert.equal(quote.garmentTotal, 210.48);
+    assert.equal(quote.garmentTotal, 225.36);
   });
 });
 

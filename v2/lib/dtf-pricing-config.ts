@@ -71,12 +71,11 @@ export const engineDtfConfig = {
 
   /**
    * THE ONE PLACE the DTF blank's markup lives, as "cost x (1 + this)".
-   * The table's column says 140, which in Printavo means cost x 1.4. Gabe,
-   * 2026-12-29, on whether the app should do the same: "Match Printavo".
-   * So 0.4, and the catalogue serves it (garmentMarkups in
-   * lib/apparel-pricing-config.ts).
+   * The 18 Dec table's column said 140 (cost x 1.4). Gabe, 2026-12-29, on
+   * hearing that: "Let's do 1.5." So 0.5 at every quantity, and the
+   * catalogue serves it (garmentMarkups in lib/apparel-pricing-config.ts).
    */
-  garmentMarkup: 0.4,
+  garmentMarkup: 0.5,
 };
 
 /** The same table at retail: prints and setup plus 3%, to the cent. */

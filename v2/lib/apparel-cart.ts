@@ -97,7 +97,7 @@ export type ApparelCartPrintSpec = {
 
 export type ApparelCartQuote = {
   lines: Array<ApparelCartLine & { garmentUnitPrice: number; garmentTotal: number }>;
-  /** The blank markup the run was charged at (1.5 = 150%). */
+  /** The blank markup the run was charged at (0.5 = cost × 1.5, Printavo's "150"). */
   garmentMarkup: number;
   /** Pieces across every line — what the print tier is read from. */
   quantity: number;

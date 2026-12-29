@@ -16,6 +16,11 @@
  * capture is from before the uplift, so retailCatalog() below lifts it the way
  * the server now does.
  *
+ * REGENERATED 2026-12-29 FOR THE BLANK'S MARKUP (Gabe: "Match Printavo, x
+ * 1.5"). The blank sells at cost x 1.5 / 1.4 / 1.3 instead of x 2.5 / 2.4 /
+ * 2.3, so every figure with a real blank in it fell; the engine grid, at a
+ * fixed blank, did not move. tests/helpers/reprice-capture.ts.
+ *
  * Three sections:
  *  1. ANCHORS — figures verified OUTSIDE this suite, in a real browser this
  *     session (31 Aug 2026): Stacey's and Kurt's scenario runs and the
@@ -39,6 +44,7 @@ import {
 } from "../lib/apparel-blend";
 import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { retail2 } from "../lib/retail";
+import { repriceCapture } from "./helpers/reprice-capture";
 
 /**
  * The committed fixture is the live catalog AS CAPTURED on 25 Aug, before the
@@ -71,10 +77,12 @@ function retailCatalog<T>(raw: T): T {
 }
 
 const CATALOG = retailCatalog(
-  JSON.parse(
-    readFileSync(
-      new URL("./e2e/fixtures/ss-catalog-live-2026-08-25.json", import.meta.url),
-      "utf8"
+  repriceCapture(
+    JSON.parse(
+      readFileSync(
+        new URL("./e2e/fixtures/ss-catalog-live-2026-08-25.json", import.meta.url),
+        "utf8"
+      )
     )
   )
 );
@@ -103,7 +111,11 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
   // 20 shirts still print at the 24 row. Re-verified on screen the same
   // day (tests/e2e/apparel-configurator-audit.mjs compares the summary to
   // this engine).
-  test("Stacey: 20 black shirts, 3 colors, front = $448.05", () => {
+  //
+  // REPRICED 29 Dec 2026: the blank is cost × 1.5, not × 2.5. Each anchor is
+  // its old figure less the pieces times the drop in the blank (black 8.40
+  // to 5.05, white 7.55 to 4.55, exact white 6.42 to 3.85).
+  test("Stacey: 20 black shirts, 3 colors, front = $381.05", () => {
     const r = calculateApparelPricing({
       quantity: 20,
       garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "Black"), null, 20),
@@ -111,37 +123,37 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "3 colors",
       hasUnderbase: false,
     });
-    assert.equal(r.garmentUnitPrice, 8.4);
-    assert.equal(r.total.toFixed(2), "448.05");
+    assert.equal(r.garmentUnitPrice, 5.05);
+    assert.equal(r.total.toFixed(2), "381.05");
     assert.equal(r.printTierQuantity, 24, "printed at the 24-piece rate");
   });
 
-  test("Stacey's ink lever: 1 color = $305.11", () => {
+  test("Stacey's ink lever: 1 color = $238.11", () => {
     const r = calculateApparelPricing({
       quantity: 20,
-      garmentUnitPrice: 8.4,
+      garmentUnitPrice: 5.05,
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "305.11");
+    assert.equal(r.total.toFixed(2), "238.11");
   });
 
-  test("Stacey's tier lever: 24 shirts = $481.65 ($20.07 each)", () => {
+  test("Stacey's tier lever: 24 shirts = $401.25 ($16.72 each)", () => {
     const r = calculateApparelPricing({
       quantity: 24,
-      garmentUnitPrice: 8.4,
+      garmentUnitPrice: 5.05,
       printLocations: ["Front"],
       inkColors: "3 colors",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "481.65");
-    assert.equal(r.unitPrice.toFixed(2), "20.07");
+    assert.equal(r.total.toFixed(2), "401.25");
+    assert.equal(r.unitPrice.toFixed(2), "16.72");
   });
 
-  test("Kurt: 1 white shirt, front and back, 1 color = $102.31", () => {
+  test("Kurt: 1 white shirt, front and back, 1 color = $99.31", () => {
     // The matrix's qty-1 row is $21 a print per location; two locations
-    // and two screens on one $7.30 shirt.
+    // and two screens on one $4.55 shirt.
     const r = calculateApparelPricing({
       quantity: 1,
       garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "White"), null, 1),
@@ -149,12 +161,12 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "102.31");
+    assert.equal(r.total.toFixed(2), "99.31");
   });
 
-  test("the audit's worked example: 24 white M/L exact = $291.19", () => {
-    // Exact basis: M and L both price 6.23 at 150%, so the quantized unit
-    // is 6.23; 24 × $4.50 print + one $25 screen. THE RUNBOOK'S ORDER 0.
+  test("the audit's worked example: 24 white M/L exact = $229.51", () => {
+    // Exact basis: M and L are both a $2.49 blank, $3.85 at cost × 1.5 plus
+    // 3%; 24 × $4.50 print + one $25 screen. THE RUNBOOK'S ORDER 0.
     const r = calculateApparelPricing({
       quantity: 24,
       garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "White"), { M: 12, L: 12 }, 24),
@@ -162,21 +174,21 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.garmentUnitPrice, 6.42);
-    assert.equal(r.total.toFixed(2), "291.19");
+    assert.equal(r.garmentUnitPrice, 3.85);
+    assert.equal(r.total.toFixed(2), "229.51");
   });
 
-  test("the audit's second location: $428.30", () => {
+  test("the audit's second location: $366.62", () => {
     // A second placement is a second pass through the matrix — another
     // $4.50 a piece at 24 — plus its own screen.
     const r = calculateApparelPricing({
       quantity: 24,
-      garmentUnitPrice: 6.42,
+      garmentUnitPrice: 3.85,
       printLocations: ["Front", "Back"],
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "428.30");
+    assert.equal(r.total.toFixed(2), "366.62");
   });
 });
 
@@ -185,197 +197,197 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
  * of the live catalog. [product / colour, blended unit].
  */
 const BLEND_SHEET: [string, number][] = [
-  ["Premium Soft Tee / Athletic Heather", 11.65],
-  ["Premium Soft Tee / Black Heather", 11.65],
-  ["Premium Soft Tee / Dark Grey Heather", 11.65],
-  ["Premium Soft Tee / Deep Heather", 11.65],
-  ["Premium Soft Tee / Heather Aqua", 11.65],
-  ["Premium Soft Tee / Heather Autumn", 11.65],
-  ["Premium Soft Tee / Heather Baby Blue", 11.65],
-  ["Premium Soft Tee / Heather Blue", 11.65],
-  ["Premium Soft Tee / Heather Blue Lagoon", 11.65],
-  ["Premium Soft Tee / Heather Blue Storm", 11.65],
-  ["Premium Soft Tee / Heather Brown", 11.65],
-  ["Premium Soft Tee / Heather Bubble Gum", 11.65],
-  ["Premium Soft Tee / Heather Canvas Red", 11.65],
-  ["Premium Soft Tee / Heather Cardinal", 11.65],
-  ["Premium Soft Tee / Heather Carolina Blue", 11.65],
-  ["Premium Soft Tee / Heather Cement", 11.65],
-  ["Premium Soft Tee / Heather Charity Pink", 11.65],
-  ["Premium Soft Tee / Heather Clay", 11.65],
-  ["Premium Soft Tee / Heather Columbia Blue", 11.65],
-  ["Premium Soft Tee / Heather Cool Grey", 11.65],
-  ["Premium Soft Tee / Heather Dark Lavender", 11.65],
-  ["Premium Soft Tee / Heather Deep Teal", 11.65],
-  ["Premium Soft Tee / Heather Dust", 11.65],
-  ["Premium Soft Tee / Heather Dusty Blue", 11.65],
-  ["Premium Soft Tee / Heather Emerald", 11.65],
-  ["Premium Soft Tee / Heather Forest", 11.65],
-  ["Premium Soft Tee / Heather French Vanilla", 11.65],
-  ["Premium Soft Tee / Heather Grass Green", 11.65],
-  ["Premium Soft Tee / Heather Green", 11.65],
-  ["Premium Soft Tee / Heather Ice Blue", 11.65],
-  ["Premium Soft Tee / Heather Kelly", 11.65],
-  ["Premium Soft Tee / Heather Lapis", 11.65],
-  ["Premium Soft Tee / Heather Magenta", 11.65],
-  ["Premium Soft Tee / Heather Marmalade", 11.25],
-  ["Premium Soft Tee / Heather Maroon", 11.65],
-  ["Premium Soft Tee / Heather Mauve", 11.65],
-  ["Premium Soft Tee / Heather Midnight Navy", 11.65],
-  ["Premium Soft Tee / Heather Military Green", 11.65],
-  ["Premium Soft Tee / Heather Mint", 11.65],
-  ["Premium Soft Tee / Heather Mustard", 11.65],
-  ["Premium Soft Tee / Heather Natural", 11.65],
-  ["Premium Soft Tee / Heather Navy", 11.65],
-  ["Premium Soft Tee / Heather Oatmeal", 11.65],
-  ["Premium Soft Tee / Heather Olive", 11.65],
-  ["Premium Soft Tee / Heather Orange", 11.65],
-  ["Premium Soft Tee / Heather Orchid", 11.65],
-  ["Premium Soft Tee / Heather Peach", 11.65],
-  ["Premium Soft Tee / Heather Pink", 11.65],
-  ["Premium Soft Tee / Heather Pink Gravel", 11.65],
-  ["Premium Soft Tee / Heather Prism Blue", 11.65],
-  ["Premium Soft Tee / Heather Prism Dusty Blue", 11.65],
-  ["Premium Soft Tee / Heather Prism Ice Blue", 11.65],
-  ["Premium Soft Tee / Heather Prism Lilac", 11.65],
-  ["Premium Soft Tee / Heather Prism Mint", 11.65],
-  ["Premium Soft Tee / Heather Prism Natural", 11.65],
-  ["Premium Soft Tee / Heather Prism Peach", 11.65],
-  ["Premium Soft Tee / Heather Prism Sunset", 10.80],
-  ["Premium Soft Tee / Heather Purple", 11.65],
-  ["Premium Soft Tee / Heather Raspberry", 11.65],
-  ["Premium Soft Tee / Heather Red", 11.65],
-  ["Premium Soft Tee / Heather Sage", 11.65],
-  ["Premium Soft Tee / Heather Sand Dune", 11.65],
-  ["Premium Soft Tee / Heather Sea Green", 11.65],
-  ["Premium Soft Tee / Heather Silver", 11.65],
-  ["Premium Soft Tee / Heather Slate", 11.65],
-  ["Premium Soft Tee / Heather Soft Cream", 11.65],
-  ["Premium Soft Tee / Heather Stone", 11.65],
-  ["Premium Soft Tee / Heather Storm", 11.65],
-  ["Premium Soft Tee / Heather Sunset", 11.65],
-  ["Premium Soft Tee / Heather Tan", 11.65],
-  ["Premium Soft Tee / Heather Team Purple", 11.65],
-  ["Premium Soft Tee / Heather True Royal", 11.65],
-  ["Premium Soft Tee / Heather Yellow", 11.65],
-  ["Premium Soft Tee / Heather Yellow Gold", 11.65],
-  ["Premium Soft Tee / Neon Blue", 11.65],
-  ["Premium Soft Tee / Neon Orange", 11.65],
-  ["Premium Soft Tee / Neon Pink", 11.65],
-  ["Premium Soft Tee / Neon Yellow", 11.65],
-  ["Premium Soft Tee / Solid Asphalt Blend", 11.65],
-  ["Premium Soft Tee / Solid Black Blend", 11.65],
-  ["Premium Soft Tee / Solid Navy Blend", 11.65],
-  ["Premium Soft Tee / Solid Red Blend", 11.65],
-  ["Premium Soft Tee / Solid True Royal Blend", 11.65],
-  ["Premium Soft Tee / Solid White Blend", 11.65],
-  ["Classic Hoodie / Antique Cherry Red", 28.40],
-  ["Classic Hoodie / Antique Sapphire", 28.40],
-  ["Classic Hoodie / Ash", 28.40],
-  ["Classic Hoodie / Azalea", 28.40],
-  ["Classic Hoodie / Black", 28.40],
-  ["Classic Hoodie / Cardinal Red", 28.40],
-  ["Classic Hoodie / Carolina Blue", 28.40],
-  ["Classic Hoodie / Charcoal", 28.40],
-  ["Classic Hoodie / Cherry Red", 28.40],
-  ["Classic Hoodie / Dark Chocolate", 28.40],
-  ["Classic Hoodie / Dark Heather", 28.40],
-  ["Classic Hoodie / Fan Charcoal Heather", 28.40],
-  ["Classic Hoodie / Fan Dark Green", 28.40],
-  ["Classic Hoodie / Fan Deep Royal", 28.40],
-  ["Classic Hoodie / Forest", 28.40],
-  ["Classic Hoodie / Garnet", 28.40],
-  ["Classic Hoodie / Gold", 28.40],
-  ["Classic Hoodie / Graphite Heather", 28.40],
-  ["Classic Hoodie / Heather Dark Green", 28.40],
-  ["Classic Hoodie / Heather Dark Maroon", 28.40],
-  ["Classic Hoodie / Heather Dark Navy", 28.40],
-  ["Classic Hoodie / Heather Deep Royal", 28.40],
-  ["Classic Hoodie / Heather Scarlet Red", 27.35],
-  ["Classic Hoodie / Heliconia", 28.40],
-  ["Classic Hoodie / Indigo Blue", 28.40],
-  ["Classic Hoodie / Irish Green", 28.40],
-  ["Classic Hoodie / Light Blue", 28.40],
-  ["Classic Hoodie / Light Pink", 28.40],
-  ["Classic Hoodie / Maroon", 28.40],
-  ["Classic Hoodie / Military Green", 28.40],
-  ["Classic Hoodie / Mint Green", 28.40],
-  ["Classic Hoodie / Navy", 28.40],
-  ["Classic Hoodie / Neon Blue", 28.40],
-  ["Classic Hoodie / Old Gold", 28.40],
-  ["Classic Hoodie / Orange", 28.40],
-  ["Classic Hoodie / Orchid", 28.40],
-  ["Classic Hoodie / Purple", 28.40],
-  ["Classic Hoodie / Red", 28.40],
-  ["Classic Hoodie / Royal", 28.40],
-  ["Classic Hoodie / Safety Green", 28.40],
-  ["Classic Hoodie / Safety Orange", 28.40],
-  ["Classic Hoodie / Safety Pink", 28.40],
-  ["Classic Hoodie / Sand", 28.40],
-  ["Classic Hoodie / Sapphire", 28.40],
-  ["Classic Hoodie / Sport Grey", 28.40],
-  ["Classic Hoodie / Violet", 28.40],
-  ["Classic Hoodie / White", 28.40],
-  ["Basic Tee / Antique Cherry Red", 8.40],
-  ["Basic Tee / Antique Irish Green", 8.40],
-  ["Basic Tee / Antique Royal", 8.40],
-  ["Basic Tee / Ash", 8.40],
-  ["Basic Tee / Azalea", 8.40],
-  ["Basic Tee / Black", 8.40],
-  ["Basic Tee / Blue Dusk", 8.40],
-  ["Basic Tee / Cardinal Red", 8.40],
-  ["Basic Tee / Carolina Blue", 8.40],
-  ["Basic Tee / Charcoal", 8.40],
-  ["Basic Tee / Cherry Red", 8.40],
-  ["Basic Tee / Cornsilk", 8.40],
-  ["Basic Tee / Daisy", 8.40],
-  ["Basic Tee / Dark Chocolate", 8.40],
-  ["Basic Tee / Dark Heather", 8.40],
-  ["Basic Tee / Forest", 8.40],
-  ["Basic Tee / Galapagos Blue", 8.40],
-  ["Basic Tee / Gold", 8.40],
-  ["Basic Tee / Heather Cardinal", 8.40],
-  ["Basic Tee / Heather Indigo", 8.40],
-  ["Basic Tee / Heather Navy", 8.40],
-  ["Basic Tee / Heather Sapphire", 8.40],
-  ["Basic Tee / Heliconia", 8.40],
-  ["Basic Tee / Ice Grey", 8.40],
-  ["Basic Tee / Indigo Blue", 8.40],
-  ["Basic Tee / Iris", 8.40],
-  ["Basic Tee / Irish Green", 8.40],
-  ["Basic Tee / Jade Dome", 8.40],
-  ["Basic Tee / Kelly", 8.40],
-  ["Basic Tee / Light Blue", 8.40],
-  ["Basic Tee / Light Pink", 8.40],
-  ["Basic Tee / Lime", 8.40],
-  ["Basic Tee / Maroon", 8.40],
-  ["Basic Tee / Metro Blue", 8.40],
-  ["Basic Tee / Military Green", 8.40],
-  ["Basic Tee / Mint Green", 8.40],
-  ["Basic Tee / Natural", 7.55],
-  ["Basic Tee / Navy", 8.40],
-  ["Basic Tee / Olive", 8.40],
-  ["Basic Tee / Orange", 8.40],
-  ["Basic Tee / Orchid", 8.40],
-  ["Basic Tee / PFD White", 8.10],
-  ["Basic Tee / Pistachio", 8.40],
-  ["Basic Tee / Prairie Dust", 8.40],
-  ["Basic Tee / Purple", 8.40],
-  ["Basic Tee / Red", 8.40],
-  ["Basic Tee / Royal", 8.40],
-  ["Basic Tee / Safety Green", 8.40],
-  ["Basic Tee / Safety Orange", 8.40],
-  ["Basic Tee / Safety Pink", 8.40],
-  ["Basic Tee / Sand", 8.40],
-  ["Basic Tee / Sapphire", 8.40],
-  ["Basic Tee / Sky", 8.40],
-  ["Basic Tee / Sport Grey", 8.40],
-  ["Basic Tee / Stone Blue", 8.40],
-  ["Basic Tee / Tan", 8.40],
-  ["Basic Tee / Tangerine", 8.40],
-  ["Basic Tee / Texas Orange", 8.40],
-  ["Basic Tee / Vegas Gold", 8.40],
-  ["Basic Tee / White", 7.55],];
+  ["Premium Soft Tee / Athletic Heather", 7.00],
+  ["Premium Soft Tee / Black Heather", 7.00],
+  ["Premium Soft Tee / Dark Grey Heather", 7.00],
+  ["Premium Soft Tee / Deep Heather", 7.00],
+  ["Premium Soft Tee / Heather Aqua", 7.00],
+  ["Premium Soft Tee / Heather Autumn", 7.00],
+  ["Premium Soft Tee / Heather Baby Blue", 7.00],
+  ["Premium Soft Tee / Heather Blue", 7.00],
+  ["Premium Soft Tee / Heather Blue Lagoon", 7.00],
+  ["Premium Soft Tee / Heather Blue Storm", 7.00],
+  ["Premium Soft Tee / Heather Brown", 7.00],
+  ["Premium Soft Tee / Heather Bubble Gum", 7.00],
+  ["Premium Soft Tee / Heather Canvas Red", 7.00],
+  ["Premium Soft Tee / Heather Cardinal", 7.00],
+  ["Premium Soft Tee / Heather Carolina Blue", 7.00],
+  ["Premium Soft Tee / Heather Cement", 7.00],
+  ["Premium Soft Tee / Heather Charity Pink", 7.00],
+  ["Premium Soft Tee / Heather Clay", 7.00],
+  ["Premium Soft Tee / Heather Columbia Blue", 7.00],
+  ["Premium Soft Tee / Heather Cool Grey", 7.00],
+  ["Premium Soft Tee / Heather Dark Lavender", 7.00],
+  ["Premium Soft Tee / Heather Deep Teal", 7.00],
+  ["Premium Soft Tee / Heather Dust", 7.00],
+  ["Premium Soft Tee / Heather Dusty Blue", 7.00],
+  ["Premium Soft Tee / Heather Emerald", 7.00],
+  ["Premium Soft Tee / Heather Forest", 7.00],
+  ["Premium Soft Tee / Heather French Vanilla", 7.00],
+  ["Premium Soft Tee / Heather Grass Green", 7.00],
+  ["Premium Soft Tee / Heather Green", 7.00],
+  ["Premium Soft Tee / Heather Ice Blue", 7.00],
+  ["Premium Soft Tee / Heather Kelly", 7.00],
+  ["Premium Soft Tee / Heather Lapis", 7.00],
+  ["Premium Soft Tee / Heather Magenta", 7.00],
+  ["Premium Soft Tee / Heather Marmalade", 6.75],
+  ["Premium Soft Tee / Heather Maroon", 7.00],
+  ["Premium Soft Tee / Heather Mauve", 7.00],
+  ["Premium Soft Tee / Heather Midnight Navy", 7.00],
+  ["Premium Soft Tee / Heather Military Green", 7.00],
+  ["Premium Soft Tee / Heather Mint", 7.00],
+  ["Premium Soft Tee / Heather Mustard", 7.00],
+  ["Premium Soft Tee / Heather Natural", 7.00],
+  ["Premium Soft Tee / Heather Navy", 7.00],
+  ["Premium Soft Tee / Heather Oatmeal", 7.00],
+  ["Premium Soft Tee / Heather Olive", 7.00],
+  ["Premium Soft Tee / Heather Orange", 7.00],
+  ["Premium Soft Tee / Heather Orchid", 7.00],
+  ["Premium Soft Tee / Heather Peach", 7.00],
+  ["Premium Soft Tee / Heather Pink", 7.00],
+  ["Premium Soft Tee / Heather Pink Gravel", 7.00],
+  ["Premium Soft Tee / Heather Prism Blue", 7.00],
+  ["Premium Soft Tee / Heather Prism Dusty Blue", 7.00],
+  ["Premium Soft Tee / Heather Prism Ice Blue", 7.00],
+  ["Premium Soft Tee / Heather Prism Lilac", 7.00],
+  ["Premium Soft Tee / Heather Prism Mint", 7.00],
+  ["Premium Soft Tee / Heather Prism Natural", 7.00],
+  ["Premium Soft Tee / Heather Prism Peach", 7.00],
+  ["Premium Soft Tee / Heather Prism Sunset", 6.50],
+  ["Premium Soft Tee / Heather Purple", 7.00],
+  ["Premium Soft Tee / Heather Raspberry", 7.00],
+  ["Premium Soft Tee / Heather Red", 7.00],
+  ["Premium Soft Tee / Heather Sage", 7.00],
+  ["Premium Soft Tee / Heather Sand Dune", 7.00],
+  ["Premium Soft Tee / Heather Sea Green", 7.00],
+  ["Premium Soft Tee / Heather Silver", 7.00],
+  ["Premium Soft Tee / Heather Slate", 7.00],
+  ["Premium Soft Tee / Heather Soft Cream", 7.00],
+  ["Premium Soft Tee / Heather Stone", 7.00],
+  ["Premium Soft Tee / Heather Storm", 7.00],
+  ["Premium Soft Tee / Heather Sunset", 7.00],
+  ["Premium Soft Tee / Heather Tan", 7.00],
+  ["Premium Soft Tee / Heather Team Purple", 7.00],
+  ["Premium Soft Tee / Heather True Royal", 7.00],
+  ["Premium Soft Tee / Heather Yellow", 7.00],
+  ["Premium Soft Tee / Heather Yellow Gold", 7.00],
+  ["Premium Soft Tee / Neon Blue", 7.00],
+  ["Premium Soft Tee / Neon Orange", 7.00],
+  ["Premium Soft Tee / Neon Pink", 7.00],
+  ["Premium Soft Tee / Neon Yellow", 7.00],
+  ["Premium Soft Tee / Solid Asphalt Blend", 7.00],
+  ["Premium Soft Tee / Solid Black Blend", 7.00],
+  ["Premium Soft Tee / Solid Navy Blend", 7.00],
+  ["Premium Soft Tee / Solid Red Blend", 7.00],
+  ["Premium Soft Tee / Solid True Royal Blend", 7.00],
+  ["Premium Soft Tee / Solid White Blend", 7.00],
+  ["Classic Hoodie / Antique Cherry Red", 17.05],
+  ["Classic Hoodie / Antique Sapphire", 17.05],
+  ["Classic Hoodie / Ash", 17.05],
+  ["Classic Hoodie / Azalea", 17.05],
+  ["Classic Hoodie / Black", 17.05],
+  ["Classic Hoodie / Cardinal Red", 17.05],
+  ["Classic Hoodie / Carolina Blue", 17.05],
+  ["Classic Hoodie / Charcoal", 17.05],
+  ["Classic Hoodie / Cherry Red", 17.05],
+  ["Classic Hoodie / Dark Chocolate", 17.05],
+  ["Classic Hoodie / Dark Heather", 17.05],
+  ["Classic Hoodie / Fan Charcoal Heather", 17.05],
+  ["Classic Hoodie / Fan Dark Green", 17.05],
+  ["Classic Hoodie / Fan Deep Royal", 17.05],
+  ["Classic Hoodie / Forest", 17.05],
+  ["Classic Hoodie / Garnet", 17.05],
+  ["Classic Hoodie / Gold", 17.05],
+  ["Classic Hoodie / Graphite Heather", 17.05],
+  ["Classic Hoodie / Heather Dark Green", 17.05],
+  ["Classic Hoodie / Heather Dark Maroon", 17.05],
+  ["Classic Hoodie / Heather Dark Navy", 17.05],
+  ["Classic Hoodie / Heather Deep Royal", 17.05],
+  ["Classic Hoodie / Heather Scarlet Red", 16.45],
+  ["Classic Hoodie / Heliconia", 17.05],
+  ["Classic Hoodie / Indigo Blue", 17.05],
+  ["Classic Hoodie / Irish Green", 17.05],
+  ["Classic Hoodie / Light Blue", 17.05],
+  ["Classic Hoodie / Light Pink", 17.05],
+  ["Classic Hoodie / Maroon", 17.05],
+  ["Classic Hoodie / Military Green", 17.05],
+  ["Classic Hoodie / Mint Green", 17.05],
+  ["Classic Hoodie / Navy", 17.05],
+  ["Classic Hoodie / Neon Blue", 17.05],
+  ["Classic Hoodie / Old Gold", 17.05],
+  ["Classic Hoodie / Orange", 17.05],
+  ["Classic Hoodie / Orchid", 17.05],
+  ["Classic Hoodie / Purple", 17.05],
+  ["Classic Hoodie / Red", 17.05],
+  ["Classic Hoodie / Royal", 17.05],
+  ["Classic Hoodie / Safety Green", 17.05],
+  ["Classic Hoodie / Safety Orange", 17.05],
+  ["Classic Hoodie / Safety Pink", 17.05],
+  ["Classic Hoodie / Sand", 17.05],
+  ["Classic Hoodie / Sapphire", 17.05],
+  ["Classic Hoodie / Sport Grey", 17.05],
+  ["Classic Hoodie / Violet", 17.05],
+  ["Classic Hoodie / White", 17.05],
+  ["Basic Tee / Antique Cherry Red", 5.05],
+  ["Basic Tee / Antique Irish Green", 5.05],
+  ["Basic Tee / Antique Royal", 5.05],
+  ["Basic Tee / Ash", 5.05],
+  ["Basic Tee / Azalea", 5.05],
+  ["Basic Tee / Black", 5.05],
+  ["Basic Tee / Blue Dusk", 5.05],
+  ["Basic Tee / Cardinal Red", 5.05],
+  ["Basic Tee / Carolina Blue", 5.05],
+  ["Basic Tee / Charcoal", 5.05],
+  ["Basic Tee / Cherry Red", 5.05],
+  ["Basic Tee / Cornsilk", 5.05],
+  ["Basic Tee / Daisy", 5.05],
+  ["Basic Tee / Dark Chocolate", 5.05],
+  ["Basic Tee / Dark Heather", 5.05],
+  ["Basic Tee / Forest", 5.05],
+  ["Basic Tee / Galapagos Blue", 5.05],
+  ["Basic Tee / Gold", 5.05],
+  ["Basic Tee / Heather Cardinal", 5.05],
+  ["Basic Tee / Heather Indigo", 5.05],
+  ["Basic Tee / Heather Navy", 5.05],
+  ["Basic Tee / Heather Sapphire", 5.05],
+  ["Basic Tee / Heliconia", 5.05],
+  ["Basic Tee / Ice Grey", 5.05],
+  ["Basic Tee / Indigo Blue", 5.05],
+  ["Basic Tee / Iris", 5.05],
+  ["Basic Tee / Irish Green", 5.05],
+  ["Basic Tee / Jade Dome", 5.05],
+  ["Basic Tee / Kelly", 5.05],
+  ["Basic Tee / Light Blue", 5.05],
+  ["Basic Tee / Light Pink", 5.05],
+  ["Basic Tee / Lime", 5.05],
+  ["Basic Tee / Maroon", 5.05],
+  ["Basic Tee / Metro Blue", 5.05],
+  ["Basic Tee / Military Green", 5.05],
+  ["Basic Tee / Mint Green", 5.05],
+  ["Basic Tee / Natural", 4.55],
+  ["Basic Tee / Navy", 5.05],
+  ["Basic Tee / Olive", 5.05],
+  ["Basic Tee / Orange", 5.05],
+  ["Basic Tee / Orchid", 5.05],
+  ["Basic Tee / PFD White", 4.85],
+  ["Basic Tee / Pistachio", 5.05],
+  ["Basic Tee / Prairie Dust", 5.05],
+  ["Basic Tee / Purple", 5.05],
+  ["Basic Tee / Red", 5.05],
+  ["Basic Tee / Royal", 5.05],
+  ["Basic Tee / Safety Green", 5.05],
+  ["Basic Tee / Safety Orange", 5.05],
+  ["Basic Tee / Safety Pink", 5.05],
+  ["Basic Tee / Sand", 5.05],
+  ["Basic Tee / Sapphire", 5.05],
+  ["Basic Tee / Sky", 5.05],
+  ["Basic Tee / Sport Grey", 5.05],
+  ["Basic Tee / Stone Blue", 5.05],
+  ["Basic Tee / Tan", 5.05],
+  ["Basic Tee / Tangerine", 5.05],
+  ["Basic Tee / Texas Orange", 5.05],
+  ["Basic Tee / Vegas Gold", 5.05],
+  ["Basic Tee / White", 4.55],];
 
 describe("THE BLEND SHEET — 191 colours, one committed figure each", () => {
   const byKey = new Map<string, { label: string; color: unknown }>();

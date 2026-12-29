@@ -87,15 +87,15 @@ describe("regular pricing on a $9.60 blank", () => {
     assert.equal(CUTTER_BUCK_HOODIE.blankCost, 9.6);
     const sizes = cutterBuckHoodieProduct().colors.flatMap((color) => color.sizes);
     for (const size of sizes) {
-      // 9.60 × 2.5 × 1.03, 9.60 × 2.4 × 1.03, 9.60 × 2.3 × 1.03.
-      assert.deepEqual(size.priceByMarkup, { "150": 24.72, "140": 23.73, "130": 22.74 });
-      assert.equal(size.markedUpPrice, 24.72);
+      // 9.60 × 1.5 × 1.03, 9.60 × 1.4 × 1.03, 9.60 × 1.3 × 1.03.
+      assert.deepEqual(size.priceByMarkup, { "150": 14.83, "140": 13.84, "130": 12.85 });
+      assert.equal(size.markedUpPrice, 14.83);
       // The cost itself never reaches the browser.
       assert.equal("wholesalePrice" in size, false);
     }
   });
 
-  test("12 black hoodies, 1-colour front: $508.82 (regular, not the flat rate)", () => {
+  test("12 black hoodies, 1-colour front: $390.14 (regular, not the flat rate)", () => {
     const size = cutterBuckHoodieProduct().colors[0].sizes[0];
     const quote = calculateApparelPricing({
       quantity: 12,
@@ -104,7 +104,7 @@ describe("regular pricing on a $9.60 blank", () => {
       inkColors: "1 color",
       hasUnderbase: !isLightGarment("Black"),
     });
-    assert.equal(quote.total, 508.82);
+    assert.equal(quote.total, 390.14);
   });
 
   test("the 50 Hoodie Special is still its own flat price", () => {

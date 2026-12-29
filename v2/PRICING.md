@@ -288,7 +288,7 @@ matrix's own basis implies rather than a number invented here:
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder) |
-| The blank | S&S customer price × (1 + the row's markup). The catalogue serves every size at 150 / 140 / 130% (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
+| The blank | S&S customer price × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
 **What moved, 6 Sep** — every apparel figure. The reference order and the
@@ -301,6 +301,24 @@ browser-verified anchors:
 | Stacey: 20 black, 3c front | $341.20 | $434.80 |
 | Kurt: 1 white, front + back, 1c | $64.60 | $99.30 |
 | the blank: Gildan 2000 White M | $3.49 | $6.23 (150%) · $5.98 (140%) · $5.73 (130%) |
+
+**What moved, 29 Dec** — the blank only, retail (3%) included. Printing,
+screens and the never-pay-more rule did not move: a run costs one blank's
+cost less per piece (`tests/blank-markup.test.ts`):
+
+| job | blank × 2.5 | blank × 1.5 |
+|---|---|---|
+| 24 white Basic Tees, front 1c | $318.31 | $246.31 |
+| 24 black Basic Tees, front 1c + underbase | $417.50 | $337.10 |
+| 48 black Basic Tees, chest + back 1c + underbase | $1,000.60 | $839.80 |
+| 144 black Basic Tees, front 1c + underbase | $1,803.98 | $1,321.58 |
+| 24 black Cutter & Buck hoodies, front 1c + underbase | $809.90 | $572.30 |
+
+The gross margin on a blank goes from 60% to 33%. Two flat offers were set
+against the old figures and read wrong beside the new ones: the 50 Hoodie
+Special ($27 front, $33 both sides) is dearer than the regular price for the
+same 50 ($21.03 / $27.21, 1 colour), and the tee deals' struck-through
+"regular" prices (lib/tee-deal.ts) are higher than the app now charges.
 
 Every one is pinned in `tests/apparel-price-sheet.test.ts` (318 literals,
 regenerated) and re-verified on screen the same day.
@@ -373,15 +391,12 @@ to change it.
 ## 8 · Product markup
 
 The Printavo matrices carry `Product Markup %` on the blank (150 / 140 / 130).
-**Markup is not margin:** `margin = m / (1 + m)` — 150% is 60.0%, 140% is
-58.3%, 130% is 56.5%, against a stated 60% floor. Unchanged from 22 Aug.
+Printavo multiplies the cost by that column, so 150 is cost × 1.5: a 33.3%
+margin on the blank; 140 is 28.6%, 130 is 23.1%. This section read it as
+150% on top of cost (60.0% margin, a stated 60% floor) until 2026-12-29,
+when Gabe chose to match Printavo.
 
-**The app's garment markup is different and lower:** `SS_MARKUP_RATE`,
-default 0.4 (`lib/ss-activewear.ts`), applied server-side to the S&S customer
-price — 40% markup, 28.6% margin on the blank. The two are not comparable
-without knowing whether the Printavo matrix prices include the blank (S4).
-If they do not, the app is selling blanks at half the markup the shop's own
-matrices assume. **Part of D9.**
+The app charges the same (§4a). `SS_MARKUP_RATE` is no longer read.
 
 ---
 

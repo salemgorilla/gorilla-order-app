@@ -37,7 +37,7 @@ export type ApparelPricingInput = {
 
 export type ApparelPricingResult = {
   garmentUnitPrice: number;
-  /** The blank markup applied, as the matrix states it (1.5 = 150%). */
+  /** The blank markup applied (0.5 = cost × 1.5, Printavo's "150"). */
   garmentMarkup: number;
   garmentTotal: number;
   /** Print per piece across ALL locations, at the charged tier. */

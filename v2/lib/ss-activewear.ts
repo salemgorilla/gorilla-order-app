@@ -104,7 +104,7 @@ function getRequiredEnv(name: string) {
  * The blank markup is the PRICING MATRIX's now, not an environment
  * variable. `SS_MARKUP_RATE` (0.4 by default, since the catalogue was
  * built) is no longer read: the matrix carries a markup per run-size tier
- * — 150%, 140%, 130% — and the catalogue serves every size at each of them
+ * — cost × 1.5, 1.4, 1.3 — and the catalogue serves every size at each of them
  * (`priceByMarkup`), with the headline `markedUpPrice` at the base tier.
  * Gabe, 2026-09-06: the Printavo matrix is the source of the app's price.
  */

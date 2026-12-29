@@ -101,7 +101,8 @@ describe("the config is the Printavo export, cell for cell", () => {
         );
       });
       assert.equal(
-        tier.garmentMarkup,
+        // Printavo multiplies the cost by its column: 150 is × 1.5.
+        Math.round((1 + tier.garmentMarkup) * 100) / 100,
         row.garmentMarkup,
         `qty ${row.quantity} markup: config ${tier.garmentMarkup} vs export ${row.garmentMarkup}`
       );

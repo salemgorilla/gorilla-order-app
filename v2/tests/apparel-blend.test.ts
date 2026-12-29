@@ -22,11 +22,14 @@ import {
 } from "../lib/apparel-blend";
 import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { isStickerOrder } from "../lib/sticker-repricing";
+import { repriceCapture } from "./helpers/reprice-capture";
 
-const CATALOG = JSON.parse(
-  readFileSync(
-    new URL("./e2e/fixtures/ss-catalog-live-2026-08-25.json", import.meta.url),
-    "utf8"
+const CATALOG = repriceCapture(
+  JSON.parse(
+    readFileSync(
+      new URL("./e2e/fixtures/ss-catalog-live-2026-08-25.json", import.meta.url),
+      "utf8"
+    )
   )
 );
 
@@ -77,18 +80,17 @@ describe("the blend, against the real production catalog", () => {
   );
 
   test("Gildan 2000 White: base is the standard-size price", () => {
-    // At the matrix's base markup (150%) since 6 Sep: the $3.49 the
-    // catalogue served at 40% is $6.23 at 2.5 × cost, and the lower tiers
-    // are served alongside it.
-    assert.equal(baseGarmentUnitPrice(white), 6.23);
-    assert.equal(baseGarmentUnitPrice(white, 1.4), 5.98);
-    assert.equal(baseGarmentUnitPrice(white, 1.3), 5.73);
+    // A $2.49 blank at Printavo's 150, 140 and 130: cost × 1.5, 1.4, 1.3
+    // (Gabe, 2026-12-29). It was × 2.5 from 6 Sep, $6.23.
+    assert.equal(baseGarmentUnitPrice(white), 3.74);
+    assert.equal(baseGarmentUnitPrice(white, 0.4), 3.49);
+    assert.equal(baseGarmentUnitPrice(white, 0.3), 3.24);
   });
 
   test("Gildan 2000 White blends to the hand-computed figure", () => {
-    // base 6.23; 2XL 11.25 (+5.02), 3XL 16.38 (+10.15)
-    // 6.23 + 0.09×5.02 + 0.06×10.15 = 7.2908 → ceil to 5¢ = 7.30
-    assert.equal(blendedGarmentUnitPrice(white), 7.3);
+    // base 3.74; 2XL 6.75 (+3.01), 3XL 9.83 (+6.09)
+    // 3.74 + 0.09×3.01 + 0.06×6.09 = 4.3763 → ceil to 5¢ = 4.40
+    assert.equal(blendedGarmentUnitPrice(white), 4.4);
   });
 
   test("every catalog colour blends to a clean 5-cent figure at or above base", () => {

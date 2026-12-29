@@ -46,7 +46,7 @@ const STANDARD_SIZES = ["S", "M", "L", "XL"];
  * The catalogue serves `priceByMarkup` for every markup the matrix uses,
  * computed server-side from the unrounded S&S price, so the browser never
  * sees cost. `markedUpPrice` is the same figure at the matrix's base markup
- * (150%) and is what the size grid shows before a run size exists.
+ * (cost × 1.5) and is what the size grid shows before a run size exists.
  *
  * FALLBACK, for a colour that predates `priceByMarkup` (the committed
  * fixtures, an old payload): re-derive from `markedUpPrice` by ratio. That

@@ -114,7 +114,7 @@ answered 401 since before Christmas, so garments had no price at all.
 - The tee deals' struck-through prices moved with the blank: $205.15, $333.91
   and $377.66 (were $196.15, $315.91, $359.66). The deal prices did not move.
 - No photo for the Gildan 5000 (S&S's come only through the feed): the deals
-  show the color swatch and the drawn tee.
+  show the color swatch and "No photo. We'll send a mockup with your quote."
 - The DTF draft (#262) reads garment prices from the same route, so it needs
   only a merge from main after this.
 

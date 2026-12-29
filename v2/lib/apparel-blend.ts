@@ -81,10 +81,12 @@ export function baseGarmentUnitPrice(
 ): number {
   for (const name of ["M", ...STANDARD_SIZES]) {
     const price = priceOf(color, name, markup);
-    if (price !== null) return price;
+    // A size carried at no price is not a price (lib/garment-cost.ts).
+    if (price !== null && price > 0) return price;
   }
 
-  return color.sizes[0] ? sizePriceAtMarkup(color.sizes[0], markup) : 0;
+  const priced = color.sizes.find((size) => sizePriceAtMarkup(size, markup) > 0);
+  return priced ? sizePriceAtMarkup(priced, markup) : 0;
 }
 
 /**
@@ -160,6 +162,10 @@ export function exactGarmentTotal(
  * Ceil, not round: the residue is under half a cent per shirt, and it
  * lands on the side the customer never remembers — the invoice can only
  * match or run a hair under the estimate, never over it.
+ *
+ * ZERO MEANS NO PRICE. If any size being ordered has none, the figure for the
+ * rest is an average that leaves shirts out, so this answers 0 for the whole
+ * garment and the quote shows no total (lib/garment-cost.ts).
  */
 export function garmentUnitPriceFromSizes(
   color: SsCatalogColor,
@@ -167,6 +173,11 @@ export function garmentUnitPriceFromSizes(
   quantity: number,
   markup: number = apparelPricingConfig.baseGarmentMarkup
 ): number {
+  const unpricedSize = Object.entries(sizeQuantities).some(
+    ([sizeName, count]) => count > 0 && !((priceOf(color, sizeName, markup) ?? 0) > 0)
+  );
+  if (unpricedSize) return 0;
+
   const total = exactGarmentTotal(color, sizeQuantities, markup);
 
   return Math.ceil((total / Math.max(1, quantity)) * 100) / 100;

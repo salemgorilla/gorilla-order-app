@@ -149,6 +149,16 @@ export function rushChosenNote(fee: number): string {
   return `Rush scheduling: +$${fee.toFixed(2)} (${percent}%). We confirm the date with you before anything is charged.`;
 }
 
+/**
+ * The same confirmation on a quote with no total (lib/garment-cost.ts): the
+ * fee is a share of the whole price, so there is no figure to name yet.
+ */
+export function rushChosenUnpricedNote(): string {
+  const percent = Math.round(rushRules.rate * 100);
+
+  return `Rush scheduling adds ${percent}%. We'll include it when we confirm your price, and confirm the date with you before anything is charged.`;
+}
+
 /** The label the shop email, the payload and Printavo all use. */
 export const RUSH_LINE_LABEL = "Rush scheduling";
 

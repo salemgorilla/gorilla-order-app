@@ -25,6 +25,7 @@ import { formatPaperPrice, paperSellPrice } from "../lib/paper-pricing";
 import { shouldListGarments } from "../lib/apparel-cart-lines";
 import ApparelMoney from "./apparel/ApparelMoney";
 import type { ApparelLineEach } from "../lib/apparel-per-line";
+import type { UnpricedGarmentCopy } from "../lib/garment-cost";
 
 type Props = {
   quoteConfirmation: QuoteConfirmation | null;
@@ -81,6 +82,8 @@ type Props = {
     sizeBreakdown?: string;
   }>;
   apparelPricing: ApparelPricingResult;
+  /** Set when a garment has no price: say this, show no figure. */
+  unpricedGarment?: UnpricedGarmentCopy | null;
   unitPrice: number;
   copyStatus: "idle" | "copied" | "error";
   emailHref: string;
@@ -109,6 +112,7 @@ export default function QuoteConfirmationScreen({
   apparelEach = [],
   garmentLines = [],
   apparelPricing,
+  unpricedGarment = null,
   unitPrice,
   copyStatus,
   emailHref,
@@ -731,6 +735,15 @@ export default function QuoteConfirmationScreen({
                       Gorilla Salem will reply with your price
                     </p>
                   </>
+                ) : unpricedGarment ? (
+                  <div data-testid="garment-unpriced">
+                    <p className="mt-2 text-head font-bold text-[var(--ink-black)]">
+                      {unpricedGarment.title}
+                    </p>
+                    <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
+                      {unpricedGarment.short}
+                    </p>
+                  </div>
                 ) : (
                   <>
                     {/* Both figures, as peers. The per-piece one was

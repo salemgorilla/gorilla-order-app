@@ -55,6 +55,11 @@ export type KioskRegister = {
   priced: boolean;
   /** Over the full-payment ceiling: the shop asks for a 50% deposit. */
   deposit: boolean;
+  /**
+   * The garment had no price, so the Printavo quote holds none. The approver
+   * is told to add it first (lib/garment-cost.ts). Absent on any other order.
+   */
+  garmentCostMissing?: boolean;
 };
 
 /** Only an https address is ever turned into a QR code or a button. */
@@ -79,6 +84,8 @@ export function decideKioskRegister(input: {
    * of them said yes.
    */
   counterBill: AutoBillDecision | null;
+  /** lib/garment-cost.ts, asked of the order that was filed. */
+  garmentCostMissing?: boolean;
 }): KioskRegister | null {
   if (!input.kiosk) return null;
   if (!input.printavoCreated) return null;
@@ -92,6 +99,7 @@ export function decideKioskRegister(input: {
       quoteId: input.quoteId || "",
       priced: false,
       deposit: Boolean(input.counterBill?.bill && input.counterBill.deposit),
+      ...(input.garmentCostMissing ? { garmentCostMissing: true } : {}),
     };
   }
 

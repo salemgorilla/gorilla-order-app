@@ -10,10 +10,17 @@ import { shouldListGarments } from "../../lib/apparel-cart-lines";
 import ApparelMoney from "./ApparelMoney";
 import { DEAL_PAYMENT_TERMS } from "../../lib/deal-payment";
 import type { ApparelLineEach } from "../../lib/apparel-per-line";
+import type { UnpricedGarmentCopy } from "../../lib/garment-cost";
 
 type Props = {
   apparelQuote: ApparelQuote;
   apparelPricing: ApparelPricingResult;
+  /**
+   * Set when a garment in the quote has no price. The card then shows no
+   * total, no each and no breakdown, and says this instead. See
+   * lib/garment-cost.ts.
+   */
+  unpricedGarment?: UnpricedGarmentCopy | null;
   /**
    * What the figure stands on. "assumed": the blended garment price with
    * the stated size mix — shown WITH the assumption, on the same screen,
@@ -81,6 +88,7 @@ function nextQuantityBreak(quantity: number): number | null {
 export default function ApparelSummaryCard({
   apparelQuote,
   apparelPricing,
+  unpricedGarment = null,
   apparelEstimateBasis,
   artworkAnalysis,
   apparelEach = [],
@@ -131,7 +139,9 @@ export default function ApparelSummaryCard({
                     )}
                   </span>
                   <span className="spec text-right font-bold text-[var(--ink-black)]">
-                    ${line.garmentTotal.toFixed(2)}
+                    {line.garmentTotal > 0
+                      ? `$${line.garmentTotal.toFixed(2)}`
+                      : "Not priced yet"}
                   </span>
                 </li>
               ))}
@@ -164,7 +174,7 @@ export default function ApparelSummaryCard({
           </span>
         </div>
 
-        {!apparelQuote.specialOrder && (
+        {!apparelQuote.specialOrder && !unpricedGarment && (
           <>
             <div className="flex justify-between gap-4">
               <span>Estimated Each</span>
@@ -256,6 +266,18 @@ export default function ApparelSummaryCard({
           <p className="mt-2 text-fine font-medium leading-6 text-[var(--ink-muted)]">
             Special orders are quoted by Gorilla Salem — we reply with your
             price before anything is agreed.
+          </p>
+        </div>
+      ) : unpricedGarment ? (
+        <div
+          data-testid="garment-unpriced"
+          className="mt-5 bg-[var(--surface-warn)] p-4"
+        >
+          <p className="text-fine font-bold text-[var(--ink-black)]">
+            {unpricedGarment.title}
+          </p>
+          <p className="mt-2 text-fine font-medium leading-6 text-[var(--ink-muted)]">
+            {unpricedGarment.body}
           </p>
         </div>
       ) : (
@@ -353,6 +375,8 @@ export default function ApparelSummaryCard({
         <p className="text-fine font-medium leading-6 text-[var(--ink-muted)]">
           {flatRate
             ? `A fixed deal price. ${DEAL_PAYMENT_TERMS} We send a proof before anything goes to print.`
+            : unpricedGarment
+            ? "Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."
             : "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."}
         </p>
       </div>

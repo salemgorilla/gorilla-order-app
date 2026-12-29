@@ -1,4 +1,5 @@
 import { after, NextResponse } from "next/server";
+import { isGarmentCostMissing, withholdUnpricedGarments } from "../../../lib/garment-cost";
 import { rateLimited, requestKey } from "../../../lib/rate-limit";
 
 import { MAX_ATTACHED_ARTWORK_BYTES } from "../../../lib/upload-limits";
@@ -630,7 +631,19 @@ export async function POST(request: Request) {
 
     // Everything downstream — the record, the email, Printavo, the payment
     // link — reads this, never the raw request.
-    const pricedOrder = signsPriced.order;
+    /**
+     * NO GARMENT PRICE, NO TOTAL (lib/garment-cost.ts). The page withholds
+     * the figure itself; this is for a tab opened before it learned to, and
+     * for any caller that never saw the page. Before the email, Printavo and
+     * the log, so none of them can carry the low total.
+     */
+    const pricedOrder = withholdUnpricedGarments(signsPriced.order);
+    const garmentCostMissing = isGarmentCostMissing(pricedOrder.pricing);
+    if (garmentCostMissing) {
+      console.warn(
+        `GARMENT COST MISSING on ${quoteNumber}: no total shown or filed. Price this one by hand.`
+      );
+    }
 
     // Null for an ordinary web quote. Non-null means the order was taken on
     // the shop's own terminal, which changes how it is paid for.
@@ -1402,6 +1415,7 @@ export async function POST(request: Request) {
       quoteId: printavo.quoteId || "",
       isPaper,
       counterBill,
+      garmentCostMissing,
     });
 
     if (register) {

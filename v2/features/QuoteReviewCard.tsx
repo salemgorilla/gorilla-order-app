@@ -25,6 +25,7 @@ import { paperProductById, type PaperSpec } from "../lib/paper";
 import { formatPaperPrice, paperSellPrice } from "../lib/paper-pricing";
 import ApparelMoney from "./apparel/ApparelMoney";
 import type { ApparelLineEach } from "../lib/apparel-per-line";
+import type { UnpricedGarmentCopy } from "../lib/garment-cost";
 
 type Props = {
   /** Paper printing: a quote request with its own spec. */
@@ -43,6 +44,8 @@ type Props = {
   order: Order;
   apparelQuote: ApparelQuote;
   apparelPricing: ApparelPricingResult;
+  /** Set when a garment has no price: say this, show no figure. */
+  unpricedGarment?: UnpricedGarmentCopy | null;
   signsQuote: SignsQuote;
   signsTotal: number | null;
   /**
@@ -107,6 +110,7 @@ export default function QuoteReviewCard({
   order,
   apparelQuote,
   apparelPricing,
+  unpricedGarment = null,
   signsQuote,
   signsTotal,
   signsFeeTotal,
@@ -410,6 +414,18 @@ export default function QuoteReviewCard({
                 <span className="text-right font-bold text-[var(--gorilla-green)]">
                   Quoted by hand
                 </span>
+              </div>
+            ) : unpricedGarment ? (
+              <div data-testid="garment-unpriced" className="space-y-1">
+                <div className="flex justify-between gap-4">
+                  <span>Estimate</span>
+                  <span className="text-right font-bold text-[var(--ink-black)]">
+                    {unpricedGarment.title}
+                  </span>
+                </div>
+                <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+                  {unpricedGarment.short}
+                </p>
               </div>
             ) : (
               /**

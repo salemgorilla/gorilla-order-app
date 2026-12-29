@@ -18,6 +18,13 @@ export type StickerCheckout = {
   payUrl?: string;
   amount?: number;
   error?: string;
+  /**
+   * "stripe" when the customer pays right here in Stripe's embedded
+   * checkout (Gabe, 2026-12-15) instead of following a Printavo link.
+   */
+  provider?: "stripe";
+  /** The embedded checkout's client secret. Never a key. */
+  clientSecret?: string;
 };
 
 export type QuoteConfirmation = {

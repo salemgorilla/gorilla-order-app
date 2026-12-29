@@ -88,7 +88,8 @@ describe("regular pricing on a $9.60 blank", () => {
     const sizes = cutterBuckHoodieProduct().colors.flatMap((color) => color.sizes);
     for (const size of sizes) {
       // 9.60 × 2.5 × 1.03, 9.60 × 2.4 × 1.03, 9.60 × 2.3 × 1.03.
-      assert.deepEqual(size.priceByMarkup, { "150": 24.72, "140": 23.73, "130": 22.74 });
+      // "40" is the DTF table's blank, 9.60 × 1.4 × 1.03 (lib/dtf-pricing-config.ts).
+      assert.deepEqual(size.priceByMarkup, { "150": 24.72, "140": 23.73, "130": 22.74, "40": 13.84 });
       assert.equal(size.markedUpPrice, 24.72);
       // The cost itself never reaches the browser.
       assert.equal("wholesalePrice" in size, false);

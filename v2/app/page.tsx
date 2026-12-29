@@ -9,7 +9,7 @@ import {
 } from "react";
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
-import { describeInkColors } from "../lib/apparel-pricing";
+import { describePrint, isDtfQuote } from "../lib/dtf";
 import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
 import { SHOP } from "../lib/shop";
 import { SKU } from "../lib/sku";
@@ -910,6 +910,8 @@ export default function Home() {
     [apparelQuote, extraGarmentLines]
   );
   const apparelNeedsUnderbase = apparelPrint.hasUnderbase;
+  /** Printed as DTF transfers rather than screen printed (lib/dtf.ts). */
+  const apparelIsDtf = isDtfQuote(apparelQuote);
 
   /** Why the quote is not on its tee deal yet, said in the deal strip. */
   const teeDealLiveProblem = teeDeal
@@ -1045,14 +1047,19 @@ export default function Home() {
   const apparelMinimumNotice = useMemo(
     () =>
       // The special has its own floor, said in its own builder.
-      !apparelQuote.specialOrder && !isHoodieSpecial && !teeDeal && apparelPricing.quantity > 0
+      !apparelQuote.specialOrder &&
+      !isHoodieSpecial &&
+      !teeDeal &&
+      // The colour minimums pay for screens; DTF burns none (lib/dtf.ts).
+      !apparelIsDtf &&
+      apparelPricing.quantity > 0
         ? screenPrintMinimumMessage(
             apparelPricing.quantity,
             designColorCount(apparelPrint),
             { underbase: apparelPrint.hasUnderbase }
           )
         : null,
-    [apparelQuote, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
+    [apparelQuote, apparelIsDtf, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
   );
 
   /**
@@ -1873,6 +1880,7 @@ export default function Home() {
     setApparelQuoteState((current) => ({
       ...current,
       promo: deal.id,
+      printMethod: "screen",
       quantity: 0,
       printLocations: ["Front"],
       inkColors: ink,
@@ -2111,6 +2119,8 @@ export default function Home() {
       return {
         ...current,
         promo: HOODIE_SPECIAL.id,
+        // Every flat-rate offer is a screen print price.
+        printMethod: "screen",
         garmentType: HOODIE_SPECIAL.garmentLabel,
         garmentColor: colorName,
         printLocations: ["Front"],
@@ -2939,7 +2949,15 @@ export default function Home() {
           // The SUMMARY, so the shop email, the Printavo description and the
           // customer's copy all say "Front 2 colors · Back 1 color" when the
           // placements differ. Identical to the old string when they do not.
-          inkColors: isApparelRequest ? "" : describeInkColors(apparelQuote),
+          inkColors: isApparelRequest ? "" : describePrint(apparelQuote),
+          // DTF only: the shop orders transfers from the sizes in `inkColors`
+          // above, and this is what the email and Printavo rows key on.
+          ...(apparelIsDtf && !isApparelRequest
+            ? {
+                printMethod: "DTF",
+                dtfRepeatDesign: apparelQuote.dtfRepeatDesign,
+              }
+            : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,
           specialOrder: apparelQuote.specialOrder,
           specialOrderNotes: apparelQuote.specialOrderNotes,
@@ -4155,7 +4173,7 @@ All Garments: ${describeGarmentLines(apparelPricing.lines)}`
           : ""
       }
 Print Locations: ${apparelQuote.printLocations.join(", ")}
-Ink Colors: ${describeInkColors(apparelQuote)}${
+${apparelIsDtf ? "Print" : "Ink Colors"}: ${describePrint(apparelQuote)}${
         // On a cart the sizes ride WITH each garment on the All Garments
         // line above, because every garment has its own grid now. A second
         // "Size Breakdown:" naming only the first one reads as the whole
@@ -4185,7 +4203,7 @@ Printing and setup: included in the flat rate.`
 Estimated Each: $${apparelPricing.unitPrice.toFixed(2)}
 Garments: $${apparelPricing.garmentTotal.toFixed(2)}
 Printing: $${apparelPricing.printTotal.toFixed(2)}
-Setup / Screens: $${apparelPricing.setupTotal.toFixed(2)}
+${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}
 Locations: ${apparelQuote.printLocations.length}
 ${
               // The whole quote's footing, not the first garment's — a cart
@@ -4573,7 +4591,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       }
       catalogStyle={HOODIE_SPECIAL.catalogStyle}
       printLocations={apparelQuote.printLocations}
-      inkColors={describeInkColors(apparelQuote)}
+      inkColors={describePrint(apparelQuote)}
       quantity={apparelQuote.quantity}
     />
   ) : isApparelSelected ? (
@@ -4586,7 +4604,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       garmentColorHex={selectedSsColor?.colorHex}
       catalogStyle={selectedSsProduct?.catalogStyle}
       printLocations={apparelQuote.printLocations}
-      inkColors={describeInkColors(apparelQuote)}
+      inkColors={describePrint(apparelQuote)}
       quantity={apparelQuote.quantity}
     />
   ) : (
@@ -5129,6 +5147,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                       },
                     })
                   }
+                  onUpdatePrintMethod={(updates) =>
+                    updateApparelQuote(updates)
+                  }
                   onUpdateSpecialOrder={(updates) =>
                     updateApparelQuote(updates)
                   }
@@ -5159,6 +5180,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 />
                   {!teeDeal && (
                   <ApparelCartLines
+                    isDtf={apparelIsDtf}
                     lines={extraGarmentLines}
                     products={ssProducts}
                     lineErrors={extraLineErrors}

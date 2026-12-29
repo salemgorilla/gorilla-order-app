@@ -1,6 +1,6 @@
 "use client";
 
-import { describeInkColors } from "../lib/apparel-pricing";
+import { describePrint } from "../lib/dtf";
 import Header from "../components/Header";
 import KioskPickupCard from "../components/kiosk/KioskPickupCard";
 import KioskRegister from "../components/kiosk/KioskRegister";
@@ -600,7 +600,7 @@ export default function QuoteConfirmationScreen({
                     </div>
                   ))}
                   <p className="border-t border-[var(--rule-faint)] pt-3 text-fine font-medium text-[var(--ink-muted)]">
-                    {describeInkColors(apparelQuote)} • {apparelQuote.printLocations.join(", ")}
+                    {describePrint(apparelQuote)} • {apparelQuote.printLocations.join(", ")}
                   </p>
                 </div>
               ) : isApparelSubmitted ? (
@@ -611,7 +611,7 @@ export default function QuoteConfirmationScreen({
                   </p>
                   <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
                     {selectedSsColor?.colorName || apparelQuote.garmentColor} •{" "}
-                    {describeInkColors(apparelQuote)}
+                    {describePrint(apparelQuote)}
                   </p>
                   <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
                     {apparelQuote.printLocations.join(", ")}

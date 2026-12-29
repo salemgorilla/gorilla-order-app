@@ -1736,6 +1736,14 @@ export function buildPrintavoQuotePlan(input: {
             )} / sample ${str(supplier.sampleSize, "N/A")} @ $${num(
               supplier.markedUpGarmentPrice
             ).toFixed(2)}`,
+        ...(str(product.printMethod) === "DTF"
+          ? [
+              "*** DTF TRANSFERS, NOT SCREEN PRINT: order by the sizes on the Print line ***",
+              ...(product.dtfRepeatDesign
+                ? ["*** Customer says this design was printed as DTF before: check, no setup was charged ***"]
+                : []),
+            ]
+          : []),
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]
@@ -1845,7 +1853,10 @@ export function buildPrintavoQuotePlan(input: {
             ? (product.printLocations as string[]).join(", ")
             : str(product.printLocations, "TBD")
         }`,
-        `Ink: ${str(product.inkColors, "TBD")}`,
+        `${str(product.printMethod) === "DTF" ? "Print" : "Ink"}: ${str(
+          product.inkColors,
+          "TBD"
+        )}`,
         // A cart's sizes ride with each garment on the GARMENTS line above,
         // and each invoice ROW carries its own size counts. One "Sizes:"
         // here would be the first garment's, read as the whole order's.
@@ -2388,7 +2399,10 @@ export function buildPrintavoQuotePlan(input: {
       ...(apparel && !isSpecialOrder && num(pricing.setupTotal) > 0
         ? [
             {
-              description: "Screens / setup",
+              description:
+                str(product.printMethod) === "DTF"
+                  ? "DTF setup (first run of this design)"
+                  : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),
               taxed: false,

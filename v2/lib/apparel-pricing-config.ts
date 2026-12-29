@@ -34,6 +34,7 @@
  * correction fixed in the original export (D1–D3 in PRICING.md).
  */
 
+import { dtfPricingConfig } from "./dtf-pricing-config";
 import { retail2 } from "./retail";
 
 export type ApparelMatrixTier = {
@@ -91,11 +92,14 @@ export function garmentMarkupKey(markup: number): string {
   return String(Math.round(markup * 100));
 }
 
-/** Every distinct blank markup the matrix uses, highest first. */
+/** Every distinct blank markup the matrix and the DTF table use, highest first. */
 export function garmentMarkups(): number[] {
-  return [...new Set(apparelPricingConfig.tiers.map((tier) => tier.garmentMarkup))].sort(
-    (a, b) => b - a
-  );
+  return [
+    ...new Set([
+      ...apparelPricingConfig.tiers.map((tier) => tier.garmentMarkup),
+      dtfPricingConfig.garmentMarkup,
+    ]),
+  ].sort((a, b) => b - a);
 }
 
 /** The same book at retail: print cells and the screen fee plus 3%, to the cent. */

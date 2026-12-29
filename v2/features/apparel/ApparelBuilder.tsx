@@ -5,6 +5,10 @@ import { useState } from "react";
 import OptionSelector from "../../components/OptionSelector";
 import SpecialOrderEscape from "../../components/SpecialOrderEscape";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
+import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
+import { isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
+import { dtfPricingConfig } from "../../lib/dtf-pricing-config";
+import { sizePriceAtMarkup } from "../../lib/apparel-blend";
 import { apparelCatalog, type ApparelQuote } from "../../lib/apparel";
 import { POPULAR_COLOR_COUNT } from "../../lib/garment-color-ranking";
 import { isLightGarment } from "../../lib/light-garments";
@@ -50,6 +54,12 @@ type Props = {
   onSelectInkColors: (inkColors: string) => void;
   /** Ink for ONE placement — Gabe: "Front is 2 color, back is 1." */
   onSelectLocationInkColors: (location: string, inkColors: string) => void;
+  /** Screen printing or DTF, and DTF's own answers (lib/dtf.ts). */
+  onUpdatePrintMethod: (updates: {
+    printMethod?: PrintMethod;
+    dtfSizes?: Record<string, DtfSize>;
+    dtfRepeatDesign?: boolean;
+  }) => void;
   onUpdateSpecialOrder: (updates: {
     specialOrder?: boolean;
     specialOrderNotes?: string;
@@ -115,6 +125,7 @@ export default function ApparelBuilder({
   onTogglePrintLocation,
   onSelectInkColors,
   onSelectLocationInkColors,
+  onUpdatePrintMethod,
   onUpdateSpecialOrder,
   onUpdateSizeQuantity,
   onSetSizeQuantity,
@@ -124,6 +135,7 @@ export default function ApparelBuilder({
   minimumNotice,
   fixedDeal,
 }: Props) {
+  const isDtf = !fixedDeal && isDtfQuote(apparelQuote);
   // Which of the chart's placements this garment takes (a hoodie's hood and
   // pocket rule some out) — lib/print-placements.ts.
   const family = garmentFamily({
@@ -498,7 +510,11 @@ export default function ApparelBuilder({
                           {size.sizeName}
                         </p>
                         <p className="mt-1 text-spec font-bold text-[var(--ink-muted)]">
-                          ${size.markedUpPrice.toFixed(2)}
+                          $
+                          {(isDtf
+                            ? sizePriceAtMarkup(size, dtfPricingConfig.garmentMarkup)
+                            : size.markedUpPrice
+                          ).toFixed(2)}
                         </p>
 
                         {/* A RESERVED slot, always rendered — the StepNav
@@ -518,8 +534,8 @@ export default function ApparelBuilder({
                 </div>
 
                 <p className="mt-3 text-spec font-medium leading-5 text-[var(--ink-muted)]">
-                  Shirt price by size, before printing. Printing and
-                  screens are added in the estimate.
+                  Shirt price by size, before printing. Printing and{" "}
+                  {isDtf ? "setup" : "screens"} are added in the estimate.
                 </p>
               </div>
             )}
@@ -666,6 +682,14 @@ export default function ApparelBuilder({
         onReset={onResetSizeBreakdown}
       />
 
+      {/* A deal is one fixed screen print price, so it is not asked there. */}
+      {!fixedDeal && (
+        <PrintMethodPicker
+          method={isDtf ? "dtf" : "screen"}
+          onSelect={(printMethod) => onUpdatePrintMethod({ printMethod })}
+        />
+      )}
+
       <div data-invalid={fieldErrors?.printLocations ? "true" : undefined}>
         <div className="mb-3">
           <p className="eyebrow">
@@ -746,7 +770,21 @@ export default function ApparelBuilder({
           Before any location is chosen there is nothing to ask per
           placement, so the plain question stands in and sets the default
           every location inherits. */}
-      {apparelQuote.printLocations.length > 0 ? (
+      {isDtf ? (
+        <DtfSizeFields
+          printLocations={apparelQuote.printLocations}
+          sizes={apparelQuote.dtfSizes}
+          repeatDesign={apparelQuote.dtfRepeatDesign}
+          onSetSize={(location, size) =>
+            onUpdatePrintMethod({
+              dtfSizes: { ...apparelQuote.dtfSizes, [location]: size },
+            })
+          }
+          onSetRepeatDesign={(dtfRepeatDesign) =>
+            onUpdatePrintMethod({ dtfRepeatDesign })
+          }
+        />
+      ) : apparelQuote.printLocations.length > 0 ? (
         apparelQuote.printLocations.map((location) => (
           <OptionSelector
             key={location}
@@ -795,7 +833,8 @@ export default function ApparelBuilder({
       />
       )}
 
-      {artworkAnalysis?.estimatedColorCount && (
+      {/* Ink colours do not set a DTF price, so there is nothing to count. */}
+      {!isDtf && artworkAnalysis?.estimatedColorCount && (
         <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-4">
           <p className="eyebrow">
             Auto Color Count

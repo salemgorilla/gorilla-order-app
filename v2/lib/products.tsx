@@ -107,7 +107,7 @@ export const productCategories: ProductCategory[] = [
     // usually same day." — the trailing clause said the same thing as the
     // "By request" badge beside it and the fulfilment line below it, three
     // times in three vocabularies. The status line carries it now.
-    description: "Screen printed tees, hoodies, crewnecks and hats.",
+    description: "Screen printed or DTF tees, hoodies, crewnecks and hats.",
     segment: "decorated",
     /**
      * LIVE since 2026-09-06 — Gabe: "Yes flip." The configurator prices

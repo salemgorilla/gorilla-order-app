@@ -44,9 +44,10 @@
  */
 import type { SsCatalogColor, SsCatalogProduct } from "../features/types";
 import { blendedGarmentUnitPrice, garmentPriceByMarkup } from "./apparel-blend";
-import type { ApparelCartLine } from "./apparel-cart";
+import type { ApparelCartLine, ApparelCartPrintSpec } from "./apparel-cart";
 import { pruneSizeQuantities } from "./size-quantities";
 import { isLightGarment } from "./light-garments";
+import { dtfSizeFor, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
 
 export type ExtraGarmentLine = {
   id: string;
@@ -397,14 +398,29 @@ export function apparelPrintSpec(
     printLocations: string[];
     inkColors: string;
     inkColorsByLocation?: Record<string, string>;
+    printMethod?: PrintMethod;
+    dtfSizes?: Record<string, DtfSize>;
+    dtfRepeatDesign?: boolean;
+    promo?: string;
   },
   extraLines: ExtraGarmentLine[]
-): {
-  printLocations: string[];
-  inkColors: string;
-  inkColorsByLocation?: Record<string, string>;
-  hasUnderbase: boolean;
-} {
+): ApparelCartPrintSpec {
+  // A transfer carries its own white, so a dark garment adds nothing.
+  if (isDtfQuote(quote)) {
+    return {
+      printLocations: quote.printLocations,
+      inkColors: quote.inkColors,
+      inkColorsByLocation: quote.inkColorsByLocation,
+      hasUnderbase: false,
+      dtf: {
+        sizes: quote.printLocations.map((location) =>
+          dtfSizeFor(location, quote.dtfSizes)
+        ),
+        repeatDesign: Boolean(quote.dtfRepeatDesign),
+      },
+    };
+  }
+
   return {
     printLocations: quote.printLocations,
     inkColors: quote.inkColors,

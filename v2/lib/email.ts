@@ -419,7 +419,14 @@ export function buildQuoteEmail(input: {
           ? (product.printLocations as string[]).join(", ")
           : str(product.printLocations, "Not specified")
       ),
-      line("Ink Colors", str(product.inkColors, "Not specified")),
+      line(
+        str(product.printMethod) === "DTF" ? "*** DTF PRINT ***" : "Ink Colors",
+        str(product.inkColors, "Not specified")
+      ),
+      // The customer's own tick waived the first-run setup: check it.
+      ...(str(product.printMethod) === "DTF" && product.dtfRepeatDesign
+        ? [line("*** CHECK ***", "Customer says this design was printed as DTF before, so no setup was charged")]
+        : []),
       // On a cart the sizes ride WITH each garment on the All Garments row
       // above, because every garment has its own grid (Gabe, 8 Sep). One
       // "Size Breakdown" row there would show the first garment's counts
@@ -743,7 +750,10 @@ export function buildQuoteEmail(input: {
     estimateLines.push(
       line("Garments", money(pricing.garmentTotal)),
       line("Printing", money(pricing.printTotal)),
-      line("Setup / Screens", money(pricing.setupTotal))
+      line(
+        str(product.printMethod) === "DTF" ? "DTF Setup" : "Setup / Screens",
+        money(pricing.setupTotal)
+      )
     );
 
     // Rush is a scheduling fee on top of the goods, and the shop has to

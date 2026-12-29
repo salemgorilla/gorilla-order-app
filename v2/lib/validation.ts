@@ -11,6 +11,7 @@ import { validatePaperSpec, type PaperSpec } from "./paper";
 import { designColorCount, screenPrintMinimumMessage } from "./print-minimums";
 import { HOODIE_SPECIAL, hoodieSpecialFieldErrors } from "./hoodie-special";
 import { teeDealFor, teeDealProblem } from "./tee-deal";
+import { dtfQuoteProblem, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
 
 /**
  * The email rule, once, for all three flows.
@@ -573,6 +574,9 @@ export function getApparelFieldErrors(
      */
     inkColors?: string;
     inkColorsByLocation?: Record<string, string>;
+    /** DTF transfers, and the size of each print (lib/dtf.ts). */
+    printMethod?: PrintMethod;
+    dtfSizes?: Record<string, DtfSize>;
     /** A white underbase under the print: one more colour (Gabe, 2026-11-21). */
     hasUnderbase?: boolean;
     /**
@@ -762,10 +766,21 @@ export function getApparelFieldErrors(
    * special order returned above: it is priced by hand, embroidery and
    * hats included, and the shop answers its minimum in the reply.
    */
+  /**
+   * DTF: sizes instead of ink colours, and none of the screen print
+   * minimums, which exist to pay for screens. Gabe has set no DTF minimum;
+   * its table prices from one piece.
+   */
+  const isDtf = isDtfQuote(apparelQuote);
+  if (isDtf && !errors.printLocations) {
+    const problem = dtfQuoteProblem(apparelQuote);
+    if (problem) errors.printLocations = problem;
+  }
+
   // A tee deal sets its own count (teeDealProblem above). The 12-tee deal
   // takes a dark tee's underbase at 12 (Gabe, 2026-11-28: "Same price, all
   // colors"), under the regular two-colour minimum of 24.
-  if (!errors.quantity && !teeDeal && apparelQuote.quantity > 0 && apparelQuote.inkColors) {
+  if (!errors.quantity && !teeDeal && !isDtf && apparelQuote.quantity > 0 && apparelQuote.inkColors) {
     const short = screenPrintMinimumMessage(
       apparelQuote.totalQuantity ?? apparelQuote.quantity,
       designColorCount({

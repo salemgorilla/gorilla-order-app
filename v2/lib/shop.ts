@@ -13,6 +13,7 @@ export const SHOP = {
   state: "Massachusetts",
   stateCode: "MA",
   email: "quote@gorillasalem.com",
+  phone: "(978) 745-7755",
   /**
    * The industry code on the shop's filings. 323111 is "Commercial Printing
    * (except Screen and Books)" — Gabe, 2026-09-07, from the paperwork. The

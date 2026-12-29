@@ -9,7 +9,7 @@ import {
   signsFeeTotal,
   type SignsPricingLine,
 } from "./signs-pricing";
-import { DEPOSIT_FRACTION, isDealOrder } from "./auto-bill";
+import { DEPOSIT_FRACTION } from "./auto-bill";
 import {
   HOODIE_SPECIAL,
   hoodieSpecialInkRule,
@@ -39,7 +39,14 @@ import {
   paperShippingLines,
 } from "./paper-pricing";
 import { needByLabel } from "./need-by";
-import { achRefund } from "./retail";
+import {
+  PAY_AT_SHOP_LABEL,
+  inPersonStaffSteps,
+  payLessEmailText,
+  payLessSaving,
+  walkInDiscountNote,
+} from "./pay-in-person";
+import type { PayInPerson } from "./pay-less";
 import { WINDOW_DAYS } from "./press-activity";
 import {
   lineItemTitle,
@@ -1031,6 +1038,8 @@ export async function createCheckout(input: {
    * order's `nickname`, so it is the same string the customer must type.
    */
   quoteNumber?: string;
+  /** What paying by ACH, check or cash would come to, for the email. */
+  payLess?: PayInPerson | null;
 }): Promise<CheckoutResult> {
   if (!input.quoteId || !input.publicUrl) {
     return { ready: false, error: "No Printavo quote to bill against." };
@@ -1074,6 +1083,7 @@ export async function createCheckout(input: {
             "work out the shipping and send that before anything leaves the " +
             "shop.\n\n"
           : "") +
+        payLessEmailText(input.payLess) +
         // For a sticker order that bills, this is the message that carries
         // the tracking link. Everything else now gets it from our own
         // confirmation email instead — see lib/order-confirmation.ts, which
@@ -1108,6 +1118,60 @@ export async function createCheckout(input: {
       error: error instanceof Error ? error.message : "Unknown Printavo error.",
     };
   }
+}
+
+/**
+ * ── THE CASH OR CHECK DISCOUNT, ON THE PRINTAVO ORDER ITSELF ──────────────
+ * For a customer paying at the shop (lib/pay-in-person.ts). Without it the
+ * order would still ask for the card price, so recording the cash would leave
+ * a balance: the order would never read as paid, and staff would have to work
+ * out why.
+ *
+ * Its own call, AFTER the order exists, on purpose. `discount` and
+ * `discountAsPercentage` on QuoteInput come from Printavo's published schema
+ * and have not been run against the live account. Folding them into
+ * quoteCreate would put a customer's whole order behind an unproven field; as
+ * a separate step the worst case is a discount staff enter by hand, which the
+ * production note tells them how to do.
+ *
+ * Returns Printavo's own balance afterwards (a proven read), or no figure
+ * when it could not be asked. Never throws.
+ */
+export async function applyInPersonDiscount(
+  input: { quoteId: string; discount: number },
+  request: PrintavoRequester = printavoRequest
+): Promise<{ applied: boolean; amountOutstanding?: number; error?: string }> {
+  if (request === printavoRequest && !isConfigured()) {
+    return { applied: false, error: "Printavo is not configured." };
+  }
+
+  let error: string | undefined;
+  const wanted = input.discount > 0;
+
+  if (wanted) {
+    try {
+      const data = await request<{ quoteUpdate: AnyRecord | null }>(
+        `mutation GorillaInPersonDiscount($id: ID!, $input: QuoteInput!) {
+           quoteUpdate(id: $id, input: $input) { id }
+         }`,
+        {
+          id: input.quoteId,
+          input: { discount: input.discount, discountAsPercentage: false },
+        }
+      );
+      if (!data.quoteUpdate?.id) error = "Printavo did not confirm the discount.";
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : "Unknown Printavo error.";
+    }
+  }
+
+  const held = await readQuoteForApproval(input.quoteId, request);
+
+  return {
+    applied: wanted && !error,
+    ...(held.ok ? { amountOutstanding: held.amountOutstanding } : {}),
+    ...(error ? { error } : {}),
+  };
 }
 
 /*
@@ -1248,6 +1312,8 @@ export function buildPrintavoQuotePlan(input: {
   artworkAnalysis: AnyRecord | null;
   attachmentInfo?: string;
   artworkLinks?: ArtworkLink[];
+  /** Set by the route when the customer will pay at the shop. */
+  inPerson?: PayInPerson | null;
 }): PrintavoQuotePlan {
   /**
    * Set when the order was taken on the shop's own terminal. Read straight
@@ -1256,6 +1322,7 @@ export function buildPrintavoQuotePlan(input: {
    */
   const kiosk = (input.order.kiosk as AnyRecord | null) || null;
   const { quoteNumber, order, artworkAnalysis, attachmentInfo } = input;
+  const inPerson = input.inPerson ?? null;
   const artworkLinks = input.artworkLinks ?? [];
 
   const customer = (order.customer as AnyRecord) || {};
@@ -1631,7 +1698,14 @@ export function buildPrintavoQuotePlan(input: {
    * quote is opened. See lib/need-by.ts.
    */
   const dueLabel = needByLabel(production);
-  const nickname = dueLabel ? `${nicknameBase} - ${dueLabel}` : nicknameBase;
+  // PAY AT SHOP sits before the date, so the job list says the order is not
+  // paid online and a search for those words lists every one of them. It
+  // names HOW it is paid, not whether, so it stays true afterwards.
+  const nickname = [
+    nicknameBase,
+    ...(inPerson ? [PAY_AT_SHOP_LABEL] : []),
+    ...(dueLabel ? [dueLabel] : []),
+  ].join(" - ");
 
   /**
    * The template brief, when the customer personalised one of ours.
@@ -1899,6 +1973,9 @@ export function buildPrintavoQuotePlan(input: {
         quantity
       );
 
+  /** What ACH, check or cash takes off; zero when nothing is priced yet. */
+  const saving = paper || needsHandPricing ? 0 : payLessSaving(order);
+
   const customerNote = [
     kiosk
       ? `GORILLA ORDER — TAKEN IN STORE — ${quoteNumber}`
@@ -1914,6 +1991,9 @@ export function buildPrintavoQuotePlan(input: {
           "",
           "*** NO PAYMENT LINK WAS SENT - TAKE PAYMENT AT THE COUNTER ***",
         ]
+      : []),
+    ...(inPerson
+      ? ["", "*** PAYING IN PERSON BY CASH OR CHECK. WE START ONCE IT IS PAID. ***"]
       : []),
     "",
     "CUSTOMER",
@@ -1980,9 +2060,19 @@ export function buildPrintavoQuotePlan(input: {
      * never works it out; tax is on the retail price and is not refunded.
      * Omitted when nothing is priced (paper, hand quotes).
      */
-    ...(!paper && !needsHandPricing && !isDealOrder(order) && achRefund(total) > 0
+    ...(inPerson
+      ? inPerson.saving > 0
+        ? [
+            `Cash or check discount: -$${inPerson.saving.toFixed(2)}`,
+            // lib/reconcile.ts reads this line: it is the figure Printavo
+            // should hold once the discount is on the order.
+            `Cash or check total: $${inPerson.total.toFixed(2)}`,
+          ]
+        : []
+      : saving > 0
       ? [
-          `Pay by bank transfer (ACH) and save $${achRefund(total).toFixed(2)}: refund the 3% after payment clears.`,
+          `Pay by bank transfer (ACH) and save $${saving.toFixed(2)}: refund the 3% after payment clears.`,
+          `Check or cash at the shop saves the same $${saving.toFixed(2)}.`,
         ]
       : []),
     // One "each" across three different stickers is a blended average of
@@ -2064,9 +2154,11 @@ export function buildPrintavoQuotePlan(input: {
   ].join("\n");
 
   const productionNote = [
+    ...(inPerson ? [...inPersonStaffSteps(inPerson), ""] : []),
     "Auto-created by Gorilla Order from a website quote request.",
     "STATUS: UNCONFIRMED — review pricing, artwork, sizes and stock before quoting the customer.",
     "Website pricing is an estimate only.",
+    ...(inPerson ? [] : walkInDiscountNote(saving)),
     /**
      * This line said "Artwork is attached to the quote email, not uploaded to
      * Printavo" for every order. It was false twice over: a template order has
@@ -2133,6 +2225,7 @@ export function buildPrintavoQuotePlan(input: {
       apparel ? "#Apparel" : signs ? "#Signs" : paper ? "#Paper" : "#Stickers",
       // Two different jobs to work, so two different tags to filter on.
       ...(kiosk ? ["#InStore", "#PayAtCounter"] : ["#WebQuote"]),
+      ...(inPerson ? ["#PayInPerson"] : []),
       "#Unconfirmed",
       ...(needsHandPricing ? ["#NeedsPricing"] : []),
       // A paper side whose art the customer said is still to come. From the
@@ -2572,6 +2665,7 @@ export async function createPrintavoQuote(input: {
   artworkAnalysis: AnyRecord | null;
   attachmentInfo?: string;
   artworkLinks?: ArtworkLink[];
+  inPerson?: PayInPerson | null;
 }): Promise<PrintavoResult> {
   if (!isConfigured()) {
     return { created: false, skipped: true };
@@ -2852,6 +2946,8 @@ export async function findExistingQuote(quoteNumber: string): Promise<{
   visualId?: string;
   /** The pay link, when the second request could get it. */
   publicUrl?: string;
+  /** The first attempt chose to pay at the shop, so there is no pay link. */
+  payAtShop?: boolean;
   error?: string;
 }> {
   const wanted = quoteNumber.trim().toUpperCase();
@@ -2901,6 +2997,7 @@ export async function findExistingQuote(quoteNumber: string): Promise<{
     found: true,
     id: str(match.id),
     visualId: str(match.visualId),
+    payAtShop: str(match.nickname).includes(PAY_AT_SHOP_LABEL),
   };
 
   try {

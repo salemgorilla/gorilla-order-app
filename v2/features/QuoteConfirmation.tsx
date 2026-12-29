@@ -12,6 +12,9 @@ import type { ApparelPricingResult } from "../lib/apparel-pricing";
 import type { QuoteConfirmation, SsCatalogColor } from "./types";
 import { SALES_TAX, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { BankTransferNote } from "./BankTransferNote";
+import { PayInPersonCard, PayLessNote } from "./PayInPersonCards";
+import { HOODIE_SPECIAL } from "../lib/hoodie-special";
+import { hoodieSpecialSaving } from "../lib/pay-less";
 import { formatBytes } from "../lib/upload-limits";
 import { canOfferTracker, getTrackUrl } from "../lib/order-status";
 import {
@@ -227,6 +230,14 @@ export default function QuoteConfirmationScreen({
   const canPayNow = Boolean(payUrl);
 
   /**
+   * They chose to pay at the shop (lib/pay-in-person.ts), so the server raised
+   * no link and this is what to bring. The order is in, and it is not paid:
+   * the heading says both, because "ready to pay" would send them hunting for
+   * a button and "quote received" would have them wait for an email.
+   */
+  const payInPerson = quoteConfirmation?.payInPerson ?? null;
+
+  /**
    * Half now, the rest before it leaves the shop — Gabe, 2026-09-07, on
    * orders over $4,999.99.
    *
@@ -273,18 +284,24 @@ export default function QuoteConfirmationScreen({
                 ? "Deposit to get started"
                 : canPayNow
                 ? "Ready to pay"
+                : payInPerson
+                ? "Pay at the shop"
                 : "Quote Received"}
             </p>
 
             <h1 className="mt-3 text-hero font-bold tracking-display text-[var(--ink-black)]">
               {canPayNow
                 ? "Your quote is priced and ready."
+                : payInPerson
+                ? "Your order is in. Pay when you stop by."
                 : "Your request was sent to Gorilla Salem."}
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-lede leading-8 text-[var(--ink-muted)]">
               {canPayNow
                 ? "Your price is set, so there's nothing to wait for. Pay below and we'll send a proof before anything goes to print."
+                : payInPerson
+                ? "There's nothing to pay online. We start once it's paid, and we'll send a proof before anything goes to print."
                 : "We received your quote request. Gorilla Salem will review your artwork, timeline, and details before production."}
             </p>
           </div>
@@ -328,8 +345,14 @@ export default function QuoteConfirmationScreen({
               <p className="spec mt-2 text-spec text-[var(--ink-muted)]">
                 Payment link also emailed to you
               </p>
+
+              {quoteConfirmation?.payLess && (
+                <PayLessNote plan={quoteConfirmation.payLess} />
+              )}
             </div>
           )}
+
+          {payInPerson && <PayInPersonCard plan={payInPerson} />}
 
           {/* Artwork that did NOT travel with this quote. Above everything
               else that is merely informational, because on 25 Aug a customer
@@ -683,7 +706,9 @@ export default function QuoteConfirmationScreen({
                         Includes estimated {SALES_TAX.label}
                       </p>
                     )}
-                    <BankTransferNote refund={signsTotals.achRefund} />
+                    {!payInPerson && (
+                      <BankTransferNote refund={signsTotals.achRefund} />
+                    )}
                     {/* The order minimum, where the money is. The summary
                         card explains it while they are building; this screen
                         is the one with a pay button on it, and a customer
@@ -753,6 +778,9 @@ export default function QuoteConfirmationScreen({
                         }
                       />
                     </div>
+                    {apparelQuote.promo === HOODIE_SPECIAL.id && !payInPerson && (
+                      <BankTransferNote refund={hoodieSpecialSaving(apparelPricing.total)} />
+                    )}
                     <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
                       Final pricing reviewed by Gorilla Salem
                     </p>
@@ -787,7 +815,9 @@ export default function QuoteConfirmationScreen({
                       Includes estimated {SALES_TAX.label}
                     </p>
                   )}
-                  <BankTransferNote refund={order.deal ? 0 : stickerTotals.achRefund} />
+                  {!payInPerson && (
+                    <BankTransferNote refund={order.deal ? 0 : stickerTotals.achRefund} />
+                  )}
                   {/**
                    * SAID OUT LOUD, ONCE.
                    *
@@ -812,6 +842,14 @@ export default function QuoteConfirmationScreen({
                     </p>
                   )}
                 </>
+              )}
+
+              {/* The figures above are the regular price; this is the one they
+                  were promised for bringing cash or a check. */}
+              {payInPerson && payInPerson.saving > 0 && (
+                <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
+                  ${payInPerson.total.toFixed(2)} by cash or check
+                </p>
               )}
 
               <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">

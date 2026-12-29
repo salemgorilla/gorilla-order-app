@@ -139,6 +139,11 @@ export function readNoteTotal(note: string): {
     return Number.isFinite(value) ? value : null;
   };
 
+  // Paying at the shop: the discount is on the Printavo order, so this is the
+  // figure it should hold (lib/pay-in-person.ts). Tax is already in it.
+  const inPerson = read(/^Cash or check total:\s*\$([\d,]+\.\d{2})/m);
+  if (inPerson !== null) return { value: inPerson, taxInclusive: true };
+
   const taxed = read(/Total incl\. tax:\s*\$([\d,]+\.\d{2})/);
   if (taxed !== null) return { value: taxed, taxInclusive: true };
 

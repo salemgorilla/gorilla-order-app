@@ -35,8 +35,7 @@ import { ART_PENDING_MARKER, isArtPending } from "./paper-art-pending";
 import { shopProofLines } from "./paper-proof-copy";
 import { sanitizePaperProof } from "./paper-proof-payload";
 import { needByLabel } from "./need-by";
-import { achRefund } from "./retail";
-import { isDealOrder } from "./auto-bill";
+import { payLessSaving } from "./pay-in-person";
 import {
   HOODIE_SPECIAL,
   hoodieSpecialInkRule,
@@ -662,16 +661,15 @@ export function buildQuoteEmail(input: {
   const bankRefund =
     paper ||
     primaryNeedsHandQuote ||
-    (signs && Boolean(pricing.quoteRequired)) ||
-    // A deal's price is fixed and has no 3% in it (isDealOrder, lib/auto-bill).
-    isDealOrder(order)
+    (signs && Boolean(pricing.quoteRequired))
       ? 0
-      : achRefund(total);
+      : // Zero on the sticker and tee deals; 3% off on the hoodie special.
+        payLessSaving(order);
   if (bankRefund > 0) {
     estimateLines.push(
       line(
         "If paid by bank transfer",
-        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price. Card payers pay retail; there is no card fee.`
+        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price. Card payers pay retail; there is no card fee. Check or cash at the shop saves the same ${money(bankRefund)}.`
       )
     );
   }

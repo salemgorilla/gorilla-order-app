@@ -11,6 +11,9 @@
  * The amount is `achRefund` from lib/tax.ts's QuoteTotals — the same figure
  * the shop email and the Printavo note carry, so the three cannot disagree.
  * Renders nothing when there is nothing priced.
+ *
+ * Check and cash joined it on 2026-12-29 (Gabe: "paying by ACH or bringing a
+ * check or cash would be less"). See lib/pay-in-person.ts.
  */
 export function BankTransferNote({ refund }: { refund: number }) {
   if (!(refund > 0)) return null;
@@ -21,7 +24,7 @@ export function BankTransferNote({ refund }: { refund: number }) {
       className="mt-1 text-fine font-medium text-[var(--ink-muted)]"
     >
       Pay by bank transfer (ACH) and we refund ${refund.toFixed(2)} once it
-      clears.
+      clears. Check or cash at the shop saves the same.
     </p>
   );
 }

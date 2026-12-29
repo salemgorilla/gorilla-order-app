@@ -1,4 +1,5 @@
 import type { KioskRegister } from "../lib/kiosk-register";
+import type { PayInPerson } from "../lib/pay-less";
 
 // Shared types for the quote-builder feature components.
 
@@ -31,6 +32,10 @@ export type QuoteConfirmation = {
    */
   droppedArtwork?: { id: string; name: string; size: number }[];
   checkout?: StickerCheckout | null;
+  /** The customer chose to pay at the shop: what to bring. No pay link. */
+  payInPerson?: PayInPerson | null;
+  /** Beside a pay link: what ACH, check or cash would come to instead. */
+  payLess?: PayInPerson | null;
   /**
    * This submit was a RETRY of one already received, so nothing was created
    * a second time. Said on screen because the alternative is a customer

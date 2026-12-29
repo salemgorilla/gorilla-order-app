@@ -1,5 +1,7 @@
 import { escapeEmailHtml, looksLikeEmailAddress } from "./email";
 import { canOfferTracker, getTrackUrl } from "./order-status";
+import { SHOP_ADDRESS, usd, type PayInPerson } from "./pay-less";
+import { SHOP } from "./shop";
 import { formatBytes } from "./upload-limits";
 
 /**
@@ -47,6 +49,20 @@ import { formatBytes } from "./upload-limits";
  * ──────────────────────────────────────────────────────────────────────────
  */
 
+/** What to bring, where, and when the work starts. */
+function inPersonEmailLines(plan: PayInPerson): string[] {
+  const less = plan.saving > 0 ? ` That's ${usd(plan.saving)} less than paying by card.` : "";
+
+  return [
+    plan.deposit
+      ? `Thanks, your order is in. By cash or check it comes to ${usd(plan.total)}.${less} Bring at least half, ${usd(plan.due)}, to get it started. The rest is due before it leaves the shop.`
+      : `Thanks, your order is in. Bring ${usd(plan.due)} in cash or a check to get it started.${less}`,
+    `Where: ${SHOP.name}, ${SHOP_ADDRESS}. We're open weekdays, and you can call ${SHOP.phone} to check hours.`,
+    "We start once it's paid, so the sooner you stop by, the easier it is to make your date. We'll send a proof before anything goes to print.",
+    "Would you rather pay online? Reply to this email and we'll send you a link.",
+  ];
+}
+
 export type OrderConfirmationDecision =
   | { send: false; reason: string }
   | { send: true; subject: string; text: string; html: string };
@@ -75,6 +91,13 @@ export function buildOrderConfirmation(input: {
    * server suppresses the payment request for kiosk sessions.
    */
   kiosk: boolean;
+  /**
+   * The customer chose to pay at the shop (lib/pay-in-person.ts). Printavo
+   * emails them nothing, so this is their only written record of what to
+   * bring, and where. The one email here that names a price: it is the price
+   * they were just promised.
+   */
+  payInPerson?: PayInPerson | null;
   /**
    * "Order these again" — the customer's own spec as a link (lib/reorder.ts).
    * Stickers are the repeat product, and today a repeat order means
@@ -155,10 +178,19 @@ export function buildOrderConfirmation(input: {
     printavoCreated: input.printavoCreated,
   });
 
+  const inPerson = input.payInPerson ?? null;
+
+  const received = inPerson ? "Your order is in, pay at the shop" : "We've got your request";
   const subject =
     dropped.length > 0
-      ? `We've got your request — ${quoteNumber} — one file still needed`
-      : `We've got your request — ${quoteNumber}`;
+      ? `${received} — ${quoteNumber} — one file still needed`
+      : `${received} — ${quoteNumber}`;
+
+  const openingLines = inPerson
+    ? inPersonEmailLines(inPerson)
+    : [
+        "Thanks — your quote request is in. We'll be in touch shortly with your price and a proof before anything goes on a machine.",
+      ];
 
   // Names the file, gives the fix in one action, and says nothing else is
   // missing — so the customer knows exactly which file, knows what to do,
@@ -201,7 +233,7 @@ export function buildOrderConfirmation(input: {
   const text = [
     greeting,
     "",
-    "Thanks — your quote request is in. We'll be in touch shortly with your price and a proof before anything goes on a machine.",
+    ...openingLines.flatMap((entry, index) => (index ? ["", entry] : [entry])),
     ...(droppedLines.length ? ["", ...droppedLines] : []),
     "",
     `Quote number: ${quoteNumber}`,
@@ -226,7 +258,7 @@ export function buildOrderConfirmation(input: {
 
   const html = [
     `<p>${escapeEmailHtml(greeting)}</p>`,
-    `<p>Thanks &mdash; your quote request is in. We&rsquo;ll be in touch shortly with your price and a proof before anything goes on a machine.</p>`,
+    ...openingLines.map((entry) => `<p>${escapeEmailHtml(entry)}</p>`),
     ...droppedLines.map(
       (line) => `<p style="margin-top:20px"><strong>${escapeEmailHtml(line)}</strong></p>`
     ),

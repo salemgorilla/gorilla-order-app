@@ -209,8 +209,8 @@ function moneyIn(text) {
 }
 
 /** Fresh page per flow, with the stubs and capture wired. */
-async function openPage(state, path = "/") {
-  const page = await browser.newPage({ viewport: { width: 1300, height: 1600 } });
+async function openPage(state, path = "/", viewport = { width: 1300, height: 1600 }) {
+  const page = await browser.newPage({ viewport });
 
   await page.route("**/api/ss-catalog*", (route) => {
     state.catalogRequests += 1;
@@ -218,7 +218,7 @@ async function openPage(state, path = "/") {
   });
   await page.route("**/api/quote", (route) => {
     state.quoteRaw = route.request().postData() || "";
-    route.fulfill({ json: QUOTE_RESPONSE });
+    route.fulfill({ json: { ...QUOTE_RESPONSE, ...(state.quoteResponse ?? {}) } });
   });
   // No external hosts: the smoke must pass with the internet dark, and the
   // blob upload failing is the fallback path the submit must survive.
@@ -296,6 +296,10 @@ try {
       JSON.stringify(review.slice(0, 120))
     );
     check("catalog: stickers never fetch it", state.catalogRequests === 0);
+    check(
+      "stickers: the review asks how to pay, online ticked to begin with",
+      await page.locator('[data-pay-choice] input[value="online"]').isChecked()
+    );
 
     await page.click('button:has-text("Request Quote")');
     await page.waitForTimeout(1500);
@@ -310,6 +314,11 @@ try {
       );
       check("stickers: a priced total rides the payload", Number(order.pricing?.total) > 0);
       check("stickers: a web order claims no kiosk", !order.kiosk);
+      check(
+        "stickers: left alone, the order pays online",
+        order.payment?.method === "online",
+        JSON.stringify(order.payment)
+      );
 
       check(
         "stickers: the design name the customer typed rides the payload",
@@ -334,6 +343,112 @@ try {
         "artwork vanished from the submission"
       );
     }
+    await page.close();
+  }
+
+  // ── Flow 1b: STICKERS, PAID AT THE SHOP — on a phone ──────────────────
+  // Gabe, 2026-12-29: cash or a check costs less, and they can submit now and
+  // settle up in person. What only a browser can prove: the choice can be
+  // tapped at 360px, its two prices are the ones the server will work out,
+  // the choice rides the payload, and the last screen has nothing to pay.
+  {
+    const state = {
+      catalogRequests: 0,
+      quoteRaw: null,
+      quoteResponse: {
+        printavo: { created: true },
+        payInPerson: { total: 104.41, due: 104.41, saving: 2.97, deposit: false },
+      },
+    };
+    const page = await openPage(state, "/", { width: 360, height: 780 });
+
+    await page.click("text=Custom Stickers");
+    await page.click('button:has-text("02")');
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await page.click('button:has-text("03")');
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "in-person-art.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await page.click('button:has-text("04")');
+    await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await page.click('button:has-text("05")');
+    await page.waitForTimeout(400);
+
+    const amount = async (method) =>
+      moneyIn(await page.locator(`[data-pay-amount="${method}"]`).innerText())[0];
+    const online = await amount("online");
+    const cash = await amount("in-person");
+    const review = await reviewText(page);
+    check(
+      "in person: the online price is the review card's total",
+      moneyIn(review).includes(online),
+      `online $${online}, card [${moneyIn(review).join(", ")}]`
+    );
+    check("in person: cash or check costs less", cash > 0 && cash < online, `$${cash} vs $${online}`);
+
+    await page.click('[data-pay-choice] label:has-text("Pay at the shop")');
+    check(
+      "in person: tapping the row picks it",
+      await page.locator('[data-pay-choice] input[value="in-person"]').isChecked()
+    );
+    const box = await page.locator("[data-pay-choice]").boundingBox();
+    check(
+      "in person: the choice fits a 360px phone",
+      Boolean(box) && box.x >= 0 && box.x + box.width <= 360,
+      JSON.stringify(box)
+    );
+
+    await page.click('button:has-text("Request Quote")');
+    const arrived = await page
+      .waitForSelector("[data-pay-in-person]", { timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    check("in person: the last screen says what to bring", arrived);
+
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(
+      "in person: the choice rides the payload",
+      order?.payment?.method === "in-person",
+      JSON.stringify(order?.payment)
+    );
+
+    if (arrived) {
+      const text = await page.evaluate(() => document.body.innerText);
+      check(
+        "in person: it names the amount and the address",
+        text.includes("$104.41") && text.includes("47 Canal Street")
+      );
+      check("in person: there is no pay button", !/pay now|payment link/i.test(text));
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      check("in person: the last screen fits a 360px phone", wide <= 360, `${wide}px wide`);
+    }
+    await page.close();
+  }
+
+  // ── Flow 1c: THE 50 HOODIE SPECIAL — 3% off for cash, check or ACH ────
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.click('[data-testid="hoodie-special-ad"]');
+    await page.click('[data-testid="hoodie-special-color-Black"]');
+    await page.locator('input[aria-label="Hoodie M quantity"]').fill("50");
+    await page.waitForTimeout(200);
+    await page.click('button:has-text("05")');
+    await page.waitForTimeout(400);
+    const shown = await page
+      .locator("[data-pay-choice]")
+      .innerText({ timeout: 4000 })
+      .catch(() => "");
+    const amounts = moneyIn(shown);
+    check(
+      "hoodie special: 50 with a front print is $1,050.00, or $1,018.50 in person",
+      amounts[0] === 1050 && amounts.includes(1018.5),
+      `saw ${JSON.stringify(shown.slice(0, 300))}`
+    );
     await page.close();
   }
 
@@ -532,6 +647,10 @@ try {
       /\d+ PIECES · TOTAL\s*\n*\s*\$[\d,]+\.\d{2}/i.test(review),
       JSON.stringify(review.slice(0, 200))
     );
+    check(
+      "apparel: an estimate has nothing to pay yet, so no pay question",
+      (await page.locator("[data-pay-choice]").count()) === 0
+    );
     check("apparel: review does not call it a price", !/\bPrice\b/.test(review));
 
     /**
@@ -684,6 +803,10 @@ try {
     await page.locator("input[type=email]").first().fill("walkin@example.com");
     await page.click('button:has-text("05")');
     await page.waitForTimeout(400);
+    check(
+      "kiosk: no pay question, staff take it at the counter",
+      (await page.locator("[data-pay-choice]").count()) === 0
+    );
     await page.click('button:has-text("Request Quote")');
     await page.waitForTimeout(1500);
 

@@ -60,6 +60,11 @@ export const HOODIE_SPECIAL = {
    */
   priceDropTag: "New price drop",
   /**
+   * What a customer saves by paying with bank transfer, check or cash: 3% off
+   * the flat price (Gabe, 2026-12-28 and 12-29). See lib/pay-in-person.ts.
+   */
+  payLessFraction: 0.03,
+  /**
    * The fewest pieces the special takes. "50 printed hoodies" — read as a
    * floor, not an exact pack: a customer who needs 60 pays the same flat
    * rate per piece rather than being pushed onto a dearer regular quote.

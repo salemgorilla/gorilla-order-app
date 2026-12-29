@@ -121,6 +121,8 @@ import {
 } from "../lib/rush";
 import { apparelCatalogStyles } from "../lib/apparel-catalog";
 import { DEAL_PAYMENT_TERMS } from "../lib/deal-payment";
+import { hoodieSpecialSaving, inPersonFigures } from "../lib/pay-less";
+import { FULL_PAYMENT_CEILING } from "../lib/payment-ceiling";
 import {
   garmentFamily,
   keepOfferedPlacements,
@@ -189,6 +191,7 @@ import { parseSizeInches } from "../components/preview/StickerShape";
 
 import QuoteConfirmationScreen from "../features/QuoteConfirmation";
 import QuoteReviewCard from "../features/QuoteReviewCard";
+import PayChoice, { type PayMethod } from "../features/PayChoice";
 import DiscountCodeCard from "../features/DiscountCodeCard";
 import { applyDiscountToUnit } from "../lib/discount";
 import DecalBuilder from "../features/decals/DecalBuilder";
@@ -514,6 +517,11 @@ export default function Home() {
    * is the one place a genuinely NEW order begins.
    */
   const submissionKeyRef = useRef<string>(newSubmissionKey());
+  /**
+   * Online, or at the shop with cash or a check (features/PayChoice.tsx).
+   * Online until somebody says otherwise: it is what every order did before.
+   */
+  const [payMethod, setPayMethod] = useState<PayMethod>("online");
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
   const [quoteConfirmation, setQuoteConfirmation] =
     useState<QuoteConfirmation | null>(null);
@@ -2899,6 +2907,9 @@ export default function Home() {
       submissionKey: submissionKeyRef.current,
       customer: order.customer,
       production: order.production,
+      // How they said they will pay. The server acts on "in-person" only for
+      // an order it would otherwise bill online; see lib/pay-in-person.ts.
+      payment: { method: payMethod },
       addOns: order.addOns,
       addOnsNote: order.addOnsNote,
       // Stickers only — the other flows carry null. Re-validated on submit.
@@ -3845,6 +3856,8 @@ export default function Home() {
         droppedArtwork,
         // Stickers only, and null whenever Printavo was unreachable.
         checkout: result.checkout ?? null,
+        payInPerson: result.payInPerson ?? null,
+        payLess: result.payLess ?? null,
         // The server recognised this as a retry and created nothing.
         duplicate: Boolean(result.duplicate),
         /**
@@ -4357,6 +4370,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     // the failure mode that matters most here, since it silently drops an
     // order rather than duplicating one.
     submissionKeyRef.current = newSubmissionKey();
+    setPayMethod("online");
 
     if (artworkPreview) {
       URL.revokeObjectURL(artworkPreview);
@@ -5641,6 +5655,43 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     </>
   );
 
+  /**
+   * What this order would be billed online, or null when it would not be: a
+   * hand quote, paper and regular garments all wait for the shop, so there is
+   * nothing to choose a way to pay yet. The server decides again, from its own
+   * price, with the same gates that raise the payment link (lib/auto-bill.ts).
+   */
+  const payOffer = (() => {
+    if (kiosk.enabled || isPaperSelected) return null;
+
+    if (isApparelSelected) {
+      if ((!isHoodieSpecial && !teeDeal) || apparelQuote.specialOrder) return null;
+      return {
+        cardTotal: apparelPricing.total,
+        saving: isHoodieSpecial ? hoodieSpecialSaving(apparelPricing.total) : 0,
+        // A deal is paid in full at any size.
+        deposit: false,
+      };
+    }
+
+    if (isSignsSelected) {
+      if (!signsPriceable) return null;
+      const totals = getSignsTotals(signsPricing);
+      return {
+        cardTotal: totals.estimatedTotal,
+        saving: totals.achRefund,
+        deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
+      };
+    }
+
+    const totals = getStickerTotals(order.pricing);
+    return {
+      cardTotal: totals.estimatedTotal,
+      saving: order.deal ? 0 : totals.achRefund,
+      deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
+    };
+  })();
+
   const contactPanel = (
               <CustomerForm
                 customerName={order.customer.customerName}
@@ -5727,6 +5778,14 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               isReady={currentValidationErrors.length === 0}
             />
 
+            {payOffer && payOffer.cardTotal > 0 && (
+              <PayChoice
+                onlineTotal={payOffer.cardTotal}
+                inPerson={inPersonFigures(payOffer)}
+                value={payMethod}
+                onChange={setPayMethod}
+              />
+            )}
 
             {isApparelSelected || isSignsSelected || isPaperSelected ? (
               <div className=" border border-[var(--rule)] bg-white p-6">

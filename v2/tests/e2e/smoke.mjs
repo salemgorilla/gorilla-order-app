@@ -32,6 +32,7 @@ import { chromium } from "playwright";
 
 import { defaultSignsDesign, getSignProduct } from "../../lib/signs";
 import { quoteSignsCart } from "../../lib/signs-cart";
+import { cutterBuckHoodieProduct } from "../../lib/cutter-buck-catalog";
 import { isStickerOrder } from "../../lib/sticker-repricing";
 import { isSubmissionKeyShape } from "../../lib/submission-key";
 import { getSignsTotals } from "../../lib/tax";
@@ -586,6 +587,65 @@ try {
         !isStickerOrder(order)
       );
     }
+    await page.close();
+  }
+
+  // ── Flow 3b: THE HOODIE SPECIAL, past the count where regular is lower ─
+  // With the S&S list DOWN, because it was on the day this was found: the
+  // switch has to price the hoodie itself, never the printing alone. The
+  // hoodie comes from our own route, so only that one request is answered.
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.route("**/api/ss-catalog*", (route) => {
+      const style = new URL(route.request().url()).searchParams.get("style");
+      const hoodie = {
+        ...cutterBuckHoodieProduct(),
+        customerLabel: "Stockholm Pullover Hoodie",
+        customerCategory: "Hoodies",
+      };
+      route.fulfill({
+        json:
+          style === "MQK00107"
+            ? { products: [hoodie] }
+            : { products: [], error: "down" },
+      });
+    });
+
+    await page.click('[data-testid="hoodie-special-ad"]');
+    await page.click('[data-testid="hoodie-special-color-Black"]');
+    const medium = page.locator('input[aria-label="Hoodie M quantity"]');
+    await medium.fill("50");
+    await page.waitForTimeout(200);
+    check(
+      "hoodie special: nothing about the regular price at 50",
+      (await page.locator('[data-testid="hoodie-special-regular-lower"]').count()) === 0
+    );
+    await medium.fill("100");
+    await page.waitForSelector('[data-testid="hoodie-special-take-regular"]:not([disabled])');
+    await page.click('[data-testid="hoodie-special-take-regular"]');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.waitForTimeout(400);
+
+    const body = await page.evaluate(() => document.body.innerText);
+    check(
+      "hoodie special: the switch keeps the 100 hoodies",
+      /100 × Stockholm Pullover Hoodie/.test(body)
+    );
+    check("hoodie special: the switch keeps the size", /M-100/.test(body));
+    const garments = /Garments\s*\$([\d,]+\.\d{2})/.exec(body)?.[1] || "0";
+    check(
+      "hoodie special: the regular price includes the hoodies",
+      Number(garments.replace(/,/g, "")) > 0,
+      `garments $${garments}`
+    );
+    const bar = body.slice(Math.max(0, body.indexOf("100 × Stockholm")));
+    const each = Number(/\$([\d.]+) each/.exec(bar)?.[1]);
+    check(
+      "hoodie special: and is lower than the special",
+      each > 0 && each < 21,
+      `$${each} each`
+    );
     await page.close();
   }
 

@@ -210,10 +210,9 @@ export default function ApparelBuilder({
             belongs. */}
         {ssCatalogStatus === "error" && (
           <div className="mb-4 bg-white p-4 text-fine font-bold leading-6 text-[var(--ink-black)]">
-            Our live garment list is unavailable right now, so prices are not
-            shown here. Pick the style and colour you want and send it through
-            — Gorilla Salem quotes apparel by hand and will confirm pricing,
-            usually the same day.
+            {hasSsProducts
+              ? "Our live garment list is unavailable right now, so this hoodie is the only garment with a price here. For anything else, tell us what you need below and Gorilla Salem will price it by hand, usually the same day."
+              : "Our live garment list is unavailable right now, so prices are not shown here. Pick the style and colour you want and send it through — Gorilla Salem quotes apparel by hand and will confirm pricing, usually the same day."}
           </div>
         )}
 

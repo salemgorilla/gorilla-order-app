@@ -271,7 +271,9 @@ export default function ApparelCartLines({
                   </div>
                 )}
 
-                {color && quantity > 0 && (
+                {/* No price for this garment: the summary says so, and "About
+                    $0.00 per garment" would say the shirt is free. */}
+                {color && quantity > 0 && unit > 0 && (
                   <p className="mt-3 text-fine font-medium text-[var(--ink-muted)]">
                     About{" "}
                     <span className="spec font-bold text-[var(--ink-black)]">

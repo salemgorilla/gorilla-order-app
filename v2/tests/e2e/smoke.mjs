@@ -649,6 +649,121 @@ try {
     await page.close();
   }
 
+  // ── Flow 3c: S&S DOWN, a regular garment — no total, and it still sends ─
+  // Live from 23 Nov to 29 Dec 2026: the feed answered 500, the printing
+  // still added up, and 24 tees were offered at $137.11 with the shirts at
+  // $0.00. Website and counter are the same page, so both are walked.
+  for (const path of ["/", "/kiosk"]) {
+    const where = path === "/" ? "website" : "kiosk";
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, path);
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ status: 500, json: { products: [], error: "down" } })
+    );
+    const barText = () =>
+      page.evaluate(
+        () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+      );
+    const DOLLARS = /\$\d/;
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await page.click('button:has-text("02")');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.waitForTimeout(400);
+
+    const bar = await barText();
+    check(
+      `S&S down, ${where}: the bar shows no total`,
+      /We.ll confirm your price/i.test(bar) && !DOLLARS.test(bar),
+      JSON.stringify(bar)
+    );
+    const summary = await page
+      .locator('[data-testid="garment-unpriced"]')
+      .first()
+      .innerText()
+      .catch(() => "");
+    check(
+      `S&S down, ${where}: the summary says the shop will reply with the price`,
+      /reply with your full price/i.test(summary) && !DOLLARS.test(summary),
+      JSON.stringify(summary)
+    );
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await page.click('button:has-text("03")');
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-shirt.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await page.click('button:has-text("04")');
+    await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await page.click('button:has-text("05")');
+    await page.waitForTimeout(400);
+
+    const review = await reviewText(page);
+    check(
+      `S&S down, ${where}: the review step shows no total`,
+      /We.ll confirm your price/i.test(review) && !DOLLARS.test(review),
+      JSON.stringify(review.slice(0, 400))
+    );
+
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`S&S down, ${where}: the order still goes in`, Boolean(order));
+    check(
+      `S&S down, ${where}: it is sent unpriced and marked`,
+      order?.pricing?.total === 0 &&
+        order?.pricing?.quoteRequired === true &&
+        order?.pricing?.garmentCostMissing === true,
+      JSON.stringify(order?.pricing)
+    );
+    const done = await page
+      .locator('[data-testid="garment-unpriced"]')
+      .allInnerTexts();
+    check(
+      `S&S down, ${where}: the confirmation shows no total`,
+      done.length > 0 && !DOLLARS.test(done.join(" ")),
+      JSON.stringify(done)
+    );
+    await page.close();
+  }
+
+  // ── Flow 3d: S&S DOWN, leaving the special by its plain link ──────────
+  // That link lands on Garments with nothing priced, which is the same low
+  // total by another door.
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ status: 500, json: { products: [], error: "down" } })
+    );
+    await page.click('[data-testid="hoodie-special-ad"]');
+    await page.waitForSelector('[data-testid="hoodie-special-leave"]');
+    const special = await page.evaluate(
+      () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+    );
+    check(
+      "S&S down: the hoodie special keeps its price",
+      /\$\d/.test(special),
+      JSON.stringify(special)
+    );
+    await page.click('[data-testid="hoodie-special-leave"]');
+    await page.waitForTimeout(900);
+    const bar = await page.evaluate(
+      () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+    );
+    check(
+      "S&S down: switching to a regular quote shows no low total",
+      /We.ll confirm your price/i.test(bar) && !/\$\d/.test(bar),
+      JSON.stringify(bar)
+    );
+    await page.close();
+  }
+
   // ── Flow 4: KIOSK self-service — the consent and no-payment-link path ─
   // The kiosk breaks every one-browser-one-person assumption at once, so
   // its invariants are their own class: the newsletter box must arrive

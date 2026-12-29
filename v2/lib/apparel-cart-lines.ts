@@ -266,6 +266,24 @@ export function resolveExtraGarmentLines(
 }
 
 /**
+ * True when an added garment the customer has fully chosen is NOT in the
+ * figure: its garment or color is no longer in the catalogue, so
+ * resolveExtraGarmentLines left it out. A line still being filled in is not
+ * this; its own row says what to choose next.
+ */
+export function hasLeftOutGarmentLine(
+  lines: ExtraGarmentLine[],
+  products: SsCatalogProduct[]
+): boolean {
+  return lines.some(
+    (line) =>
+      Boolean(line.productId && line.colorName) &&
+      extraLineQuantity(line) > 0 &&
+      !findExtraLineColor(line, products)
+  );
+}
+
+/**
  * What is wrong with each line, keyed by line id. Empty when nothing is.
  * Short, because each message sits inside the line's own row.
  */

@@ -4,6 +4,7 @@ import {
   isTaxableFlow,
   SALES_TAX,
 } from "./tax";
+import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
 import {
   SIGNS_FEE_KINDS,
   signsFeeTotal,
@@ -1564,6 +1565,9 @@ export function buildPrintavoQuotePlan(input: {
   const needsHandPricing =
     productNeedsHandPricing || addOns.some((a) => Boolean(a.quoteRequired));
   const isSpecialOrder = Boolean(product.specialOrder);
+  // A garment on this quote has no price, so nothing on it is billed and
+  // every place the shop reads says so (lib/garment-cost.ts).
+  const garmentCostMissing = apparel && isGarmentCostMissing(pricing);
   // A Black Friday tee deal (lib/tee-deal.ts), or null on every other quote.
   const teeDeal = teeDealFor(product.promo);
 
@@ -1600,7 +1604,11 @@ export function buildPrintavoQuotePlan(input: {
 
   const nicknameBase = apparel
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${garmentLabel}${
-        isSpecialOrder ? " (SPECIAL ORDER - NEEDS QUOTE)" : ""
+        isSpecialOrder
+          ? " (SPECIAL ORDER - NEEDS QUOTE)"
+          : garmentCostMissing
+          ? " (GARMENT COST MISSING - NEEDS PRICING)"
+          : ""
       }`
     : paper
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${paperLabel} (NEEDS PRICING)`
@@ -1873,6 +1881,10 @@ export function buildPrintavoQuotePlan(input: {
               str(product.specialOrderNotes, "No details given"),
             ]
           : []),
+        // The customer reads this one, on the quote's own page.
+        ...(garmentCostMissing
+          ? ["", "PRICE TO BE CONFIRMED - Gorilla Salem will reply with your full price."]
+          : []),
       ].join("\n")
     : stickerItems.length > 1
     ? // A cart. The note has to say what the run actually is, not repeat
@@ -1946,7 +1958,9 @@ export function buildPrintavoQuotePlan(input: {
       : []),
     "",
     "WEBSITE ESTIMATE",
-    `Total: $${total.toFixed(2)}`,
+    garmentCostMissing
+      ? "To be confirmed. No price was shown on the website."
+      : `Total: $${total.toFixed(2)}`,
     /**
      * THE FIGURE THE CUSTOMER ACTUALLY AGREED TO.
      *
@@ -1996,6 +2010,8 @@ export function buildPrintavoQuotePlan(input: {
         // things that do not average. Each design's own price is on its own
         // line item, which is where it belongs.
         ["Per design: see the line items"]
+      : garmentCostMissing
+      ? []
       : [`Each: $${unitPrice.toFixed(2)}`]),
     ...(shippingPrice > 0
       ? [
@@ -2067,6 +2083,25 @@ export function buildPrintavoQuotePlan(input: {
     "Auto-created by Gorilla Order from a website quote request.",
     "STATUS: UNCONFIRMED — review pricing, artwork, sizes and stock before quoting the customer.",
     "Website pricing is an estimate only.",
+    // First thing under the status: a $0 or part-filled total must not be
+    // approved as the price. Figures are listed, never summed.
+    ...(garmentCostMissing
+      ? (() => {
+          const { printing, setup, rush } = workedOutWithoutGarment(pricing);
+          return [
+            "",
+            "*** GARMENT COST MISSING - DO NOT APPROVE THIS TOTAL ***",
+            "The garment price did not load, so the customer was shown no total and nothing is priced on this quote.",
+            "Add the garment cost, then these, which were worked out without it:",
+            `  Printing: $${printing.toFixed(2)}`,
+            `  Screens / setup: $${setup.toFixed(2)}`,
+            ...(rush
+              ? ["  Rush: this date needs it. Work it out on the full price."]
+              : []),
+            "",
+          ];
+        })()
+      : []),
     /**
      * This line said "Artwork is attached to the quote email, not uploaded to
      * Printavo" for every order. It was false twice over: a template order has

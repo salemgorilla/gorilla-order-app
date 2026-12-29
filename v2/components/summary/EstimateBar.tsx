@@ -4,6 +4,8 @@ type Props = {
   total: number;
   /** False when the shop has to price this by hand. */
   priceable?: boolean;
+  /** What to say instead of a total. "Priced by hand" unless given. */
+  unpricedTitle?: string;
   /** Secondary spec line — per-unit price, delivery, etc. */
   detail?: string;
 };
@@ -29,6 +31,7 @@ export default function EstimateBar({
   label,
   total,
   priceable = true,
+  unpricedTitle = "Priced by hand",
   detail,
 }: Props) {
   // Display-only split of the existing formatted total so the cents can sit
@@ -64,7 +67,7 @@ export default function EstimateBar({
           aria-live="polite"
           aria-atomic="true"
         >
-          Priced by hand
+          {unpricedTitle}
         </p>
       )}
 

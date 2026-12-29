@@ -78,6 +78,29 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## No garment price, no total, 2026-12-29 (Gabe: "Do both")
+
+S&S has answered our feed with a 401 since 2026-11-23, so `/api/ss-catalog`
+500s. Printing and screens are priced here, so they still added up: 24 tees
+at $137.11 with the shirts at $0.00.
+
+- **The rule** (`lib/garment-cost.ts`): any garment being ordered with no
+  price means no total, on the order page, kiosk, Pro Desk, review,
+  confirmation, copied quote, shop email and Printavo. It asks whether THIS
+  garment has a price, never whether the feed errored: the Cutter & Buck
+  hoodie prices itself while S&S is down. One unpriced size counts.
+- **The order still goes in**, as a hand quote (`total: 0`, `quoteRequired`,
+  `garmentCostMissing`). The shop email and Printavo's production note list
+  printing and screens separately and never sum them. The Printavo quote is
+  filed at $0 with `GARMENT COST MISSING` in its name, and the Pro Desk
+  Approve button stays off until somebody has priced it.
+- **The server asks again** (`withholdUnpricedGarments` in `app/api/quote`),
+  because a tab opened before a deploy still sends the low total.
+- **Fixed-price offers are not touched** and totals come back on the next page
+  load once S&S answers.
+- **Still open: S&S itself.** Same key since August, and it priced a garment on
+  28 Nov. Ask S&S why the account is refused before making a new key.
+
 ## The page and the bill, 2026-12-28 — built, draft PR, not live
 
 A health-check order for two sticker designs showed $190.49 and asked for

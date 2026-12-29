@@ -8,7 +8,7 @@ import type { ListedColor } from "./garment-price-list";
  * Off until SanMar has turned on web services for the account and three
  * settings are filled in on Vercel: SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME
  * and SANMAR_PASSWORD (a sanmar.com web user). Until then, and whenever a
- * call fails, the dated list in lib/garment-price-list.ts prices the garment.
+ * call fails, GARMENT_COSTS (lib/garment-price-list.ts) prices the garment.
  *
  * Built from SanMar's Web Services Integration Guide 24.6 (August 2026):
  *   prices  SanMarPricingServicePort, getPricing. Style alone returns every
@@ -20,7 +20,7 @@ import type { ListedColor } from "./garment-price-list";
  *
  * NOT YET RUN AGAINST THE REAL SERVICE: the account had no access when this
  * was written (2026-12-29). The element names are the guide's. So a live
- * price is believed only when it is near the dated list (liveCostIsPlausible)
+ * price is believed only when it is near GARMENT_COSTS (liveCostIsPlausible)
  * and /api/health says which of the two is pricing.
  */
 

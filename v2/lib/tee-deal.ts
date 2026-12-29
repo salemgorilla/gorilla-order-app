@@ -60,11 +60,15 @@ import { isLightGarment } from "./light-garments";
  *   24 tees, 1 color    $96.00 + $194.16 + $25.75 = $315.91   (was $287.80)
  *   24 tees, 2 screens  $96.00 + $212.16 + $51.50 = $359.66   (was $364.40)
  *
- * The last one now saves $95.42, not $100, so nothing says "$100 off" any
+ * The last one then saved $95.42, not $100, so nothing says "$100 off" any
  * more: the shop's note works the saving out. The blank is the November
  * supplier price ($4.00 a tee at x 1.5 with the 3%); S&S was refusing the
  * app's login on the 29th, so it could not be read again. tests/tee-deal.test.ts
  * reworks all three from the matrix, so a change there shows up here.
+ *
+ * Later the same day the blank moved to SanMar's regular price
+ * (lib/garment-price-list.ts), and these were worked out again the same way
+ * on the same White Gildan 5000: $205.15, $333.91 and $377.66.
  *
  * Change a price here and nowhere else; tests/tee-deal.test.ts pins them.
  * Apparel is a quote the shop confirms before invoicing (AGENTS.md).
@@ -92,7 +96,7 @@ export const TEE_DEALS = [
     /** Per tee. quantity x this is the whole price. */
     unitPrice: 10.86,
     /** The app's full price for the same order, setup included. */
-    regularPrice: 196.15,
+    regularPrice: 205.15,
     /** Ink colours the art may print in. */
     maxInks: 1,
     /**
@@ -108,7 +112,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 7.82,
-    regularPrice: 315.91,
+    regularPrice: 333.91,
     maxInks: 1,
     maxScreens: 1,
   },
@@ -118,7 +122,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 11.01,
-    regularPrice: 359.66,
+    regularPrice: 377.66,
     maxInks: 2,
     maxScreens: 2,
   },
@@ -259,7 +263,7 @@ export function teeDealProblem(
 
 /** The line the shop reads beside the figure. */
 export function teeDealNote(deal: TeeDeal): string {
-  return `Black Friday deal, ${deal.name}: exactly ${deal.quantity} ${deal.garment}s (${deal.blank}, S&S style ${deal.style}), sizes ${TEE_DEAL_SIZES[0]}-${
+  return `Black Friday deal, ${deal.name}: exactly ${deal.quantity} ${deal.garment}s (${deal.blank}), sizes ${TEE_DEAL_SIZES[0]}-${
     TEE_DEAL_SIZES[TEE_DEAL_SIZES.length - 1]
   }, one front print, flat $${deal.unitPrice.toFixed(2)} a tee ($${teeDealTotal(deal).toFixed(
     2

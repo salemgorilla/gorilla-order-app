@@ -85,14 +85,18 @@ Gabe: "for now let's just use sanmar for all garment purchasing", then
 "Let's have sanmar be the first choice and next s&s". S&S's data feed has
 answered 401 since before Christmas, so garments had no price at all.
 
-- `lib/garment-price-list.ts` (server only) holds what the shop pays, read off
-  both accounts on 29 Dec: the regular prices, not that week's sale. Its
-  `garmentCost()` is the one place the order is written: SanMar, then S&S for
-  a style, color or size SanMar has no price for, then none. None still shows
-  "We'll confirm your price".
+- What the shop pays is in one private setting, `GARMENT_COSTS`, read off both
+  accounts on 29 Dec: the regular prices, not that week's sale. **This
+  repository was public that day. Never put a supplier's price in the code, a
+  test, a comment or a PR.** Until the setting is filled in, tees are priced
+  from S&S's feed alone, as before.
+- `lib/garment-price-list.ts` (server only) has the styles, colors and
+  suppliers. Its `garmentCost()` is the one place the order is written:
+  SanMar, then S&S for a style, color or size SanMar has no price for, then
+  none. None still shows "We'll confirm your price".
 - `lib/garment-catalog.ts` builds what `/api/ss-catalog` serves (the route
   kept its name: the canary, the browser smoke and open PRs use it). A style
-  that is not on the list is asked of S&S's feed as before. The Cutter & Buck
+  with no cost on file is asked of S&S's feed as before. The Cutter & Buck
   hoodie is unchanged.
 - All three tees are at SanMar, in every color but two: Heather Marmalade
   (3001CVC, a few left in 3XL and 4XL) and Russet (5000, S only) are priced

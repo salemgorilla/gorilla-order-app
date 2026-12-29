@@ -1,7 +1,14 @@
 import { apparelPricingConfig } from "./apparel-pricing-config";
 import { cutterBuckHoodieProduct } from "./cutter-buck-catalog";
 import { sortColorsByPopularity } from "./garment-color-ranking";
-import { garmentCost, listedStyle, type ListedStyle } from "./garment-price-list";
+import {
+  garmentCost,
+  garmentCosts,
+  listedStyle,
+  supplierCost,
+  type GarmentCosts,
+  type ListedStyle,
+} from "./garment-price-list";
 import { isDirectCatalogStyle } from "./hoodie-special";
 import {
   fetchSanmarLive,
@@ -31,20 +38,23 @@ import {
  * the matrix's own (lib/apparel-pricing-config.ts). Only where the cost comes
  * from changed.
  *
- *   on the price list    dated cost, SanMar then S&S, size by size. SanMar's
- *                        live service replaces its own figures once it is on.
+ *   has a cost           GARMENT_COSTS, SanMar then S&S, size by size.
+ *                        SanMar's live service replaces its own figures once
+ *                        it is on.
  *   Cutter & Buck        bought direct, unchanged.
- *   any other style      SanMar's price is not known, so S&S's feed is asked.
+ *   no cost on file      S&S's feed is asked, as it always was. That feed
+ *                        failing too is "We'll confirm your price".
  */
 const IMAGES = "https://www.ssactivewear.com/Images";
 
 export function listedProduct(
   style: ListedStyle,
+  costs: GarmentCosts | null,
   live: SanmarLive | null = null
 ): GorillaCatalogProduct {
   const colors = style.colors.map((color) => {
     const sizes = color.sizes.flatMap((sizeName): GorillaCatalogSize[] => {
-      const listed = garmentCost(style, color, sizeName);
+      const listed = garmentCost(costs, style, color, sizeName);
       if (!listed) return [];
 
       let cost = listed.cost;
@@ -56,7 +66,7 @@ export function listedProduct(
         // garment before it invoices. Only a size S&S has no price for
         // either is sold out.
         const pieces = liveFor(live.stock, color, sizeName);
-        isAvailable = pieces !== 0 || Boolean(style.costs.ss[color.group]?.[sizeName]);
+        isAvailable = pieces !== 0 || Boolean(supplierCost(costs, "ss", style, color, sizeName));
       }
 
       return [
@@ -106,7 +116,7 @@ async function readSanmar(style: ListedStyle): Promise<SanmarLive | null> {
     // The page still prices, from the dated list. Logged, never sent to the
     // browser.
     console.error(
-      `SANMAR LIVE PRICES NOT READ for ${style.sanmarStyle}, using the list read ${style.readOn}:`,
+      `SANMAR LIVE PRICES NOT READ for ${style.sanmarStyle}, using GARMENT_COSTS:`,
       error instanceof Error ? error.message : String(error)
     );
     return null;
@@ -117,13 +127,16 @@ export async function fetchGarmentCatalog(styles: string[]): Promise<GorillaCata
   const wanted = Array.from(new Set(styles.map((style) => style.trim()).filter(Boolean)));
   if (wanted.length === 0) throw new Error("At least one garment style is required.");
 
+  const costs = garmentCosts();
   const warnings: string[] = [];
   const found = await Promise.all(
     wanted.map(async (key): Promise<GorillaCatalogProduct[]> => {
       if (isDirectCatalogStyle(key)) return [cutterBuckHoodieProduct()];
 
       const style = listedStyle(key);
-      if (style) return [listedProduct(style, await readSanmar(style))];
+      if (style && costs?.styles[key]) {
+        return [listedProduct(style, costs, await readSanmar(style))];
+      }
 
       try {
         return (await fetchSsActivewearCatalog([key])).products;

@@ -34,7 +34,7 @@ the loop.** Everything here is downstream of that.
 |---|---|---|---|
 | Custom Stickers | Instant price | `lib/pricing.ts` (server reprices: `lib/sticker-repricing.ts`) | **Auto-bills. No human.** |
 | Vinyl Banners / Signs | Instant price | `lib/signs-pricing-config.ts` via `lib/signs-pricing.ts` | Instant quote, shop invoices |
-| T-Shirts & Apparel | **Hand quote today** (`status: "request"`); a priced configurator exists behind the flag | `lib/apparel-pricing-config.ts` + `lib/garment-price-list.ts` (SanMar first, S&S next, since 2026-12-29) | Manual — **never a payment link** (pinned by name in `tests/apparel-blend.test.ts`) |
+| T-Shirts & Apparel | **Hand quote today** (`status: "request"`); a priced configurator exists behind the flag | `lib/apparel-pricing-config.ts` + the private `GARMENT_COSTS` setting (SanMar first, S&S next, since 2026-12-29) | Manual — **never a payment link** (pinned by name in `tests/apparel-blend.test.ts`) |
 
 What changed since 22 Aug:
 
@@ -295,7 +295,7 @@ matrix's own basis implies rather than a number invented here:
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder) |
-| The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: `lib/garment-price-list.ts`, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
+| The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
 **What moved, 6 Sep** — every apparel figure. The reference order and the

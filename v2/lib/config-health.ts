@@ -19,7 +19,7 @@
  */
 
 import { looksLikeEmailAddress } from "./email";
-import { GARMENT_PRICE_LIST } from "./garment-price-list";
+import { garmentCosts } from "./garment-price-list";
 import { missingSanmarSettings } from "./sanmar-live";
 import { readClientUploadsReady } from "./blob-health";
 import { subscriberStoreKind } from "./subscriber-store";
@@ -250,30 +250,32 @@ export function getConfigHealth(): {
   /**
    * The garment catalogue: SanMar first, S&S next (lib/garment-price-list.ts).
    *
-   * It always prices, from the dated list, so what this has to say is
-   * WHICH figures the shop is quoting on: SanMar's live ones, or the list and
-   * how old it is. Names of settings only, never what they hold.
+   * GARMENT_COSTS prices every tee, and SanMar's live service, once it is
+   * on, keeps its half fresh. So this says whether there is a price at all,
+   * how old the figures are, and whether they are live. The date and the
+   * names of settings only, never what they hold.
    */
   const sanmarMissing = missingSanmarSettings();
-  const listReadOn = GARMENT_PRICE_LIST.map((style) => style.readOn).sort()[0];
+  const costs = garmentCosts();
 
   capabilities.push({
     key: "garment-prices",
-    name: "SanMar garment prices",
-    state: sanmarMissing.length === 0 ? "live" : "degraded",
-    summary:
-      sanmarMissing.length === 0
-        ? `SanMar's live prices and stock are asked for. The list read ${listReadOn} prices any garment they do not answer for.`
-        : `Garments are priced from the list read off the shop's accounts on ${listReadOn}. It has no stock, and it does not follow a price change until somebody updates it.`,
-    fix: sanmarMissing,
+    name: "Garment costs (SanMar, then S&S)",
+    state: !costs ? "off" : sanmarMissing.length === 0 ? "live" : "degraded",
+    summary: !costs
+      ? "GARMENT_COSTS is empty or cannot be read, so tees are priced from S&S's data feed alone, and have no price when it is down."
+      : sanmarMissing.length === 0
+      ? `SanMar's live prices and stock are asked for. The costs read ${costs.readOn} price any garment they do not answer for.`
+      : `Tees are priced from the costs read off the shop's accounts on ${costs.readOn}. They have no stock, and do not follow a price change until somebody updates them.`,
+    fix: [...(costs ? [] : ["GARMENT_COSTS"]), ...sanmarMissing],
   });
 
   /**
    * S&S's own data feed, and, when it is dark, enough to tell WHY.
    *
-   * No garment the page offers today is priced from it: S&S is the second
-   * choice, from the same dated list. It is asked only about a style that is
-   * not on that list.
+   * No tee is priced from it while GARMENT_COSTS is filled in: S&S is the
+   * second choice, from the same setting. It is asked only about a style that
+   * has no cost there.
    *
    * S&S credentials are concatenated into a Basic auth token, so a trailing
    * newline on either value produces a 401 byte-identical to a wrong key.
@@ -306,7 +308,7 @@ export function getConfigHealth(): {
             ? "AT LEAST ONE CARRIED SURROUNDING WHITESPACE, which is now stripped before use — if the catalogue was 401ing, this was very likely why."
             : "Neither carries stray whitespace, so a 401 means the value itself is wrong or the account is not API-enabled.",
         ].join(" ")
-      : "Garments on the price list are not affected. The two values are a pair: setting one without the other fails exactly like setting neither.",
+      : "Tees with a cost in GARMENT_COSTS are not affected. The two values are a pair: setting one without the other fails exactly like setting neither.",
     fix: ssPairComplete ? [] : ["SS_ACCOUNT_NUMBER", "SS_API_KEY"],
   });
 

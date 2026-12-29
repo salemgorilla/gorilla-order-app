@@ -137,7 +137,8 @@ describe("the special's rules", () => {
       hoodieSpecialFieldErrors({ ...base, sizeQuantityTotal: 0 }).quantity ?? "",
       /Enter your sizes/
     );
-    assert.deepEqual(hoodieSpecialFieldErrors({ ...base, sizeQuantityTotal: 120 }), {});
+    assert.deepEqual(hoodieSpecialFieldErrors({ ...base, sizeQuantityTotal: 80 }), {});
+    // Where the regular price drops under it: tests/hoodie-special-vs-regular.test.ts.
   });
 
   test("a colour outside the eight is refused", () => {

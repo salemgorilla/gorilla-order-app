@@ -78,11 +78,19 @@ describe("a deal that fits pays in full", () => {
     assert.equal(decide(hoodieOrder()).deposit, false);
   });
   test("a deal is never a deposit, however big (Gabe, 2026-11-24: 100% up front)", () => {
-    const big = hoodieOrder({ quantity: 200 }, { total: 5600 });
-    assert.deepEqual(
-      { bill: decide(big).bill, deposit: decide(big).deposit },
-      { bill: true, deposit: false }
-    );
+    // Big specials go to a regular quote since 2026-12-29 (the regular price
+    // is lower), so the size is let through here to test the deposit rule.
+    const original = HOODIE_SPECIAL.regularIsLowerFrom;
+    try {
+      HOODIE_SPECIAL.regularIsLowerFrom = null;
+      const big = hoodieOrder({ quantity: 200 }, { total: 5600 });
+      assert.deepEqual(
+        { bill: decide(big).bill, deposit: decide(big).deposit },
+        { bill: true, deposit: false }
+      );
+    } finally {
+      HOODIE_SPECIAL.regularIsLowerFrom = original;
+    }
     for (const order of [teeOrder(), teeOrder({ promo: "tees-12-1c", quantity: 12, garmentColor: "White", sizeBreakdown: "M-6, L-6", supplier: { catalogStyle: "16" } }, { promo: "tees-12-1c", unitPrice: 10.86, total: 130.32 }), hoodieOrder()]) {
       assert.equal(decide(order).deposit, false);
     }

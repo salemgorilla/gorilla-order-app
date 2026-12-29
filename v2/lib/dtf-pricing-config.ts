@@ -74,11 +74,13 @@ export const engineDtfConfig = {
   ] as DtfTier[],
 
   /**
-   * Gabe: "$45 setup per quote for a first run of a design". Once per quote,
-   * whatever the number of prints or garments. A repeat design pays none.
-   * Set to 0 if the table's own prices are to be the whole charge.
+   * Gabe, 2026-12-29: "for the setup, let's just do $20 per image." Each
+   * different piece of art on the quote pays one, however many garments it
+   * goes on; the same art in two spots is one image. A repeat design pays
+   * none. It replaces his $45 per quote. The table above still carries 10
+   * minutes of setup labor as well; 0 here makes the table the whole charge.
    */
-  setupFeeFirstRun: 45,
+  setupFeePerImage: 20,
 
   /**
    * THE ONE PLACE the DTF blank's markup lives, as "cost x (1 + this)".
@@ -96,5 +98,5 @@ export const dtfPricingConfig: typeof engineDtfConfig = {
     ...tier,
     perPieceByBand: tier.perPieceByBand.map(retail2),
   })),
-  setupFeeFirstRun: retail2(engineDtfConfig.setupFeeFirstRun),
+  setupFeePerImage: retail2(engineDtfConfig.setupFeePerImage),
 };

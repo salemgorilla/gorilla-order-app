@@ -709,10 +709,10 @@ try {
     if (order) {
       const pricing = order.pricing || {};
       check(`dtf ${door}: the shop is told it is DTF`, order.product?.printMethod === "DTF");
-      // 24 x ($3.09 + $15.19), and one $46.35 setup.
+      // 24 x ($3.09 + $15.19), and two images' setup at $20.60.
       check(
         `dtf ${door}: prints and setup at the table`,
-        pricing.printTotal === 438.72 && pricing.setupTotal === 46.35,
+        pricing.printTotal === 438.72 && pricing.setupTotal === 41.2,
         JSON.stringify([pricing.printTotal, pricing.setupTotal])
       );
       check(

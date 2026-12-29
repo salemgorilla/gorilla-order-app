@@ -358,7 +358,7 @@ used here.
 |---|---|
 | Prints | each placement is its own size and its own cell; a left chest plus a full back is two cells added |
 | Tier lookup, never pay more | as screen printing (§4a) |
-| Setup | $45 per quote for a first run of a design, none on a repeat (Gabe). `setupFeeFirstRun` |
+| Setup | $20 per image, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
 | The blank | cost x 1.5 at every quantity (Gabe, 2026-12-29, over the table's 140 column). `garmentMarkup` |
 | Colours, underbase, garment colour | change nothing |
 | Minimum | none stated; the table prices from one piece, and the ink-colour minimums do not apply |

@@ -99,7 +99,7 @@ export type ApparelCartPrintSpec = {
    * Present on a DTF quote (lib/dtf.ts): one size per print location. The
    * print is then priced by square inches and the ink fields are not read.
    */
-  dtf?: { sizes: DtfSize[]; repeatDesign?: boolean };
+  dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
 };
 
 export type ApparelCartQuote = {
@@ -221,6 +221,7 @@ export function quoteApparelCart(
         ...priceDtfRun({
           quantity,
           sizes: print.dtf.sizes,
+          images: print.dtf.images,
           repeatDesign: print.dtf.repeatDesign,
         }),
         garmentMarkup: dtfPricingConfig.garmentMarkup,
@@ -234,7 +235,7 @@ export function quoteApparelCart(
   const markup = run.garmentMarkup;
 
   // Setup, per the rule: once for the quote, or once per garment line. DTF
-  // setup is per quote by Gabe's own words, so the flag does not reach it.
+  // setup is per image by Gabe's own words, so the flag does not reach it.
   const setupTotal = apparelCartRules.shareSetupAcrossLines || print.dtf
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));

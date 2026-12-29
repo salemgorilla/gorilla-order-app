@@ -64,7 +64,9 @@ export const defaultApparelQuote = {
    */
   printMethod: "screen" as PrintMethod,
   dtfSizes: {} as Record<string, DtfSize>,
-  /** The shop has printed this design as DTF before: no first-run setup. */
+  /** Different pieces of art across the placements; null is one each. */
+  dtfImages: null as number | null,
+  /** The shop has printed this design as DTF before: no setup. */
   dtfRepeatDesign: false,
   sizeBreakdown: "",
   /**

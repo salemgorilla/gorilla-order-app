@@ -53,14 +53,20 @@ const keep = (value: number) => value;
 export function DtfSizeFields({
   printLocations,
   sizes,
+  images,
   repeatDesign,
   onSetSize,
+  onSetImages,
   onSetRepeatDesign,
 }: {
   printLocations: string[];
   sizes: Record<string, DtfSize>;
+  /** Different pieces of art, 1 to the number of placements. */
+  images: number;
   repeatDesign: boolean;
   onSetSize: (location: string, size: DtfSize) => void;
+  /** null when it is one per placement, so a new placement counts too. */
+  onSetImages: (images: number | null) => void;
   onSetRepeatDesign: (repeat: boolean) => void;
 }) {
   return (
@@ -121,7 +127,30 @@ export function DtfSizeFields({
         );
       })}
 
-      {dtfPricingConfig.setupFeeFirstRun > 0 && (
+      {dtfPricingConfig.setupFeePerImage > 0 && printLocations.length > 1 && !repeatDesign && (
+        <div className="mt-5 border-t border-[var(--rule-faint)] pt-4" data-testid="dtf-images">
+          <p className="text-fine font-bold text-[var(--ink-black)]">
+            How many different images are we printing?
+          </p>
+          <p className="mb-3 mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
+            The same art in two spots counts as one image.
+          </p>
+          <div className="grid grid-cols-4 gap-3">
+            {printLocations.map((location, index) => (
+              <Chip
+                key={location}
+                label={String(index + 1)}
+                selected={images === index + 1}
+                onSelect={() =>
+                  onSetImages(index + 1 === printLocations.length ? null : index + 1)
+                }
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {dtfPricingConfig.setupFeePerImage > 0 && (
         <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 border-t border-[var(--rule-faint)] pt-4">
           <input
             type="checkbox"
@@ -134,8 +163,8 @@ export function DtfSizeFields({
               Gorilla has printed this exact design as DTF before
             </span>
             <span className="mt-1 block text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              A new design has one ${dtfPricingConfig.setupFeeFirstRun.toFixed(2)}{" "}
-              setup per order. Repeats have none; we check before confirming.
+              A new design has a ${dtfPricingConfig.setupFeePerImage.toFixed(2)}{" "}
+              setup per image. Repeats have none; we check before confirming.
             </span>
           </span>
         </label>

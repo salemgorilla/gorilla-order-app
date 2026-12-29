@@ -47,7 +47,7 @@ import { blendedGarmentUnitPrice, garmentPriceByMarkup } from "./apparel-blend";
 import type { ApparelCartLine, ApparelCartPrintSpec } from "./apparel-cart";
 import { pruneSizeQuantities } from "./size-quantities";
 import { isLightGarment } from "./light-garments";
-import { dtfSizeFor, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
+import { dtfImageCount, dtfSizeFor, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
 
 export type ExtraGarmentLine = {
   id: string;
@@ -400,6 +400,7 @@ export function apparelPrintSpec(
     inkColorsByLocation?: Record<string, string>;
     printMethod?: PrintMethod;
     dtfSizes?: Record<string, DtfSize>;
+    dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
     promo?: string;
   },
@@ -416,6 +417,7 @@ export function apparelPrintSpec(
         sizes: quote.printLocations.map((location) =>
           dtfSizeFor(location, quote.dtfSizes)
         ),
+        images: dtfImageCount(quote),
         repeatDesign: Boolean(quote.dtfRepeatDesign),
       },
     };

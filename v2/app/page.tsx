@@ -9,7 +9,7 @@ import {
 } from "react";
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
-import { describePrint, isDtfQuote } from "../lib/dtf";
+import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
 import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
 import { SHOP } from "../lib/shop";
 import { SKU } from "../lib/sku";
@@ -2955,6 +2955,7 @@ export default function Home() {
           ...(apparelIsDtf && !isApparelRequest
             ? {
                 printMethod: "DTF",
+                dtfImages: dtfImageCount(apparelQuote),
                 dtfRepeatDesign: apparelQuote.dtfRepeatDesign,
               }
             : {}),

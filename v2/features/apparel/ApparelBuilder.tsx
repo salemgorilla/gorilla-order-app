@@ -6,7 +6,7 @@ import OptionSelector from "../../components/OptionSelector";
 import SpecialOrderEscape from "../../components/SpecialOrderEscape";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
-import { isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
+import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
 import { dtfPricingConfig } from "../../lib/dtf-pricing-config";
 import { sizePriceAtMarkup } from "../../lib/apparel-blend";
 import { apparelCatalog, type ApparelQuote } from "../../lib/apparel";
@@ -58,6 +58,7 @@ type Props = {
   onUpdatePrintMethod: (updates: {
     printMethod?: PrintMethod;
     dtfSizes?: Record<string, DtfSize>;
+    dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
   }) => void;
   onUpdateSpecialOrder: (updates: {
@@ -774,7 +775,9 @@ export default function ApparelBuilder({
         <DtfSizeFields
           printLocations={apparelQuote.printLocations}
           sizes={apparelQuote.dtfSizes}
+          images={dtfImageCount(apparelQuote)}
           repeatDesign={apparelQuote.dtfRepeatDesign}
+          onSetImages={(dtfImages) => onUpdatePrintMethod({ dtfImages })}
           onSetSize={(location, size) =>
             onUpdatePrintMethod({
               dtfSizes: { ...apparelQuote.dtfSizes, [location]: size },

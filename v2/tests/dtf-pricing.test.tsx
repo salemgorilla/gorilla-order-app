@@ -21,6 +21,7 @@ import { catalogSizePrices } from "../lib/ss-activewear";
 import {
   describePrint,
   dtfBandIndex,
+  dtfImageCount,
   dtfQuoteProblem,
   isDtfQuote,
   nextDtfBreak,
@@ -78,8 +79,8 @@ describe("the DTF table", () => {
     dtfPricingConfig.tiers.forEach((tier, row) =>
       assert.deepEqual(tier.perPieceByBand, TABLE[row][1].map(retail2))
     );
-    assert.equal(engineDtfConfig.setupFeeFirstRun, 45);
-    assert.equal(dtfPricingConfig.setupFeeFirstRun, 46.35);
+    assert.equal(engineDtfConfig.setupFeePerImage, 20);
+    assert.equal(dtfPricingConfig.setupFeePerImage, 20.6);
   });
 
   test("a bigger run is never dearer per piece, a bigger print never cheaper", () => {
@@ -139,9 +140,14 @@ describe("pricing a run", () => {
     assert.equal(nextDtfBreak(350), null);
   });
 
-  test("setup once per quote, and none on a repeat design", () => {
+  test("setup per image, whatever the garments, and none on a repeat design", () => {
     const both = dtf({ printLocations: ["Left Chest", "Back"] });
-    assert.equal(cart(both, 24).setupTotal, 46.35);
+    // Gabe: "$20 per image". Different art front and back is two.
+    assert.equal(cart(both, 24).setupTotal, 41.2);
+    assert.equal(cart(dtf(), 24).setupTotal, 20.6);
+    // The same art in both spots is one, and a stale answer cannot exceed the spots.
+    assert.equal(cart({ ...both, dtfImages: 1 }, 24).setupTotal, 20.6);
+    assert.equal(cart(dtf({ dtfImages: 3 }), 24).setupTotal, 20.6);
     assert.equal(cart({ ...both, dtfRepeatDesign: true }, 24).setupTotal, 0);
     const twoGarments = quoteApparelCart(
       [
@@ -150,7 +156,7 @@ describe("pricing a run", () => {
       ],
       apparelPrintSpec(both, [])
     );
-    assert.equal(twoGarments.setupTotal, 46.35);
+    assert.equal(twoGarments.setupTotal, 41.2);
     // One run of 24, not two of 12.
     assert.equal(twoGarments.printUnitPrice, CHEST_AND_BACK_AT_24);
   });
@@ -247,6 +253,7 @@ describe("what the shop receives", () => {
             printLocations: quote.printLocations,
             printMethod: "DTF",
             inkColors: describePrint(quote),
+            dtfImages: dtfImageCount(quote),
             supplier: { productName: "Basic Tee", catalogStyle: "39", sku: "X" },
           },
           pricing: { ...pricing, quoteRequired: false },
@@ -255,7 +262,7 @@ describe("what the shop receives", () => {
         assert.equal(printavoBill(plan).preTax, pricing.total);
         assert.equal(isStickerOrder(order as never), false);
         const text = JSON.stringify(plan);
-        assert.match(text, /DTF setup \(first run of this design\)/);
+        assert.match(text, /DTF setup \(first run, 2 images\)/);
         assert.match(text, /DTF TRANSFERS, NOT SCREEN PRINT/);
         assert.doesNotMatch(text, /Screens \/ setup/);
       });
@@ -305,6 +312,15 @@ describe("the builder, which the order page, kiosk and Pro Desk all render", () 
     assert.match(html, /Priced as up to 16 sq in/);
     assert.match(html, /Priced as 101 to 154 sq in/);
     assert.doesNotMatch(html, /Ink Colors/);
+  });
+
+  test("two placements ask how many different images, one placement or a repeat does not", () => {
+    const two = { printLocations: ["Left Chest", "Back"] };
+    const html = render(dtf(two));
+    assert.match(html, /How many different images/);
+    assert.match(html, /\$20\.60 setup per image/);
+    assert.doesNotMatch(render(dtf()), /How many different images/);
+    assert.doesNotMatch(render(dtf({ ...two, dtfRepeatDesign: true })), /How many different images/);
   });
 
   test("screen printing keeps its ink question and shows no sizes", () => {

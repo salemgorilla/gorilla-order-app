@@ -47,6 +47,7 @@ import {
   stickerFallbackTitle,
   titleFromFileName,
 } from "./line-item-title";
+import { dtfImagesLabel } from "./dtf";
 
 // Pushes each submitted quote into Printavo as a DRAFT/UNCONFIRMED quote.
 //
@@ -1741,7 +1742,7 @@ export function buildPrintavoQuotePlan(input: {
               "*** DTF TRANSFERS, NOT SCREEN PRINT: order by the sizes on the Print line ***",
               ...(product.dtfRepeatDesign
                 ? ["*** Customer says this design was printed as DTF before: check, no setup was charged ***"]
-                : []),
+                : [`DTF setup counts ${dtfImagesLabel(product)}: check against the art`]),
             ]
           : []),
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
@@ -2401,7 +2402,7 @@ export function buildPrintavoQuotePlan(input: {
             {
               description:
                 str(product.printMethod) === "DTF"
-                  ? "DTF setup (first run of this design)"
+                  ? `DTF setup (first run, ${dtfImagesLabel(product)})`
                   : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),

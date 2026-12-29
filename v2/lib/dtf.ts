@@ -23,6 +23,8 @@ type DtfQuoteFields = {
   printLocations: string[];
   /** Sparse: a placement with no entry prints at its usual size. */
   dtfSizes?: Record<string, DtfSize>;
+  /** How many different images: see `dtfImageCount`. */
+  dtfImages?: number | null;
   garmentType?: string;
 };
 
@@ -96,6 +98,23 @@ export function dtfQuoteProblem(quote: DtfQuoteFields): string | null {
   return null;
 }
 
+/**
+ * How many different pieces of art the quote prints: setup is charged on
+ * each. Unanswered means a different image per placement, so setup is never
+ * quoted low; the customer can say the same art goes in more than one spot.
+ */
+export function dtfImageCount(quote: Pick<DtfQuoteFields, "printLocations" | "dtfImages">): number {
+  const placements = Math.max(1, quote.printLocations.length);
+  const said = Math.floor(quote.dtfImages ?? placements);
+  return Math.min(placements, Math.max(1, said || placements));
+}
+
+/** "2 images", off a submitted order. */
+export function dtfImagesLabel(product: { dtfImages?: unknown }): string {
+  const images = Math.max(1, Math.floor(Number(product.dtfImages)) || 1);
+  return `${images} image${images === 1 ? "" : "s"}`;
+}
+
 export function formatDtfSize(size: DtfSize): string {
   return `${size.width}" x ${size.height}"`;
 }
@@ -145,7 +164,9 @@ export function nextDtfBreak(quantity: number): number | null {
 export function priceDtfRun(input: {
   quantity: number;
   sizes: DtfSize[];
-  /** We have printed this design as DTF before: no first-run setup. */
+  /** Different pieces of art, each with its own setup. One per size if not given. */
+  images?: number;
+  /** We have printed this design as DTF before: no setup. */
   repeatDesign?: boolean;
 }): {
   printUnitPrice: number;
@@ -178,7 +199,9 @@ export function priceDtfRun(input: {
     printUnitPrice: best!.unit,
     printTierQuantity: best!.count,
     printTotal: best!.total,
-    setupTotal: input.repeatDesign ? 0 : dtfPricingConfig.setupFeeFirstRun,
+    setupTotal: input.repeatDesign
+      ? 0
+      : round2(dtfPricingConfig.setupFeePerImage * (input.images ?? bands.length)),
     printPrices: bands.map((band) => best!.tier.perPieceByBand[band]),
   };
 }

@@ -44,6 +44,7 @@ import {
 } from "./hoodie-special";
 import { STICKER_DEAL } from "./sticker-deal";
 import { teeDealFor, teeDealNote, type TeeDeal } from "./tee-deal";
+import { dtfImagesLabel } from "./dtf";
 
 export type QuoteEmailResult = {
   sent: boolean;
@@ -426,6 +427,9 @@ export function buildQuoteEmail(input: {
       // The customer's own tick waived the first-run setup: check it.
       ...(str(product.printMethod) === "DTF" && product.dtfRepeatDesign
         ? [line("*** CHECK ***", "Customer says this design was printed as DTF before, so no setup was charged")]
+        : []),
+      ...(str(product.printMethod) === "DTF" && !product.dtfRepeatDesign
+        ? [line("DTF Setup Counts", `${dtfImagesLabel(product)}: check against the art`)]
         : []),
       // On a cart the sizes ride WITH each garment on the All Garments row
       // above, because every garment has its own grid (Gabe, 8 Sep). One

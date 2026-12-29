@@ -42,7 +42,7 @@ const hoodieOrder = (product: Record<string, unknown> = {}, pricing: Record<stri
     inkColors: "Front 2 colors · Back 1 color",
     ...product,
   },
-  pricing: { unitPrice: 33, total: 1650, ...pricing },
+  pricing: { unitPrice: 28, total: 1400, ...pricing },
 });
 
 const open = "2026-11-25";
@@ -60,8 +60,8 @@ describe("which orders are deals", () => {
   test("the server works out the deal's total itself", () => {
     assert.equal(dealServerTotal(teeOrder()), 264.24);
     assert.equal(dealServerTotal(teeOrder({ promo: "tees-12-1c" })), 130.32);
-    assert.equal(dealServerTotal(hoodieOrder()), 1650);
-    assert.equal(dealServerTotal(hoodieOrder({ printLocations: ["Front"], quantity: 60 })), 1620);
+    assert.equal(dealServerTotal(hoodieOrder()), 1400);
+    assert.equal(dealServerTotal(hoodieOrder({ printLocations: ["Front"], quantity: 60 })), 1260);
   });
 });
 
@@ -78,11 +78,19 @@ describe("a deal that fits pays in full", () => {
     assert.equal(decide(hoodieOrder()).deposit, false);
   });
   test("a deal is never a deposit, however big (Gabe, 2026-11-24: 100% up front)", () => {
-    const big = hoodieOrder({ quantity: 200 }, { total: 6600 });
-    assert.deepEqual(
-      { bill: decide(big).bill, deposit: decide(big).deposit },
-      { bill: true, deposit: false }
-    );
+    // Big specials go to a regular quote since 2026-12-29 (the regular price
+    // is lower), so the size is let through here to test the deposit rule.
+    const original = HOODIE_SPECIAL.regularIsLowerFrom;
+    try {
+      HOODIE_SPECIAL.regularIsLowerFrom = null;
+      const big = hoodieOrder({ quantity: 200 }, { total: 5600 });
+      assert.deepEqual(
+        { bill: decide(big).bill, deposit: decide(big).deposit },
+        { bill: true, deposit: false }
+      );
+    } finally {
+      HOODIE_SPECIAL.regularIsLowerFrom = original;
+    }
     for (const order of [teeOrder(), teeOrder({ promo: "tees-12-1c", quantity: 12, garmentColor: "White", sizeBreakdown: "M-6, L-6", supplier: { catalogStyle: "16" } }, { promo: "tees-12-1c", unitPrice: 10.86, total: 130.32 }), hoodieOrder()]) {
       assert.equal(decide(order).deposit, false);
     }

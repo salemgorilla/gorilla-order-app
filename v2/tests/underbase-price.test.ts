@@ -59,13 +59,13 @@ describe("24 black tees, 1-colour front, no artwork uploaded", () => {
     assert.equal(spec.hasUnderbase, true);
   });
 
-  test("prices as 2 colours: $477.50 (was $471.20 before the 3% retail uplift), not the 1-colour figure it showed", () => {
+  test("prices as 2 colours: $525.26 (was $471.20 before the 3% retail uplift), not the 1-colour figure it showed", () => {
     // 24 × the 2-colour cell + two $25 screens + the blank.
     // Retail (+3%, 2026-11-11): the cell and the screen fee both carry the 3%.
     const expected = 24 * row24.perPieceByColors[1] + 2 * apparelPricingConfig.setupFeePerColorPerLocation + 24 * BLANK;
-    assert.equal(expected.toFixed(2), "477.50");
-    assert.equal(cart.total.toFixed(2), "477.50");
-    assert.equal(cart.printTotal.toFixed(2), "164.40");
+    assert.equal(expected.toFixed(2), "525.26");
+    assert.equal(cart.total.toFixed(2), "525.26");
+    assert.equal(cart.printTotal.toFixed(2), "212.16");
     assert.equal(cart.setupTotal.toFixed(2), "51.50");
     assert.deepEqual(cart.colorsByLocation, [2]);
   });
@@ -92,12 +92,12 @@ describe("24 black tees, 1-colour front, no artwork uploaded", () => {
 });
 
 describe("a light shirt does not change", () => {
-  test("24 white tees, 1-colour front: still the 1-colour figure, $398.71 retail, one screen", () => {
+  test("24 white tees, 1-colour front: still the 1-colour figure, $481.51 retail, one screen", () => {
     const spec = apparelPrintSpec(quoteFor("White"), []);
     const cart = quoteApparelCart([tees("White")], spec);
 
     assert.equal(spec.hasUnderbase, false);
-    assert.equal(cart.total.toFixed(2), "398.71");
+    assert.equal(cart.total.toFixed(2), "481.51");
     assert.equal(cart.setupTotal.toFixed(2), "25.75");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 12);
   });
@@ -107,7 +107,7 @@ describe("a light shirt does not change", () => {
     const spec = apparelPrintSpec(quoteFor("Solid White Blend"), []);
     const cart = quoteApparelCart([tees("Solid White Blend")], spec);
     assert.equal(spec.hasUnderbase, false);
-    assert.equal(cart.total.toFixed(2), "398.71");
+    assert.equal(cart.total.toFixed(2), "481.51");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 12);
   });
 
@@ -119,7 +119,7 @@ describe("a light shirt does not change", () => {
       const spec = apparelPrintSpec(quoteFor(name), []);
       const cart = quoteApparelCart([tees(name)], spec);
       assert.equal(spec.hasUnderbase, false, name);
-      assert.equal(cart.total.toFixed(2), "398.71", name);
+      assert.equal(cart.total.toFixed(2), "481.51", name);
       assert.equal(screenPrintMinimum(designColorCount(spec)), 12, name);
     }
   });
@@ -168,18 +168,18 @@ describe("a light shirt does not change", () => {
 });
 
 describe("Sport Grey prices as dark (Gabe, 23 Nov: \"Make Sport Grey dark\")", () => {
-  test("24 Sport Grey tees, 1-colour front: underbase, $477.50, 24 minimum", () => {
+  test("24 Sport Grey tees, 1-colour front: underbase, $525.26, 24 minimum", () => {
     const spec = apparelPrintSpec(quoteFor("Sport Grey"), []);
     const cart = quoteApparelCart([tees("Sport Grey")], spec);
     assert.equal(spec.hasUnderbase, true);
-    assert.equal(cart.total.toFixed(2), "477.50");
+    assert.equal(cart.total.toFixed(2), "525.26");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 24);
   });
 });
 
 describe("the 50 Hoodie Special stays flat", () => {
   for (const colorName of ["Black", "Dark Navy", "White"]) {
-    test(`${colorName}: $27 front, $33 front and back, underbase or not`, () => {
+    test(`${colorName}: $21 front, $28 front and back, underbase or not`, () => {
       const front = quoteHoodieSpecial({
         quantity: 50,
         colorName,
@@ -193,10 +193,10 @@ describe("the 50 Hoodie Special stays flat", () => {
         sizeBreakdown: "M-25, L-25",
       });
 
-      assert.equal(front.unitPrice, 27);
-      assert.equal(front.total, 1350);
-      assert.equal(both.unitPrice, 33);
-      assert.equal(both.total, 1650);
+      assert.equal(front.unitPrice, 21);
+      assert.equal(front.total, 1050);
+      assert.equal(both.unitPrice, 28);
+      assert.equal(both.total, 1400);
       assert.equal(both.setupTotal, 0);
       assert.equal(both.underbaseFeePerPiece, 0);
     });

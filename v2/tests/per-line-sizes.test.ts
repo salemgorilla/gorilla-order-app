@@ -248,7 +248,7 @@ describe("a line with sizes is priced from them, not from the blend", () => {
     assert.equal(resolved.sizeBreakdown, "M-6, L-6");
     assert.equal(
       resolved.garmentPriceByMarkup?.["150"],
-      garmentUnitPriceFromSizes(hoodieBlack, { M: 6, L: 6 }, 12, 1.5)
+      garmentUnitPriceFromSizes(hoodieBlack, { M: 6, L: 6 }, 12, 0.5)
     );
   });
 
@@ -258,7 +258,7 @@ describe("a line with sizes is priced from them, not from the blend", () => {
     assert.equal(resolved.sizeBreakdown, "");
     assert.equal(
       resolved.garmentPriceByMarkup?.["150"],
-      blendedGarmentUnitPrice(CATALOG[1].colors[0], 1.5)
+      blendedGarmentUnitPrice(CATALOG[1].colors[0], 0.5)
     );
   });
 
@@ -283,7 +283,7 @@ describe("a line with sizes is priced from them, not from the blend", () => {
     );
     assert.equal(
       exact.garmentPriceByMarkup?.["150"],
-      garmentUnitPriceFromSizes(tee, { "3XL": 12 }, 12, 1.5)
+      garmentUnitPriceFromSizes(tee, { "3XL": 12 }, 12, 0.5)
     );
   });
 

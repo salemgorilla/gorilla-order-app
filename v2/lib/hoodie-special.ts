@@ -1,4 +1,5 @@
 import type { ApparelCartQuote } from "./apparel-cart";
+import { isLightGarment } from "./light-garments";
 
 /**
  * THE 50 HOODIE SPECIAL — a flat-rate offer inside the apparel flow.
@@ -9,9 +10,12 @@ import type { ApparelCartQuote } from "./apparel-cart";
  * colors or under, there should be 2 pricing outcomes."
  *
  * The offer itself is the one he has been running since 17 Nov (his own
- * art email, the 19 Nov blast and the pitches): 50 printed hoodies, $27
- * each front print, $33 each front and back, one price XS to 5XL, up to 2
- * ink colours per side, setup included, order by December 1st.
+ * art email, the 19 Nov blast and the pitches): 50 printed hoodies, one
+ * price for a front print and one for front and back, XS to 5XL, up to 2
+ * ink colours per side, setup included. It was $27 and $33 until 2026-12-29,
+ * when the regular garment prices fell (lib/apparel-pricing-config.ts) and
+ * passed under it. Gabe, that day: "Can we rework the special to adjust to
+ * these new prices?", then yes to $21 and $28.
  *
  * Gabe, 2026-11-23, two more rules, both hard:
  * - "use cutter and buck blank" / "Cutter and Buck is the only option for
@@ -45,9 +49,16 @@ export const HOODIE_SPECIAL = {
   id: "hoodie-50" as const,
   name: "50 Hoodie Special",
   /** Per piece, front print only. */
-  frontPrice: 27,
+  frontPrice: 21,
   /** Per piece, front and back. */
-  frontAndBackPrice: 33,
+  frontAndBackPrice: 28,
+  /**
+   * The small tag on the landing ad and the apparel step's card (Gabe,
+   * 2026-12-29: "Maybe on the app it could also say like new price drop").
+   * Empty takes it off both. On the special only: some regular orders went
+   * UP on the same day, so it must never sit beside a regular price.
+   */
+  priceDropTag: "New price drop",
   /**
    * The fewest pieces the special takes. "50 printed hoodies" — read as a
    * floor, not an exact pack: a customer who needs 60 pays the same flat
@@ -56,6 +67,22 @@ export const HOODIE_SPECIAL = {
    * large special order is still Gabe's to accept.
    */
   minPieces: 50,
+  /**
+   * The first count at which the regular price for the same hoodies is LOWER
+   * than the special, by how many screens the job burns (underbase included).
+   *
+   * At 50 the special always wins. The regular price keeps falling as the run
+   * grows and the special does not, so a flat price sold as a deal turns into
+   * the dearer one: 100 black hoodies, 1-colour front, are $21.00 each here
+   * and $20.72 each on a regular quote. From these counts the special steps
+   * aside and says so. Worked out from the real engine and held to it by
+   * tests/hoodie-special-vs-regular.test.ts: change a price and that fails
+   * with the new counts. Null lets the special run at any size again.
+   */
+  regularIsLowerFrom: {
+    front: { 1: 86, 2: 97, 3: 107 },
+    frontAndBack: { 2: 87, 3: 92, 4: 98, 5: 103, 6: 108 },
+  } as Record<"front" | "frontAndBack", Record<number, number>> | null,
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,
   /**
@@ -112,6 +139,11 @@ export const HOODIE_SPECIAL = {
   frontPlacements: ["Front", "Center Chest", "Left Chest"],
   backPlacements: ["Back", "Upper Back"],
 };
+
+/** True for a catalogue style that is bought direct, not from S&S. */
+export function isDirectCatalogStyle(style: string): boolean {
+  return style === HOODIE_SPECIAL.catalogStyle;
+}
 
 export type HoodieSpecialSides = "front" | "frontAndBack";
 
@@ -190,6 +222,32 @@ export function hoodieSpecialUnitPrice(printLocations: string[]): number {
     : HOODIE_SPECIAL.frontPrice;
 }
 
+/**
+ * Is the regular price lower than the special for this order? The count, the
+ * sides, and how many screens they burn; nothing else moves either price.
+ */
+export function regularBeatsHoodieSpecial(input: {
+  quantity: number;
+  colorName: string;
+  printLocations: string[];
+  /** Ink colours at each location, underbase NOT counted, in order. */
+  inks: number[];
+}): boolean {
+  if (!HOODIE_SPECIAL.regularIsLowerFrom) return false;
+
+  const underbase = isLightGarment(input.colorName) ? 0 : 1;
+  const screens = input.inks.reduce((sum, ink) => sum + ink + underbase, 0);
+  const from =
+    HOODIE_SPECIAL.regularIsLowerFrom[hoodieSpecialSides(input.printLocations)][screens];
+
+  return from !== undefined && input.quantity >= from;
+}
+
+/** What the customer is told when it is. */
+export function regularIsLowerMessage(quantity: number): string {
+  return `At ${quantity} hoodies our regular price is lower than the special. Switch to a regular quote to get it.`;
+}
+
 /** "1 color" / "2 colors" → 1 / 2. Anything else reads as more than the cap. */
 function inkCount(inkColors: string | undefined): number {
   const match = /^(\d+)/.exec(inkColors || "");
@@ -212,7 +270,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * One garment line at the flat per-piece price, and NOTHING else: printing,
  * screens, underbase and rush are all zero because the special includes or
  * waives them. lib/printavo.ts only writes the printing and setup rows when
- * they are above zero, so the invoice is one row, N × $27.00 (or $33.00),
+ * they are above zero, so the invoice is one row, N × the flat price,
  * and adds up to the screen to the cent with no division anywhere.
  */
 export function quoteHoodieSpecial(input: {
@@ -269,7 +327,7 @@ export function quoteHoodieSpecial(input: {
  *
  * The apparel flow takes one artwork file and draws it at every placement
  * (components/preview/ApparelPreview.tsx), so this is what the app already
- * does. It is said out loud, on the screen and to the shop, so a $33
+ * does. It is said out loud, on the screen and to the shop, so a
  * front-and-back order with one file is never a question at the press: the
  * shop prints that file on both sides, and anything different goes in the
  * notes and is settled on the proof.
@@ -360,6 +418,17 @@ export function hoodieSpecialFieldErrors(input: {
     errors.quantity = `The special starts at ${HOODIE_SPECIAL.minPieces} hoodies. You have ${input.sizeQuantityTotal}, so add ${
       HOODIE_SPECIAL.minPieces - input.sizeQuantityTotal
     } more.`;
+  } else if (
+    regularBeatsHoodieSpecial({
+      quantity: input.sizeQuantityTotal,
+      colorName: input.colorName,
+      printLocations: input.printLocations,
+      inks: input.printLocations.map((location) =>
+        inkCount(input.inkColorsByLocation?.[location] || input.inkColors)
+      ),
+    })
+  ) {
+    errors.quantity = regularIsLowerMessage(input.sizeQuantityTotal);
   }
 
   const front = input.printLocations.filter((location) =>
@@ -464,6 +533,19 @@ export function hoodieSpecialSubmissionProblem(
   const quantity = Number(product.quantity);
   if (!(quantity >= HOODIE_SPECIAL.minPieces)) {
     return `The ${HOODIE_SPECIAL.name} starts at ${HOODIE_SPECIAL.minPieces} hoodies.`;
+  }
+
+  // One count said once means every side; otherwise they are in order.
+  const inks = printLocations.map((_, index) => counts[index] ?? counts[0]);
+  if (
+    regularBeatsHoodieSpecial({
+      quantity,
+      colorName: String(product.garmentColor),
+      printLocations,
+      inks,
+    })
+  ) {
+    return regularIsLowerMessage(quantity);
   }
 
   const unit = hoodieSpecialUnitPrice(printLocations);

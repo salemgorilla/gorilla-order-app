@@ -5,6 +5,11 @@ import { HOODIE_SPECIAL, hoodieSpecialPhotos } from "./hoodie-special";
 /**
  * THE CUTTER & BUCK HOODIE IN THE REGULAR BUILDER.
  *
+ * SERVER ONLY: this file holds the shop's cost. The order page imported one
+ * function from it, which put the cost in the script every visitor downloads
+ * (found 2026-12-29). That function is in lib/hoodie-special.ts now, and
+ * tests/cutter-buck-catalog.test.ts keeps this file off the page.
+ *
  * Gabe, 2026-12-15: "I want to use the cutter and buck hoodies price and
  * images for kiosk, order app and pro desk". The order page, the counter
  * kiosk and Pro Desk are one page (app/page.tsx), so the hoodie they offer
@@ -39,11 +44,6 @@ export const CUTTER_BUCK_HOODIE = {
    */
   blankCost: 9.6,
 };
-
-/** True for a catalogue style that is bought direct, not from S&S. */
-export function isDirectCatalogStyle(style: string): boolean {
-  return style === CUTTER_BUCK_HOODIE.style;
-}
 
 /** The Cutter & Buck hoodie, in the catalogue route's product shape. */
 export function cutterBuckHoodieProduct(): GorillaCatalogProduct {

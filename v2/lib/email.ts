@@ -429,7 +429,7 @@ export function buildQuoteEmail(input: {
         ? []
         : [line("Size Breakdown", str(product.sizeBreakdown, "Not entered"))]),
       // The flat-rate offer, said where the shop reads the garment, so a
-      // $27 hoodie is not mistaken for a mispriced regular quote.
+      // $21 hoodie is not mistaken for a mispriced regular quote.
       ...(str(product.promoName)
         ? [line("*** PROMO ***", str(product.promoName))]
         : []),

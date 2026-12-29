@@ -88,7 +88,7 @@ export type QuoteConfirmation = {
 export type SsCatalogSize = {
   sku: string;
   sizeName: string;
-  /** At the matrix's base markup (150%) — what the size grid shows. */
+  /** At the matrix's base markup (cost × 1.5) — what the size grid shows. */
   markedUpPrice: number;
   /**
    * The same size at every blank markup the matrix uses, keyed "150" /

@@ -262,21 +262,28 @@ the source of our app pricing."** Confirmed markup included. So the 22 Aug
 corrected Printavo matrix IS `lib/apparel-pricing-config.ts` now, cell for
 cell, and the two-day-old formula table (§4c) is retired. Live since #118.
 
-**The matrix — print per piece, one location:**
+**The 2027 matrix — print per piece, one location, before the 3%** (2026-12-29;
+the shop's contract sheet + 10%, x 1.5, the file made for Printavo; 1 to 11
+pieces keep the 22 Aug row because the new file starts at 12):
 
-| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c | Blank markup |
+| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c | Blank |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 21.00 | 41.00 | 61.00 | 71.00 | 80.00 | 91.00 | 101.00 | 150% |
-| 12 | 6.00 | 13.00 | 16.00 | 19.00 | 22.00 | 25.00 | 28.00 | 150% |
-| 24 | 4.50 | 6.65 | 8.20 | 9.70 | 11.25 | 12.75 | 14.30 | 150% |
-| 48 | 4.00 | 5.00 | 6.00 | 7.00 | 8.00 | 9.00 | 10.00 | 150% |
-| 72 | 3.25 | 4.25 | 5.25 | 6.25 | 7.25 | 8.25 | 9.25 | 150% |
-| 144 | 3.00 | 4.00 | 5.00 | 6.00 | 7.00 | 8.00 | 9.00 | 140% |
-| 288 | 2.50 | 3.50 | 4.50 | 5.50 | 6.50 | 7.50 | 8.50 | 130% |
-| 360 | 2.25 | 2.90 | 3.70 | 4.50 | 5.35 | 6.15 | 6.95 | 140% |
-| 840 | 1.15 | 1.25 | 1.65 | 2.00 | 2.35 | 2.70 | 3.05 | 140% |
-| 2496 | 1.05 | 1.15 | 1.25 | 1.35 | 1.45 | 1.55 | 1.65 | 130% |
-| 5001 | 1.00 | 1.10 | 1.12 | 1.15 | 1.17 | 1.20 | 1.22 | 130% |
+| 1 | 21.00 | 41.00 | 61.00 | 71.00 | 80.00 | 91.00 | 101.00 | 150 |
+| 12 | 9.90 | 10.73 | 11.55 | 12.38 | 13.20 | 14.03 | 14.85 | 150 |
+| 24 | 7.85 | 8.58 | 9.24 | 9.90 | 10.56 | 11.22 | 11.88 | 150 |
+| 48 | 6.77 | 7.10 | 7.43 | 7.92 | 8.25 | 8.67 | 8.91 | 150 |
+| 72 | 6.44 | 6.77 | 7.10 | 7.35 | 7.59 | 7.85 | 8.10 | 150 |
+| 144 | 3.96 | 4.29 | 4.62 | 4.95 | 5.28 | 5.61 | 5.94 | 140 |
+| 360 | 3.30 | 3.63 | 3.96 | 4.29 | 4.62 | 4.95 | 5.28 | 140 |
+| 840 | 2.81 | 2.97 | 3.14 | 3.30 | 3.47 | 3.63 | 3.80 | 140 |
+| 2496 | 2.48 | 2.57 | 2.64 | 2.73 | 2.81 | 2.90 | 2.97 | 130 |
+| 5001 | 1.65 | 1.74 | 1.82 | 1.91 | 1.98 | 2.07 | 2.15 | 130 |
+
+Ten cells have no contract price and are estimates (12 at 4-7c, 24 at 5-7c,
+48 at 6-7c, 72 at 7c). No 288 row: 288 to 359 price at the 144 row, or at the
+360 row's minimum once that is less (300 pieces for one colour).
+
+The 22 Aug matrix it replaced is `tests/fixtures/printavo-screen-print-matrix-2026-09-06.csv`.
 
 **The rules beside it** (`lib/apparel-pricing.ts`), each a decision the
 matrix's own basis implies rather than a number invented here:
@@ -288,7 +295,7 @@ matrix's own basis implies rather than a number invented here:
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder) |
-| The blank | S&S customer price × (1 + the row's markup). The catalogue serves every size at 150 / 140 / 130% (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
+| The blank | S&S customer price × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
 **What moved, 6 Sep** — every apparel figure. The reference order and the
@@ -301,6 +308,30 @@ browser-verified anchors:
 | Stacey: 20 black, 3c front | $341.20 | $434.80 |
 | Kurt: 1 white, front + back, 1c | $64.60 | $99.30 |
 | the blank: Gildan 2000 White M | $3.49 | $6.23 (150%) · $5.98 (140%) · $5.73 (130%) |
+
+**What moved, 29 Dec** — the blank (cost × 1.5, was × 2.5) and the printing
+(the 2027 matrix) together, retail (3%) included. Screens and the
+never-pay-more rule did not move:
+
+| job | before | after |
+|---|---|---|
+| 12 white Basic Tees, front 1c | $190.51 | $202.75 |
+| 12 black Basic Tees, front 1c + underbase | $312.98 | $244.70 |
+| 24 white Basic Tees, front 1c | $318.31 | $329.11 |
+| 24 black Basic Tees, front 1c + underbase | $417.50 | $384.86 |
+| 48 black Basic Tees, front 1c + underbase | $701.90 | $644.78 |
+| 48 black Basic Tees, front + back 1c + underbase | $1,000.60 | $1,047.16 |
+| 48 white Basic Tees, front + back 1c | $809.42 | $939.02 |
+| 144 black Basic Tees, front 1c + underbase | $1,803.98 | $1,364.78 |
+| 50 black Cutter & Buck hoodies, front 1c + underbase | $1,545.00 | $1,158.50 |
+
+**What went UP:** one-colour work, most of all on two sides. The new sheet
+charges far more for a first colour and less for each one after it. The worst
+common case is 72 white tees with one colour front and back, +24%.
+
+The 50 Hoodie Special moved with it, to $21 and $28 (§ lib/hoodie-special.ts),
+and the tee deals' struck-through regular prices were reworked
+(lib/tee-deal.ts). The gross margin on a blank goes from 60% to 33%.
 
 Every one is pinned in `tests/apparel-price-sheet.test.ts` (318 literals,
 regenerated) and re-verified on screen the same day.
@@ -373,15 +404,12 @@ to change it.
 ## 8 · Product markup
 
 The Printavo matrices carry `Product Markup %` on the blank (150 / 140 / 130).
-**Markup is not margin:** `margin = m / (1 + m)` — 150% is 60.0%, 140% is
-58.3%, 130% is 56.5%, against a stated 60% floor. Unchanged from 22 Aug.
+Printavo multiplies the cost by that column, so 150 is cost × 1.5: a 33.3%
+margin on the blank; 140 is 28.6%, 130 is 23.1%. This section read it as
+150% on top of cost (60.0% margin, a stated 60% floor) until 2026-12-29,
+when Gabe chose to match Printavo.
 
-**The app's garment markup is different and lower:** `SS_MARKUP_RATE`,
-default 0.4 (`lib/ss-activewear.ts`), applied server-side to the S&S customer
-price — 40% markup, 28.6% margin on the blank. The two are not comparable
-without knowing whether the Printavo matrix prices include the blank (S4).
-If they do not, the app is selling blanks at half the markup the shop's own
-matrices assume. **Part of D9.**
+The app charges the same (§4a). `SS_MARKUP_RATE` is no longer read.
 
 ---
 

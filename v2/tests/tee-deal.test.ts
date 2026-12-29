@@ -1,6 +1,6 @@
 /**
  * BLACK FRIDAY TEE DEALS (lib/tee-deal.ts): exactly 12 or 24 Gildan 5000s
- * (Gabe, 2026-11-24: "Gildan 5000 for both"), one front print, one fixed price: $50 or $100 off the full price, no setup fee.
+ * (Gabe, 2026-11-24: "Gildan 5000 for both"), one front print, one fixed price under the full price, no setup fee.
  *
  * Gabe, 2026-11-23: "everything will be canned pricing ... so it'll always be
  * the same price", "They can't add more, they can't add less", and "2 color
@@ -9,11 +9,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import {
   TEE_DEALS,
   quoteTeeDeal,
   teeDealFor,
+  teeDealNote,
   teeDealProblem,
   teeDealSubmissionProblem,
   teeDealTotal,
@@ -33,23 +35,37 @@ const spec = (extra: Partial<Parameters<typeof teeDealProblem>[1]> = {}) => ({
 });
 
 describe("the deals' numbers", () => {
-  test("three deals at Gabe's dollars off the full price, no setup fee", () => {
+  test("three deals at Gabe's fixed prices, each under the regular price it shows", () => {
     assert.deepEqual(TEE_DEALS.map((d) => d.id), ["tees-12-1c", "tees-24-1c", "tees-24-2c"]);
     assert.deepEqual(TEE_DEALS.map((d) => d.quantity), [12, 24, 24]);
     assert.equal(teeDealTotal(twelve), 130.32);
     assert.equal(teeDealTotal(oneColor), 187.68);
     assert.equal(teeDealTotal(twoColor), 264.24);
-    assert.equal(oneColor.regularPrice, 287.8);
-    assert.equal(twoColor.regularPrice, 364.4);
-    for (const deal of TEE_DEALS) {
-      const off = deal.regularPrice - teeDealTotal(deal);
-      // Rounded down per tee: never short of the promise, never far over.
-      assert.ok(off >= deal.dollarsOff, `${deal.id} saves ${off}`);
-      assert.ok(off < deal.dollarsOff + 0.01 * deal.quantity + 0.001, `${deal.id} saves ${off}`);
+    for (const deal of TEE_DEALS) assert.ok(teeDealTotal(deal) < deal.regularPrice, deal.id);
+  });
+
+  // The struck-through price has to be what the app charges for the same
+  // order. White Gildan 5000 at the November supplier price: a $2.58 blend.
+  test("the regular price shown is the app's own price for the same order", () => {
+    const WHITE_BLANK = { "150": 4.0, "140": 3.75, "130": 3.5 };
+    for (const [deal, inkColors] of [
+      [twelve, "1 color"],
+      [oneColor, "1 color"],
+      [twoColor, "2 colors"],
+    ] as const) {
+      const regular = calculateApparelPricing({
+        quantity: deal.quantity,
+        garmentPriceByMarkup: WHITE_BLANK,
+        printLocations: ["Front"],
+        inkColors,
+        hasUnderbase: false,
+      });
+      assert.equal(regular.total, deal.regularPrice, deal.id);
     }
-    assert.equal(twelve.dollarsOff, 50);
-    assert.equal(oneColor.dollarsOff, 100);
-    assert.equal(twoColor.dollarsOff, 100);
+  });
+
+  test("the shop's note works the saving out, it does not promise a round one", () => {
+    assert.match(teeDealNote(twoColor), /\$95\.42 off the regular \$359\.66/);
   });
 
   test("the 12-tee deal is 1-color art on any Gildan 5000 color", () => {

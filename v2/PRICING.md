@@ -332,23 +332,27 @@ Do not quote from it. Kept so a quote from that fortnight can be explained.
 ## 5 · DTF — by print size, in the app
 
 Gabe, 18 Dec: price DTF by square inches and run size. 29 Dec: "I need to add
-a DTF section to our quoting app" and "Use new pricing". So the table he
-approved on 18 Dec IS `lib/dtf-pricing-config.ts`, cell for cell, and the
-quantity-only Printavo matrix of 22 Aug (D4) is not used here.
+a DTF section to our quoting app", "Use new pricing", then "I want to upcharge
+whatever Ninja charges me. So one point five is the markup." So
+`lib/dtf-pricing-config.ts` is the 18 Dec workbook with the transfer at Ninja's
+price x 1.5 on every print, in place of "just under retail, 25% floor". Labor
+goes on top at cost, and the 5% waste, the $3.00 floor and the round up to
+$0.25 are as they were. The quantity-only Printavo matrix of 22 Aug (D4) is not
+used here.
 
 **One print, per piece, before the 3% retail:**
 
 | Qty | to 16 sq in | 17-36 | 37-64 | 65-100 | 101-154 | 155-204 | 205-260 | 261-330 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 25.25 | 26.50 | 27.75 | 29.00 | 31.25 | 33.75 | 36.75 | 40.00 |
-| 2 | 14.00 | 15.25 | 16.50 | 17.75 | 20.00 | 23.25 | 27.75 | 33.00 |
-| 6 | 6.25 | 7.75 | 9.00 | 11.00 | 15.25 | 19.00 | 23.50 | 29.00 |
-| 12 | 4.50 | 5.75 | 7.00 | 10.00 | 14.25 | 18.00 | 22.50 | 27.75 |
-| 24 | 3.50 | 4.50 | 6.00 | 8.75 | 12.50 | 16.00 | 20.25 | 25.25 |
-| 48 | 3.00 | 4.25 | 5.50 | 8.25 | 11.75 | 15.00 | 19.00 | 23.50 |
-| 96 | 3.00 | 4.00 | 5.25 | 7.75 | 11.25 | 14.25 | 18.25 | 22.50 |
-| 192 | 3.00 | 4.00 | 5.25 | 7.75 | 11.25 | 14.25 | 18.25 | 22.50 |
-| 350 | 3.00 | 4.00 | 5.25 | 7.75 | 11.00 | 14.25 | 18.00 | 22.50 |
+| 1 | 15.00 | 16.75 | 19.50 | 23.00 | 28.00 | 32.50 | 38.00 | 44.25 |
+| 2 | 8.75 | 10.50 | 13.25 | 16.75 | 21.75 | 26.25 | 31.75 | 38.00 |
+| 6 | 4.50 | 6.50 | 9.00 | 12.50 | 17.50 | 22.00 | 27.50 | 34.00 |
+| 12 | 3.50 | 5.50 | 8.00 | 11.50 | 16.50 | 21.00 | 26.50 | 32.75 |
+| 24 | 3.00 | 4.50 | 7.00 | 10.25 | 14.75 | 19.00 | 24.00 | 29.75 |
+| 48 | 3.00 | 4.25 | 6.25 | 9.50 | 13.75 | 17.75 | 22.50 | 28.00 |
+| 96 | 3.00 | 4.00 | 6.00 | 9.00 | 13.25 | 17.00 | 21.50 | 26.75 |
+| 192 | 3.00 | 3.75 | 6.00 | 9.00 | 13.00 | 16.75 | 21.50 | 26.75 |
+| 350 | 3.00 | 3.75 | 6.00 | 9.00 | 13.00 | 16.75 | 21.50 | 26.75 |
 
 | Rule | |
 |---|---|

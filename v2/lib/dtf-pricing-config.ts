@@ -3,8 +3,19 @@
  *
  * Gabe, 2026-12-18: price DTF by the print's SQUARE INCHES and the run size
  * ("instead of # of colors by quantity"), and 2026-12-29: "Use new pricing"
- * in this app. This file is that table, cell for cell. It is not the older
- * Printavo DTF matrix, which charged a left chest and a full back the same.
+ * in this app, then: "I want to upcharge whatever Ninja charges me. So one
+ * point five is the markup." It is not the older Printavo DTF matrix, which
+ * charged a left chest and a full back the same.
+ *
+ * ── WHERE A CELL COMES FROM ───────────────────────────────────────────────
+ * The 18 Dec workbook's cost sheet, with x 1.5 in place of its "just under
+ * retail, never below cost x 1.25":
+ *
+ *   transfer        Ninja's by-size cost for the band's biggest print, plus
+ *                   5% waste, x 1.5
+ *   labor           press time and 10 minutes of setup spread over the run,
+ *                   at $75 an hour, NOT marked up
+ *   then            $3.00 at least, rounded up to the next $0.25
  *
  * ── THE SHAPE ─────────────────────────────────────────────────────────────
  * Quantity tiers down, size bands across. Every cell is ONE PRINT, per
@@ -46,20 +57,20 @@ export const dtfSizeBands: DtfSizeBand[] = [
 ];
 
 /**
- * THE TABLE AS GABE APPROVED IT. Edit numbers HERE. The app prices from
+ * THE TABLE BEFORE RETAIL. Edit numbers HERE. The app prices from
  * `dtfPricingConfig` below, which is this plus the 3% retail uplift.
  */
 export const engineDtfConfig = {
   tiers: [
-    { minQuantity: 1, perPieceByBand: [25.25, 26.5, 27.75, 29.0, 31.25, 33.75, 36.75, 40.0] },
-    { minQuantity: 2, perPieceByBand: [14.0, 15.25, 16.5, 17.75, 20.0, 23.25, 27.75, 33.0] },
-    { minQuantity: 6, perPieceByBand: [6.25, 7.75, 9.0, 11.0, 15.25, 19.0, 23.5, 29.0] },
-    { minQuantity: 12, perPieceByBand: [4.5, 5.75, 7.0, 10.0, 14.25, 18.0, 22.5, 27.75] },
-    { minQuantity: 24, perPieceByBand: [3.5, 4.5, 6.0, 8.75, 12.5, 16.0, 20.25, 25.25] },
-    { minQuantity: 48, perPieceByBand: [3.0, 4.25, 5.5, 8.25, 11.75, 15.0, 19.0, 23.5] },
-    { minQuantity: 96, perPieceByBand: [3.0, 4.0, 5.25, 7.75, 11.25, 14.25, 18.25, 22.5] },
-    { minQuantity: 192, perPieceByBand: [3.0, 4.0, 5.25, 7.75, 11.25, 14.25, 18.25, 22.5] },
-    { minQuantity: 350, perPieceByBand: [3.0, 4.0, 5.25, 7.75, 11.0, 14.25, 18.0, 22.5] },
+    { minQuantity: 1, perPieceByBand: [15.0, 16.75, 19.5, 23.0, 28.0, 32.5, 38.0, 44.25] },
+    { minQuantity: 2, perPieceByBand: [8.75, 10.5, 13.25, 16.75, 21.75, 26.25, 31.75, 38.0] },
+    { minQuantity: 6, perPieceByBand: [4.5, 6.5, 9.0, 12.5, 17.5, 22.0, 27.5, 34.0] },
+    { minQuantity: 12, perPieceByBand: [3.5, 5.5, 8.0, 11.5, 16.5, 21.0, 26.5, 32.75] },
+    { minQuantity: 24, perPieceByBand: [3.0, 4.5, 7.0, 10.25, 14.75, 19.0, 24.0, 29.75] },
+    { minQuantity: 48, perPieceByBand: [3.0, 4.25, 6.25, 9.5, 13.75, 17.75, 22.5, 28.0] },
+    { minQuantity: 96, perPieceByBand: [3.0, 4.0, 6.0, 9.0, 13.25, 17.0, 21.5, 26.75] },
+    { minQuantity: 192, perPieceByBand: [3.0, 3.75, 6.0, 9.0, 13.0, 16.75, 21.5, 26.75] },
+    { minQuantity: 350, perPieceByBand: [3.0, 3.75, 6.0, 9.0, 13.0, 16.75, 21.5, 26.75] },
   ] as DtfTier[],
 
   /**

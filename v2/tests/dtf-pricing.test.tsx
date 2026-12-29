@@ -2,7 +2,7 @@
  * DTF on the apparel flow (lib/dtf.ts, lib/dtf-pricing-config.ts).
  *
  * Gabe, 2026-12-29: "I need to add a DTF section to our quoting app" and
- * "Use new pricing", the by-size table finished on 2026-12-18. Pins: every
+ * "Use new pricing", then "one point five is the markup" on Ninja. Pins: every
  * cell of that table, the size bands, the screen print prices staying where
  * they were, and one figure on the screen, in the email and on the Printavo
  * quote.
@@ -34,24 +34,25 @@ import { isStickerOrder } from "../lib/sticker-repricing";
 import { getApparelFieldErrors } from "../lib/validation";
 import { printavoBill } from "./helpers/printavo-bill";
 
-/** The approved table, retyped from the CSV Gabe was sent, not imported. */
+/** The table at Ninja's price x 1.5 (Gabe, 2026-12-29), from the pricing
+ * workbook's cost sheet, not imported. */
 const TABLE: Array<[number, number[]]> = [
-  [1, [25.25, 26.5, 27.75, 29, 31.25, 33.75, 36.75, 40]],
-  [2, [14, 15.25, 16.5, 17.75, 20, 23.25, 27.75, 33]],
-  [6, [6.25, 7.75, 9, 11, 15.25, 19, 23.5, 29]],
-  [12, [4.5, 5.75, 7, 10, 14.25, 18, 22.5, 27.75]],
-  [24, [3.5, 4.5, 6, 8.75, 12.5, 16, 20.25, 25.25]],
-  [48, [3, 4.25, 5.5, 8.25, 11.75, 15, 19, 23.5]],
-  [96, [3, 4, 5.25, 7.75, 11.25, 14.25, 18.25, 22.5]],
-  [192, [3, 4, 5.25, 7.75, 11.25, 14.25, 18.25, 22.5]],
-  [350, [3, 4, 5.25, 7.75, 11, 14.25, 18, 22.5]],
+  [1, [15, 16.75, 19.5, 23, 28, 32.5, 38, 44.25]],
+  [2, [8.75, 10.5, 13.25, 16.75, 21.75, 26.25, 31.75, 38]],
+  [6, [4.5, 6.5, 9, 12.5, 17.5, 22, 27.5, 34]],
+  [12, [3.5, 5.5, 8, 11.5, 16.5, 21, 26.5, 32.75]],
+  [24, [3, 4.5, 7, 10.25, 14.75, 19, 24, 29.75]],
+  [48, [3, 4.25, 6.25, 9.5, 13.75, 17.75, 22.5, 28]],
+  [96, [3, 4, 6, 9, 13.25, 17, 21.5, 26.75]],
+  [192, [3, 3.75, 6, 9, 13, 16.75, 21.5, 26.75]],
+  [350, [3, 3.75, 6, 9, 13, 16.75, 21.5, 26.75]],
 ];
 
 const LEFT_CHEST: DtfSize = { width: 4, height: 4 };
 const FULL: DtfSize = { width: 11, height: 14 };
 
-/** $3.50 + $12.50 a piece, each at retail: 3.61 + 12.88. */
-const CHEST_AND_BACK_AT_24 = 16.49;
+/** $3.00 + $14.75 a piece, each at retail: 3.09 + 15.19. */
+const CHEST_AND_BACK_AT_24 = 18.28;
 
 const dtf = (overrides: Partial<ApparelQuote> = {}): ApparelQuote => ({
   ...defaultApparelQuote,

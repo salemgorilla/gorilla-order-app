@@ -10,6 +10,8 @@ import {
   hoodieSpecialArtRule,
   hoodieSpecialSides,
   hoodieSpecialTurnaroundNote,
+  regularIsLowerForChoices,
+  regularIsLowerMessage,
   type HoodieSpecialSides,
 } from "../../lib/hoodie-special";
 import { DEAL_PAYMENT_TERMS } from "../../lib/deal-payment";
@@ -146,6 +148,10 @@ type BuilderProps = {
   onSetSize: (sizeName: string, value: number) => void;
   onResetSizes: () => void;
   onLeave: () => void;
+  /** Carry this hoodie, its color and sizes over to the regular price. */
+  onTakeRegularPrice: () => void;
+  /** The garment list is still loading, so the switch has to wait for it. */
+  regularPriceLoading?: boolean;
 };
 
 export function HoodieSpecialBuilder({
@@ -168,6 +174,8 @@ export function HoodieSpecialBuilder({
   onSetSize,
   onResetSizes,
   onLeave,
+  onTakeRegularPrice,
+  regularPriceLoading = false,
 }: BuilderProps) {
   const sides = hoodieSpecialSides(printLocations);
   const frontLocation =
@@ -178,6 +186,15 @@ export function HoodieSpecialBuilder({
     HOODIE_SPECIAL.backPlacements.includes(location)
   );
   const short = Math.max(0, HOODIE_SPECIAL.minPieces - sizeTotal);
+  // Said while the sizes are being typed, not first on submit: from this
+  // count up the special is refused (lib/hoodie-special.ts).
+  const regularIsLower = regularIsLowerForChoices({
+    quantity: sizeTotal,
+    colorName: garmentColor,
+    printLocations,
+    inkColors,
+    inkColorsByLocation,
+  });
   const artTooBusy =
     artworkColorCount !== null &&
     artworkColorCount > HOODIE_SPECIAL.maxInksPerSide;
@@ -416,7 +433,29 @@ export function HoodieSpecialBuilder({
           labelPrefix="Hoodie"
         />
 
-        {fieldErrors?.quantity ? (
+        {regularIsLower ? (
+          <div
+            role="status"
+            data-testid="hoodie-special-regular-lower"
+            className="mt-3 border border-[var(--rule)] border-l-4 border-l-[var(--ink-black)] bg-white p-4"
+          >
+            <p className="text-fine font-bold leading-6 text-[var(--ink-black)]">
+              {regularIsLowerMessage(sizeTotal)}
+            </p>
+            <button
+              type="button"
+              data-testid="hoodie-special-take-regular"
+              onClick={onTakeRegularPrice}
+              disabled={regularPriceLoading}
+              className="mt-3 min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-3 font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-white hover:text-[var(--gorilla-green)] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+            >
+              See the regular price
+            </button>
+            <p className="mt-2 text-fine font-medium text-[var(--ink-muted)]">
+              Your color, sizes and print stay as you set them.
+            </p>
+          </div>
+        ) : fieldErrors?.quantity ? (
           <p className="mt-2 px-1 text-fine font-bold text-[var(--rush-red)]">
             {fieldErrors.quantity}
           </p>

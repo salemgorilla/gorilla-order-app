@@ -254,6 +254,24 @@ function inkCount(inkColors: string | undefined): number {
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 }
 
+/** The same question, from the builder's own choices. */
+export function regularIsLowerForChoices(input: {
+  quantity: number;
+  colorName: string;
+  printLocations: string[];
+  inkColors: string;
+  inkColorsByLocation?: Record<string, string>;
+}): boolean {
+  return regularBeatsHoodieSpecial({
+    quantity: input.quantity,
+    colorName: input.colorName,
+    printLocations: input.printLocations,
+    inks: input.printLocations.map((location) =>
+      inkCount(input.inkColorsByLocation?.[location] || input.inkColors)
+    ),
+  });
+}
+
 /** The ink options the special offers on each side. */
 export const HOODIE_SPECIAL_INK_OPTIONS = ["1 color", "2 colors"];
 
@@ -419,14 +437,7 @@ export function hoodieSpecialFieldErrors(input: {
       HOODIE_SPECIAL.minPieces - input.sizeQuantityTotal
     } more.`;
   } else if (
-    regularBeatsHoodieSpecial({
-      quantity: input.sizeQuantityTotal,
-      colorName: input.colorName,
-      printLocations: input.printLocations,
-      inks: input.printLocations.map((location) =>
-        inkCount(input.inkColorsByLocation?.[location] || input.inkColors)
-      ),
-    })
+    regularIsLowerForChoices({ ...input, quantity: input.sizeQuantityTotal })
   ) {
     errors.quantity = regularIsLowerMessage(input.sizeQuantityTotal);
   }

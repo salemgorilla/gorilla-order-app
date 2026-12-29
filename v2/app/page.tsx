@@ -2146,6 +2146,69 @@ export default function Home() {
     }));
   }
 
+  /**
+   * From the special to the regular price, when the regular price is the
+   * lower one (lib/hoodie-special.ts regularIsLowerFrom). Unlike leaving,
+   * this keeps the order: the same hoodie, color, sizes and print, because
+   * the customer was just told that this very order is cheaper there.
+   *
+   * The hoodie is served by our own catalogue route without S&S, so when the
+   * S&S list is down it is fetched alone. Without it the builder would price
+   * the printing and leave the hoodie out.
+   */
+  async function takeRegularHoodiePrice() {
+    let hoodie = ssProducts.find(
+      (product) => product.catalogStyle === HOODIE_SPECIAL.catalogStyle
+    );
+
+    if (!hoodie) {
+      try {
+        const response = await fetch(
+          `/api/ss-catalog?style=${encodeURIComponent(HOODIE_SPECIAL.catalogStyle)}`
+        );
+        const data = response.ok
+          ? ((await response.json()) as SsCatalogResponse)
+          : null;
+        hoodie = data?.products?.find(
+          (product) => product.catalogStyle === HOODIE_SPECIAL.catalogStyle
+        );
+      } catch (error) {
+        console.error(error);
+      }
+
+      // Nothing to price it with: the plain way out, as it always was.
+      if (!hoodie) {
+        leaveHoodieSpecial();
+        return;
+      }
+
+      const added = hoodie;
+      setSsProducts((current) => [
+        ...current.filter((product) => product.id !== added.id),
+        added,
+      ]);
+    }
+
+    const chosen = hoodie;
+    setSelectedApparelCategory("All");
+    setSelectedSsProductId(chosen.id);
+    setSelectedSsColorName(apparelQuoteState.garmentColor);
+    setSelectedSsSizeName(
+      chosen.colors[0]?.sizes.find(
+        (size) => (sizeQuantities[size.sizeName] || 0) > 0
+      )?.sizeName || ""
+    );
+    setApparelQuoteState((current) => ({
+      ...current,
+      promo: "",
+      garmentType: chosen.customerLabel || chosen.displayName,
+      printLocations: keepOfferedPlacements(
+        current.printLocations,
+        garmentFamily({ catalogStyle: chosen.catalogStyle })
+      ),
+    }));
+  }
+
   function selectHoodieSpecialSides(sides: HoodieSpecialSides) {
     setApparelQuoteState((current) => {
       const front =
@@ -5071,6 +5134,8 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     onSetSize={setSizeQuantity}
                     onResetSizes={resetSizeBreakdown}
                     onLeave={leaveHoodieSpecial}
+                    onTakeRegularPrice={takeRegularHoodiePrice}
+                    regularPriceLoading={ssCatalogStatus === "loading"}
                   />
                 ) : (
                 <>

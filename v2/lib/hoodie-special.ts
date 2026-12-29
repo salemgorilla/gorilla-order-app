@@ -9,9 +9,12 @@ import type { ApparelCartQuote } from "./apparel-cart";
  * colors or under, there should be 2 pricing outcomes."
  *
  * The offer itself is the one he has been running since 17 Nov (his own
- * art email, the 19 Nov blast and the pitches): 50 printed hoodies, $27
- * each front print, $33 each front and back, one price XS to 5XL, up to 2
- * ink colours per side, setup included, order by December 1st.
+ * art email, the 19 Nov blast and the pitches): 50 printed hoodies, one
+ * price for a front print and one for front and back, XS to 5XL, up to 2
+ * ink colours per side, setup included. It was $27 and $33 until 2026-12-29,
+ * when the regular garment prices fell (lib/apparel-pricing-config.ts) and
+ * passed under it. Gabe, that day: "Can we rework the special to adjust to
+ * these new prices?", then yes to $21 and $28.
  *
  * Gabe, 2026-11-23, two more rules, both hard:
  * - "use cutter and buck blank" / "Cutter and Buck is the only option for
@@ -45,9 +48,16 @@ export const HOODIE_SPECIAL = {
   id: "hoodie-50" as const,
   name: "50 Hoodie Special",
   /** Per piece, front print only. */
-  frontPrice: 27,
+  frontPrice: 21,
   /** Per piece, front and back. */
-  frontAndBackPrice: 33,
+  frontAndBackPrice: 28,
+  /**
+   * The small tag on the landing ad and the apparel step's card (Gabe,
+   * 2026-12-29: "Maybe on the app it could also say like new price drop").
+   * Empty takes it off both. On the special only: some regular orders went
+   * UP on the same day, so it must never sit beside a regular price.
+   */
+  priceDropTag: "New price drop",
   /**
    * The fewest pieces the special takes. "50 printed hoodies" — read as a
    * floor, not an exact pack: a customer who needs 60 pays the same flat
@@ -212,7 +222,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * One garment line at the flat per-piece price, and NOTHING else: printing,
  * screens, underbase and rush are all zero because the special includes or
  * waives them. lib/printavo.ts only writes the printing and setup rows when
- * they are above zero, so the invoice is one row, N × $27.00 (or $33.00),
+ * they are above zero, so the invoice is one row, N × the flat price,
  * and adds up to the screen to the cent with no division anywhere.
  */
 export function quoteHoodieSpecial(input: {
@@ -269,7 +279,7 @@ export function quoteHoodieSpecial(input: {
  *
  * The apparel flow takes one artwork file and draws it at every placement
  * (components/preview/ApparelPreview.tsx), so this is what the app already
- * does. It is said out loud, on the screen and to the shop, so a $33
+ * does. It is said out loud, on the screen and to the shop, so a
  * front-and-back order with one file is never a question at the press: the
  * shop prints that file on both sides, and anything different goes in the
  * notes and is settled on the proof.

@@ -40,8 +40,8 @@ describe("hoodie special landing ad", () => {
     });
     // "As low as" must be the cheaper of the two prices the quote charges.
     assert.ok(html.includes(`$${Math.min(front.unitPrice, both.unitPrice)}`));
-    assert.equal(front.unitPrice, 27);
-    assert.equal(both.unitPrice, 33);
+    assert.equal(front.unitPrice, 21);
+    assert.equal(both.unitPrice, 28);
   });
 
   test("says Gabe's line, with the lowest price the quote charges", () => {
@@ -52,10 +52,10 @@ describe("hoodie special landing ad", () => {
       .replace(/\s+/g, " ");
     assert.ok(text.includes(`${HOODIE_SPECIAL.minPieces} hoodies,`), text);
     assert.ok(text.includes("as low as"), text);
-    assert.ok(text.includes("$27 each!"), text);
+    assert.ok(text.includes("$21 each!"), text);
     assert.ok(
       html.includes(
-        `aria-label="${HOODIE_SPECIAL.minPieces} hoodies, as low as $27 each! Start the ${HOODIE_SPECIAL.name}."`
+        `aria-label="New price drop: ${HOODIE_SPECIAL.minPieces} hoodies, as low as $21 each! Start the ${HOODIE_SPECIAL.name}."`
       )
     );
   });

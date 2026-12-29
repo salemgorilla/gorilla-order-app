@@ -42,7 +42,7 @@ const hoodieOrder = (product: Record<string, unknown> = {}, pricing: Record<stri
     inkColors: "Front 2 colors · Back 1 color",
     ...product,
   },
-  pricing: { unitPrice: 33, total: 1650, ...pricing },
+  pricing: { unitPrice: 28, total: 1400, ...pricing },
 });
 
 const open = "2026-11-25";
@@ -60,8 +60,8 @@ describe("which orders are deals", () => {
   test("the server works out the deal's total itself", () => {
     assert.equal(dealServerTotal(teeOrder()), 264.24);
     assert.equal(dealServerTotal(teeOrder({ promo: "tees-12-1c" })), 130.32);
-    assert.equal(dealServerTotal(hoodieOrder()), 1650);
-    assert.equal(dealServerTotal(hoodieOrder({ printLocations: ["Front"], quantity: 60 })), 1620);
+    assert.equal(dealServerTotal(hoodieOrder()), 1400);
+    assert.equal(dealServerTotal(hoodieOrder({ printLocations: ["Front"], quantity: 60 })), 1260);
   });
 });
 
@@ -78,7 +78,7 @@ describe("a deal that fits pays in full", () => {
     assert.equal(decide(hoodieOrder()).deposit, false);
   });
   test("a deal is never a deposit, however big (Gabe, 2026-11-24: 100% up front)", () => {
-    const big = hoodieOrder({ quantity: 200 }, { total: 6600 });
+    const big = hoodieOrder({ quantity: 200 }, { total: 5600 });
     assert.deepEqual(
       { bill: decide(big).bill, deposit: decide(big).deposit },
       { bill: true, deposit: false }

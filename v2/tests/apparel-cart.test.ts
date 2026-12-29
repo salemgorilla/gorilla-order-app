@@ -47,12 +47,12 @@ describe("THE INVARIANT: one line prices exactly as today", () => {
    * = $220.87. The old-book figures in the comments below carry their retail
    * value in the assertions.
    */
-  test("24 tees at $3.49 is $220.87, as one garment is ($216.76 old book)", () => {
+  test("24 tees at $3.49 is $303.67, as one garment is ($297.16 old book)", () => {
     const cart = quoteApparelCart([line("a", 3.49, 24)], FRONT_ONE_COLOR);
 
-    assert.equal(cart.total.toFixed(2), "220.87");
+    assert.equal(cart.total.toFixed(2), "303.67");
     assert.equal(cart.garmentTotal.toFixed(2), "83.76");
-    assert.equal(cart.printTotal.toFixed(2), "111.36"); // 24 x $4.64 ($108.00 old book)
+    assert.equal(cart.printTotal.toFixed(2), "194.16"); // 24 x $8.09 ($188.40 old book)
     assert.equal(cart.setupTotal.toFixed(2), "25.75"); // $25.00 old book
   });
 
@@ -97,8 +97,8 @@ describe("several garments, one run", () => {
 
     assert.equal(cart.quantity, 40);
     assert.equal(cart.printTierQuantity, 40);
-    assert.equal(cart.printUnitPrice.toFixed(2), "4.64");
-    assert.equal(cart.printTotal.toFixed(2), "185.60");
+    assert.equal(cart.printUnitPrice.toFixed(2), "8.09");
+    assert.equal(cart.printTotal.toFixed(2), "323.60");
   });
 
   test("setup is charged ONCE — the same screens print both", () => {
@@ -122,7 +122,7 @@ describe("several garments, one run", () => {
     // $349.80 garments (inputs, not scaled) + $185.60 print + $25.75 setup.
     // Was $554.80 in the old book ($349.80 + $180.00 + $25.00), and $614.80
     // while the print sat at the 40-piece figure — see the tier test above.
-    assert.equal(cart.total.toFixed(2), "561.15");
+    assert.equal(cart.total.toFixed(2), "699.15");
     assert.equal(
       (cart.garmentTotal + cart.printTotal + cart.setupTotal).toFixed(2),
       cart.total.toFixed(2)
@@ -145,7 +145,7 @@ describe("several garments, one run", () => {
     // Apart, each 20-piece run prints at the 24 row's minimum (never pay
     // more) and burns its own screen: $624.02 against $561.15 together
     // ($615.80 against $554.80 in the old book).
-    assert.equal((apart - together).toFixed(2), "62.87");
+    assert.equal((apart - together).toFixed(2), "90.47");
   });
 
   test("the saving is named for the screen, not left implied", () => {
@@ -198,7 +198,7 @@ describe("empty and edge carts", () => {
 
     assert.equal(cart.lines.length, 1);
     assert.equal(cart.quantity, 24);
-    assert.equal(cart.total.toFixed(2), "220.87"); // $216.76 old book
+    assert.equal(cart.total.toFixed(2), "303.67"); // $297.16 old book
   });
 
   test("the next tier is named so the screen can offer it", () => {

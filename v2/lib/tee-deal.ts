@@ -50,6 +50,22 @@ import { isLightGarment } from "./light-garments";
  * 2026-11-28, "Same price, all colors", so its dark tees get the underbase
  * at the same $130.32 and the 24-piece two-colour minimum does not apply.
  *
+ * ── THE REGULAR PRICES SINCE 2026-12-29 ──────────────────────────────────
+ * The app's own prices changed that day (lib/apparel-pricing-config.ts: a new
+ * printing matrix, and the blank at cost x 1.5), so `regularPrice` was worked
+ * out again, on the same White Gildan 5000 and this time with the 3% the app
+ * charges. The DEAL prices are Gabe's and did not move:
+ *
+ *   12 tees, 1 color    $48.00 + $122.40 + $25.75 = $196.15   (was $180.40)
+ *   24 tees, 1 color    $96.00 + $194.16 + $25.75 = $315.91   (was $287.80)
+ *   24 tees, 2 screens  $96.00 + $212.16 + $51.50 = $359.66   (was $364.40)
+ *
+ * The last one now saves $95.42, not $100, so nothing says "$100 off" any
+ * more: the shop's note works the saving out. The blank is the November
+ * supplier price ($4.00 a tee at x 1.5 with the 3%); S&S was refusing the
+ * app's login on the 29th, so it could not be read again. tests/tee-deal.test.ts
+ * reworks all three from the matrix, so a change there shows up here.
+ *
  * Change a price here and nowhere else; tests/tee-deal.test.ts pins them.
  * Apparel is a quote the shop confirms before invoicing (AGENTS.md).
  */
@@ -76,9 +92,7 @@ export const TEE_DEALS = [
     /** Per tee. quantity x this is the whole price. */
     unitPrice: 10.86,
     /** The app's full price for the same order, setup included. */
-    regularPrice: 180.4,
-    /** What the card promises off the regular price. */
-    dollarsOff: 50,
+    regularPrice: 196.15,
     /** Ink colours the art may print in. */
     maxInks: 1,
     /**
@@ -94,8 +108,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 7.82,
-    regularPrice: 287.8,
-    dollarsOff: 100,
+    regularPrice: 315.91,
     maxInks: 1,
     maxScreens: 1,
   },
@@ -105,8 +118,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 11.01,
-    regularPrice: 364.4,
-    dollarsOff: 100,
+    regularPrice: 359.66,
     maxInks: 2,
     maxScreens: 2,
   },
@@ -251,7 +263,7 @@ export function teeDealNote(deal: TeeDeal): string {
     TEE_DEAL_SIZES[TEE_DEAL_SIZES.length - 1]
   }, one front print, flat $${deal.unitPrice.toFixed(2)} a tee ($${teeDealTotal(deal).toFixed(
     2
-  )}, $${deal.dollarsOff} off the regular $${deal.regularPrice.toFixed(2)}), printing included, no setup fee. ${
+  )}, $${(deal.regularPrice - teeDealTotal(deal)).toFixed(2)} off the regular $${deal.regularPrice.toFixed(2)}), printing included, no setup fee. ${
     deal.maxInks === 1 && deal.maxScreens === 2 ? "1-color art on any tee color; a dark tee gets the white underbase at no charge. " : ""
   }Never more than ${deal.maxScreens} screen${deal.maxScreens === 1 ? "" : "s"}, underbase included.`;
 }

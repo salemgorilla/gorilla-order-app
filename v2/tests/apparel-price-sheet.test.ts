@@ -21,6 +21,11 @@
  * 2.3, so every figure with a real blank in it fell; the engine grid, at a
  * fixed blank, did not move. tests/helpers/reprice-capture.ts.
  *
+ * REGENERATED AGAIN THE SAME DAY FOR THE 2027 PRINTING MATRIX (Gabe agreed to
+ * it on 2026-12-29; tests/fixtures/printavo-screen-print-2027.csv). Every row
+ * of the engine grid from 12 pieces up moved, some up and some down; the
+ * 1-piece rows and the blend sheet did not.
+ *
  * Three sections:
  *  1. ANCHORS — figures verified OUTSIDE this suite, in a real browser this
  *     session (31 Aug 2026): Stacey's and Kurt's scenario runs and the
@@ -115,7 +120,7 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
   // REPRICED 29 Dec 2026: the blank is cost × 1.5, not × 2.5. Each anchor is
   // its old figure less the pieces times the drop in the blank (black 8.40
   // to 5.05, white 7.55 to 4.55, exact white 6.42 to 3.85).
-  test("Stacey: 20 black shirts, 3 colors, front = $381.05", () => {
+  test("Stacey: 20 black shirts, 3 colors, front = $406.73", () => {
     const r = calculateApparelPricing({
       quantity: 20,
       garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "Black"), null, 20),
@@ -124,11 +129,11 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       hasUnderbase: false,
     });
     assert.equal(r.garmentUnitPrice, 5.05);
-    assert.equal(r.total.toFixed(2), "381.05");
+    assert.equal(r.total.toFixed(2), "406.73");
     assert.equal(r.printTierQuantity, 24, "printed at the 24-piece rate");
   });
 
-  test("Stacey's ink lever: 1 color = $238.11", () => {
+  test("Stacey's ink lever: 1 color = $320.91", () => {
     const r = calculateApparelPricing({
       quantity: 20,
       garmentUnitPrice: 5.05,
@@ -136,10 +141,10 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "238.11");
+    assert.equal(r.total.toFixed(2), "320.91");
   });
 
-  test("Stacey's tier lever: 24 shirts = $401.25 ($16.72 each)", () => {
+  test("Stacey's tier lever: 24 shirts = $426.93 ($17.79 each)", () => {
     const r = calculateApparelPricing({
       quantity: 24,
       garmentUnitPrice: 5.05,
@@ -147,8 +152,8 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "3 colors",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "401.25");
-    assert.equal(r.unitPrice.toFixed(2), "16.72");
+    assert.equal(r.total.toFixed(2), "426.93");
+    assert.equal(r.unitPrice.toFixed(2), "17.79");
   });
 
   test("Kurt: 1 white shirt, front and back, 1 color = $99.31", () => {
@@ -164,9 +169,9 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
     assert.equal(r.total.toFixed(2), "99.31");
   });
 
-  test("the audit's worked example: 24 white M/L exact = $229.51", () => {
+  test("the audit's worked example: 24 white M/L exact = $312.31", () => {
     // Exact basis: M and L are both a $2.49 blank, $3.85 at cost × 1.5 plus
-    // 3%; 24 × $4.50 print + one $25 screen. THE RUNBOOK'S ORDER 0.
+    // 3%; 24 × $7.85 print + one $25 screen. THE RUNBOOK'S ORDER 0.
     const r = calculateApparelPricing({
       quantity: 24,
       garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "White"), { M: 12, L: 12 }, 24),
@@ -175,12 +180,12 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       hasUnderbase: false,
     });
     assert.equal(r.garmentUnitPrice, 3.85);
-    assert.equal(r.total.toFixed(2), "229.51");
+    assert.equal(r.total.toFixed(2), "312.31");
   });
 
-  test("the audit's second location: $366.62", () => {
+  test("the audit's second location: $532.22", () => {
     // A second placement is a second pass through the matrix — another
-    // $4.50 a piece at 24 — plus its own screen.
+    // $7.85 a piece at 24 — plus its own screen.
     const r = calculateApparelPricing({
       quantity: 24,
       garmentUnitPrice: 3.85,
@@ -188,7 +193,7 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
       inkColors: "1 color",
       hasUnderbase: false,
     });
-    assert.equal(r.total.toFixed(2), "366.62");
+    assert.equal(r.total.toFixed(2), "532.22");
   });
 });
 
@@ -432,116 +437,116 @@ const ENGINE_GRID: [string, number][] = [
   ["1 @ 3ink 2loc", 284.38],
   ["1 @ 5+ink 1loc", 215.37],
   ["1 @ 5+ink 2loc", 426.52],
-  ["12 @ 1ink 1loc", 150.55],
-  ["12 @ 1ink 1loc +ub", 262.82],
-  ["12 @ 1ink 2loc", 250.46],
-  ["12 @ 1ink 2loc +ub", 475.00],
-  ["12 @ 2ink 1loc", 262.82],
-  ["12 @ 2ink 2loc", 475.00],
-  ["12 @ 3ink 1loc", 325.65],
-  ["12 @ 3ink 2loc", 600.66],
-  ["12 @ 5+ink 1loc", 451.31],
-  ["12 @ 5+ink 2loc", 851.98],
-  ["23 @ 1ink 1loc", 234.17],
-  ["23 @ 1ink 1loc +ub", 312.96],
-  ["23 @ 1ink 2loc", 371.28],
-  ["23 @ 1ink 2loc +ub", 528.86],
-  ["23 @ 2ink 1loc", 312.96],
-  ["23 @ 2ink 2loc", 528.86],
-  ["23 @ 3ink 1loc", 377.11],
-  ["23 @ 3ink 2loc", 657.16],
-  ["23 @ 5+ink 1loc", 503.97],
-  ["23 @ 5+ink 2loc", 910.88],
-  ["24 @ 1ink 1loc", 238.39],
-  ["24 @ 1ink 1loc +ub", 317.18],
-  ["24 @ 1ink 2loc", 375.50],
-  ["24 @ 1ink 2loc +ub", 533.08],
-  ["24 @ 2ink 1loc", 317.18],
-  ["24 @ 2ink 2loc", 533.08],
-  ["24 @ 3ink 1loc", 381.33],
-  ["24 @ 3ink 2loc", 661.38],
-  ["24 @ 5+ink 1loc", 508.19],
-  ["24 @ 5+ink 2loc", 915.10],
-  ["25 @ 1ink 1loc", 247.25],
-  ["25 @ 1ink 1loc +ub", 328.25],
-  ["25 @ 1ink 2loc", 389.00],
-  ["25 @ 1ink 2loc +ub", 551.00],
-  ["25 @ 2ink 1loc", 328.25],
-  ["25 @ 2ink 2loc", 551.00],
-  ["25 @ 3ink 1loc", 394.00],
-  ["25 @ 3ink 2loc", 682.50],
-  ["25 @ 5+ink 1loc", 524.00],
-  ["25 @ 5+ink 2loc", 942.50],
-  ["49 @ 1ink 1loc", 434.41],
-  ["49 @ 1ink 1loc +ub", 510.63],
-  ["49 @ 1ink 2loc", 662.04],
-  ["49 @ 1ink 2loc +ub", 814.48],
-  ["49 @ 2ink 1loc", 510.63],
-  ["49 @ 2ink 2loc", 814.48],
-  ["49 @ 3ink 1loc", 586.85],
-  ["49 @ 3ink 2loc", 966.92],
-  ["49 @ 5+ink 1loc", 739.29],
-  ["49 @ 5+ink 2loc", 1271.80],
-  ["50 @ 1ink 1loc", 442.75],
-  ["50 @ 1ink 1loc +ub", 520.00],
-  ["50 @ 1ink 2loc", 674.50],
-  ["50 @ 1ink 2loc +ub", 829.00],
-  ["50 @ 2ink 1loc", 520.00],
-  ["50 @ 2ink 2loc", 829.00],
-  ["50 @ 3ink 1loc", 597.25],
-  ["50 @ 3ink 2loc", 983.50],
-  ["50 @ 5+ink 1loc", 751.75],
-  ["50 @ 5+ink 2loc", 1292.50],
-  ["99 @ 1ink 1loc", 775.18],
-  ["99 @ 1ink 1loc +ub", 902.90],
-  ["99 @ 1ink 2loc", 1132.58],
-  ["99 @ 1ink 2loc +ub", 1388.02],
-  ["99 @ 2ink 1loc", 902.90],
-  ["99 @ 2ink 2loc", 1388.02],
-  ["99 @ 3ink 1loc", 1030.62],
-  ["99 @ 3ink 2loc", 1643.46],
-  ["99 @ 5+ink 1loc", 1286.06],
-  ["99 @ 5+ink 2loc", 2154.34],
-  ["100 @ 1ink 1loc", 782.75],
-  ["100 @ 1ink 1loc +ub", 911.50],
-  ["100 @ 1ink 2loc", 1143.50],
-  ["100 @ 1ink 2loc +ub", 1401.00],
-  ["100 @ 2ink 1loc", 911.50],
-  ["100 @ 2ink 2loc", 1401.00],
-  ["100 @ 3ink 1loc", 1040.25],
-  ["100 @ 3ink 2loc", 1658.50],
-  ["100 @ 5+ink 1loc", 1297.75],
-  ["100 @ 5+ink 2loc", 2173.50],
-  ["249 @ 1ink 1loc", 1819.57],
-  ["249 @ 1ink 1loc +ub", 2128.16],
-  ["249 @ 1ink 2loc", 2588.36],
-  ["249 @ 1ink 2loc +ub", 3205.54],
-  ["249 @ 2ink 1loc", 2128.16],
-  ["249 @ 2ink 2loc", 3205.54],
-  ["249 @ 3ink 1loc", 2410.38],
-  ["249 @ 3ink 2loc", 3769.98],
-  ["249 @ 5+ink 1loc", 2974.82],
-  ["249 @ 5+ink 2loc", 4898.86],
-  ["250 @ 1ink 1loc", 1823.79],
-  ["250 @ 1ink 1loc +ub", 2136.50],
-  ["250 @ 1ink 2loc", 2592.58],
-  ["250 @ 1ink 2loc +ub", 3218.00],
-  ["250 @ 2ink 1loc", 2136.50],
-  ["250 @ 2ink 2loc", 3218.00],
-  ["250 @ 3ink 1loc", 2419.75],
-  ["250 @ 3ink 2loc", 3784.50],
-  ["250 @ 5+ink 1loc", 2986.25],
-  ["250 @ 5+ink 2loc", 4917.50],
-  ["500 @ 1ink 1loc", 3126.95],
-  ["500 @ 1ink 1loc +ub", 3245.10],
-  ["500 @ 1ink 2loc", 4143.90],
-  ["500 @ 1ink 2loc +ub", 4380.20],
-  ["500 @ 2ink 1loc", 3245.10],
-  ["500 @ 2ink 2loc", 4380.20],
-  ["500 @ 3ink 1loc", 3615.25],
-  ["500 @ 3ink 2loc", 5120.50],
-  ["500 @ 5+ink 1loc", 4271.55],
-  ["500 @ 5+ink 2loc", 6433.10],];
+  ["12 @ 1ink 1loc", 198.79],
+  ["12 @ 1ink 1loc +ub", 234.74],
+  ["12 @ 1ink 2loc", 346.94],
+  ["12 @ 1ink 2loc +ub", 418.84],
+  ["12 @ 2ink 1loc", 234.74],
+  ["12 @ 2ink 2loc", 418.84],
+  ["12 @ 3ink 1loc", 270.69],
+  ["12 @ 3ink 2loc", 490.74],
+  ["12 @ 5+ink 1loc", 342.59],
+  ["12 @ 5+ink 2loc", 634.54],
+  ["23 @ 1ink 1loc", 316.97],
+  ["23 @ 1ink 1loc +ub", 360.72],
+  ["23 @ 1ink 2loc", 536.88],
+  ["23 @ 1ink 2loc +ub", 624.38],
+  ["23 @ 2ink 1loc", 360.72],
+  ["23 @ 2ink 2loc", 624.38],
+  ["23 @ 3ink 1loc", 402.79],
+  ["23 @ 3ink 2loc", 708.52],
+  ["23 @ 5+ink 1loc", 486.93],
+  ["23 @ 5+ink 2loc", 876.80],
+  ["24 @ 1ink 1loc", 321.19],
+  ["24 @ 1ink 1loc +ub", 364.94],
+  ["24 @ 1ink 2loc", 541.10],
+  ["24 @ 1ink 2loc +ub", 628.60],
+  ["24 @ 2ink 1loc", 364.94],
+  ["24 @ 2ink 2loc", 628.60],
+  ["24 @ 3ink 1loc", 407.01],
+  ["24 @ 3ink 2loc", 712.74],
+  ["24 @ 5+ink 1loc", 491.15],
+  ["24 @ 5+ink 2loc", 881.02],
+  ["25 @ 1ink 1loc", 333.50],
+  ["25 @ 1ink 1loc +ub", 378.00],
+  ["25 @ 1ink 2loc", 561.50],
+  ["25 @ 1ink 2loc +ub", 650.50],
+  ["25 @ 2ink 1loc", 378.00],
+  ["25 @ 2ink 2loc", 650.50],
+  ["25 @ 3ink 1loc", 420.75],
+  ["25 @ 3ink 2loc", 736.00],
+  ["25 @ 5+ink 1loc", 506.25],
+  ["25 @ 5+ink 2loc", 907.00],
+  ["49 @ 1ink 1loc", 574.06],
+  ["49 @ 1ink 1loc +ub", 616.47],
+  ["49 @ 1ink 2loc", 941.34],
+  ["49 @ 1ink 2loc +ub", 1026.16],
+  ["49 @ 2ink 1loc", 616.47],
+  ["49 @ 2ink 2loc", 1026.16],
+  ["49 @ 3ink 1loc", 658.88],
+  ["49 @ 3ink 2loc", 1110.98],
+  ["49 @ 5+ink 1loc", 752.03],
+  ["49 @ 5+ink 2loc", 1297.28],
+  ["50 @ 1ink 1loc", 585.25],
+  ["50 @ 1ink 1loc +ub", 628.00],
+  ["50 @ 1ink 2loc", 959.50],
+  ["50 @ 1ink 2loc +ub", 1045.00],
+  ["50 @ 2ink 1loc", 628.00],
+  ["50 @ 2ink 2loc", 1045.00],
+  ["50 @ 3ink 1loc", 670.75],
+  ["50 @ 3ink 2loc", 1130.50],
+  ["50 @ 5+ink 1loc", 764.75],
+  ["50 @ 5+ink 2loc", 1318.50],
+  ["99 @ 1ink 1loc", 1031.05],
+  ["99 @ 1ink 1loc +ub", 1105.76],
+  ["99 @ 1ink 2loc", 1644.32],
+  ["99 @ 1ink 2loc +ub", 1793.74],
+  ["99 @ 2ink 1loc", 1105.76],
+  ["99 @ 2ink 2loc", 1793.74],
+  ["99 @ 3ink 1loc", 1180.47],
+  ["99 @ 3ink 2loc", 1943.16],
+  ["99 @ 5+ink 1loc", 1320.71],
+  ["99 @ 5+ink 2loc", 2223.64],
+  ["100 @ 1ink 1loc", 1035.27],
+  ["100 @ 1ink 1loc +ub", 1109.98],
+  ["100 @ 1ink 2loc", 1648.54],
+  ["100 @ 1ink 2loc +ub", 1797.96],
+  ["100 @ 2ink 1loc", 1109.98],
+  ["100 @ 2ink 2loc", 1797.96],
+  ["100 @ 3ink 1loc", 1184.69],
+  ["100 @ 3ink 2loc", 1947.38],
+  ["100 @ 5+ink 1loc", 1332.75],
+  ["100 @ 5+ink 2loc", 2243.50],
+  ["249 @ 1ink 1loc", 2092.45],
+  ["249 @ 1ink 1loc +ub", 2202.86],
+  ["249 @ 1ink 2loc", 3134.12],
+  ["249 @ 1ink 2loc +ub", 3354.94],
+  ["249 @ 2ink 1loc", 2202.86],
+  ["249 @ 2ink 2loc", 3354.94],
+  ["249 @ 3ink 1loc", 2313.27],
+  ["249 @ 3ink 2loc", 3575.76],
+  ["249 @ 5+ink 1loc", 2534.09],
+  ["249 @ 5+ink 2loc", 4017.40],
+  ["250 @ 1ink 1loc", 2100.75],
+  ["250 @ 1ink 1loc +ub", 2211.50],
+  ["250 @ 1ink 2loc", 3146.50],
+  ["250 @ 1ink 2loc +ub", 3368.00],
+  ["250 @ 2ink 1loc", 2211.50],
+  ["250 @ 2ink 2loc", 3368.00],
+  ["250 @ 3ink 1loc", 2322.25],
+  ["250 @ 3ink 2loc", 3589.50],
+  ["250 @ 5+ink 1loc", 2543.75],
+  ["250 @ 5+ink 2loc", 4032.50],
+  ["500 @ 1ink 1loc", 3835.75],
+  ["500 @ 1ink 1loc +ub", 4031.50],
+  ["500 @ 1ink 2loc", 5561.50],
+  ["500 @ 1ink 2loc +ub", 5953.00],
+  ["500 @ 2ink 1loc", 4031.50],
+  ["500 @ 2ink 2loc", 5953.00],
+  ["500 @ 3ink 1loc", 4227.25],
+  ["500 @ 3ink 2loc", 6344.50],
+  ["500 @ 5+ink 1loc", 4618.75],
+  ["500 @ 5+ink 2loc", 7127.50],];
 
 describe("THE ENGINE GRID — 120 committed totals", () => {
   for (const [label, expected] of ENGINE_GRID) {

@@ -31,6 +31,23 @@ import { DecorCorner } from "../../components/SeasonDecor";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
+/**
+ * "New price drop" (lib/hoodie-special.ts priceDropTag). Ink on paper
+ * reversed, so it reads the same under every season's badge colour.
+ */
+function PriceDropTag({ className = "" }: { className?: string }) {
+  if (!HOODIE_SPECIAL.priceDropTag) return null;
+
+  return (
+    <span
+      data-testid="hoodie-special-price-drop"
+      className={`whitespace-nowrap bg-[var(--ink-black)] px-2 py-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--paper)] ${className}`}
+    >
+      {HOODIE_SPECIAL.priceDropTag}
+    </span>
+  );
+}
+
 export function HoodieSpecialEntry({
   active,
   onStart,
@@ -81,7 +98,10 @@ export function HoodieSpecialEntry({
         {/* "Limited time" only while the special has an end date. Gabe,
             2026-12-07: "don't put a deadline on the 50 special. its
             infinite for now." */}
-        <p className="eyebrow">{lastDay ? "Limited time" : "Shop special"}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="eyebrow">{lastDay ? "Limited time" : "Shop special"}</p>
+          <PriceDropTag />
+        </div>
         <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
           {HOODIE_SPECIAL.name}
         </p>
@@ -510,7 +530,7 @@ export function HoodieSpecialAd({
   placed?: boolean;
 }) {
   // Gabe, 2026-11-23: "Less info, have it say '50 hoodies, as low as $27
-  // each!'". The lower of the special's two prices, so it stays true.
+  // each!'" (the price then). The lower of the special's two prices, so it stays true.
   const fromPrice = Math.min(
     HOODIE_SPECIAL.frontPrice,
     HOODIE_SPECIAL.frontAndBackPrice
@@ -522,7 +542,9 @@ export function HoodieSpecialAd({
       type="button"
       data-testid="hoodie-special-ad"
       onClick={onStart}
-      aria-label={`${headline} Start the ${HOODIE_SPECIAL.name}.`}
+      aria-label={`${
+        HOODIE_SPECIAL.priceDropTag ? `${HOODIE_SPECIAL.priceDropTag}: ` : ""
+      }${headline} Start the ${HOODIE_SPECIAL.name}.`}
       className={`group relative block aspect-square shrink-0 cursor-pointer -rotate-6 motion-safe:animate-jiggle hover:animate-none focus-visible:animate-none transition-transform duration-[120ms] ease-linear hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gorilla-green)] active:translate-x-[2px] active:translate-y-[2px] ${
         placed ? "w-full" : HOODIE_AD_PLACEMENT
       }`}
@@ -541,6 +563,10 @@ export function HoodieSpecialAd({
 
       {/* Theme decor (SeasonDecor): Christmas holly and the like. */}
       <DecorCorner className="absolute left-6 top-6 z-10 h-16 w-20 -rotate-12" />
+
+      {/* Between the burst's top points and the "50", which starts about
+          4rem down at both sizes. Over the holly, never over the type. */}
+      <PriceDropTag className="absolute left-1/2 top-9 z-20 -translate-x-1/2" />
 
       <span
         aria-hidden="true"

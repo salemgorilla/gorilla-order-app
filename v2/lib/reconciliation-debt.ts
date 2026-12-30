@@ -140,6 +140,11 @@ export const BILLED_FIGURE_RULES: readonly PathRule[] = [
     flow: "apparel",
     why: "garment estimate arithmetic and the per-line size rows",
   },
+  {
+    test: /^lib\/(garment-price-list|garment-catalog|sanmar-live)\.ts$/,
+    flow: "apparel",
+    why: "what the blank costs and which supplier it is priced from",
+  },
   // ── every flow ────────────────────────────────────────────────────────
   {
     test: /^lib\/tax\.ts$/,

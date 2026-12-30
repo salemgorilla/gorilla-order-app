@@ -160,9 +160,9 @@ describe("the shop orders it from Cutter & Buck", () => {
 
     assert.match(
       plan.productionNote,
-      /Blank: Cutter & Buck Clique Stockholm Pullover Hoodie \(style MQK00107\), order from Cutter & Buck/
+      /Blank: Clique Stockholm Pullover Hoodie \(Cutter & Buck MQK00107\) \(style MQK00107\), order from Cutter & Buck: Black, M-6, L-6/
     );
-    assert.doesNotMatch(plan.productionNote, /S&S style/);
+    assert.doesNotMatch(plan.productionNote, /S&S|SanMar/);
     assert.doesNotMatch(plan.customerNote, /Cutter & Buck|Blank: /);
   });
 });

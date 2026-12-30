@@ -60,7 +60,8 @@ export type GorillaCatalogProduct = {
 };
 
 export type GorillaCatalogResponse = {
-  source: "ss-activewear";
+  /** Its own feed, or lib/garment-catalog.ts, which prices SanMar first. */
+  source: "ss-activewear" | "garment-catalog";
   generatedAt: string;
   markupRate: number;
   products: GorillaCatalogProduct[];

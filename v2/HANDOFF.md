@@ -33,6 +33,7 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | GS-20260928-2IESH8SB | 2026-09-28 | stickers | the first multi-design cart anyone paid | ❌ **2 cents over** — 4 designs, pickup. The app's rule gave $159.17 plus $7.60 tax = $166.77 (worked out from the filed unit prices, not seen on a screen); Printavo collected **$166.79** on #102592. Read off the Printavo payment email on 2026-12-28. Cause: row rounding, see "The page and the bill, 2026-12-28" below. |
 | GS-20261218-FG35KRX1 | 2026-12-18 | stickers | retail prices, on a multi-design cart | ❌ **1 cent under** — health-check order, 2 × 65 die cut 4 x 4, pickup. App showed $190.49; the payment request asked **$190.48**. Same cause. With the fix the app works out $190.48 for this order. **Still to void in Printavo.** |
 | _(none yet)_ | | apparel | **the 29 Dec prices (2027 printing matrix, blank at cost x 1.5, Hoodie Special $21 / $28)** | **owed** — one 50 Hoodie Special (50 black, front print = $1,050.00, the only garment price here that takes a card), and one regular garment quote |
+| _(none yet)_ | | apparel | **garments priced from SanMar, 29 Dec** | **owed** — one regular garment quote with sizes entered: the garment line on the Printavo quote matches the page to the cent, and the production note says who to order the blank from |
 | _(none yet)_ | | apparel | #98 #132 #134 | **owed** — one catalogue garment, and one CART so the per-line size rows can be seen |
 | _(none yet)_ | | stickers | #159 #162 #163 #184 | **owed** — computed by `npm run reconcile:debt`, not recalled. USPS weight×zone shipping, discount codes folded in before Printavo, and the re-rate. One sticker order WITH a code applied and shipping chosen is the one to place |
 | _(none yet)_ | | signs | #160 #161 | **owed** — computed. Dibond at $15/sqft and +$4/sqft on every rigid material. A rigid sign, not a banner: the banner rates did not move |
@@ -77,6 +78,45 @@ the payload, the per-line `taxed` flags and Printavo's arithmetic all agree,
 to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
+
+## Garments priced from SanMar, S&S next, 2026-12-29 — built, draft PR, not live
+
+Gabe: "for now let's just use sanmar for all garment purchasing", then
+"Let's have sanmar be the first choice and next s&s". S&S's data feed has
+answered 401 since before Christmas, so garments had no price at all.
+
+- What the shop pays is in one private setting, `GARMENT_COSTS`, read off both
+  accounts on 29 Dec: the regular prices, not that week's sale. **This
+  repository was public that day. Never put a supplier's price in the code, a
+  test, a comment or a PR.** Until the setting is filled in, tees are priced
+  from S&S's feed alone, as before.
+- `lib/garment-price-list.ts` (server only) has the styles, colors and
+  suppliers. Its `garmentCost()` is the one place the order is written:
+  SanMar, then S&S for a style, color or size SanMar has no price for, then
+  none. None still shows "We'll confirm your price".
+- `lib/garment-catalog.ts` builds what `/api/ss-catalog` serves (the route
+  kept its name: the canary, the browser smoke and open PRs use it). A style
+  with no cost on file is asked of S&S's feed as before. The Cutter & Buck
+  hoodie is unchanged.
+- All three tees are at SanMar, in every color but two: Heather Marmalade
+  (3001CVC, a few left in 3XL and 4XL) and Russet (5000, S only) are priced
+  from S&S. Colors keep the names customers already see; the production note
+  gives SanMar's name and code.
+- The shop sees the supplier on the Printavo production note, a line per
+  garment and per supplier. The page, its script, the shop email and the
+  public route name none, and the route no longer sends `markupRate`. (The
+  prices it sends are still keyed "150", "140", "130", as they were.)
+- `lib/sanmar-live.ts` asks SanMar's own service for prices and stock once
+  SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME and SANMAR_PASSWORD are set. It was
+  written from their guide and has NOT run against the real service: the shop
+  asked for access on 29 Dec. Until then no stock is known, so every listed
+  size is offered. `/api/health` says which of the two is pricing.
+- The tee deals' struck-through prices moved with the blank: $205.15, $333.91
+  and $377.66 (were $196.15, $315.91, $359.66). The deal prices did not move.
+- No photo for the Gildan 5000 (S&S's come only through the feed): the deals
+  show the color swatch and "No photo. We'll send a mockup with your quote."
+- The DTF draft (#262) reads garment prices from the same route, so it needs
+  only a merge from main after this.
 
 ## No garment price, no total, 2026-12-29 (Gabe: "Do both")
 

@@ -22,7 +22,7 @@ import {
 } from "../lib/hoodie-special";
 import { isLightGarment } from "../lib/light-garments";
 
-const BLANK = cutterBuckHoodieProduct().colors[0].sizes[0].priceByMarkup;
+const BLANK = cutterBuckHoodieProduct().colors[0].sizes[0].priceByRow;
 const ink = (n: number) => (n === 1 ? "1 color" : "2 colors");
 
 const PRINTS: { printLocations: string[]; inks: number[] }[] = [
@@ -39,7 +39,7 @@ const regularTotal = (
 ) =>
   calculateApparelPricing({
     quantity,
-    garmentPriceByMarkup: BLANK,
+    garmentPriceByRow: BLANK,
     printLocations,
     inkColors: ink(inks[0]),
     inkColorsByLocation: Object.fromEntries(printLocations.map((l, i) => [l, ink(inks[i])])),

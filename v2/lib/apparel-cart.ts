@@ -1,5 +1,5 @@
 import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
-import { apparelPricingConfig, garmentMarkupKey } from "./apparel-pricing-config";
+import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -60,16 +60,16 @@ export type ApparelCartLine = {
    */
   catalogStyle?: string;
   /**
-   * The blank at every markup the matrix uses (lib/apparel-blend.ts
-   * garmentPriceByMarkup) — the cart picks the run's tier and, with it,
+   * The blank's price for every stretch of run sizes (lib/apparel-blend.ts
+   * garmentPriceByRow) — the cart picks the run's tier and, with it,
    * which of these each line is charged at. Clean 2dp units.
    */
-  garmentPriceByMarkup?: Record<string, number>;
+  garmentPriceByRow?: Record<string, number>;
   /**
    * One per-shirt price regardless of tier — for callers without a
    * catalogue colour (tests, the invoice sweep). Ignored when
-   * garmentPriceByMarkup is present. On the OUTPUT lines this is always
-   * set: the resolved unit at the charged markup, which is what Printavo
+   * garmentPriceByRow is present. On the OUTPUT lines this is always
+   * set: the resolved unit at the charged run size, which is what Printavo
    * bills the line at.
    */
   garmentUnitPrice?: number;
@@ -97,8 +97,8 @@ export type ApparelCartPrintSpec = {
 
 export type ApparelCartQuote = {
   lines: Array<ApparelCartLine & { garmentUnitPrice: number; garmentTotal: number }>;
-  /** The blank markup the run was charged at (0.5 = cost × 1.5, Printavo's "150"). */
-  garmentMarkup: number;
+  /** Which of the blank's prices was charged; null on a flat-price deal. */
+  garmentRow: GarmentRow | null;
   /** Pieces across every line — what the print tier is read from. */
   quantity: number;
   garmentTotal: number;
@@ -152,7 +152,7 @@ export function quoteApparelCart(
     return {
       lines: [],
       quantity: 0,
-      garmentMarkup: apparelPricingConfig.baseGarmentMarkup,
+      garmentRow: apparelPricingConfig.baseGarmentRow,
       garmentTotal: 0,
       garmentUnitPrice: 0,
       underbaseFeePerPiece: 0,
@@ -179,13 +179,13 @@ export function quoteApparelCart(
    * garmentUnitPrice is passed as the weighted average of the lines, so
    * the engine's garmentTotal equals the sum of the lines' own totals.
    */
-  // Each line's blank at a given markup: its own 2dp unit, or the single
+  // Each line's blank at a given run size: its own 2dp unit, or the single
   // figure it came with. Summed per line — never a cart-wide average, which
   // is the "average of things that do not average" the invoice was fixed
   // for (#109).
-  const unitAt = (line: ApparelCartLine, markup: number): number =>
-    line.garmentPriceByMarkup
-      ? line.garmentPriceByMarkup[garmentMarkupKey(markup)] ?? 0
+  const unitAt = (line: ApparelCartLine, row: GarmentRow): number =>
+    line.garmentPriceByRow
+      ? line.garmentPriceByRow[row] ?? 0
       : line.garmentUnitPrice ?? 0;
 
   const locationCount = Math.max(1, print.printLocations.length);
@@ -202,15 +202,15 @@ export function quoteApparelCart(
   // THE CORE, shared with the single-garment engine: the tier is chosen
   // for the COMBINED count (20 tees and 20 hoodies is a 40-piece run, which
   // is what the press does), never-pay-more included, and every line's
-  // blank is then charged at that tier's markup.
+  // blank is then charged at that tier's price.
   const run = priceApparelRun({
     quantity,
     colorsByLocation,
-    garmentTotalAt: (markup) =>
-      usable.reduce((sum, line) => sum + unitAt(line, markup) * line.quantity, 0),
+    garmentTotalAt: (row) =>
+      usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0),
   });
 
-  const markup = run.tier.garmentMarkup;
+  const row = run.tier.garmentRow;
 
   // Setup, per the rule: once for the quote, or once per garment line.
   const setupTotal = apparelCartRules.shareSetupAcrossLines
@@ -222,11 +222,11 @@ export function quoteApparelCart(
   return {
     lines: usable.map((line) => ({
       ...line,
-      garmentUnitPrice: unitAt(line, markup),
-      garmentTotal: round2(unitAt(line, markup) * line.quantity),
+      garmentUnitPrice: unitAt(line, row),
+      garmentTotal: round2(unitAt(line, row) * line.quantity),
     })),
     quantity,
-    garmentMarkup: markup,
+    garmentRow: row,
     garmentTotal: run.garmentTotal,
     garmentUnitPrice: round2(run.garmentTotal / quantity),
     underbaseFeePerPiece: 0,

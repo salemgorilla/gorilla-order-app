@@ -79,6 +79,25 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Shop figures live in server-only files, 2026-12-29
+
+Gabe's rule (2026-12-15): customers see retail, only staff see cost and margin.
+The order page now loads finished prices only. NO PRICE CHANGED.
+
+- **Server only:** `lib/garment-markup.ts`, `lib/paper-pricing-config.ts`,
+  `lib/paper-shop-costs.ts`, `lib/paper-4over-sheets.ts` and
+  `lib/paper-4over-specs.ts`, beside the garment cost and supplier files.
+- **The page loads:** `lib/paper-customer-prices.ts`, which reads
+  `lib/paper-retail-prices.ts` (finished customer prices), and the
+  print matrix, whose rows name which blank price applies (`garmentRow`: "1",
+  "144" or "2496", the run size it starts at) and not how it was worked out. The
+  catalogue sends `priceByRow` with the same three keys.
+- **To change a paper price:** the shop's row first, then the customer's. The
+  test compares every one of them to the cent.
+- `tests/shop-figures-stay-on-the-server.test.ts` walks the imports of every
+  page and fails if one reaches a server-only file. Add new cost files to its
+  list.
+
 ## Garments priced from SanMar, S&S next, 2026-12-29 — built, draft PR, not live
 
 Gabe: "for now let's just use sanmar for all garment purchasing", then
@@ -104,8 +123,7 @@ answered 401 since before Christmas, so garments had no price at all.
   gives SanMar's name and code.
 - The shop sees the supplier on the Printavo production note, a line per
   garment and per supplier. The page, its script, the shop email and the
-  public route name none, and the route no longer sends `markupRate`. (The
-  prices it sends are still keyed "150", "140", "130", as they were.)
+  public route name none, and the route no longer sends `markupRate`.
 - `lib/sanmar-live.ts` asks SanMar's own service for prices and stock once
   SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME and SANMAR_PASSWORD are set. It was
   written from their guide and has NOT run against the real service: the shop
@@ -586,9 +604,12 @@ only", charged "At cost". What changed:
 - **Products.** One standard 4over spec per kind (21 products), read from the
   shop's 4over account and kept in `gorilla-lab/4over/products.json` (shared
   project folder). `gen4over.py` (same folder) generates
-  `lib/paper-4over-catalog.ts` (catalogue, `spec4over` = exact 4over setup,
-  shop-facing) and `lib/paper-4over-sheets.ts` (cost rows). Do not hand-edit the
-  generated files. Postcards, brochures, letterhead and menus kept their ids.
+  `lib/paper-4over-catalog.ts` (catalogue) and, on the server only,
+  `lib/paper-4over-sheets.ts` (cost rows) and `lib/paper-4over-specs.ts` (the
+  exact 4over setup). The script still writes the setup into the catalogue as
+  `spec4over`: move it over after a run. A new or changed cost row also needs
+  its customer price in `lib/paper-retail-prices.ts`; the test says which. Do
+  not hand-edit the generated files. Postcards, brochures, letterhead and menus kept their ids.
   Products with one way of printing set `sidesFixed`; the rest offer printed
   or blank on the second side at the same price. Odd 4over rows are kept as
   4over shows them (hang tags 7,500 cheaper than 5,000).
@@ -3244,7 +3265,7 @@ Working and verified:
   blank markup per row; lib/apparel-pricing.ts holds the rules beside
   it — step-down, never-pay-more (kept), each placement its own matrix
   pass, the underbase as one more colour, $25 a screen. The catalogue
-  serves every size at 150/140/130% (`priceByMarkup`, computed
+  serves every size at 150/140/130% (`priceByRow` since 2026-12-29, computed
   server-side from the unrounded S&S price; SS_MARKUP_RATE is no longer
   read); page.tsx stopped adding the underbase to the ink count because
   the engine adds it now. The committed catalog fixture was re-expressed

@@ -45,7 +45,7 @@ import { describe, test } from "node:test";
 
 import {
   blendedGarmentUnitPrice,
-  garmentPriceByMarkup,
+  garmentPriceByRow,
 } from "../lib/apparel-blend";
 import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { retail2 } from "../lib/retail";
@@ -60,7 +60,7 @@ import { repriceCapture } from "./helpers/reprice-capture";
  * left as captured.
  */
 function retailCatalog<T>(raw: T): T {
-  type Size = { markedUpPrice: number; priceByMarkup?: Record<string, number> };
+  type Size = { markedUpPrice: number; priceByRow?: Record<string, number> };
   const catalog = raw as unknown as {
     products: { colors: { sizes: Size[] }[] }[];
   };
@@ -69,9 +69,9 @@ function retailCatalog<T>(raw: T): T {
     for (const color of product.colors) {
       for (const size of color.sizes) {
         size.markedUpPrice = retail2(size.markedUpPrice);
-        if (size.priceByMarkup) {
-          for (const key of Object.keys(size.priceByMarkup)) {
-            size.priceByMarkup[key] = retail2(size.priceByMarkup[key]);
+        if (size.priceByRow) {
+          for (const key of Object.keys(size.priceByRow)) {
+            size.priceByRow[key] = retail2(size.priceByRow[key]);
           }
         }
       }
@@ -123,7 +123,7 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
   test("Stacey: 20 black shirts, 3 colors, front = $406.73", () => {
     const r = calculateApparelPricing({
       quantity: 20,
-      garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "Black"), null, 20),
+      garmentPriceByRow: garmentPriceByRow(colorOf("Basic Tee", "Black"), null, 20),
       printLocations: ["Front"],
       inkColors: "3 colors",
       hasUnderbase: false,
@@ -161,7 +161,7 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
     // and two screens on one $4.55 shirt.
     const r = calculateApparelPricing({
       quantity: 1,
-      garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "White"), null, 1),
+      garmentPriceByRow: garmentPriceByRow(colorOf("Basic Tee", "White"), null, 1),
       printLocations: ["Front", "Back"],
       inkColors: "1 color",
       hasUnderbase: false,
@@ -174,7 +174,7 @@ describe("ANCHORS — figures the browser has shown, re-verified 6 Sep 2026", ()
     // 3%; 24 × $7.85 print + one $25 screen. THE RUNBOOK'S ORDER 0.
     const r = calculateApparelPricing({
       quantity: 24,
-      garmentPriceByMarkup: garmentPriceByMarkup(colorOf("Basic Tee", "White"), { M: 12, L: 12 }, 24),
+      garmentPriceByRow: garmentPriceByRow(colorOf("Basic Tee", "White"), { M: 12, L: 12 }, 24),
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: false,

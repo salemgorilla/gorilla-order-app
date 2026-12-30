@@ -10,20 +10,26 @@ import { strict as assert } from "node:assert";
 import { describe, test } from "node:test";
 
 import { calculateApparelPricing } from "../lib/apparel-pricing";
-import { apparelPricingConfig, garmentMarkupKey } from "../lib/apparel-pricing-config";
+import { apparelPricingConfig, GARMENT_ROWS } from "../lib/apparel-pricing-config";
+import { GARMENT_MARKUP } from "../lib/garment-markup";
 import { catalogSizePrices } from "../lib/ss-activewear";
 
 const cents = (n: number) => Math.round(n * 100 + 1e-6) / 100;
 
 describe("the blank's markup matches Printavo", () => {
   test("150, 140 and 130 are x 1.5, x 1.4 and x 1.3, and nothing else", () => {
-    assert.deepEqual(
-      [...new Set(apparelPricingConfig.tiers.map((t) => garmentMarkupKey(t.garmentMarkup)))].sort(),
-      ["130", "140", "150"]
-    );
+    assert.deepEqual(GARMENT_ROWS.map((row) => GARMENT_MARKUP[row]), [0.5, 0.4, 0.3]);
+    // Each price starts at the run size it is named for, and every tier has one.
+    let row = "";
+    for (const tier of apparelPricingConfig.tiers) {
+      if (tier.garmentRow === row) continue;
+      row = tier.garmentRow;
+      assert.equal(row, String(tier.minQuantity));
+    }
+    assert.deepEqual([...new Set(apparelPricingConfig.tiers.map((t) => t.garmentRow))], [...GARMENT_ROWS]);
     // Printavo billed a $6.08 hat at 140 as $8.51. The app adds its 3%.
     assert.equal(cents(6.08 * 1.4), 8.51);
-    assert.equal(catalogSizePrices(6.08).priceByMarkup["140"], cents(6.08 * 1.4 * 1.03));
+    assert.equal(catalogSizePrices(6.08).priceByRow["144"], cents(6.08 * 1.4 * 1.03));
     assert.equal(catalogSizePrices(10).markedUpPrice, 15.45);
   });
 
@@ -34,16 +40,16 @@ describe("the blank's markup matches Printavo", () => {
     // pick the other one, which is why this allows a cent a piece.
     for (const cost of [2.49, 4.19, 9.6]) {
       const at = (extra: number) => ({
-        "150": cents(cost * (1.5 + extra) * 1.03),
-        "140": cents(cost * (1.4 + extra) * 1.03),
-        "130": cents(cost * (1.3 + extra) * 1.03),
+        "1": cents(cost * (1.5 + extra) * 1.03),
+        "144": cents(cost * (1.4 + extra) * 1.03),
+        "2496": cents(cost * (1.3 + extra) * 1.03),
       });
       for (let quantity = 1; quantity <= 900; quantity += 1) {
         for (const inkColors of ["1 color", "3 colors"]) {
-          const price = (garmentPriceByMarkup: Record<string, number>) =>
+          const price = (garmentPriceByRow: Record<string, number>) =>
             calculateApparelPricing({
               quantity,
-              garmentPriceByMarkup,
+              garmentPriceByRow,
               printLocations: ["Front"],
               inkColors,
               hasUnderbase: true,

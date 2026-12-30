@@ -26,7 +26,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 
 import { calculateApparelPricing } from "../../lib/apparel-pricing";
-import { garmentPriceByMarkup } from "../../lib/apparel-blend";
+import { garmentPriceByRow } from "../../lib/apparel-blend";
 import { quoteApparelCart } from "../../lib/apparel-cart";
 import { isStickerOrder } from "../../lib/sticker-repricing";
 
@@ -210,7 +210,7 @@ try {
   {
     const expectBlend = calculateApparelPricing({
       quantity: 24,
-      garmentPriceByMarkup: garmentPriceByMarkup(whiteTee, null, 24),
+      garmentPriceByRow: garmentPriceByRow(whiteTee, null, 24),
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: false,
@@ -255,7 +255,7 @@ try {
   // 6.23 (150%), so the quantized per-shirt unit is 6.23.
   const expectA = calculateApparelPricing({
     quantity: 24,
-    garmentPriceByMarkup: garmentPriceByMarkup(whiteTee, { M: 12, L: 12 }, 24),
+    garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 12, L: 12 }, 24),
     printLocations: ["Front"],
     inkColors: "1 color",
     hasUnderbase: false,
@@ -272,7 +272,7 @@ try {
   await page.waitForTimeout(200);
   const expectB = calculateApparelPricing({
     quantity: 24,
-    garmentPriceByMarkup: garmentPriceByMarkup(whiteTee, { M: 12, L: 12 }, 24),
+    garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 12, L: 12 }, 24),
     printLocations: ["Front", "Back"],
     inkColors: "1 color",
     hasUnderbase: false,
@@ -428,7 +428,7 @@ try {
     // grid at every markup, the payload's own locations and ink.
     const expected = calculateApparelPricing({
       quantity: p.quantity,
-      garmentPriceByMarkup: garmentPriceByMarkup(whiteTee, { M: 24 }, 24),
+      garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 24 }, 24),
       printLocations: p.printLocations,
       inkColors: p.inkColors,
       hasUnderbase: false, // White garment

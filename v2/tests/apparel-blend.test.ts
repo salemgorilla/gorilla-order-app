@@ -83,8 +83,8 @@ describe("the blend, against the real production catalog", () => {
     // A $2.49 blank at Printavo's 150, 140 and 130: cost × 1.5, 1.4, 1.3
     // (Gabe, 2026-12-29). It was × 2.5 from 6 Sep, $6.23.
     assert.equal(baseGarmentUnitPrice(white), 3.74);
-    assert.equal(baseGarmentUnitPrice(white, 0.4), 3.49);
-    assert.equal(baseGarmentUnitPrice(white, 0.3), 3.24);
+    assert.equal(baseGarmentUnitPrice(white, "144"), 3.49);
+    assert.equal(baseGarmentUnitPrice(white, "2496"), 3.24);
   });
 
   test("Gildan 2000 White blends to the hand-computed figure", () => {

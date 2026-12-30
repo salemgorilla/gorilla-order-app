@@ -739,7 +739,7 @@ try {
     await page.click('[data-testid="quote-first-VC300A"]');
     await page.waitForSelector('[data-testid="garment-request"]');
     check(`${at}: the hat is on the request`, /VC300A/.test(await page.innerText('[data-testid="requested-garments"]')));
-    check(`${at}: no price anywhere`, !/\$\d/.test(await barText()), await barText());
+    check(`${at}: the bar names the hat and no price`, /VC300A/.test(await barText()) && !/\$\d|Basic Tee/.test(await barText()), await barText());
 
     // One search. The garment with an online price says so.
     const search = async (text) => {

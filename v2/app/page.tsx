@@ -819,6 +819,8 @@ export default function Home() {
       // estimate bar and as "WEB QUOTE GS-… - 50 Hoodie Special (…)" in the
       // Printavo list, where the shop has to spot it.
       `Hoodie Special (${HOODIE_SPECIAL.garmentLabel})`
+    : isQuoteFirst
+    ? garmentRequestLabel(apparelQuoteState.requestedGarments)
     : chosenSsProduct?.customerLabel ||
       chosenSsProduct?.displayName ||
       apparelQuoteState.garmentType;
@@ -5310,7 +5312,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             ? isPaperSelected
               ? "Choose your paper options"
               : isQuoteFirst
-              ? "Is there something you didn\u2019t see?"
+              ? "Tell us what you want"
               : isApparelRequest
               ? "What do you need printed?"
               : isApparelSelected

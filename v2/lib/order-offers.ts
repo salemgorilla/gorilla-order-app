@@ -400,12 +400,22 @@ export function signsOffers(state: SignsOrderState, shownTotal: number): OfferRo
       if (product.allowStakes && design.finishing !== "With Step Stakes") {
         const then = withDesign({ finishing: "With Step Stakes" });
         if (then.priceable) {
+          const each = signsPricingConfig.yardSigns.stepStakePerSign;
+          const delta = cents(then.shown - now.shown);
+          // Under the order minimum the stakes are partly or wholly paid for
+          // already, and "$2.58 each" beside "No extra cost" reads as a mistake.
+          const detail =
+            Math.abs(delta) < 0.005
+              ? "Ready to push into the lawn. Our order minimum already covers it."
+              : delta < each * quantity
+                ? "Ready to push into the lawn. Our order minimum covers part of it."
+                : `${money(each)} each, ready to push into the lawn.`;
           rows.push({
             id: "sign_stakes",
             kind: "more",
             title: quantity === 1 ? "Add a step stake" : `Add step stakes for all ${count(quantity)}`,
-            detail: `${money(signsPricingConfig.yardSigns.stepStakePerSign)} each, ready to push into the lawn.`,
-            delta: cents(then.shown - now.shown),
+            detail,
+            delta,
             action: "Add stakes",
             change: { type: "sign-update", updates: { finishing: "With Step Stakes" } },
           });

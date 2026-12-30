@@ -113,6 +113,20 @@ const REACHABLE: Record<FieldKey, () => string | undefined> = {
       24
     ).printLocations,
 
+  /** A deal's tee that does not come in the shirt color they had. */
+  garmentColor: () =>
+    getApparelFieldErrors(
+      {
+        specialOrder: false,
+        specialOrderNotes: "",
+        quantity: 24,
+        printLocations: ["Front"],
+        colorToPick: "Pick your shirt color.",
+      },
+      { ...emptyOrderPart, artwork: { file: { name: "art.png" } } },
+      24
+    ).garmentColor,
+
   /**
    * The apparel cart: a line the customer added and left blank. The rule
    * takes the per-line problems already resolved against the catalogue

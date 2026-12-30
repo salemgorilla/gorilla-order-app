@@ -91,6 +91,7 @@ export const FIELD_STEP: Record<FieldKey, StepId> = {
   width: "details",
   height: "details",
   quantity: "details",
+  garmentColor: "details",
   printLocations: "details",
   specialOrderNotes: "details",
   garmentLines: "details",

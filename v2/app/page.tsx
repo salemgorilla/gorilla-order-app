@@ -275,6 +275,11 @@ import {
   stickerOffers,
   type OfferRow,
 } from "../lib/order-offers";
+import {
+  garmentColorNote,
+  matchGarmentColor,
+  type GarmentColorNote,
+} from "../lib/garment-color-match";
 import { isLightGarment } from "../lib/light-garments";
 import { THANKSGIVING_TAG } from "../lib/season";
 import SignsBuilder from "../features/signs/SignsBuilder";
@@ -418,6 +423,8 @@ export default function Home() {
   const [ssProducts, setSsProducts] = useState<SsCatalogProduct[]>([]);
   const [selectedSsProductId, setSelectedSsProductId] = useState("");
   const [selectedSsColorName, setSelectedSsColorName] = useState("");
+  /** Set when a change of garment could not keep the customer's own color. */
+  const [shirtColorNote, setShirtColorNote] = useState<GarmentColorNote | null>(null);
   const [selectedSsSizeName, setSelectedSsSizeName] = useState("");
   const [selectedApparelCategory, setSelectedApparelCategory] = useState("All");
   const [sizeQuantities, setSizeQuantities] = useState<Record<string, number>>({});
@@ -1516,6 +1523,7 @@ export default function Home() {
 
     setSelectedSsProductId(product.id);
     setSelectedSsColorName(firstColor?.colorName || "");
+    setShirtColorNote(null);
     setSelectedSsSizeName(firstSize?.sizeName || "");
     pruneSizeQuantitiesToColor(firstColor);
 
@@ -1625,6 +1633,7 @@ export default function Home() {
     );
 
     setSelectedSsColorName(color.colorName);
+    setShirtColorNote(null);
     setSelectedSsSizeName(firstSize?.sizeName || "");
     pruneSizeQuantitiesToColor(color);
 
@@ -1996,7 +2005,11 @@ export default function Home() {
         return;
       }
       case "tee-deal":
-        return startTeeDeal(change.deal);
+        return startTeeDeal(change.deal, {
+          colorName: apparelQuote.garmentColor,
+          printLocation: change.printLocation,
+          inkColors: change.inkColors,
+        });
     }
   }
 
@@ -2028,22 +2041,35 @@ export default function Home() {
     setOrder((prev) => recalculateOrder({ ...prev, deal: null }));
   }
 
-  /** The deals page's tee deals: the regular builder, 24 tees, one front. */
-  function startTeeDeal(deal: TeeDeal) {
+  /** The shirt color to carry onto a tee deal's blank. Null starts on White. */
+  const teeDealKeepColor = useRef<string | null>(null);
+
+  /**
+   * The deals page's tee deals: the regular builder, 24 tees, one front.
+   * `keep` is the order it was pressed from: its color, placement and inks
+   * stay as they were. Without it (the strip, the deals page) it starts fresh.
+   */
+  function startTeeDeal(
+    deal: TeeDeal,
+    keep?: { colorName: string; printLocation: string; inkColors: string }
+  ) {
     const apparel = productCategories.find((product) => product.id === "apparel");
     if (!apparel || apparel.status !== "active") return;
     selectProduct(apparel);
     setSizeQuantities({});
     setExtraGarmentLines([]);
-    const ink = deal.maxInks === 1 ? "1 color" : "2 colors";
+    setShirtColorNote(null);
+    teeDealKeepColor.current = keep?.colorName || null;
+    const ink = keep?.inkColors ?? (deal.maxInks === 1 ? "1 color" : "2 colors");
     setApparelQuoteState((current) => ({
       ...current,
       promo: deal.id,
       printMethod: "screen",
       quantity: 0,
-      printLocations: ["Front"],
+      printLocations: [keep?.printLocation ?? "Front"],
       inkColors: ink,
-      inkColorsByLocation: {},
+      // Held on the placement: a pick of shirt color resets `inkColors`.
+      inkColorsByLocation: keep ? { [keep.printLocation]: ink } : {},
       sizeBreakdown: "",
       specialOrder: false,
     }));
@@ -2069,10 +2095,17 @@ export default function Home() {
       handleSsProductSelect(basic);
       return;
     }
-    // Start on White once per deal: a light tee fits either deal's art.
-    // After that only the 1-color deal keeps the tee light.
     const firstLook = teeDealColorSet.current !== teeDeal.id;
     teeDealColorSet.current = teeDeal.id;
+    // Taken from an order: the color they had already picked, and a word
+    // when this tee does not have it (lib/garment-color-match.ts).
+    const wanted = teeDealKeepColor.current;
+    teeDealKeepColor.current = null;
+    if (firstLook && wanted) {
+      if (keepShirtColor(basic, wanted)) return;
+    }
+    // Otherwise start on White once per deal: a light tee fits either deal's
+    // art. After that only the 1-color deal keeps the tee light.
     if ((firstLook || teeDeal.maxScreens < 2) && !isLightGarment(apparelQuote.garmentColor)) {
       const white = basic.colors.find((c) => c.colorName === "White" && c.isAvailable);
       if (!white) return;
@@ -2083,7 +2116,23 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teeDeal?.id, ssProducts, selectedSsProductId]);
 
+  /** The customer's color on `product`, after handleSsProductSelect. */
+  function keepShirtColor(product: SsCatalogProduct, wanted: string): boolean {
+    const match = matchGarmentColor(wanted, product.colors);
+    if (!match) return false;
+    setSelectedSsColorName(match.color.colorName);
+    setApparelQuoteState((current) => ({
+      ...current,
+      garmentColor: match.color.colorName,
+    }));
+    setShirtColorNote(
+      garmentColorNote(wanted, match, product.customerLabel || product.displayName)
+    );
+    return true;
+  }
+
   function leaveTeeDeal() {
+    setShirtColorNote(null);
     setApparelQuoteState((current) => ({ ...current, promo: "" }));
     // A deal-only blank (the 24-tee deals' Gildan 5000) is not in the
     // regular builder, so leaving the deal hands the customer the Basic Tee
@@ -2093,7 +2142,12 @@ export default function Home() {
       const regular =
         ssProducts.find((p) => p.catalogStyle === apparelCatalogStyles[0]) ??
         ssProducts.find((p) => apparelCatalogStyles.includes(p.catalogStyle));
-      if (regular) handleSsProductSelect(regular);
+      if (regular) {
+        const wanted = apparelQuote.garmentColor;
+        handleSsProductSelect(regular);
+        // That lands on the garment's first color. Theirs, wherever it has it.
+        if (wanted) keepShirtColor(regular, wanted);
+      }
     }
   }
 
@@ -2256,6 +2310,7 @@ export default function Home() {
    * kept, so stepping in and out costs them nothing but their sizes.
    */
   function startHoodieSpecial() {
+    setShirtColorNote(null);
     setSizeQuantities({});
     setApparelQuoteState((current) => {
       // The busiest ink the customer had picked anywhere, clamped to the
@@ -2982,6 +3037,7 @@ export default function Home() {
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: extraGarmentLines.length,
+        colorToPick: shirtColorNote?.mustPick ? shirtColorNote.text : undefined,
       },
       order,
       sizeQuantityTotal,
@@ -3003,6 +3059,7 @@ export default function Home() {
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: extraGarmentLines.length,
+        colorToPick: shirtColorNote?.mustPick ? shirtColorNote.text : undefined,
       },
       order,
       sizeQuantityTotal,
@@ -5338,6 +5395,16 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     problem={teeDealLiveProblem}
                     onLeave={leaveTeeDeal}
                   />
+                )}
+                {shirtColorNote && !isHoodieSpecial && (
+                  <p
+                    role="status"
+                    data-testid="shirt-color-note"
+                    data-invalid={fieldErrors.garmentColor ? "true" : undefined}
+                    className="border border-[var(--ink-warn)] bg-[var(--surface-warn)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-warn)]"
+                  >
+                    {shirtColorNote.text}
+                  </p>
                 )}
                 {isHoodieSpecial ? (
                   <HoodieSpecialBuilder

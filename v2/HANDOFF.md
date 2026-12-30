@@ -80,7 +80,7 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
-## Offers and upsells, 2026-12-30 — draft, waiting for Gabe
+## Offers and upsells, 2026-12-30 — live (PR 270)
 
 Gabe: "can we better display the offers? I want to use the strategy of
 upselling, down selling and whatever the other selling strategies and apply
@@ -104,6 +104,12 @@ them to our app". NO PRICE CHANGED and no new discount was made.
   another product, in a new tab, below the pay button.
 - **"Black Friday"** is off everything a customer reads outside Thanksgiving
   week. The shop's own notes still say it.
+- **A tee deal keeps the order it was pressed from** (after PR 270): shirt
+  color, placement and inks. It used to open in White with "2 colors". The
+  deal's tee names some colors its own way, so `lib/garment-color-match.ts`
+  finds the same color, then the closest and says so; with neither, the
+  customer has to pick a color before the quote can be sent. Leaving a deal
+  keeps the color the same way. Sizes are still entered again.
 - Presses are counted as `offer_taken` in Web Analytics.
 - To add a row: compute it in `lib/order-offers.ts`, handle its change in
   `takeOffer()` in `app/page.tsx`. `tests/order-offers.test.ts` and the offers

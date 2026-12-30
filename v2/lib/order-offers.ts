@@ -94,7 +94,7 @@ export type OfferChange =
   | { type: "apparel-print"; updates: Partial<ApparelQuote> }
   | { type: "apparel-garment"; productId: string; colorName: string }
   | { type: "hoodie-special"; sides: HoodieSpecialSides }
-  | { type: "tee-deal"; deal: TeeDeal };
+  | { type: "tee-deal"; deal: TeeDeal; printLocation: string; inkColors: string };
 
 export type OfferRow = {
   /** Lower case letters, digits and "_": it goes to analytics as is. */
@@ -893,7 +893,8 @@ function teeDealMatch(
 ): OfferRow | null {
   const deal = teeDealFor(state, inksAt, now.quantity);
   if (!deal) return null;
-  const inks = inksAt(state.quote.printLocations[0]);
+  const [printLocation] = state.quote.printLocations;
+  const inks = inksAt(printLocation);
 
   const delta = cents(teeDealTotal(deal) - now.total);
   if (delta > -WORTH_SAYING) return null;
@@ -901,9 +902,10 @@ function teeDealMatch(
     id: "tee_deal",
     kind: "less",
     title: `The ${deal.quantity} tee deal, ${money(teeDealTotal(deal))}`,
-    detail: `Exactly ${deal.quantity} on the ${deal.blank} ${deal.garment}, ${inkLabel(inks)} on the front. You pick the color and sizes again. Paid in full up front.`,
+    detail: `Exactly ${deal.quantity} on the ${deal.blank} ${deal.garment}, ${inkLabel(inks)} on the front. Your shirt color, or the closest it comes in. You enter the sizes again. Paid in full up front.`,
     delta,
     action: "Use the deal",
-    change: { type: "tee-deal", deal },
+    // The order's own print goes along, so nothing on it changes by itself.
+    change: { type: "tee-deal", deal, printLocation, inkColors: inkLabel(inks) },
   };
 }

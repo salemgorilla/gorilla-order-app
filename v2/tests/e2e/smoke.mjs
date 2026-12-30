@@ -1146,6 +1146,64 @@ try {
         await page.close();
       }
     }
+
+    // ── A tee deal keeps the shirt it was pressed from ──
+    // 2026-12-30, the live site: "Use the deal" on 24 BLACK tees opened the
+    // deal in White with "2 colors" pressed. Right price, wrong shirts.
+    const inColors = (product, names) => ({
+      ...product,
+      colors: names.map((colorName) => ({ ...product.colors[0], colorName })),
+    });
+    const dealTee = inColors(
+      { ...tee, id: "16", catalogStyle: "16", styleName: "5000", customerLabel: "Heavy Cotton Tee" },
+      ["Ash", "Black", "Navy", "White"]
+    );
+    const keeps = [
+      { from: "Black", now: "Black", note: null },
+      { from: "Solid Black Blend", now: "Black", note: /closest/ },
+      { from: "Heather Peach", now: "Black", note: /Pick your shirt color/ },
+    ];
+    for (const quantity of ["12", "24"]) {
+      for (const { from, now, note } of keeps) {
+        const state = {
+          catalogRequests: 0,
+          quoteRaw: null,
+          catalog: { products: [inColors(tee, ["White", from]), dealTee] },
+        };
+        const name = `${at}: the ${quantity} tee deal from ${from}`;
+        const page = await openPage(state, "/?start=apparel", viewport);
+        await page.locator(`main button:has(span:text-is("${from}"))`).first().click();
+        await page.locator('button:has-text("Left Chest")').first().click();
+        const count = page.getByLabel("How many do you need?");
+        await count.fill(quantity);
+        await count.blur();
+        await page.locator('[data-testid="order-offers"] summary').click();
+        await page.locator('[data-testid="offer-tee_deal"] button').click();
+        await page.waitForSelector('[data-testid="tee-deal-active"]');
+        await page.waitForTimeout(300);
+
+        const pressed = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
+        const has = (text) => pressed.toLowerCase().includes(text.toLowerCase());
+        check(`${name} stays ${now}`, has(now) && !has("White"), pressed);
+        check(`${name} keeps 1 color`, has("1 color") && !has("2 colors"), pressed);
+        check(`${name} keeps the left chest`, has("Left Chest"), pressed);
+        const said = page.locator('[data-testid="shirt-color-note"]');
+        const text = (await said.count()) ? await said.innerText() : null;
+        check(`${name} says what changed`, note ? note.test(text ?? "") : text === null, String(text));
+        check(`${name} fits the screen`, await fits(page));
+
+        // Picking a color answers the note.
+        await page.locator('main button:has(span:text-is("Navy"))').first().click();
+        await page.waitForTimeout(150);
+        check(`${name}: a pick clears the note`, (await said.count()) === 0);
+
+        // And the way back keeps the pick wherever the regular tee has it.
+        await page.click('[data-testid="tee-deal-active-leave"]');
+        await page.waitForTimeout(150);
+        check(`${name}: leaving says Navy is not on this tee`, /Navy/.test(await said.innerText()));
+        await page.close();
+      }
+    }
   }
 } finally {
   await browser.close();

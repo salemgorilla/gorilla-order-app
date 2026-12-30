@@ -57,6 +57,11 @@ export interface Deal {
   regularPrice: number | null;
   /** Replaces the price line, for a deal priced per piece (the hoodie special). */
   priceText?: string;
+  /**
+   * The one limit to know before pressing it, for the strip on the order
+   * page, where there is no room for the lines below.
+   */
+  limit?: string;
   /** What you get: the item and its spec. */
   item: string;
   /** How many, exactly. */
@@ -90,6 +95,7 @@ export const DEALS: readonly Deal[] = [
       undefined,
       "Die Cut"
     ),
+    limit: `Any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
     item: `Gloss White Vinyl stickers, any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
     quantity: `Exactly ${STICKER_DEAL.quantity}, one design`,
     print: "Full color, cut to shape",
@@ -105,6 +111,7 @@ export const DEALS: readonly Deal[] = [
     price: teeDealTotal(teeTwelve),
     regularPrice: teeTwelve.regularPrice,
     // Gabe, 2026-11-28: "Same price, all colors."
+    limit: "Any tee color",
     item: "Gildan 5000 Heavy Cotton tee in any color",
     quantity: `Exactly 12, ${teeSizes}`,
     print: "Screen printed, 1 color, one front print. Dark tees get the white underbase free. No setup fee",
@@ -120,6 +127,7 @@ export const DEALS: readonly Deal[] = [
     title: "24 Tees, 1-Color Front",
     price: teeDealTotal(teeOne),
     regularPrice: teeOne.regularPrice,
+    limit: "White and light tees",
     item: "Gildan 5000 Heavy Cotton tee in a light color: white, off-white, Ash, Natural or Sand",
     quantity: `Exactly 24, ${teeSizes}`,
     print: "Screen printed, 1 color, one front print. No setup fee",
@@ -134,6 +142,7 @@ export const DEALS: readonly Deal[] = [
     title: "24 Tees, 2-Color Front",
     price: teeDealTotal(teeTwo),
     regularPrice: teeTwo.regularPrice,
+    limit: "Dark tees take 1-color art",
     item: "Gildan 5000 Heavy Cotton tee, any color",
     quantity: `Exactly 24, ${teeSizes}`,
     print: "Screen printed, up to 2 colors, one front print. Dark tees take 1-color art (the white underbase is the 2nd color). No setup fee",

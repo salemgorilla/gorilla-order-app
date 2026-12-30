@@ -539,6 +539,12 @@ describe("where the deals show", () => {
     );
   });
 
+  test("each deal on the strip says its one limit", () => {
+    for (const deal of featuredDeals(TODAY)) assert.ok(deal.limit, deal.id);
+    const light = featuredDeals(TODAY).find((deal) => deal.start === "tees-24-1c");
+    assert.match(light?.limit ?? "", /light/i);
+  });
+
   test("product cards name the deal's own price, and the special only while it is open", () => {
     const at = (hoodieSpecialOpen: boolean) => ({ todayIso: TODAY, hoodieSpecialOpen });
     assert.equal(productDealLine("stickers", at(true)), "Deal: 50 stickers for $25.00");

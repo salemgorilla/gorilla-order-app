@@ -75,6 +75,11 @@ export default function DealStrip({
               <span className="text-fine font-bold leading-5 text-[var(--ink-black)]">
                 {deal.title}
               </span>
+              {deal.limit && (
+                <span className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
+                  {deal.limit}
+                </span>
+              )}
               <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
                 <span className="text-head font-bold tracking-display text-[var(--gorilla-green)]">
                   {money(deal.price)}

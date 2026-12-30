@@ -1,6 +1,10 @@
 import { AddOn } from "../types/order";
 import { getStickerMaterialPrice, getStickerPrice } from "./pricing";
 import { calculateSignsPricing } from "./signs-pricing";
+import { defaultPaperSpec } from "./paper";
+import { paperSellPrice } from "./paper-pricing";
+import { STICKER_DEAL } from "./sticker-deal";
+import { TEE_DEALS, teeDealTotal } from "./tee-deal";
 
 /**
  * "Add to this quote" — the cross-sell catalogue.
@@ -26,8 +30,10 @@ export type AddOnOffer = {
   label: string;
   detail: string;
   /** Which product flows this offer appears in. */
-  flows: Array<"stickers" | "banners" | "signs" | "posters" | "apparel">;
+  flows: Array<"stickers" | "banners" | "signs" | "posters" | "apparel" | "paper">;
   price: () => { amount: number; quoteRequired: boolean };
+  /** The regular price, struck through beside a deal's (Gabe, 2026-11-23). */
+  regularPrice?: () => number;
 };
 
 const handQuote = () => ({ amount: 0, quoteRequired: true });
@@ -96,25 +102,65 @@ function stickerPackPrice(quantity: number) {
   };
 }
 
+const [dozenTees] = TEE_DEALS;
+
+/** The commonest card at the commonest count, at its listed price. */
+function businessCardPrice() {
+  const amount = paperSellPrice({ ...defaultPaperSpec("business-cards"), quantity: 500 });
+  return amount === null ? handQuote() : { amount, quoteRequired: false };
+}
+
+/**
+ * IN ORDER: the first row of a flow is its lead offer, the small set-price
+ * one that is easiest to say yes to at the end of an order, and the card
+ * draws it as the lead. Four to a flow at most, so mind the count when adding.
+ *
+ * The two deals here are Gabe's own prices (lib/sticker-deal.ts and
+ * lib/tee-deal.ts). As every add-on is, they are REQUESTED here and priced
+ * onto the quote by the shop; nothing on this list reaches the card payment.
+ */
 export const ADD_ON_CATALOG: AddOnOffer[] = [
+  {
+    id: "stickers-deal-50",
+    label: `${STICKER_DEAL.quantity} stickers, up to ${STICKER_DEAL.maxInches} inches, gloss white vinyl`,
+    detail: "Same artwork, cut to shape. Our sticker deal, setup included.",
+    flows: ["banners", "signs", "posters", "apparel"],
+    price: () => ({ amount: STICKER_DEAL.price, quoteRequired: false }),
+    regularPrice: () => stickerPackPrice(STICKER_DEAL.quantity)().amount,
+  },
+  {
+    id: "tees-deal-12",
+    label: `${dozenTees.quantity} tees, 1 color on the front`,
+    detail: `Same artwork on the ${dozenTees.blank}, any color, S to 3XL. Our tee deal, setup included.`,
+    flows: ["stickers", "banners", "signs", "posters", "paper"],
+    price: () => ({ amount: teeDealTotal(dozenTees), quoteRequired: false }),
+    regularPrice: () => dozenTees.regularPrice,
+  },
   {
     id: "banner-3x6",
     label: "3ft x 6ft vinyl banner, hemmed with grommets",
     detail: "Same artwork. Good for the front of a building or a fence line.",
-    flows: ["stickers", "apparel"],
+    flows: ["stickers", "apparel", "paper"],
     price: bannerPrice,
+  },
+  {
+    id: "business-cards-500",
+    label: "500 business cards, double sided",
+    detail: "Full color, 16pt UV coated. Shipping is extra, at our cost.",
+    flows: ["stickers"],
+    price: businessCardPrice,
   },
   {
     id: "stickers-100",
     label: "100 die-cut stickers, 3 inch, gloss white vinyl",
     detail: "Same artwork, cut to shape.",
-    flows: ["banners", "signs", "posters", "apparel"],
+    flows: ["paper"],
     price: stickerPackPrice(100),
   },
   {
     id: "stickers-250",
     label: "250 die-cut stickers, 3 inch, gloss white vinyl",
-    detail: "Same artwork. Better per-sticker price than 100.",
+    detail: "Same artwork, for handing out by the stack.",
     flows: ["banners", "signs", "posters", "apparel"],
     price: stickerPackPrice(250),
   },
@@ -122,14 +168,7 @@ export const ADD_ON_CATALOG: AddOnOffer[] = [
     id: "window-decal",
     label: "Window or door decal",
     detail: "Hours, logo or a promo. Priced to your opening.",
-    flows: ["stickers", "banners", "signs", "posters", "apparel"],
-    price: handQuote,
-  },
-  {
-    id: "apparel-screenprint",
-    label: "Screen printed tees or hoodies",
-    detail: "Same artwork on garments. We quote these by hand.",
-    flows: ["stickers", "banners", "signs", "posters"],
+    flows: ["stickers", "banners", "signs", "posters", "apparel", "paper"],
     price: handQuote,
   },
 ];

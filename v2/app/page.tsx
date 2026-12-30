@@ -39,6 +39,8 @@ import BackgroundRemovalControl from "../components/upload/BackgroundRemovalCont
 import ArtworkHandoff from "../components/kiosk/ArtworkHandoff";
 import ArtworkGuidance from "../components/upload/ArtworkGuidance";
 import NeedByDate from "../components/NeedByDate";
+import OrderOffers from "../components/OrderOffers";
+import DealStrip, { useShopToday } from "../components/DealStrip";
 import CustomerForm from "../components/CustomerForm";
 import SubmitButton from "../components/SubmitButton";
 import OrderSummary from "../components/summary/OrderSummary";
@@ -265,6 +267,14 @@ import {
   stickerDealProblem,
 } from "../lib/sticker-deal";
 import { DealActive } from "../components/DealActive";
+import type { DealStart } from "../lib/deals";
+import { productDealLine } from "../lib/featured-deals";
+import {
+  apparelOffers,
+  signsOffers,
+  stickerOffers,
+  type OfferRow,
+} from "../lib/order-offers";
 import { isLightGarment } from "../lib/light-garments";
 import { THANKSGIVING_TAG } from "../lib/season";
 import SignsBuilder from "../features/signs/SignsBuilder";
@@ -573,6 +583,8 @@ export default function Home() {
     apparelQuoteState.promo === HOODIE_SPECIAL.id;
   /** Offered through the special's last day, on Salem's clock. */
   const hoodieSpecialOpen = isHoodieSpecialOpen();
+  /** The shop's day, for the deals that end on one. "" until the browser has it. */
+  const shopToday = useShopToday();
   /**
    * Does the back file ship? Only on the special, only while it prints a back.
    * Derived, not stored: switching to front-only hides the file without
@@ -1762,7 +1774,7 @@ export default function Home() {
    */
   async function applyDiscountCode(code: string): Promise<string | null> {
     if (order.deal === STICKER_DEAL.id) {
-      return "Codes don't apply to the Black Friday sticker deal. Switch to a regular quote to use one.";
+      return "Codes don't apply to the sticker deal. Switch to a regular quote to use one.";
     }
     try {
       const response = await fetch("/api/discount-code", {
@@ -1883,6 +1895,110 @@ export default function Home() {
     // Mount only: these handlers are stable in effect for the first render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** A deal pressed on the first step, the same way in as the deals page. */
+  function startDeal(start: DealStart) {
+    const tees = teeDealFor(start);
+    sendAnalyticsEvent({
+      name: "offer_taken",
+      flow: start === "stickers-deal" ? "stickers" : "apparel",
+      offer: `strip_${start.replace(/-/g, "_")}`,
+    });
+    if (start === "stickers-deal") startStickerDeal();
+    else if (tees) startTeeDeal(tees);
+    else if (hoodieSpecialOpen) startHoodieSpecialFromAd();
+  }
+
+  /**
+   * Carry out one row of components/OrderOffers.tsx. Each branch is an edit
+   * the customer could have made in the builder above it, made for them; what
+   * it costs was worked out by the same engines in lib/order-offers.ts.
+   */
+  function takeOffer({ id, change }: OfferRow) {
+    sendAnalyticsEvent({ name: "offer_taken", flow: analyticsFlow, offer: id });
+
+    // A deal swaps the whole builder above the button, so start them at its
+    // top instead of wherever the shorter or longer page happens to land.
+    if (["sticker-deal", "hoodie-special", "tee-deal"].includes(change.type)) {
+      setStepScrollToken((token) => token + 1);
+    }
+
+    switch (change.type) {
+      case "sticker-quantity":
+        return updateItem({ quantity: change.quantity });
+      case "sticker-material":
+        return updateItem({
+          material: change.material,
+          finish: getDecalFinishFromMaterial(change.material),
+        });
+      case "sticker-deal":
+        // Their own design, moved onto the deal. startStickerDeal() begins a
+        // fresh one, which here would throw away the size and the artwork.
+        return setOrder((prev) =>
+          recalculateOrder({
+            ...prev,
+            deal: STICKER_DEAL.id,
+            discount: null,
+            items: prev.items.slice(0, 1).map((item) => ({
+              ...item,
+              quantity: STICKER_DEAL.quantity,
+              material: STICKER_DEAL.material,
+            })),
+          })
+        );
+      case "pickup":
+        return updateProduction({ deliveryMethod: "Pickup" });
+      case "sign-quantity":
+        return updateSignsDesign({ quantity: change.quantity });
+      case "sign-update":
+        return updateSignsDesign(change.updates);
+      case "need-by":
+        return updateProduction({ needBy: change.needBy });
+      case "apparel-quantity":
+        return updateApparelQuote({ quantity: change.quantity });
+      case "apparel-print":
+        return updateApparelQuote(change.updates);
+      case "apparel-garment": {
+        const product = ssProducts.find((entry) => entry.id === change.productId);
+        const color = product?.colors.find(
+          (entry) => entry.colorName === change.colorName
+        );
+        if (!product || !color) return;
+        handleSsProductSelect(product);
+        setSelectedSsColorName(color.colorName);
+        // handleSsProductSelect pruned the sizes to the product's FIRST
+        // colour; theirs were checked against this one (lib/order-offers.ts).
+        setSizeQuantities(sizeQuantities);
+        setApparelQuoteState((current) => ({
+          ...current,
+          garmentColor: color.colorName,
+          sizeBreakdown: sizeBreakdownFromButtons,
+        }));
+        return;
+      }
+      case "hoodie-special": {
+        // The special opens on a full front with an empty size grid. This
+        // order already has its placements, inks and sizes, so they come too.
+        const { printLocations, inkColors, inkColorsByLocation } = apparelQuote;
+        startHoodieSpecial();
+        setSizeQuantities(sizeQuantities);
+        setApparelQuoteState((current) => ({
+          ...current,
+          printLocations,
+          inkColorsByLocation: Object.fromEntries(
+            printLocations.map((location) => [
+              location,
+              clampHoodieSpecialInk(inkColorsByLocation[location] || inkColors),
+            ])
+          ),
+          sizeBreakdown: sizeBreakdownFromButtons,
+        }));
+        return;
+      }
+      case "tee-deal":
+        return startTeeDeal(change.deal);
+    }
+  }
 
   /** The deals page's "50 stickers for $25": one design, 50 at 3" x 3". */
   function startStickerDeal() {
@@ -4946,6 +5062,53 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   }
 
   /**
+   * The upsell and lower-cost rows for the order as it stands
+   * (lib/order-offers.ts). Each builder is handed the estimate bar's own
+   * figure and returns nothing if it cannot reproduce it. Paper has none: its
+   * builder already prints the price of every quantity side by side.
+   */
+  const offerRows: OfferRow[] =
+    (kiosk.enabled && kiosk.layout === "pro") || !estimateBar.priceable
+      ? []
+      : isApparelSelected
+      ? isHoodieSpecial || teeDeal
+        ? []
+        : apparelOffers(
+            {
+              quote: apparelQuote,
+              product: chosenSsProduct,
+              color: chosenSsColor,
+              sizes: apparelEstimateBasis === "exact" ? sizeQuantities : null,
+              extraLines: extraGarmentLines,
+              products: ssProducts,
+              needBy: order.production.needBy,
+              lane: turnaroundLane,
+            },
+            estimateBar.total
+          )
+      : isSignsSelected
+      ? signsOffers(
+          {
+            designs: signsQuote.designs,
+            needBy: order.production.needBy,
+            lane: turnaroundLane,
+          },
+          estimateBar.total
+        )
+      : isPaperSelected
+      ? []
+      : stickerOffers(
+          {
+            items: order.items,
+            deliveryMethod: order.production.deliveryMethod,
+            shipZip: order.production.shipZip,
+            discount: order.discount,
+            deal: order.deal,
+          },
+          estimateBar.total
+        );
+
+  /**
    * The ad shows on step 1 while the special is open on Salem's clock (the
    * same rule that hides the apparel step's button after its last day),
    * only while apparel is the live configurator the special lives in, and
@@ -5456,6 +5619,19 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   </button>
                   )}
                 </div>
+              )}
+
+              {/* What else this order could be. Under the builder, where the
+                  choices it changes are; the estimate bar above moves with
+                  it. Not on the Pro Desk, which is staff pricing a job. */}
+              {offerRows.length > 0 && (
+                <OrderOffers
+                  // A new product or a new deal is a new set of offers.
+                  key={`${selectedProductId}-${order.deal ?? ""}`}
+                  rows={offerRows}
+                  taxIncluded={!isApparelSelected}
+                  onTake={takeOffer}
+                />
               )}
 
               <NeedByDate
@@ -6190,6 +6366,13 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         </div>
         )}
 
+        {/* The deals, on the first screen. From 1 December until this they were
+            live with no way to reach them (lib/featured-deals.ts). Not over a
+            reorder the customer came back for. */}
+        {currentStepId === "product" && !reorderPrefilled && (
+          <DealStrip onStart={startDeal} showAllLink={!kiosk.enabled} />
+        )}
+
         {/* Scroll target for step changes. Above the estimate stub in document
             order, so landing here never puts the sticky bar over the heading. */}
         <div id="order-steps" className="scroll-mt-4">
@@ -6238,6 +6421,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   <ProductCard
                     key={product.id}
                     product={product}
+                    dealLine={productDealLine(product.id, {
+                      todayIso: shopToday,
+                      hoodieSpecialOpen: hoodieSpecialOpen && !apparelIsRequestFlow,
+                    })}
                     isSelected={selectedProductId === product.id}
                     onSelect={selectProduct}
                   />
@@ -6490,6 +6677,17 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               </p>
             </div>
 
+            <div className="flex flex-wrap gap-3">
+            {/* On every step, like the tracker. Off the kiosk, whose page a
+                link to /deals would leave. */}
+            {!kiosk.enabled && (
+              <a
+                href="/deals"
+                className="inline-flex min-h-[44px] items-center border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)] active:translate-x-[2px] active:translate-y-[2px]"
+              >
+                See the deals
+              </a>
+            )}
             {/* /track keys on the GS- number from the confirmation email.
                 Same silhouette as "Back to the beginning" in the step bar:
                 bordered, ink inversion on hover, 44px tall. */}
@@ -6507,6 +6705,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               Track an order
               <span className="spec text-spec font-medium">GS-</span>
             </a>
+            </div>
           </div>
 
           {/* The terms, stated once, on every step. Every figure is read

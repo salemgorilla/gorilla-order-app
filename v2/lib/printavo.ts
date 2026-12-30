@@ -1068,7 +1068,7 @@ export async function createCheckout(input: {
         : `Your Gorilla Salem ${what} — ready to pay`,
       body:
         "Thanks for your order.\n\n" +
-        `Your ${signs ? "signs are" : deal ? "Black Friday deal is" : "stickers are"} priced and ready to pay ` +
+        `Your ${signs ? "signs are" : deal ? "deal is" : "stickers are"} priced and ready to pay ` +
         "using the link below. " +
         "Once you pay we'll send a proof before anything goes to print — if " +
         "we can't print your artwork, you get a full refund.\n\n" +

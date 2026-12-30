@@ -13,6 +13,7 @@ import type { QuoteConfirmation, SsCatalogColor } from "./types";
 import { SALES_TAX, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { BankTransferNote } from "./BankTransferNote";
 import { PayInPersonCard, PayLessNote } from "./PayInPersonCards";
+import NextOffers from "./NextOffers";
 import { HOODIE_SPECIAL } from "../lib/hoodie-special";
 import { hoodieSpecialSaving } from "../lib/pay-less";
 import { formatBytes } from "../lib/upload-limits";
@@ -971,6 +972,23 @@ export default function QuoteConfirmationScreen({
           >
             Back to Builder
           </button>
+
+          {/* Last. Never at the counter, where the next customer is waiting,
+              and never under an order whose own price is still to come: the
+              only dollar figures on that screen would be somebody else's. */}
+          {!kiosk.enabled && !(isApparelSubmitted && unpricedGarment) && (
+            <NextOffers
+              flow={
+                isApparelSubmitted
+                  ? "apparel"
+                  : isSignsSubmitted
+                  ? "signs"
+                  : isPaperSubmitted
+                  ? "paper"
+                  : "stickers"
+              }
+            />
+          )}
         </div>
       </div>
     </main>

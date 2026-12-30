@@ -214,7 +214,7 @@ async function openPage(state, path = "/", viewport = { width: 1300, height: 160
 
   await page.route("**/api/ss-catalog*", (route) => {
     state.catalogRequests += 1;
-    route.fulfill({ json: CATALOG });
+    route.fulfill({ json: state.catalog ?? CATALOG });
   });
   await page.route("**/api/quote", (route) => {
     state.quoteRaw = route.request().postData() || "";
@@ -259,7 +259,7 @@ try {
     check("catalog: not fetched on page load", state.catalogRequests === 0);
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
     /**
       * NAME THE RUN — the field only a browser can prove exists.
@@ -268,24 +268,24 @@ try {
       * stops rendering or stops reaching the payload the shop silently goes
       * back to reading "Design 1" and nothing in the unit suite notices.
       */
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForTimeout(400);
     const nameField = page.locator('input[placeholder="Fall Market Stickers"]').first();
     const hasNameField = await nameField.isVisible().catch(() => false);
     check("stickers: the design-name field is on the builder", hasNameField);
     if (hasNameField) await nameField.fill("Fall Market Stickers");
 
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -363,19 +363,19 @@ try {
     const page = await openPage(state, "/", { width: 360, height: 780 });
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "in-person-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const amount = async (method) =>
@@ -437,7 +437,7 @@ try {
     await page.click('[data-testid="hoodie-special-color-Black"]');
     await page.locator('input[aria-label="Hoodie M quantity"]').fill("50");
     await page.waitForTimeout(200);
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const shown = await page
       .locator("[data-pay-choice]")
@@ -458,7 +458,7 @@ try {
     const page = await openPage(state);
 
     await page.click("text=Vinyl Banners");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const review = await reviewText(page);
     check("banners: review shows the banner product", review.includes("Vinyl Banner"));
@@ -517,7 +517,7 @@ try {
     const page = await openPage(state);
 
     await page.click("text=Yard Signs");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const review = await reviewText(page);
 
@@ -610,22 +610,22 @@ try {
     await page.waitForTimeout(600);
     check("catalog: fetched exactly once, on apparel selection", state.catalogRequests === 1, `${state.catalogRequests} requests`);
 
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForSelector("text=Garment Catalog");
     await page.click('button:has-text("Basic Tee")');
     await page.waitForTimeout(300);
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-shirt.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -787,7 +787,7 @@ try {
 
     await page.click("text=T-Shirts & Apparel");
     await page.waitForTimeout(600);
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForSelector("text=Garment Catalog");
     await page.waitForTimeout(400);
 
@@ -809,17 +809,17 @@ try {
     );
 
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-shirt.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -894,16 +894,16 @@ try {
     const page = await openPage(state, "/kiosk");
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "kiosk-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
 
     const newsletterTicked = await page.evaluate(() =>
       [...document.querySelectorAll("input[type=checkbox]")].some(
@@ -916,7 +916,7 @@ try {
 
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Walk-in Customer");
     await page.locator("input[type=email]").first().fill("walkin@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     check(
       "kiosk: no pay question, staff take it at the counter",
@@ -1027,6 +1027,125 @@ try {
       );
     }
     await page.close();
+  }
+
+  // ── Flow: OFFERS — the deals strip, the upsells, the lower-cost rows ───
+  // Gabe, 2026-12-30: "can we better display the offers?" The unit suite
+  // proves each row's arithmetic; only a browser can prove the button does
+  // what the row says. So press every one, on a phone and on a desktop, and
+  // hold the estimate bar to the figure the row showed.
+  for (const viewport of [
+    { width: 360, height: 780 },
+    { width: 1300, height: 1600 },
+  ]) {
+    const at = `offers ${viewport.width}px`;
+    const tee = CATALOG.products[0];
+    // A second tee in the same colour, dearer, so the upgrade row shows.
+    const softTee = {
+      ...tee,
+      id: "7584",
+      customerLabel: "Premium Soft Tee",
+      displayName: "Premium Soft Tee",
+      catalogStyle: "7584",
+      colors: tee.colors.map((color) => ({
+        ...color,
+        sizes: color.sizes.map((size) => ({
+          ...size,
+          sku: "SOFT-M",
+          markedUpPrice: 18.4,
+          priceByRow: { 1: 18.4, 144: 17.8, 2496: 17.1 },
+        })),
+      })),
+    };
+    const newState = () => ({
+      catalogRequests: 0,
+      quoteRaw: null,
+      catalog: { products: [tee, softTee] },
+    });
+    const bar = async (page) =>
+      moneyIn(await page.locator("[data-estimate-bar] .sr-only").first().innerText())[0];
+    const fits = (page) =>
+      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+    // The strip, and one deal started from it.
+    {
+      const page = await openPage(newState(), "/", viewport);
+      const cards = page.locator('[data-testid="deal-strip"] button');
+      check(`${at}: the first screen lists the four deals`, (await cards.count()) === 4);
+      check(`${at}: the page has no sideways scroll`, await fits(page));
+      check(
+        `${at}: there is a way to the deals page`,
+        (await page.locator('a[href="/deals"]').count()) >= 1
+      );
+      await page.click('[data-testid="deal-strip-stickers-50"]');
+      await page.waitForSelector('[data-testid="sticker-deal-active"]');
+      // $25.00 and 6.25% tax.
+      check(`${at}: the sticker deal opens at its price`, (await bar(page)) === 26.56);
+      check(
+        `${at}: on a deal, nothing else is pushed`,
+        (await page.locator('[data-testid="order-offers"]').count()) === 0
+      );
+      await page.close();
+    }
+
+    const orders = [
+      { name: "25 stickers", path: "/?start=stickers", input: "#sticker-quantity", value: "25" },
+      { name: "5 yard signs", path: "/?start=signs", input: "#sign-quantity", value: "5" },
+      { name: "a banner", path: "/?start=banners" },
+      { name: "24 tees", path: "/?start=apparel" },
+    ];
+
+    for (const order of orders) {
+      const open = async () => {
+        const page = await openPage(newState(), order.path, viewport);
+        if (order.input) {
+          await page.fill(order.input, order.value);
+          await page.locator(order.input).blur();
+        }
+        await page.waitForSelector('[data-testid="order-offers"]');
+        // Lower-cost rows sit behind a closed heading.
+        const summary = page.locator('[data-testid="order-offers"] summary');
+        if (await summary.count()) await summary.click();
+        return page;
+      };
+
+      const first = await open();
+      const ids = await first
+        .locator('[data-testid="order-offers"] li:has(button)')
+        .evaluateAll((rows) => rows.map((row) => row.dataset.testid));
+      check(`${at}: ${order.name} has offers to press`, ids.length > 0);
+      check(`${at}: ${order.name} fits the screen`, await fits(first));
+
+      // Passed over: "No thanks" clears the upsells and the total stays put.
+      const untouched = await bar(first);
+      const noThanks = first.locator('button:has-text("No thanks")');
+      if (await noThanks.count()) {
+        await noThanks.click();
+        check(`${at}: ${order.name}, declined, costs the same`, (await bar(first)) === untouched);
+        check(
+          `${at}: ${order.name}, declined, the upsells are gone`,
+          (await first.locator('h3:has-text("Worth adding?")').count()) === 0
+        );
+      }
+      await first.close();
+
+      for (const id of ids) {
+        const page = await open();
+        const row = page.locator(`[data-testid="${id}"]`);
+        const shown = await row.locator('[data-testid="offer-delta"]').innerText();
+        const delta = (moneyIn(shown)[0] ?? 0) * (shown.includes("−") ? -1 : 1);
+        const before = await bar(page);
+        await row.locator("button").click();
+        await page.waitForTimeout(250);
+        const after = await bar(page);
+        check(
+          `${at}: ${order.name}, ${id} moves the total by exactly what it says`,
+          Math.abs(after - before - delta) < 0.006,
+          `$${before} to $${after}, row says ${shown}`
+        );
+        await page.close();
+      }
+    }
   }
 } finally {
   await browser.close();

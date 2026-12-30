@@ -80,6 +80,35 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Offers and upsells, 2026-12-30 — draft, waiting for Gabe
+
+Gabe: "can we better display the offers? I want to use the strategy of
+upselling, down selling and whatever the other selling strategies and apply
+them to our app". NO PRICE CHANGED and no new discount was made.
+
+- **The deals can be reached again.** The only link to `/deals` was the burst on
+  the hoodie badge, which shows in Thanksgiving week. Now: `DealStrip` on the first step, a
+  deal line on the stickers and apparel cards, and a footer link. All read
+  `lib/featured-deals.ts`, which reads `lib/deals.ts`.
+- **`lib/order-offers.ts`** works out the rows under the builder
+  (`components/OrderOffers.tsx`): "Worth adding?" and, folded away, "Over
+  budget?". A row prices the changed order with the engine that priced this
+  one and shows the difference. If it cannot reproduce the figure on the
+  estimate bar, it shows nothing. Not on the Pro Desk, a deal, the hoodie
+  special, paper or a hand quote.
+  A regular-price step up is left out when one of our own deals sells that many
+  of the same thing for less: 24 hoodies are shown the special's 50, not 48.
+- **The review step's strip** (`lib/addons.ts`) leads with the sticker or tee
+  deal. As before, a ticked row is requested, never charged.
+- **After an order**, `features/NextOffers.tsx` suggests the same art on
+  another product, in a new tab, below the pay button.
+- **"Black Friday"** is off everything a customer reads outside Thanksgiving
+  week. The shop's own notes still say it.
+- Presses are counted as `offer_taken` in Web Analytics.
+- To add a row: compute it in `lib/order-offers.ts`, handle its change in
+  `takeOffer()` in `app/page.tsx`. `tests/order-offers.test.ts` and the offers
+  flow in `tests/e2e/smoke.mjs` then hold the button to the figure.
+
 ## Shop figures live in server-only files, 2026-12-29
 
 Gabe's rule (2026-12-15): customers see retail, only staff see cost and margin.

@@ -139,7 +139,10 @@ describe("one search across both suppliers", () => {
   });
 
   test("a brand both sell is one list, SanMar's styles ahead, each style once", () => {
-    const champion = searchGarments("champion", 500).results;
+    // Clothing only: a brand's bags follow its clothing, whoever sells them.
+    const champion = searchGarments("champion", 500).results.filter(
+      (item) => !/\b(bags?|tote|backpack|duffel|sling|pack|cooler|cinch|blanket)\b/i.test(item.name)
+    );
     assert.equal(champion.filter((item) => item.style === "S101").length, 1);
     const from = garmentRequestShopLines(champion).map((line) => /from SanMar/.test(line));
     assert.ok(from.includes(true) && from.includes(false));
@@ -151,6 +154,11 @@ describe("one search across both suppliers", () => {
     assert.equal(styles("5000")[0], "Gildan 5000");
     assert.ok(searchGarments("zip hoodie").results.every((item) => /zip/i.test(item.name)));
     assert.ok(searchGarments("dad hat").results.length > 0);
+    // A brand's clothing before its bags, unless a bag is what was asked for.
+    assert.ok(
+      searchGarments("carhartt").results.slice(0, 8).every((item) => !/tote|cooler|duffel|backpack/i.test(item.name))
+    );
+    assert.ok(searchGarments("carhartt backpack").results.slice(0, 8).every((item) => /tote|cooler|duffel|backpack|bag/i.test(item.name)));
   });
 
   test("nothing for one letter or nonsense, and never more than a screenful", () => {

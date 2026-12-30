@@ -112,6 +112,16 @@ const SHORT_LIST = new Set(
   )
 );
 
+/**
+ * Things brands sell that nobody wears. "Carhartt" opened on a tote and a
+ * can cooler; someone searching a brand here wants clothing, so these follow
+ * it unless the search asked for one.
+ */
+const NOT_WORN = new Set([
+  "bag", "bags", "tote", "backpack", "duffel", "cooler", "sling", "pack", "briefcase",
+  "messenger", "case", "bottle", "tumbler", "blanket", "towel", "umbrella", "cinch",
+]);
+
 export const GARMENT_SEARCH_LIMIT = 24;
 export const GARMENT_SEARCH_MIN = 2;
 
@@ -130,6 +140,7 @@ export function searchGarments(
   if (whole.length < GARMENT_SEARCH_MIN || asked.length === 0) return { results: [], more: false };
 
   const wanted = asked.map((word) => ({ word, any: meanings(word) }));
+  const askedForGear = asked.some((word) => NOT_WORN.has(word));
   const found: Array<{ entry: Entry; rank: number }> = [];
 
   for (const entry of entries()) {
@@ -153,7 +164,11 @@ export function searchGarments(
     const exact = entry.styleKey === whole || asked.includes(entry.styleKey);
     const inBrand = isBrand || asked.some((word) => entry.brandKey.startsWith(word));
     const ours = SHORT_LIST.has(`${entry.brandKey}|${entry.styleKey}`);
-    found.push({ entry, rank: (exact ? 0 : inBrand ? 2 : 4) + (ours ? 0 : 1) });
+    const gear = !exact && !askedForGear && entry.words.some((word) => NOT_WORN.has(word));
+    found.push({
+      entry,
+      rank: (exact ? 0 : inBrand ? 2 : 4) + (ours ? 0 : 1) + (gear ? 10 : 0),
+    });
   }
 
   // Stable, so SanMar's stay ahead of S&S's inside each rank.

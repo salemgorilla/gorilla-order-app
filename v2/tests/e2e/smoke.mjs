@@ -77,9 +77,9 @@ const CATALOG = {
               sku: "B00760004",
               sizeName: "M",
               // At the matrix's 150% base; the engine re-prices the blank
-              // per run size from priceByMarkup.
+              // per run size from priceByRow.
               markedUpPrice: 15.18,
-              priceByMarkup: { "150": 15.18, "140": 14.57, "130": 13.96 },
+              priceByRow: { "1": 15.18, "144": 14.57, "2496": 13.96 },
               isAvailable: true,
               outOfStock: false,
             },

@@ -111,7 +111,7 @@ import {
 } from "../lib/apparel-cart-lines";
 import {
   describeAssumedMix,
-  garmentPriceByMarkup,
+  garmentPriceByRow,
 } from "../lib/apparel-blend";
 import { pruneSizeQuantities } from "../lib/size-quantities";
 import { turnaroundLaneFor, turnaroundNote } from "../lib/turnaround";
@@ -972,12 +972,12 @@ export default function Home() {
      * contributes 0 exactly as before — printing and screens still price,
      * the garment is quoted by hand.
      */
-    // At EVERY markup the matrix uses: the engine picks the run's tier and,
+    // For EVERY stretch of run sizes: the engine picks the run's tier and,
     // with it, which of these the blank is charged at. Blended until sizes
     // exist, exact from the grid once they do; zero without a catalogue
     // colour, exactly as before (printing and screens still price, the
     // garment is quoted by hand).
-    const garmentPrices = garmentPriceByMarkup(
+    const garmentPrices = garmentPriceByRow(
       chosenSsColor,
       apparelEstimateBasis === "exact" ? sizeQuantities : null,
       apparelQuote.quantity
@@ -1001,7 +1001,7 @@ export default function Home() {
           garmentLabel: selectedGarmentLabel,
           colorName: apparelQuote.garmentColor,
           catalogStyle: chosenSsProduct?.catalogStyle,
-          garmentPriceByMarkup: garmentPrices,
+          garmentPriceByRow: garmentPrices,
           quantity: apparelQuote.quantity,
           // The first garment's own sizes, carried on the LINE and not only
           // on the quote. In a cart, lib/printavo.ts files each row's size

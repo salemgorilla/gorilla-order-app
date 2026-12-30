@@ -38,9 +38,9 @@ import { sanitizePaperProof } from "./paper-proof-payload";
 import {
   describePaperSpecWithPrice,
   paperSellPrice,
-  paperShopCostLines,
   paperShippingLines,
 } from "./paper-pricing";
+import { paperShopCostLines } from "./paper-shop-costs";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { WINDOW_DAYS } from "./press-activity";

@@ -19,7 +19,8 @@
  * that is less, so no count in that stretch costs more than a bigger one.
  *
  * ── THE SHAPE ─────────────────────────────────────────────────────────────
- * Quantity tiers down, colour count across, a garment markup per tier.
+ * Quantity tiers down, colour count across, and which price of the blank goes
+ * with each tier.
  * Every cell is PRINT PER PIECE FOR ONE LOCATION. Everything the matrix
  * does not hold is a rule beside it, in lib/apparel-pricing.ts:
  *
@@ -32,9 +33,10 @@
  *   underbase       a white underbase on a dark garment is ONE MORE COLOUR,
  *                   nothing else — it is a screen and a pass like any other
  *   screens         $25 per colour per location, on top (published adder)
- *   the blank       the S&S customer price × (1 + the tier's markup); the
- *                   catalogue serves the price at every markup the matrix
- *                   uses, so cost never reaches the browser
+ *   the blank       a finished price per run size, worked out on the server
+ *                   (lib/garment-markup.ts) and served by the catalogue. This
+ *                   file is in the script every visitor downloads, so it says
+ *                   which price a tier uses and never how the price was made
  *
  * ── THE NUMBERS ARE THE DECISION ──────────────────────────────────────────
  * Change a cell here and tests/apparel-price-sheet.test.ts shows the diff;
@@ -45,43 +47,40 @@
 
 import { retail2 } from "./retail";
 
+/** The run sizes at which the blank's own price changes, smallest first. */
+export const GARMENT_ROWS = ["1", "144", "2496"] as const;
+export type GarmentRow = (typeof GARMENT_ROWS)[number];
+
 export type ApparelMatrixTier = {
   /** The run size this row starts at. Rows are ranges: 24 means 24–47. */
   minQuantity: number;
   /** Print per piece, one location, indexed by colour count 1..7. */
   perPieceByColors: number[];
   /**
-   * The blank's markup on the S&S customer price at this run size, as a
-   * multiplier of cost minus one: 0.5 is "150" in Printavo's column and
-   * means the shirt sells for 1.5 × cost.
-   *
-   * Until 2026-12-29 this file read that column as 150% ON TOP of cost
-   * (× 2.5), while Printavo multiplies by it (× 1.5; a $6.08 hat at 140 is
-   * $8.51 on a real quote). Asked which the app should charge, Gabe:
-   * "Match Printavo, x 1.5".
+   * Which of the blank's prices goes with this run size: the run the price
+   * starts at. The catalogue serves one finished price for each.
    */
-  garmentMarkup: number;
+  garmentRow: GarmentRow;
 };
 
 /**
  * THE SHOP'S OLD PRICE BOOK. Edit numbers HERE. Exported for tests/retail-uplift.test.ts ONLY — never price from it: the app prices
  * from `apparelPricingConfig` below, which is this plus 3% on every dollar
- * figure (Gabe's retail price, 2026-11-11, lib/retail.ts). The blank's markup
- * is left alone — it is a multiplier of cost, and the 3% goes on the finished
- * garment price (lib/ss-activewear.ts getMarkedUpPrice).
+ * figure (Gabe's retail price, 2026-11-11, lib/retail.ts). The blank's 3% goes
+ * on its finished price (lib/ss-activewear.ts getMarkedUpPrice).
  */
 export const engineApparelConfig = {
   tiers: [
-    { minQuantity: 1, perPieceByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0], garmentMarkup: 0.5 },
-    { minQuantity: 12, perPieceByColors: [9.90, 10.73, 11.55, 12.38, 13.20, 14.03, 14.85], garmentMarkup: 0.5 },
-    { minQuantity: 24, perPieceByColors: [7.85, 8.58, 9.24, 9.90, 10.56, 11.22, 11.88], garmentMarkup: 0.5 },
-    { minQuantity: 48, perPieceByColors: [6.77, 7.10, 7.43, 7.92, 8.25, 8.67, 8.91], garmentMarkup: 0.5 },
-    { minQuantity: 72, perPieceByColors: [6.44, 6.77, 7.10, 7.35, 7.59, 7.85, 8.10], garmentMarkup: 0.5 },
-    { minQuantity: 144, perPieceByColors: [3.96, 4.29, 4.62, 4.95, 5.28, 5.61, 5.94], garmentMarkup: 0.4 },
-    { minQuantity: 360, perPieceByColors: [3.30, 3.63, 3.96, 4.29, 4.62, 4.95, 5.28], garmentMarkup: 0.4 },
-    { minQuantity: 840, perPieceByColors: [2.81, 2.97, 3.14, 3.30, 3.47, 3.63, 3.80], garmentMarkup: 0.4 },
-    { minQuantity: 2496, perPieceByColors: [2.48, 2.57, 2.64, 2.73, 2.81, 2.90, 2.97], garmentMarkup: 0.3 },
-    { minQuantity: 5001, perPieceByColors: [1.65, 1.74, 1.82, 1.91, 1.98, 2.07, 2.15], garmentMarkup: 0.3 },
+    { minQuantity: 1, perPieceByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0], garmentRow: "1" },
+    { minQuantity: 12, perPieceByColors: [9.90, 10.73, 11.55, 12.38, 13.20, 14.03, 14.85], garmentRow: "1" },
+    { minQuantity: 24, perPieceByColors: [7.85, 8.58, 9.24, 9.90, 10.56, 11.22, 11.88], garmentRow: "1" },
+    { minQuantity: 48, perPieceByColors: [6.77, 7.10, 7.43, 7.92, 8.25, 8.67, 8.91], garmentRow: "1" },
+    { minQuantity: 72, perPieceByColors: [6.44, 6.77, 7.10, 7.35, 7.59, 7.85, 8.10], garmentRow: "1" },
+    { minQuantity: 144, perPieceByColors: [3.96, 4.29, 4.62, 4.95, 5.28, 5.61, 5.94], garmentRow: "144" },
+    { minQuantity: 360, perPieceByColors: [3.30, 3.63, 3.96, 4.29, 4.62, 4.95, 5.28], garmentRow: "144" },
+    { minQuantity: 840, perPieceByColors: [2.81, 2.97, 3.14, 3.30, 3.47, 3.63, 3.80], garmentRow: "144" },
+    { minQuantity: 2496, perPieceByColors: [2.48, 2.57, 2.64, 2.73, 2.81, 2.90, 2.97], garmentRow: "2496" },
+    { minQuantity: 5001, perPieceByColors: [1.65, 1.74, 1.82, 1.91, 1.98, 2.07, 2.15], garmentRow: "2496" },
   ] as ApparelMatrixTier[],
 
   /** The matrix's widest column. More colours than this quote by hand. */
@@ -91,25 +90,11 @@ export const engineApparelConfig = {
   setupFeePerColorPerLocation: 25,
 
   /**
-   * The markup the catalogue's headline `markedUpPrice` is served at — the
-   * matrix's top tier, which is what a customer sees in the size grid
-   * before a run size exists. The estimate re-prices the blank at the
-   * chosen tier's markup from `priceByMarkup`.
+   * The blank price the size grid shows before a run size exists: the
+   * smallest run's. The estimate then uses the charged tier's own.
    */
-  baseGarmentMarkup: 0.5,
+  baseGarmentRow: "1" as GarmentRow,
 };
-
-/** "150" for a 0.5 markup: Printavo's own column, the key `priceByMarkup` uses. */
-export function garmentMarkupKey(markup: number): string {
-  return String(Math.round((1 + markup) * 100));
-}
-
-/** Every distinct blank markup the matrix uses, highest first. */
-export function garmentMarkups(): number[] {
-  return [...new Set(apparelPricingConfig.tiers.map((tier) => tier.garmentMarkup))].sort(
-    (a, b) => b - a
-  );
-}
 
 /** The same book at retail: print cells and the screen fee plus 3%, to the cent. */
 export const apparelPricingConfig: typeof engineApparelConfig = {

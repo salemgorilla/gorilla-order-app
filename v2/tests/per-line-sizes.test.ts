@@ -247,8 +247,8 @@ describe("a line with sizes is priced from them, not from the blend", () => {
     assert.equal(resolved.quantity, 12);
     assert.equal(resolved.sizeBreakdown, "M-6, L-6");
     assert.equal(
-      resolved.garmentPriceByMarkup?.["150"],
-      garmentUnitPriceFromSizes(hoodieBlack, { M: 6, L: 6 }, 12, 0.5)
+      resolved.garmentPriceByRow?.["1"],
+      garmentUnitPriceFromSizes(hoodieBlack, { M: 6, L: 6 }, 12, "1")
     );
   });
 
@@ -257,8 +257,8 @@ describe("a line with sizes is priced from them, not from the blend", () => {
 
     assert.equal(resolved.sizeBreakdown, "");
     assert.equal(
-      resolved.garmentPriceByMarkup?.["150"],
-      blendedGarmentUnitPrice(CATALOG[1].colors[0], 0.5)
+      resolved.garmentPriceByRow?.["1"],
+      blendedGarmentUnitPrice(CATALOG[1].colors[0], "1")
     );
   });
 
@@ -277,13 +277,13 @@ describe("a line with sizes is priced from them, not from the blend", () => {
     );
 
     assert.ok(
-      (exact.garmentPriceByMarkup?.["150"] ?? 0) >
-        (assumed.garmentPriceByMarkup?.["150"] ?? 0),
+      (exact.garmentPriceByRow?.["1"] ?? 0) >
+        (assumed.garmentPriceByRow?.["1"] ?? 0),
       "an all-3XL run priced at or under the blended figure"
     );
     assert.equal(
-      exact.garmentPriceByMarkup?.["150"],
-      garmentUnitPriceFromSizes(tee, { "3XL": 12 }, 12, 0.5)
+      exact.garmentPriceByRow?.["1"],
+      garmentUnitPriceFromSizes(tee, { "3XL": 12 }, 12, "1")
     );
   });
 
@@ -371,7 +371,7 @@ describe("the Printavo invoice files every row under its own sizes", () => {
           garmentLabel: "Basic Tee",
           colorName: "White",
           catalogStyle: "5000",
-          garmentPriceByMarkup: { "150": 5.24, "140": 5.0, "130": 4.75 },
+          garmentPriceByRow: { "1": 5.24, "144": 5.0, "2496": 4.75 },
           quantity: 24,
           sizeBreakdown: "M-12, L-12",
         },

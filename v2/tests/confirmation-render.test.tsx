@@ -110,7 +110,7 @@ function render(overrides: RenderOverrides): string {
       apparelPricing={
         {
           garmentUnitPrice: 0,
-          garmentMarkup: 1,
+          garmentRow: "1",
           garmentTotal: 0,
           printUnitPrice: 0,
           printTotal: 0,

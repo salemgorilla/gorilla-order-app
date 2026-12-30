@@ -10,7 +10,7 @@ import QuoteReviewCard from "../features/QuoteReviewCard";
 import ApparelSummaryCard from "../features/apparel/ApparelSummaryCard";
 import type { SsCatalogColor } from "../features/types";
 import { defaultApparelQuote } from "../lib/apparel";
-import { garmentPriceByMarkup } from "../lib/apparel-blend";
+import { garmentPriceByRow } from "../lib/apparel-blend";
 import { quoteApparelCart } from "../lib/apparel-cart";
 import {
   hasLeftOutGarmentLine,
@@ -56,7 +56,7 @@ function color(prices: Record<string, number>): SsCatalogColor {
       sku: `SKU-${sizeName}`,
       sizeName,
       markedUpPrice: price,
-      priceByMarkup: { "150": price, "140": price, "130": price },
+      priceByRow: { "1": price, "144": price, "2496": price },
       isAvailable: true,
       outOfStock: false,
     })),
@@ -71,7 +71,7 @@ function quote24(garment: SsCatalogColor | null, sizes: Record<string, number> |
         garmentLabel: "Basic Tee",
         colorName: "White",
         catalogStyle: "39",
-        garmentPriceByMarkup: garmentPriceByMarkup(garment, sizes, 24),
+        garmentPriceByRow: garmentPriceByRow(garment, sizes, 24),
         quantity: 24,
       },
     ],

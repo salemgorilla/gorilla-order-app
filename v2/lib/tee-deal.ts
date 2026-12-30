@@ -168,7 +168,7 @@ export function quoteTeeDeal(
         sizeBreakdown: input.sizeBreakdown,
       },
     ],
-    garmentMarkup: 0,
+    garmentRow: null,
     quantity,
     garmentTotal: total,
     garmentUnitPrice: deal.unitPrice,

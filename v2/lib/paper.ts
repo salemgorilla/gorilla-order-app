@@ -7,7 +7,7 @@
  * built from 4over cost plus his markup.
  *
  * Same split as signs: this file says WHAT can be ordered, and
- * lib/paper-pricing-config.ts says what it COSTS. A price changes weekly; a
+ * lib/paper-customer-prices.ts says what it COSTS. A price changes weekly; a
  * product list does not, and editing one must never be able to break the other.
  *
  * ── THE OPTIONS ARE THE SHOP'S CATALOGUE, NOT 4OVER'S ─────────────────────
@@ -56,8 +56,6 @@ export type PaperProduct = {
    * (lib/paper-shipping.ts). Missing = no shipping estimate (hand quote).
    */
   shipStockFactor?: number;
-  /** The exact 4over setup the cost was read for (shop-facing). */
-  spec4over?: string;
   /** Chip wording for printed / blank second side, when both cost the same. */
   sideLabels?: [string, string];
   /**
@@ -165,7 +163,6 @@ export const paperProducts: PaperProduct[] = [
       quantities: item.quantities,
       finishing: [],
       shipStockFactor: item.shipStockFactor,
-      spec4over: item.spec4over,
       sideLabels: item.blankBackSamePrice ? item.sideLabels : undefined,
       sidesFixed: item.sidesFixed,
     })

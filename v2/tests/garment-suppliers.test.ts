@@ -203,7 +203,7 @@ describe("the catalogue route's answer", () => {
     ]);
     assert.equal(catalog.warnings, undefined);
     for (const size of catalog.products.flatMap((p) => p.colors.flatMap((c) => c.sizes))) {
-      assert.ok(size.markedUpPrice > 0 && size.priceByMarkup?.["130"]);
+      assert.ok(size.markedUpPrice > 0 && size.priceByRow?.["2496"]);
     }
   });
 

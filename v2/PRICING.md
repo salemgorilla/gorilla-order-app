@@ -24,7 +24,7 @@ the loop.** Everything here is downstream of that.
 | Apparel, in the app (§4) | `lib/apparel-pricing-config.ts`, `lib/apparel-pricing.ts`, `lib/apparel-blend.ts`, `lib/ss-activewear.ts` | First-hand, 2026-09-04 |
 | Apparel, in Printavo (§4, §5, §6) | Printavo matrix exports, 2026-08-22 | Carried verbatim from the 22 Aug doc; not re-read |
 | Tax (§7) | `lib/tax.ts`, Gabe's rulings of 4 Sep | First-hand |
-| Product markup (§8) | The matrix exports + `lib/ss-activewear.ts` | Mixed — marked inline |
+| Product markup (§8) | The matrix exports + `lib/garment-markup.ts` | Mixed — marked inline |
 
 ---
 
@@ -295,7 +295,7 @@ matrix's own basis implies rather than a number invented here:
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder) |
-| The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByMarkup`), computed server-side, so cost never reaches the browser. `SS_MARKUP_RATE` is no longer read. |
+| The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByRow`, keyed by the run size it starts at), computed server-side (`lib/garment-markup.ts`), so the browser gets finished prices. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
 **What moved, 6 Sep** — every apparel figure. The reference order and the

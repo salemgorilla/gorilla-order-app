@@ -1,4 +1,5 @@
 import { apparelPricingConfig } from "./apparel-pricing-config";
+import { GARMENT_MARKUP } from "./garment-markup";
 import { cutterBuckHoodieProduct } from "./cutter-buck-catalog";
 import { sortColorsByPopularity } from "./garment-color-ranking";
 import {
@@ -153,7 +154,7 @@ export async function fetchGarmentCatalog(styles: string[]): Promise<GorillaCata
   return {
     source: "garment-catalog",
     generatedAt: new Date().toISOString(),
-    markupRate: apparelPricingConfig.baseGarmentMarkup,
+    markupRate: GARMENT_MARKUP[apparelPricingConfig.baseGarmentRow],
     products: products.sort((a, b) => a.displayName.localeCompare(b.displayName)),
     ...(warnings.length > 0 ? { warnings } : {}),
   };

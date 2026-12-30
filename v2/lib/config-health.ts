@@ -20,7 +20,7 @@
 
 import { looksLikeEmailAddress } from "./email";
 import { garmentCosts } from "./garment-price-list";
-import { missingSanmarSettings } from "./sanmar-live";
+import { missingSanmarSettings, sanmarMode, sanmarPasswordTooLong } from "./sanmar-live";
 import { readClientUploadsReady } from "./blob-health";
 import { subscriberStoreKind } from "./subscriber-store";
 
@@ -255,19 +255,26 @@ export function getConfigHealth(): {
    * how old the figures are, and whether they are live. The date and the
    * names of settings only, never what they hold.
    */
-  const sanmarMissing = missingSanmarSettings();
+  const sanmar = sanmarMode();
+  const sanmarFix = [
+    ...missingSanmarSettings(),
+    ...(sanmarPasswordTooLong() ? ["SANMAR_PASSWORD (28 characters at most)"] : []),
+    ...(sanmar === "checking" ? ["SANMAR_LIVE"] : []),
+  ];
   const costs = garmentCosts();
 
   capabilities.push({
     key: "garment-prices",
     name: "Garment costs (SanMar, then S&S)",
-    state: !costs ? "off" : sanmarMissing.length === 0 ? "live" : "degraded",
+    state: !costs ? "off" : sanmar === "on" ? "live" : "degraded",
     summary: !costs
       ? "GARMENT_COSTS is empty or cannot be read, so tees are priced from S&S's data feed alone, and have no price when it is down."
-      : sanmarMissing.length === 0
+      : sanmar === "on"
       ? `SanMar's live prices and stock are asked for. The costs read ${costs.readOn} price any garment they do not answer for.`
+      : sanmar === "checking"
+      ? `SanMar is being asked and compared in the log, and prices nothing yet: tees are priced from the costs read on ${costs.readOn}. Set SANMAR_LIVE to on once the comparison has been read.`
       : `Tees are priced from the costs read off the shop's accounts on ${costs.readOn}. They have no stock, and do not follow a price change until somebody updates them.`,
-    fix: [...(costs ? [] : ["GARMENT_COSTS"]), ...sanmarMissing],
+    fix: [...(costs ? [] : ["GARMENT_COSTS"]), ...sanmarFix],
   });
 
   /**

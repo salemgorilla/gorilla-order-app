@@ -5,27 +5,47 @@ import type { ListedColor } from "./garment-price-list";
  *
  * SERVER ONLY: what it answers with is the shop's cost.
  *
- * Off until SanMar has turned on web services for the account and three
- * settings are filled in on Vercel: SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME
- * and SANMAR_PASSWORD (a sanmar.com web user). Until then, and whenever a
- * call fails, GARMENT_COSTS (lib/garment-price-list.ts) prices the garment.
+ * THREE STATES (sanmarMode), so the first real answers are looked at before a
+ * customer is charged from them:
+ *   off       any of SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME, SANMAR_PASSWORD
+ *             (a sanmar.com web user) is empty. Nothing is asked.
+ *   checking  all three are set. SanMar is asked after the page has been
+ *             answered, and the log says how its prices compare with
+ *             GARMENT_COSTS. No customer price and no staff note changes.
+ *   on        SANMAR_LIVE=on as well. Its prices and stock are used.
+ * Whenever a call fails, GARMENT_COSTS (lib/garment-price-list.ts) prices the
+ * garment and the note says nothing about stock.
  *
- * Built from SanMar's Web Services Integration Guide 24.6 (August 2026):
+ * Built from SanMar's Web Services Integration Guide 24.8 (December 2026):
  *   prices  SanMarPricingServicePort, getPricing. Style alone returns every
  *           colour and size; `myPrice` is the account's own price.
  *   stock   SanMarWebServicePort, getInventoryQtyForStyleColorSize. Style
- *           alone returns every colour and size, a quantity per warehouse.
- * Both are SOAP on port 8080. The guide asks for calls by style rather than
- * by SKU and sets no hard limit; the catalogue route is cached for an hour.
+ *           alone returns every colour and size, a quantity per warehouse
+ *           (3,000 at most in each).
+ * Both are SOAP on port 8080. The guide sets no hard limit, asks for few
+ * calls, by style and not by SKU, and says prices move once or twice a year.
+ * So prices are kept a day and stock an hour (KEEP_MS), and a call that fails
+ * is not repeated straight away.
+ *
+ * It also has purchase orders. The shop has not asked for that: this file
+ * only reads.
  *
  * NOT YET RUN AGAINST THE REAL SERVICE: the account had no access when this
  * was written (2026-12-29). The element names are the guide's. So a live
- * price is believed only when it is near GARMENT_COSTS (liveCostIsPlausible)
- * and /api/health says which of the two is pricing.
+ * price is believed only when it is near GARMENT_COSTS (liveCostIsPlausible).
  */
 
 const SERVICE = "https://ws.sanmar.com:8080/SanMarWebService";
 const TIMEOUT_MS = 8000;
+const MINUTE = 60_000;
+const KEEP_MS = { prices: 24 * 60 * MINUTE, stock: 60 * MINUTE };
+/** How long a failed call is left alone. */
+const PAUSE_MS = 5 * MINUTE;
+/** A refused sign-in stops every call for longer: repeating a wrong password
+ *  can lock the shop's own sanmar.com login. */
+const REFUSED_PAUSE_MS = 60 * MINUTE;
+/** The guide: a longer password always fails. */
+const LONGEST_PASSWORD = 28;
 
 export type SanmarCredentials = { customerNumber: string; username: string; password: string };
 
@@ -42,6 +62,16 @@ export function missingSanmarSettings(env: NodeJS.ProcessEnv = process.env): str
   return SETTINGS.filter((name) => !env[name]?.trim());
 }
 
+export type SanmarMode = "off" | "checking" | "on";
+
+export function sanmarMode(env: NodeJS.ProcessEnv = process.env): SanmarMode {
+  if (!sanmarCredentials(env)) return "off";
+  return env.SANMAR_LIVE?.trim().toLowerCase() === "on" ? "on" : "checking";
+}
+
+export const sanmarPasswordTooLong = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  (env.SANMAR_PASSWORD?.trim().length ?? 0) > LONGEST_PASSWORD;
+
 const escapeXml = (value: string) =>
   value.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -54,9 +84,10 @@ const unescapeXml = (value: string) =>
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
 
-/** Every `<name ...>...</name>` body, whatever its namespace prefix. */
+/** Every `<name ...>...</name>` body, whatever its namespace prefix. An empty
+ *  `<name/>` is no body, and must not open one that a later element closes. */
 function elements(xml: string, name: string): string[] {
-  const pattern = new RegExp(`<(?:\\w+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:\\w+:)?${name}>`, "g");
+  const pattern = new RegExp(`<(?:\\w+:)?${name}(?:\\s[^>]*)?(?<!/)>([\\s\\S]*?)</(?:\\w+:)?${name}>`, "g");
   return [...xml.matchAll(pattern)].map((match) => match[1]);
 }
 
@@ -72,6 +103,26 @@ function failure(xml: string): string | null {
   return failed ? text(xml, "message") || text(xml, "faultstring") || "SanMar refused the request" : null;
 }
 
+/**
+ * One item's REGULAR price for this account, never a sale's.
+ *
+ * `myPrice` is the account's own, and during a sale it can be the sale price.
+ * GARMENT_COSTS holds regular prices because a sale ends within days, and a
+ * customer's quote would move with it. So when myPrice is only the sale
+ * price, the account's program price or the case price stands in. Never
+ * piecePrice, which is the 5-or-fewer price.
+ */
+function regularPrice(item: string): number {
+  const figure = (name: string) => Number(text(item, name)) || 0;
+  const mine = figure("myPrice");
+  const sale = figure("salePrice");
+  const program = figure("incentivePrice");
+  const usual = Math.min(...[program, figure("casePrice")].filter((price) => price > 0));
+  if (!Number.isFinite(usual)) return mine;
+  if (!mine) return usual;
+  return mine === sale && usual > sale ? usual : mine;
+}
+
 /** The account's price for every colour and size in a getPricing answer. */
 export function parsePricing(xml: string): Map<string, number> {
   const problem = failure(xml);
@@ -79,9 +130,7 @@ export function parsePricing(xml: string): Map<string, number> {
 
   const costs = new Map<string, number>();
   for (const item of elements(xml, "listResponse")) {
-    // myPrice is the account's. casePrice is what everybody pays by the case;
-    // never piecePrice, which is the 5-or-fewer price.
-    const cost = Number(text(item, "myPrice")) || Number(text(item, "casePrice"));
+    const cost = regularPrice(item);
     const color = text(item, "color");
     const size = text(item, "size");
     if (color && size && cost > 0) costs.set(skuKey(color, size), cost);
@@ -125,38 +174,107 @@ async function call(port: string, namespace: string, body: string): Promise<stri
 
 export type SanmarLive = { costs: Map<string, number>; stock: Map<string, number> | null };
 
+async function askPrices(style: string, who: SanmarCredentials): Promise<Map<string, number>> {
+  const prices = parsePricing(
+    await call(
+      "SanMarPricingServicePort",
+      "http://impl.webservice.integration.sanmar.com/",
+      `<s:getPricing><arg0><style>${escapeXml(style)}</style></arg0>` +
+        `<arg1><sanMarCustomerNumber>${escapeXml(who.customerNumber)}</sanMarCustomerNumber>` +
+        `<sanMarUserName>${escapeXml(who.username)}</sanMarUserName>` +
+        `<sanMarUserPassword>${escapeXml(who.password)}</sanMarUserPassword></arg1></s:getPricing>`
+    )
+  );
+  if (prices.size === 0) throw new Error("SanMar returned no prices");
+  return prices;
+}
+
+async function askStock(style: string, who: SanmarCredentials): Promise<Map<string, number>> {
+  const stock = parseInventory(
+    await call(
+      "SanMarWebServicePort",
+      "http://webservice.integration.sanmar.com/",
+      `<s:getInventoryQtyForStyleColorSize><arg0>${escapeXml(who.customerNumber)}</arg0>` +
+        `<arg1>${escapeXml(who.username)}</arg1><arg2>${escapeXml(who.password)}</arg2>` +
+        `<arg3>${escapeXml(style)}</arg3></s:getInventoryQtyForStyleColorSize>`
+    )
+  );
+  // Nothing listed is an answer read wrongly, not a warehouse with nothing in it.
+  if (stock.size === 0) throw new Error("SanMar returned no stock");
+  return stock;
+}
+
+type Kept = { until: number; answer: Promise<Map<string, number>> };
+const kept = new Map<string, Kept>();
+let refusedUntil = 0;
+
+/** For tests. A new deployment starts empty. */
+export function forgetSanmar(): void {
+  kept.clear();
+  refusedUntil = 0;
+}
+
+/**
+ * Asked once, then kept in this server's memory: two pages loading together
+ * share one call, a success is kept for its time, and a failure is given back
+ * without asking again until the pause is over.
+ */
+function ask(
+  what: keyof typeof KEEP_MS,
+  style: string,
+  credentials: SanmarCredentials
+): Promise<Map<string, number>> {
+  const key = `${what}|${style}`;
+  const found = kept.get(key);
+  if (found && Date.now() < found.until) return found.answer;
+  if (Date.now() < refusedUntil) {
+    return Promise.reject(new Error("SanMar refused the sign-in, so it is not asked again yet"));
+  }
+
+  const answer = (what === "prices" ? askPrices : askStock)(style, credentials);
+  const entry: Kept = { until: Date.now() + KEEP_MS[what], answer };
+  kept.set(key, entry);
+  answer.catch((error: unknown) => {
+    entry.until = Date.now() + PAUSE_MS;
+    if (/authenticat/i.test(String(error))) refusedUntil = Date.now() + REFUSED_PAUSE_MS;
+  });
+  return answer;
+}
+
 /** One style's live prices and stock. Stock alone failing does not lose the prices. */
 export async function fetchSanmarLive(
   style: string,
   credentials: SanmarCredentials
 ): Promise<SanmarLive> {
-  const { customerNumber, username, password } = credentials;
-  const [who, user, pass, item] = [customerNumber, username, password, style].map(escapeXml);
-
-  const [pricing, inventory] = await Promise.allSettled([
-    call(
-      "SanMarPricingServicePort",
-      "http://impl.webservice.integration.sanmar.com/",
-      `<s:getPricing><arg0><style>${item}</style></arg0>` +
-        `<arg1><sanMarCustomerNumber>${who}</sanMarCustomerNumber>` +
-        `<sanMarUserName>${user}</sanMarUserName>` +
-        `<sanMarUserPassword>${pass}</sanMarUserPassword></arg1></s:getPricing>`
-    ).then(parsePricing),
-    call(
-      "SanMarWebServicePort",
-      "http://webservice.integration.sanmar.com/",
-      `<s:getInventoryQtyForStyleColorSize><arg0>${who}</arg0><arg1>${user}</arg1>` +
-        `<arg2>${pass}</arg2><arg3>${item}</arg3></s:getInventoryQtyForStyleColorSize>`
-    ).then(parseInventory),
+  const [costs, stock] = await Promise.allSettled([
+    ask("prices", style, credentials),
+    ask("stock", style, credentials),
   ]);
+  if (costs.status === "rejected") throw costs.reason;
+  return { costs: costs.value, stock: stock.status === "fulfilled" ? stock.value : null };
+}
 
-  if (pricing.status === "rejected") throw pricing.reason;
-  if (pricing.value.size === 0) throw new Error("SanMar returned no prices");
-
-  return {
-    costs: pricing.value,
-    stock: inventory.status === "fulfilled" && inventory.value.size > 0 ? inventory.value : null,
-  };
+/**
+ * One style's stock for a staff note, or null: not switched on, down, or
+ * slower than an order should wait for it.
+ */
+export async function sanmarStock(
+  style: string,
+  waitMs = 4000
+): Promise<Map<string, number> | null> {
+  const credentials = sanmarCredentials();
+  if (!credentials || sanmarMode() !== "on") return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), waitMs);
+  });
+  try {
+    return await Promise.race([ask("stock", style, credentials), late]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**

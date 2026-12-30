@@ -143,6 +143,26 @@ describe("rule 1: prices come from the engines", () => {
   });
 });
 
+describe("the set-price deals on the strip", () => {
+  test("each is Gabe's own price, with a real regular price above it", () => {
+    const deals = ADD_ON_CATALOG.filter((o) => o.regularPrice);
+    assert.deepEqual(deals.map((o) => o.id), ["stickers-deal-50", "tees-deal-12"]);
+    assert.deepEqual(deals.map((o) => o.price().amount), [25, 130.32]);
+    for (const offer of deals) assert.ok(offer.regularPrice!() > offer.price().amount);
+  });
+
+  test("no offer is cut off the end of a flow by the cap of four", () => {
+    // getAddOnOffers slices at four, so a fifth offer would vanish silently.
+    for (const flow of ["stickers", "banners", "signs", "posters", "apparel", "paper"] as const) {
+      assert.equal(
+        getAddOnOffers(flow).length,
+        ADD_ON_CATALOG.filter((o) => o.flows.includes(flow)).length,
+        flow
+      );
+    }
+  });
+});
+
 describe("no offer is ever a confident nearly-nothing", () => {
   test("a priced offer is never zero or negative", () => {
     for (const offer of ADD_ON_CATALOG) {
@@ -182,8 +202,9 @@ describe("which offers each flow sees", () => {
     // reads as the form not knowing what the customer just built.
     assert.ok(!getAddOnOffers("signs").some((o) => o.id === "banner-3x6"));
     assert.ok(!getAddOnOffers("stickers").some((o) => o.id.startsWith("stickers-")));
+    assert.ok(!getAddOnOffers("paper").some((o) => o.id === "business-cards-500"));
     assert.ok(
-      !getAddOnOffers("apparel").some((o) => o.id === "apparel-screenprint")
+      !getAddOnOffers("apparel").some((o) => o.id.startsWith("tees-"))
     );
   });
 
@@ -202,7 +223,7 @@ describe("which offers each flow sees", () => {
   });
 
   test("every flow gets a scannable number of them", () => {
-    for (const flow of ["stickers", "signs", "apparel"]) {
+    for (const flow of ["stickers", "signs", "banners", "posters", "apparel", "paper"]) {
       const offers = getAddOnOffers(flow);
       assert.ok(offers.length > 0, `${flow} is offered nothing`);
       assert.ok(offers.length <= 4, `${flow} is offered ${offers.length}`);

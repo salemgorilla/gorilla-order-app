@@ -1,3 +1,4 @@
+import { getStickerPrice } from "./pricing";
 import { STICKER_DEAL } from "./sticker-deal";
 import { TEE_DEALS, TEE_DEAL_SIZES, teeDealTotal } from "./tee-deal";
 
@@ -79,8 +80,16 @@ export const DEALS: readonly Deal[] = [
     id: "stickers-50",
     title: "50 Stickers",
     price: STICKER_DEAL.price,
-    // 50 x 3" die cut at list: $42.00 stickers + $15.00 setup.
-    regularPrice: 57,
+    // 50 x 3" die cut at today's regular price, setup included. Asked of the
+    // engine: the typed 57 here went out of date when prices rose 3%.
+    regularPrice: getStickerPrice(
+      STICKER_DEAL.quantity,
+      STICKER_DEAL.material,
+      "Gloss",
+      `${STICKER_DEAL.maxInches}"`,
+      undefined,
+      "Die Cut"
+    ),
     item: `Gloss White Vinyl stickers, any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
     quantity: `Exactly ${STICKER_DEAL.quantity}, one design`,
     print: "Full color, cut to shape",

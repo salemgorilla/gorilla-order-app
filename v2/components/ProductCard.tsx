@@ -6,6 +6,8 @@ type Props = {
   product: ProductCategory;
   isSelected: boolean;
   onSelect: (product: ProductCategory) => void;
+  /** A running deal on this product, from productDealLine(). */
+  dealLine?: string | null;
 };
 
 /**
@@ -38,7 +40,7 @@ type Props = {
  * quoted separately). That is content the customer needs before investing
  * five steps, not a format difference.
  */
-export default function ProductCard({ product, isSelected, onSelect }: Props) {
+export default function ProductCard({ product, isSelected, onSelect, dealLine }: Props) {
   // "request" is selectable — it just has no online price.
   const isActive = product.status !== "coming-soon";
 
@@ -83,6 +85,16 @@ export default function ProductCard({ product, isSelected, onSelect }: Props) {
       <p className="mt-3 text-fine font-medium leading-6 text-[var(--ink-muted)]">
         {product.description}
       </p>
+
+      {/* The offer, where the product is being chosen. */}
+      {dealLine && (
+        <p
+          data-testid={`product-deal-${product.id}`}
+          className="mt-3 border-l-4 border-[var(--gorilla-green)] pl-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+        >
+          {dealLine}
+        </p>
+      )}
 
       {/* The card's two spec lines, kept together and pinned to the bottom.
           `mt-auto` on the PAIR rather than on one of them, so both sit on the

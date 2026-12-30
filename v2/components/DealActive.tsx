@@ -1,5 +1,5 @@
 /**
- * The strip that says a Black Friday deal is on (lib/deals.ts): its name, its
+ * The strip that says a set-price deal is on (lib/deals.ts): its name, its
  * terms, why the quote does not fit it yet when it does not, and a way back
  * to a regular quote. Shared by the sticker deal and the tee deals; the 50
  * Hoodie Special keeps its own (features/apparel/HoodieSpecial.tsx).
@@ -25,7 +25,7 @@ export function DealActive({
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="eyebrow text-[var(--gorilla-green)]">Black Friday deal · {name}</p>
+          <p className="eyebrow text-[var(--gorilla-green)]">Deal · {name}</p>
           <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-black)]">{terms}</p>
         </div>
 

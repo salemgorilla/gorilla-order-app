@@ -18,12 +18,12 @@ export default function DealsPage() {
     <main className="min-h-screen bg-[var(--shirt-blank)]">
       <Header />
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
-        <p className="eyebrow">Black Friday</p>
+        <p className="eyebrow">Set price, set quantity</p>
         <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
           Deals
         </h1>
         <p className="mt-3 max-w-2xl text-lede text-[var(--ink-muted)]">
-          Printed on Canal Street, at a better price for a little while.
+          Printed on Canal Street, for less than our regular price.
         </p>
         {/* Gabe, 2026-11-23: say up top that these are all fixed. */}
         <p className="mt-4 max-w-2xl border-l-4 border-[var(--gorilla-green)] pl-4 text-body font-bold text-[var(--ink-black)]">

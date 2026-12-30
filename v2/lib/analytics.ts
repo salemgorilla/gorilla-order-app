@@ -74,7 +74,13 @@ export type AnalyticsEvent =
   /** The quote was accepted by the route. */
   | { name: "submit_ok"; flow: AnalyticsFlow; door: "priced" | "special" }
   /** A direct upload fell back to the form path, and why. */
-  | { name: "upload_failed"; flow: AnalyticsFlow; reason: UploadFailureKind };
+  | { name: "upload_failed"; flow: AnalyticsFlow; reason: UploadFailureKind }
+  /**
+   * They pressed an offer: a row in components/OrderOffers.tsx (its id) or a
+   * deal on the first step. Which offers earn their place is the one thing
+   * the order itself cannot say afterwards.
+   */
+  | { name: "offer_taken"; flow: AnalyticsFlow; offer: string };
 
 /**
  * Which fields each event is allowed to carry. Read at RUNTIME, so a value
@@ -87,6 +93,7 @@ const ALLOWED: Record<AnalyticsEvent["name"], string[]> = {
   estimate_shown: ["flow", "band"],
   submit_ok: ["flow", "door"],
   upload_failed: ["flow", "reason"],
+  offer_taken: ["flow", "offer"],
 };
 
 /**

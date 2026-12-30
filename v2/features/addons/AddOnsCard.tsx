@@ -45,18 +45,25 @@ export default function AddOnsCard({
         Add to this quote
       </p>
       <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-        Same artwork, same due date — one quote, one pickup.
+        Tick anything you want with it. Same artwork, one quote, one pickup.
       </p>
 
       <div className="mt-4 space-y-3">
-        {offers.map((offer) => {
+        {offers.map((offer, index) => {
           const { amount, quoteRequired } = offer.price();
+          const regular = offer.regularPrice?.() ?? null;
+          // The lead offer: the first row, when it is a set-price deal.
+          const isLead = index === 0 && regular !== null;
           const checked = selectedIds.has(offer.id);
 
           return (
             <label
               key={offer.id}
-              className="flex cursor-pointer items-start gap-3 border border-[var(--rule)] bg-[var(--paper)] p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+              className={`flex cursor-pointer items-start gap-3 border bg-[var(--paper)] p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] ${
+                isLead
+                  ? "border-[var(--gorilla-green)] border-t-4"
+                  : "border-[var(--rule)]"
+              }`}
             >
               <input
                 type="checkbox"
@@ -76,8 +83,14 @@ export default function AddOnsCard({
                       We&apos;ll price this
                     </span>
                   ) : (
-                    <span className="spec shrink-0 text-fine font-bold text-[var(--gorilla-green)]">
+                    <span className="spec shrink-0 text-right text-fine font-bold text-[var(--gorilla-green)]">
                       {money(amount)}
+                      {regular !== null && regular > amount && (
+                        <span className="block font-medium text-[var(--ink-muted)]">
+                          <span className="sr-only">Regular price </span>
+                          <s>{money(regular)}</s>
+                        </span>
+                      )}
                     </span>
                   )}
                 </span>
@@ -104,7 +117,7 @@ export default function AddOnsCard({
           maxLength={120}
           value={note}
           onChange={(event) => onNoteChange(event.target.value)}
-          placeholder="Business cards, flyers, koozies..."
+          placeholder="Hoodies, flyers, koozies..."
           className="mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear placeholder:text-[var(--ink-muted)]/60 hover:border-[var(--ink-black)]"
         />
       </div>

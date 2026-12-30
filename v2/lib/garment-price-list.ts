@@ -1,3 +1,5 @@
+import { liveFor } from "./sanmar-live";
+
 /**
  * WHICH BLANKS THE SHOP OFFERS, WHO SELLS THEM, AND WHO IS ASKED FIRST.
  *
@@ -34,7 +36,7 @@
  * after it had ended.
  *
  * SanMar's live service (lib/sanmar-live.ts) takes over the cost, and adds
- * the stock, once it is switched on. The setting stays: it prices whenever
+ * the stock to the staff note, once it is switched on. The setting stays: it prices whenever
  * the service is down, and a live price far from it is not believed.
  *
  * SanMar stops a color: set its two SanMar fields below to null and S&S's
@@ -434,17 +436,43 @@ const orderedSizes = (breakdown: string): Array<[string, string]> =>
     .filter(Boolean)
     .map((entry) => [entry.split("-")[0].trim().toUpperCase(), entry]);
 
+/** What SanMar had of each size when the order came in, against what it needs. */
+function stockLine(
+  entries: string[],
+  color: ListedColor,
+  stock: Map<string, number> | null | undefined
+): string {
+  const known = entries.flatMap((entry) => {
+    const [size, wanted] = entry.split("-");
+    const pieces = liveFor(stock, color, size.trim().toUpperCase());
+    return pieces === undefined ? [] : [{ size: size.trim(), wanted: Number(wanted) || 0, pieces }];
+  });
+  if (known.length === 0) return "If SanMar is out, S&S is next.";
+
+  const short = known.filter(({ wanted, pieces }) => pieces < Math.max(1, wanted));
+  const list = known.map(({ size, pieces }) => `${size} ${pieces}`).join(", ");
+  return `SanMar's stock when this came in: ${list}.${
+    short.length > 0
+      ? ` SHORT ON ${short.map(({ size }) => size).join(", ")}: S&S is next.`
+      : " If that has changed, S&S is next."
+  }`;
+}
+
 /**
  * Who the shop buys one garment from, for the production note only: the
  * supplier each size was PRICED from, under that supplier's own style and
  * color. More than one line means the total was priced from both. Null for a
  * style this list does not have.
+ *
+ * `stock` is SanMar's live count (sanmarStock), when there is one. It is for
+ * staff: being short there never changes the customer's price.
  */
 export function garmentOrderLines(
   catalogStyle: string,
   colorName: string,
   sizeBreakdown: string,
-  costs: GarmentCosts | null = garmentCosts()
+  costs: GarmentCosts | null = garmentCosts(),
+  stock?: Map<string, number> | null
 ): string[] | null {
   const style = listedStyle(catalogStyle);
   if (!style) return null;
@@ -473,7 +501,7 @@ export function garmentOrderLines(
   return [...bySupplier].map(([supplier, entries]) => {
     const sizes = entries.filter(Boolean).join(", ") || "sizes not entered";
     if (supplier === "sanmar") {
-      return `Blank: ${blank}, order from SanMar, ${atSanmar}: ${sizes}. If SanMar is out, S&S is next.`;
+      return `Blank: ${blank}, order from SanMar, ${atSanmar}: ${sizes}. ${stockLine(entries, color, stock)}`;
     }
     if (supplier === "ss") {
       return `Blank: ${blank}, order from S&S Activewear, ${atSs}: ${sizes}. SanMar has no price for it.`;

@@ -11,7 +11,7 @@ import {
   rebuildLearnedRanking,
   vercelUsageStore,
 } from "../../../lib/order-usage-store";
-import { fetchGarmentCatalog } from "../../../lib/garment-catalog";
+import { checkSanmar, fetchGarmentCatalog } from "../../../lib/garment-catalog";
 import {
   apparelCatalogItems,
   dealCatalogItems,
@@ -79,6 +79,12 @@ export async function GET(request: Request) {
       fetchGarmentCatalog(styles),
       learnedRanking(),
     ]);
+
+    try {
+      after(() => checkSanmar(styles));
+    } catch {
+      // Outside a request scope (a test): skip the check.
+    }
 
     // Merge Gorilla's customer-facing labels/categories onto the
     // catalogue's products, matching on the style code each product was fetched under.

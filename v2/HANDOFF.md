@@ -98,7 +98,36 @@ The order page now loads finished prices only. NO PRICE CHANGED.
   page and fails if one reaches a server-only file. Add new cost files to its
   list.
 
-## Garments priced from SanMar, S&S next, 2026-12-29 — built, draft PR, not live
+## SanMar's live prices and stock, 2026-12-29 — built, draft PR, never run against SanMar
+
+SanMar answered the access request on 29 Dec: the owner signs their agreement,
+then setup takes about two business days. Their Web Services guide is 24.8.
+
+- **Three states** (`sanmarMode()` in `lib/sanmar-live.ts`):
+  - *off*: any of `SANMAR_CUSTOMER_NUMBER`, `SANMAR_USERNAME`,
+    `SANMAR_PASSWORD` is empty. This is where it stands.
+  - *checking*: all three set. SanMar is asked after a page has been answered,
+    and the Vercel log gets one `SANMAR LIVE <style>` line per tee: how many
+    prices match the ones on file, how many moved and by what percent. Never a
+    price. Nothing a customer or the staff sees changes.
+  - *on*: `SANMAR_LIVE=on` too. **Only on Gabe's yes, after that line is read.**
+- **On, prices:** SanMar's live price replaces the one in `GARMENT_COSTS`, S&S
+  is still next where SanMar has none, and `GARMENT_COSTS` prices everything
+  whenever SanMar does not answer. A price more than a third away from the one
+  on file is not believed. A sale price is never used: the regular price is.
+- **On, stock:** staff only. The Printavo production note says what SanMar had
+  of each size when the order came in, and which sizes are short (S&S is
+  next). Being short never changes the customer's price. A size is sold out on
+  the page only when SanMar has none and there is no S&S price for it.
+- **Calls:** by style, prices kept a day and stock an hour. A failure waits 5
+  minutes, and a refused sign-in an hour, so that a wrong password cannot lock
+  the shop's sanmar.com login. The guide asks for few calls and sets no limit.
+- The password can be 28 characters at most (the guide).
+- **Not built, not asked for:** purchase orders, and their FTP files.
+- **Not known until access is on:** whether the colour and size names in the
+  answers are the guide's, and how fast it answers from Vercel (port 8080).
+
+## Garments priced from SanMar, S&S next, 2026-12-29 — live since 7:20 PM ET (#267)
 
 Gabe: "for now let's just use sanmar for all garment purchasing", then
 "Let's have sanmar be the first choice and next s&s". S&S's data feed has
@@ -124,11 +153,9 @@ answered 401 since before Christmas, so garments had no price at all.
 - The shop sees the supplier on the Printavo production note, a line per
   garment and per supplier. The page, its script, the shop email and the
   public route name none, and the route no longer sends `markupRate`.
-- `lib/sanmar-live.ts` asks SanMar's own service for prices and stock once
-  SANMAR_CUSTOMER_NUMBER, SANMAR_USERNAME and SANMAR_PASSWORD are set. It was
-  written from their guide and has NOT run against the real service: the shop
-  asked for access on 29 Dec. Until then no stock is known, so every listed
-  size is offered. `/api/health` says which of the two is pricing.
+- `lib/sanmar-live.ts` asks SanMar's own service for prices and stock, once it
+  is switched on: see the entry above. Until then no stock is known, so every
+  listed size is offered.
 - The tee deals' struck-through prices moved with the blank: $205.15, $333.91
   and $377.66 (were $196.15, $315.91, $359.66). The deal prices did not move.
 - No photo for the Gildan 5000 (S&S's come only through the feed): the deals

@@ -16,6 +16,7 @@ import {
   liveCostIsPlausible,
   liveFor,
   sanmarCredentials,
+  sanmarMode,
   type SanmarLive,
 } from "./sanmar-live";
 import {
@@ -108,11 +109,53 @@ export function listedProduct(
   };
 }
 
-async function readSanmar(style: ListedStyle): Promise<SanmarLive | null> {
+/**
+ * How SanMar's answer compares with the costs on file, for the log: counts
+ * and percentages, never a price. This is what gets read before SANMAR_LIVE
+ * is set to on, and what shows a price that moved afterwards.
+ */
+export function sanmarComparison(
+  style: ListedStyle,
+  costs: GarmentCosts | null,
+  live: SanmarLive
+): string {
+  const seen = { same: 0, up: 0, down: 0, notBelieved: 0, noPrice: 0, stockKnown: 0, out: 0 };
+  let widest = 0;
+  for (const color of style.colors) {
+    for (const size of color.sizes) {
+      const listed = supplierCost(costs, "sanmar", style, color, size);
+      if (!listed) continue;
+      const pieces = liveFor(live.stock, color, size);
+      if (pieces !== undefined) seen.stockKnown += 1;
+      if (pieces === 0) seen.out += 1;
+
+      const now = liveFor(live.costs, color, size);
+      if (now === undefined) seen.noPrice += 1;
+      else if (!liveCostIsPlausible(now, listed)) seen.notBelieved += 1;
+      else {
+        const change = (now - listed) / listed;
+        if (Math.abs(change) > Math.abs(widest)) widest = change;
+        seen[Math.abs(now - listed) < 0.005 ? "same" : change > 0 ? "up" : "down"] += 1;
+      }
+    }
+  }
+  return (
+    `SANMAR LIVE ${style.sanmarStyle}: ${seen.same} prices the same as on file, ${seen.up} higher, ` +
+    `${seen.down} lower (widest ${(widest * 100).toFixed(1)}%), ${seen.notBelieved} not believed, ` +
+    `${seen.noPrice} not answered; stock known for ${seen.stockKnown}, ${seen.out} out`
+  );
+}
+
+async function readSanmar(
+  style: ListedStyle,
+  costs: GarmentCosts | null
+): Promise<SanmarLive | null> {
   const credentials = sanmarCredentials();
   if (!credentials) return null;
   try {
-    return await fetchSanmarLive(style.sanmarStyle, credentials);
+    const live = await fetchSanmarLive(style.sanmarStyle, credentials);
+    console.info(sanmarComparison(style, costs, live));
+    return live;
   } catch (error) {
     // The page still prices, from the dated list. Logged, never sent to the
     // browser.
@@ -121,6 +164,19 @@ async function readSanmar(style: ListedStyle): Promise<SanmarLive | null> {
       error instanceof Error ? error.message : String(error)
     );
     return null;
+  }
+}
+
+/**
+ * SanMar set up but not switched on: ask it anyway, for the log alone. The
+ * route runs this after the page has its answer.
+ */
+export async function checkSanmar(styles: string[]): Promise<void> {
+  if (sanmarMode() !== "checking") return;
+  const costs = garmentCosts();
+  for (const key of new Set(styles)) {
+    const style = listedStyle(key);
+    if (style && costs?.styles[key]) await readSanmar(style, costs);
   }
 }
 
@@ -136,7 +192,8 @@ export async function fetchGarmentCatalog(styles: string[]): Promise<GorillaCata
 
       const style = listedStyle(key);
       if (style && costs?.styles[key]) {
-        return [listedProduct(style, costs, await readSanmar(style))];
+        const live = sanmarMode() === "on" ? await readSanmar(style, costs) : null;
+        return [listedProduct(style, costs, live)];
       }
 
       try {

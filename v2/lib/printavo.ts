@@ -5,7 +5,8 @@ import {
   SALES_TAX,
 } from "./tax";
 import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
-import { garmentOrderLines } from "./garment-price-list";
+import { garmentOrderLines, listedStyle } from "./garment-price-list";
+import { sanmarStock } from "./sanmar-live";
 import {
   SIGNS_FEE_KINDS,
   signsFeeTotal,
@@ -1251,6 +1252,8 @@ export function buildPrintavoQuotePlan(input: {
   artworkAnalysis: AnyRecord | null;
   attachmentInfo?: string;
   artworkLinks?: ArtworkLink[];
+  /** SanMar's live count by the app's style key, for the staff note alone. */
+  sanmarStock?: Map<string, Map<string, number>>;
 }): PrintavoQuotePlan {
   /**
    * Set when the order was taken on the shop's own terminal. Read straight
@@ -1743,7 +1746,7 @@ export function buildPrintavoQuotePlan(input: {
         return ["Blank: none chosen. SanMar first, S&S next."];
       }
       return (
-        garmentOrderLines(style, color, sizes) ?? [
+        garmentOrderLines(style, color, sizes, undefined, input.sanmarStock?.get(style)) ?? [
           // Not on the price list, so only S&S's feed could have priced it.
           `S&S style: ${style} / SKU ${str(supplier.sku, "N/A")}`,
         ]
@@ -2627,6 +2630,22 @@ export function buildPrintavoQuotePlan(input: {
   };
 }
 
+/** What SanMar has of each style in the order. Empty until it is switched on. */
+async function stockForOrder(order: AnyRecord): Promise<Map<string, Map<string, number>>> {
+  const lines = (order.pricing as AnyRecord | undefined)?.lines;
+  const supplier = (order.product as AnyRecord | undefined)?.supplier as AnyRecord | undefined;
+  const keys = [supplier, ...(Array.isArray(lines) ? (lines as AnyRecord[]) : [])].map((from) =>
+    str(from?.catalogStyle)
+  );
+  const found = await Promise.all(
+    [...new Set(keys)].map(async (key) => {
+      const style = listedStyle(key);
+      return [key, style ? await sanmarStock(style.sanmarStyle) : null] as const;
+    })
+  );
+  return new Map(found.flatMap(([key, stock]) => (stock ? [[key, stock] as const] : [])));
+}
+
 /**
  * Creates the draft/unconfirmed quote in Printavo.
  * Returns { created:false, skipped:true } when credentials aren't configured.
@@ -2642,7 +2661,10 @@ export async function createPrintavoQuote(input: {
     return { created: false, skipped: true };
   }
 
-  const plan = buildPrintavoQuotePlan(input);
+  const plan = buildPrintavoQuotePlan({
+    ...input,
+    sanmarStock: await stockForOrder(input.order),
+  });
 
   try {
     // 1. Attach the quote to the real customer — reuse their Printavo record

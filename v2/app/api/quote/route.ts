@@ -60,10 +60,19 @@ import { unsubscribeUrl } from "../../../lib/unsubscribe-token";
 import { describeKioskSource, readKioskSession } from "../../../lib/kiosk";
 import { decideKioskRegister } from "../../../lib/kiosk-register";
 import {
+  applyInPersonDiscount,
   createPrintavoQuote,
   createCheckout,
   findExistingQuote,
+  readQuoteForApproval,
 } from "../../../lib/printavo";
+import {
+  choseInPerson,
+  inPersonPlan,
+  inPersonShopNote,
+  settleWithPrintavo,
+} from "../../../lib/pay-in-person";
+import type { PayInPerson } from "../../../lib/pay-less";
 import { quoteNumberFor } from "../../../lib/idempotency";
 import { printFileName } from "../../../lib/print-file-name";
 import { decalSku } from "../../../lib/sku";
@@ -524,6 +533,27 @@ export async function POST(request: Request) {
           `DUPLICATE SUBMIT ${quoteNumber} — returning the existing order, ` +
             `nothing created.`
         );
+
+        /**
+         * The first attempt chose to pay at the shop. Its order may already
+         * carry the cash discount, so it must never come back with a pay
+         * link: that would sell the cash price to a card. The amount is
+         * Printavo's own balance.
+         */
+        if (existing.payAtShop) {
+          const held = existing.id ? await readQuoteForApproval(existing.id) : null;
+          const total = held?.ok ? Number(held.amountOutstanding) || 0 : 0;
+
+          return NextResponse.json({
+            success: true,
+            duplicate: true,
+            message: "We already have this order — nothing was sent twice.",
+            quoteNumber,
+            receivedAt,
+            checkout: null,
+            payInPerson: { total, due: total, saving: 0, deposit: false },
+          });
+        }
 
         return NextResponse.json({
           success: true,
@@ -1085,6 +1115,31 @@ export async function POST(request: Request) {
       printavoCreated: true,
     });
 
+    /**
+     * PAY AT THE SHOP (Gabe, 2026-12-29) — lib/pay-in-person.ts.
+     *
+     * Offered on exactly the orders that would otherwise be billed online,
+     * because those are the ones with a price nobody has to check. So it asks
+     * the same three decisions: an order none of them would bill has no
+     * agreed price to bring cash for, and goes to the shop as a quote.
+     *
+     * `cashPlan` is what check or cash would come to on such an order.
+     * `inPerson` is set only when the customer chose it, and then replaces
+     * the payment link: nothing payable is raised and nothing is emailed by
+     * Printavo.
+     */
+    const billing = isPaper
+      ? null
+      : stickersAutoBill.bill
+      ? stickersAutoBill
+      : signsAutoBill.bill
+      ? signsAutoBill
+      : isDeal && dealAutoBill.bill
+      ? dealAutoBill
+      : null;
+    const cashPlan = billing ? inPersonPlan(pricedOrder, billing.deposit) : null;
+    const inPerson = choseInPerson(order) ? cashPlan : null;
+
     // Newsletter sign-up, if they left the box ticked.
     //
     // Fired here rather than from the browser so a customer closing the tab
@@ -1168,12 +1223,14 @@ export async function POST(request: Request) {
       // row reads Declined / Not opted in and this is never rendered.
       newsletterNote: optedIn ? newsletterGap(newsletter) : null,
       // "Charged automatically", or why not and what to do about it.
-      paymentNote: shopPaymentNote({
-        order: pricedOrder,
-        signs: signsAutoBill,
-        stickers: stickersAutoBill,
-        deal: isDeal ? dealAutoBill : null,
-      }),
+      paymentNote: inPerson
+        ? inPersonShopNote(inPerson)
+        : shopPaymentNote({
+            order: pricedOrder,
+            signs: signsAutoBill,
+            stickers: stickersAutoBill,
+            deal: isDeal ? dealAutoBill : null,
+          }),
       // Every design's file plus our proof of each cut, so the shop can
       // compare what was sent against what was approved — design by design.
       attachments: [
@@ -1228,6 +1285,7 @@ export async function POST(request: Request) {
       artworkAnalysis,
       attachmentInfo,
       artworkLinks,
+      inPerson,
     });
 
     if (printavo.created) {
@@ -1284,6 +1342,34 @@ export async function POST(request: Request) {
     let checkout = null;
 
     /**
+     * What the customer is told to bring. Set only when the order reached
+     * Printavo, the same rule a payment link follows: with no order to record
+     * the cash against, it goes to the shop as a request like any other.
+     */
+    let payInPerson: PayInPerson | null = null;
+
+    if (inPerson && printavoReady) {
+      const discount = await applyInPersonDiscount({
+        quoteId: printavo.quoteId as string,
+        discount: inPerson.saving,
+      });
+
+      payInPerson = settleWithPrintavo(inPerson, discount.amountOutstanding);
+
+      console.log(
+        `PAY IN PERSON ${quoteNumber}: $${payInPerson.due.toFixed(2)} by cash or check, no payment link.`
+      );
+
+      if (inPerson.saving > 0 && !discount.applied) {
+        console.error(
+          `PAY IN PERSON ${quoteNumber}: the $${inPerson.saving.toFixed(2)} discount is NOT on the Printavo order (${
+            discount.error || "unknown"
+          }). The production note tells staff to add it.`
+        );
+      }
+    }
+
+    /**
      * A kiosk order is never emailed a payment link.
      *
      * The customer is standing at the counter, so payment is taken there on
@@ -1328,6 +1414,7 @@ export async function POST(request: Request) {
     if (
       printavoReady &&
       !isPaper &&
+      !inPerson &&
       (stickersAutoBill.bill || signsAutoBill.bill || (isDeal && dealAutoBill.bill))
     ) {
       const dealBills = !stickersAutoBill.bill && !signsAutoBill.bill;
@@ -1354,6 +1441,7 @@ export async function POST(request: Request) {
         // Carries the tracking link in the payment email. This is the same
         // string lookupOrderStatus matches against the Printavo nickname.
         quoteNumber,
+        payLess: cashPlan,
         customerEmail:
           String(
             (order.customer as Record<string, unknown> | undefined)?.email || ""
@@ -1529,7 +1617,9 @@ export async function POST(request: Request) {
          * gate to fail — it is an estimate the shop confirms, by design —
          * so it carries no reason at all rather than a borrowed one.
          */
-        reason: isStickers
+        reason: inPerson
+          ? "paying in person"
+          : isStickers
           ? stickersAutoBill.reason
           : isSignsOrder(pricedOrder)
           ? signsAutoBill.reason
@@ -1611,6 +1701,7 @@ export async function POST(request: Request) {
       paymentEmailSent: Boolean(checkout?.ready),
       printavoCreated: Boolean(printavo.created),
       kiosk: Boolean(kioskSession),
+      payInPerson,
       /**
        * Their own copy of the consent the shop has been recording.
        *
@@ -1678,10 +1769,17 @@ export async function POST(request: Request) {
       receivedAt,
       quote: quoteRecord,
       notification,
-      printavo,
+      // An in-person order's Printavo page asks for the cash price and takes
+      // a card, so its address never goes to the browser.
+      printavo: inPerson ? { ...printavo, publicUrl: undefined } : printavo,
       // null for signs/apparel — the confirmation screen falls back to
       // "we'll be in touch" whenever this is absent or not ready.
-      checkout,      // Kiosk orders only; null on the website. See lib/kiosk-register.ts.
+      checkout,
+      // Set only when the customer chose to pay at the shop.
+      payInPerson,
+      // Beside a payment link: what ACH, check or cash would come to instead.
+      payLess: checkout?.ready ? cashPlan : null,
+      // Kiosk orders only; null on the website. See lib/kiosk-register.ts.
       register,
     });
   } catch (error) {

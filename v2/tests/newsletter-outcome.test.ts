@@ -238,8 +238,13 @@ describe("the route wires it in the right order", () => {
     // Otherwise someone could be added to a list for an order that was then
     // turned away.
     const between = code.slice(code.indexOf("DUPLICATE SUBMIT"), code.indexOf("await subscribeWithin("));
-    const returns = [...between.matchAll(/return NextResponse\.json\(/g)].length;
+    const returns = between.split("return NextResponse.json(").slice(1);
 
-    assert.equal(returns, 1, `expected only the duplicate's own return, found ${returns}`);
+    // Two since 2026-12-29: the duplicate of an order paid at the shop has its
+    // own answer. Both must be a duplicate's return, never a refusal.
+    assert.equal(returns.length, 2, `expected only the duplicate's own returns, found ${returns.length}`);
+    for (const answer of returns) {
+      assert.match(answer.slice(0, 120), /success: true,\s*duplicate: true/);
+    }
   });
 });

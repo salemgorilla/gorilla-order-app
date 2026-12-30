@@ -64,6 +64,7 @@
  * set.
  */
 
+import { DEPOSIT_FRACTION, FULL_PAYMENT_CEILING } from "./payment-ceiling";
 import { isStickerOrder } from "./sticker-repricing";
 import { chargeableTotal } from "./tax";
 import { maySignsAutoBill } from "./order-flow";
@@ -105,21 +106,9 @@ function ceilingTotal(order: Record<string, unknown>, serverTotal: number) {
   return charged !== null && charged >= serverTotal ? charged : serverTotal;
 }
 
-/**
- * The most an order can be asked to pay IN FULL, unattended.
- *
- * Gabe, 2026-09-07: "All orders over $4999.99 should ask for 50% deposit,
- * and the remaining balance is due before or upon shipping or pickup."
- *
- * Written as the figure he named rather than as $5,000, because the boundary
- * is a real one: an order of exactly $5,000.00 IS over $4,999.99 and takes a
- * deposit. The ceiling this replaced was `> 5000`, which let $5,000.00
- * through at full price — a one-cent band on the wrong side of his rule.
- */
-export const FULL_PAYMENT_CEILING = 4999.99;
-
-/** Half, per Gabe. The balance is due before the job leaves the shop. */
-export const DEPOSIT_FRACTION = 0.5;
+// Both live in lib/payment-ceiling.ts, which imports nothing, so the review
+// step can read them without pulling this file's discount codes into the page.
+export { DEPOSIT_FRACTION, FULL_PAYMENT_CEILING };
 
 /**
  * True for the signs and banners pipeline, decided POSITIVELY.

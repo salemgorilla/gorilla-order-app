@@ -2,7 +2,7 @@
  * DTF on the apparel flow (lib/dtf.ts, lib/dtf-pricing-config.ts).
  *
  * Gabe, 2026-12-29: "I need to add a DTF section to our quoting app" and
- * "Use new pricing", then "one point five is the markup" on Ninja. Pins: every
+ * "Use new pricing", repriced that afternoon. Pins: every
  * cell of that table, the size bands, the screen print prices staying where
  * they were, and one figure on the screen, in the email and on the Printavo
  * quote.
@@ -16,7 +16,7 @@ import ApparelBuilder from "../features/apparel/ApparelBuilder";
 import { defaultApparelQuote, type ApparelQuote } from "../lib/apparel";
 import { quoteApparelCart, withApparelRush } from "../lib/apparel-cart";
 import { apparelPrintSpec, newExtraGarmentLine } from "../lib/apparel-cart-lines";
-import { garmentMarkupKey, garmentMarkups } from "../lib/apparel-pricing-config";
+import { GARMENT_MARKUP } from "../lib/garment-markup";
 import { catalogSizePrices } from "../lib/ss-activewear";
 import {
   describePrint,
@@ -35,8 +35,7 @@ import { isStickerOrder } from "../lib/sticker-repricing";
 import { getApparelFieldErrors } from "../lib/validation";
 import { printavoBill } from "./helpers/printavo-bill";
 
-/** The table at Ninja's price x 1.5 (Gabe, 2026-12-29), from the pricing
- * workbook's cost sheet, not imported. */
+/** The shop's DTF pricing workbook as of 2026-12-29, retyped, not imported. */
 const TABLE: Array<[number, number[]]> = [
   [1, [15, 16.75, 19.5, 23, 28, 32.5, 38, 44.25]],
   [2, [8.75, 10.5, 13.25, 16.75, 21.75, 26.25, 31.75, 38]],
@@ -171,13 +170,19 @@ describe("pricing a run", () => {
     assert.equal(spec.hasUnderbase, false);
   });
 
-  test("the blank uses the DTF markup, and the catalogue serves it", () => {
-    assert.ok(garmentMarkups().includes(dtfPricingConfig.garmentMarkup));
-    // Gabe, 2026-12-29: cost x 1.5. A $6.08 blank is $9.12, plus the 3%.
-    const { priceByMarkup } = catalogSizePrices(6.08);
-    assert.equal(priceByMarkup[garmentMarkupKey(dtfPricingConfig.garmentMarkup)], 9.39);
+  test("the blank is the smallest run's price at every quantity", () => {
+    // Gabe, 2026-12-29. If the screen print blank ever moves, DTF moves with
+    // it: this stops that happening unnoticed.
+    assert.equal(GARMENT_MARKUP[dtfPricingConfig.garmentRow], 0.5);
+    const { priceByRow } = catalogSizePrices(6.08);
+    assert.equal(priceByRow[dtfPricingConfig.garmentRow], 9.39);
+    const big = quoteApparelCart(
+      [{ id: "a", garmentLabel: "Tee", colorName: "White", garmentPriceByRow: priceByRow, quantity: 3000 }],
+      apparelPrintSpec(dtf(), [])
+    );
+    assert.equal(big.garmentUnitPrice, 9.39);
     const quote = quoteApparelCart(
-      [{ id: "a", garmentLabel: "Tee", colorName: "White", garmentPriceByMarkup: priceByMarkup, quantity: 24 }],
+      [{ id: "a", garmentLabel: "Tee", colorName: "White", garmentPriceByRow: priceByRow, quantity: 24 }],
       apparelPrintSpec(dtf(), [])
     );
     assert.equal(quote.garmentTotal, 225.36);

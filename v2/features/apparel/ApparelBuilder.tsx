@@ -7,8 +7,6 @@ import SpecialOrderEscape from "../../components/SpecialOrderEscape";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
-import { dtfPricingConfig } from "../../lib/dtf-pricing-config";
-import { sizePriceAtMarkup } from "../../lib/apparel-blend";
 import { apparelCatalog, type ApparelQuote } from "../../lib/apparel";
 import { POPULAR_COLOR_COUNT } from "../../lib/garment-color-ranking";
 import { isLightGarment } from "../../lib/light-garments";
@@ -223,10 +221,9 @@ export default function ApparelBuilder({
             belongs. */}
         {ssCatalogStatus === "error" && (
           <div className="mb-4 bg-white p-4 text-fine font-bold leading-6 text-[var(--ink-black)]">
-            Our live garment list is unavailable right now, so prices are not
-            shown here. Pick the style and colour you want and send it through
-            — Gorilla Salem quotes apparel by hand and will confirm pricing,
-            usually the same day.
+            {hasSsProducts
+              ? "Our live garment list is unavailable right now, so this hoodie is the only garment with a price here. For anything else, tell us what you need below and Gorilla Salem will price it by hand, usually the same day."
+              : "Our live garment list is unavailable right now, so prices are not shown here. Pick the style and colour you want and send it through — Gorilla Salem quotes apparel by hand and will confirm pricing, usually the same day."}
           </div>
         )}
 
@@ -511,11 +508,9 @@ export default function ApparelBuilder({
                           {size.sizeName}
                         </p>
                         <p className="mt-1 text-spec font-bold text-[var(--ink-muted)]">
-                          $
-                          {(isDtf
-                            ? sizePriceAtMarkup(size, dtfPricingConfig.garmentMarkup)
-                            : size.markedUpPrice
-                          ).toFixed(2)}
+                          {size.markedUpPrice > 0
+                            ? `$${size.markedUpPrice.toFixed(2)}`
+                            : "Not priced yet"}
                         </p>
 
                         {/* A RESERVED slot, always rendered — the StepNav

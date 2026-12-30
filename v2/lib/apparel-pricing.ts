@@ -1,7 +1,7 @@
 import {
   apparelPricingConfig,
-  garmentMarkupKey,
   type ApparelMatrixTier,
+  type GarmentRow,
 } from "./apparel-pricing-config";
 
 /**
@@ -12,18 +12,18 @@ import {
 export type ApparelPricingInput = {
   quantity: number;
   /**
-   * The blank's per-shirt price at EVERY markup the matrix uses, keyed by
-   * garmentMarkupKey ("150", "140", "130") — lib/apparel-blend.ts builds
-   * it, blended or exact from sizes. The engine picks the tier first, then
+   * The blank's per-shirt price for EVERY stretch of run sizes, keyed by the
+   * run each starts at (GARMENT_ROWS) — lib/apparel-blend.ts builds it,
+   * blended or exact from sizes. The engine picks the tier first, then
    * the blank price that goes with it. Each value is a clean 2dp unit:
    * Printavo stores a unit price and multiplies, so the garment component
    * must always be unit × quantity of a 2dp unit.
    */
-  garmentPriceByMarkup?: Record<string, number>;
+  garmentPriceByRow?: Record<string, number>;
   /**
    * One per-shirt price regardless of tier. The pre-matrix shape, kept for
    * callers that have a figure and no catalogue colour (tests, the invoice
-   * sweep, a payload being repriced). Ignored when garmentPriceByMarkup is
+   * sweep, a payload being repriced). Ignored when garmentPriceByRow is
    * given.
    */
   garmentUnitPrice?: number;
@@ -37,8 +37,9 @@ export type ApparelPricingInput = {
 
 export type ApparelPricingResult = {
   garmentUnitPrice: number;
-  /** The blank markup applied, as the matrix states it (1.5 = 150%). */
-  garmentMarkup: number;
+  /** Which of the blank's prices was charged: the run size it starts at. Null
+      on a flat-price deal, which has no blank line. */
+  garmentRow: GarmentRow | null;
   garmentTotal: number;
   /** Print per piece across ALL locations, at the charged tier. */
   printUnitPrice: number;
@@ -170,13 +171,13 @@ export function printPerPieceOneLocation(tier: ApparelMatrixTier, colors: number
  * THE CORE — choose the tier and price the run. Shared by the single-garment
  * engine and the cart, so a one-line cart prices exactly as a single garment.
  *
- * `garmentTotalAt(markup)` is the blank cost for the WHOLE run at a given
- * markup — the caller sums its lines at their own 2dp units, so no division
+ * `garmentTotalAt(row)` is the blanks' price for the WHOLE run at a given
+ * row's price — the caller sums its lines at their own 2dp units, so no division
  * happens here.
  *
  * NEVER PAY MORE THAN YOU WOULD FOR MORE SHIRTS. The candidates are your own
  * tier at your count, and every bigger tier at its minimum: print at that
- * tier's cell × its minimum, the blanks at that tier's markup × YOUR count
+ * tier's cell × its minimum, the blanks at that tier's price × YOUR count
  * (you buy only the shirts you asked for). The cheapest wins; ties go to
  * your own tier. Without this the matrix has a cliff on the near side of
  * every step — 23 shirts printed for more than 24 — the defect class the
@@ -190,7 +191,7 @@ export function priceApparelRun(input: {
    * two-colour front over a one-colour back.
    */
   colorsByLocation: number[];
-  garmentTotalAt: (markup: number) => number;
+  garmentTotalAt: (row: GarmentRow) => number;
 }): {
   tier: ApparelMatrixTier;
   printUnitPrice: number;
@@ -226,7 +227,7 @@ export function priceApparelRun(input: {
     );
     const printTierQuantity = Math.max(quantity, tier.minQuantity);
     const printTotal = round2(printUnitPrice * printTierQuantity);
-    const garmentTotal = round2(input.garmentTotalAt(tier.garmentMarkup));
+    const garmentTotal = round2(input.garmentTotalAt(tier.garmentRow));
     // A screen per colour per location — so it is the colours across the
     // whole job, not one location's count multiplied up.
     const setupTotal = round2(
@@ -245,7 +246,7 @@ export function priceApparelRun(input: {
 
 export function calculateApparelPricing({
   quantity,
-  garmentPriceByMarkup,
+  garmentPriceByRow,
   garmentUnitPrice,
   printLocations,
   inkColors,
@@ -261,23 +262,23 @@ export function calculateApparelPricing({
     hasUnderbase,
   });
 
-  const unitAt = (markup: number): number =>
-    garmentPriceByMarkup
-      ? garmentPriceByMarkup[garmentMarkupKey(markup)] ?? 0
+  const unitAt = (row: GarmentRow): number =>
+    garmentPriceByRow
+      ? garmentPriceByRow[row] ?? 0
       : garmentUnitPrice ?? 0;
 
   const run = priceApparelRun({
     quantity: safeQuantity,
     colorsByLocation,
-    garmentTotalAt: (markup) => unitAt(markup) * safeQuantity,
+    garmentTotalAt: (row) => unitAt(row) * safeQuantity,
   });
 
-  const resolvedUnit = unitAt(run.tier.garmentMarkup);
+  const resolvedUnit = unitAt(run.tier.garmentRow);
   const total = round2(run.garmentTotal + run.printTotal + run.setupTotal);
 
   return {
     garmentUnitPrice: resolvedUnit,
-    garmentMarkup: run.tier.garmentMarkup,
+    garmentRow: run.tier.garmentRow,
     garmentTotal: run.garmentTotal,
     printUnitPrice: run.printUnitPrice,
     printTotal: run.printTotal,

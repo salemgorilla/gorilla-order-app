@@ -11,8 +11,7 @@ import {
   rebuildLearnedRanking,
   vercelUsageStore,
 } from "../../../lib/order-usage-store";
-import { fetchSsActivewearCatalog } from "../../../lib/ss-activewear";
-import { apparelPricingConfig } from "../../../lib/apparel-pricing-config";
+import { checkSanmar, fetchGarmentCatalog } from "../../../lib/garment-catalog";
 import {
   apparelCatalogItems,
   dealCatalogItems,
@@ -77,12 +76,18 @@ export async function GET(request: Request) {
       .filter(Boolean);
 
     const [catalog, ranking] = await Promise.all([
-      fetchSsActivewearCatalog(styles),
+      fetchGarmentCatalog(styles),
       learnedRanking(),
     ]);
 
-    // Merge Gorilla's customer-facing labels/categories onto the raw S&S
-    // products, matching on the style code each product was fetched under.
+    try {
+      after(() => checkSanmar(styles));
+    } catch {
+      // Outside a request scope (a test): skip the check.
+    }
+
+    // Merge Gorilla's customer-facing labels/categories onto the
+    // catalogue's products, matching on the style code each product was fetched under.
     const products = catalog.products.map((product) => {
       const catalogItem = [...apparelCatalogItems, ...dealCatalogItems].find(
         (item) => item.style === product.catalogStyle
@@ -101,7 +106,14 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json(
-      { ...catalog, products },
+      // This route is public: products and prices, never the markup or the
+      // supplier.
+      {
+        source: catalog.source,
+        generatedAt: catalog.generatedAt,
+        products,
+        ...(catalog.warnings ? { warnings: catalog.warnings } : {}),
+      },
       {
         headers: {
           "Cache-Control": "s-maxage=3600, stale-while-revalidate=86400",
@@ -109,19 +121,18 @@ export async function GET(request: Request) {
       }
     );
   } catch (error) {
-    console.error("S&S CATALOG API ERROR");
+    console.error("GARMENT CATALOG ERROR");
     console.error(error);
 
     return NextResponse.json(
       {
-        source: "ss-activewear",
+        source: "garment-catalog",
         generatedAt: new Date().toISOString(),
-        markupRate: apparelPricingConfig.baseGarmentMarkup,
         products: [],
         error:
           error instanceof Error
             ? error.message
-            : "Unable to load S&S catalog.",
+            : "Unable to load the garment catalog.",
       },
       { status: 500 }
     );

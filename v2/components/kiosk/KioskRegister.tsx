@@ -99,6 +99,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
         <InvoiceApproval
           quoteId={register.quoteId || ""}
           quoteNumber={quoteNumber}
+          garmentCostMissing={Boolean(register.garmentCostMissing)}
           onApproved={() => setApproved(true)}
         />
       ) : (
@@ -173,10 +174,12 @@ type CheckedQuote = {
 function InvoiceApproval({
   quoteId,
   quoteNumber,
+  garmentCostMissing,
   onApproved,
 }: {
   quoteId: string;
   quoteNumber: string;
+  garmentCostMissing: boolean;
   onApproved: () => void;
 }) {
   const [pin, setPin] = useState("");
@@ -209,6 +212,8 @@ function InvoiceApproval({
   }
 
   const due = quote?.amountOutstanding ?? quote?.total;
+  // Nothing has been priced in Printavo yet, so there is nothing to approve.
+  const nothingPriced = garmentCostMissing && !((quote?.total ?? 0) > 0);
 
   return (
     <div className="mt-3" data-invoice-approval>
@@ -220,6 +225,19 @@ function InvoiceApproval({
         it becomes an invoice and the customer gets the pay code. Nothing is
         emailed.
       </p>
+
+      {garmentCostMissing && (
+        <p
+          role="alert"
+          data-garment-cost-missing
+          className="mt-3 border-l-4 border-[var(--rush-red)] bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+        >
+          Garment cost missing. The garment price didn&rsquo;t load, so this
+          quote is not priced. Add the garment, printing and screens in
+          Printavo first. The printing and screen figures are in its production
+          note.
+        </p>
+      )}
 
       <label
         htmlFor="approver-pin"
@@ -279,7 +297,7 @@ function InvoiceApproval({
         {quote && (
           <button
             type="button"
-            disabled={busy || !pin}
+            disabled={busy || !pin || nothingPriced}
             onClick={() => call("approve")}
             className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] disabled:cursor-not-allowed disabled:opacity-60"
           >

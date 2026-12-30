@@ -1,7 +1,7 @@
 /**
  * PAPER PRICE = 4OVER COST + THE SHOP'S MARKUP — or no price at all.
  *
- * Pure arithmetic over lib/paper-pricing-config.ts. It answers one question:
+ * Pure arithmetic over lib/paper-customer-prices.ts. It answers one question:
  * can this option be priced, and if so, for how much. When the answer is no,
  * the flow is a quote request: no price shown, no payment link.
  *
@@ -18,7 +18,7 @@
  */
 
 import { describePaperSpec, paperProductById, type PaperSpec } from "./paper";
-import { paperPricingConfig, type PaperPricingConfig } from "./paper-pricing-config";
+import { paperPricingConfig, type PaperPricingConfig } from "./paper-customer-prices";
 import { checkPaperDate } from "./paper-delivery";
 import { isPaperShipMethod, paperShippingFor } from "./paper-shipping";
 
@@ -126,29 +126,6 @@ export function describePaperSpecWithPrice(
   const at = lines.findIndex((line) => line.startsWith("Finishing:") || line.startsWith("Notes:"));
   const priceLine = `Listed price: ${formatPaperPrice(sell)} (not yet charged)`;
   return at === -1 ? [...lines, priceLine] : [...lines.slice(0, at), priceLine, ...lines.slice(at)];
-}
-
-/**
- * SHOP ONLY: what this option costs the shop and the margin on the listed
- * price, for the Printavo production note. Empty when there is no listed price
- * or no cost on file. Never put these lines anywhere a customer can read.
- */
-export function paperShopCostLines(
-  spec: PaperSpec,
-  config: PaperPricingConfig = paperPricingConfig
-): string[] {
-  const sell = paperSellPrice(spec, config);
-  const cost = config.shopCosts?.[paperCostKey(spec)];
-  if (sell === null || !cost || !(cost.costTotal > 0)) return [];
-
-  const margin = cents(sell - cost.costTotal);
-  const percent = ((margin / sell) * 100).toFixed(1);
-
-  return [
-    `Our cost: $${cost.costEach.toFixed(4)} each, ${formatPaperPrice(cost.costTotal)} total`,
-    `Retail: ${formatPaperPrice(sell)}`,
-    `Margin: ${formatPaperPrice(margin)} (${percent}% of retail)`,
-  ];
 }
 
 /** Whether the customer can be shown a price for this spec. */

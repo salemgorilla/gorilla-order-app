@@ -32,6 +32,7 @@ import { chromium } from "playwright";
 
 import { defaultSignsDesign, getSignProduct } from "../../lib/signs";
 import { quoteSignsCart } from "../../lib/signs-cart";
+import { cutterBuckHoodieProduct } from "../../lib/cutter-buck-catalog";
 import { isStickerOrder } from "../../lib/sticker-repricing";
 import { isSubmissionKeyShape } from "../../lib/submission-key";
 import { getSignsTotals } from "../../lib/tax";
@@ -76,9 +77,9 @@ const CATALOG = {
               sku: "B00760004",
               sizeName: "M",
               // At the matrix's 150% base; the engine re-prices the blank
-              // per run size from priceByMarkup.
+              // per run size from priceByRow.
               markedUpPrice: 15.18,
-              priceByMarkup: { "150": 15.18, "140": 14.57, "130": 13.96 },
+              priceByRow: { "1": 15.18, "144": 14.57, "2496": 13.96 },
               isAvailable: true,
               outOfStock: false,
             },
@@ -586,6 +587,180 @@ try {
         !isStickerOrder(order)
       );
     }
+    await page.close();
+  }
+
+  // ── Flow 3b: THE HOODIE SPECIAL, past the count where regular is lower ─
+  // With the S&S list DOWN, because it was on the day this was found: the
+  // switch has to price the hoodie itself, never the printing alone. The
+  // hoodie comes from our own route, so only that one request is answered.
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.route("**/api/ss-catalog*", (route) => {
+      const style = new URL(route.request().url()).searchParams.get("style");
+      const hoodie = {
+        ...cutterBuckHoodieProduct(),
+        customerLabel: "Stockholm Pullover Hoodie",
+        customerCategory: "Hoodies",
+      };
+      route.fulfill({
+        json:
+          style === "MQK00107"
+            ? { products: [hoodie] }
+            : { products: [], error: "down" },
+      });
+    });
+
+    await page.click('[data-testid="hoodie-special-ad"]');
+    await page.click('[data-testid="hoodie-special-color-Black"]');
+    const medium = page.locator('input[aria-label="Hoodie M quantity"]');
+    await medium.fill("50");
+    await page.waitForTimeout(200);
+    check(
+      "hoodie special: nothing about the regular price at 50",
+      (await page.locator('[data-testid="hoodie-special-regular-lower"]').count()) === 0
+    );
+    await medium.fill("100");
+    await page.waitForSelector('[data-testid="hoodie-special-take-regular"]:not([disabled])');
+    await page.click('[data-testid="hoodie-special-take-regular"]');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.waitForTimeout(400);
+
+    const body = await page.evaluate(() => document.body.innerText);
+    check(
+      "hoodie special: the switch keeps the 100 hoodies",
+      /100 × Stockholm Pullover Hoodie/.test(body)
+    );
+    check("hoodie special: the switch keeps the size", /M-100/.test(body));
+    const garments = /Garments\s*\$([\d,]+\.\d{2})/.exec(body)?.[1] || "0";
+    check(
+      "hoodie special: the regular price includes the hoodies",
+      Number(garments.replace(/,/g, "")) > 0,
+      `garments $${garments}`
+    );
+    const bar = body.slice(Math.max(0, body.indexOf("100 × Stockholm")));
+    const each = Number(/\$([\d.]+) each/.exec(bar)?.[1]);
+    check(
+      "hoodie special: and is lower than the special",
+      each > 0 && each < 21,
+      `$${each} each`
+    );
+    await page.close();
+  }
+
+  // ── Flow 3c: S&S DOWN, a regular garment — no total, and it still sends ─
+  // Live from 23 Nov to 29 Dec 2026: the feed answered 500, the printing
+  // still added up, and 24 tees were offered at $137.11 with the shirts at
+  // $0.00. Website and counter are the same page, so both are walked.
+  for (const path of ["/", "/kiosk"]) {
+    const where = path === "/" ? "website" : "kiosk";
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, path);
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ status: 500, json: { products: [], error: "down" } })
+    );
+    const barText = () =>
+      page.evaluate(
+        () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+      );
+    const DOLLARS = /\$\d/;
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await page.click('button:has-text("02")');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.waitForTimeout(400);
+
+    const bar = await barText();
+    check(
+      `S&S down, ${where}: the bar shows no total`,
+      /We.ll confirm your price/i.test(bar) && !DOLLARS.test(bar),
+      JSON.stringify(bar)
+    );
+    const summary = await page
+      .locator('[data-testid="garment-unpriced"]')
+      .first()
+      .innerText()
+      .catch(() => "");
+    check(
+      `S&S down, ${where}: the summary says the shop will reply with the price`,
+      /reply with your full price/i.test(summary) && !DOLLARS.test(summary),
+      JSON.stringify(summary)
+    );
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await page.click('button:has-text("03")');
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-shirt.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await page.click('button:has-text("04")');
+    await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await page.click('button:has-text("05")');
+    await page.waitForTimeout(400);
+
+    const review = await reviewText(page);
+    check(
+      `S&S down, ${where}: the review step shows no total`,
+      /We.ll confirm your price/i.test(review) && !DOLLARS.test(review),
+      JSON.stringify(review.slice(0, 400))
+    );
+
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`S&S down, ${where}: the order still goes in`, Boolean(order));
+    check(
+      `S&S down, ${where}: it is sent unpriced and marked`,
+      order?.pricing?.total === 0 &&
+        order?.pricing?.quoteRequired === true &&
+        order?.pricing?.garmentCostMissing === true,
+      JSON.stringify(order?.pricing)
+    );
+    const done = await page
+      .locator('[data-testid="garment-unpriced"]')
+      .allInnerTexts();
+    check(
+      `S&S down, ${where}: the confirmation shows no total`,
+      done.length > 0 && !DOLLARS.test(done.join(" ")),
+      JSON.stringify(done)
+    );
+    await page.close();
+  }
+
+  // ── Flow 3d: S&S DOWN, leaving the special by its plain link ──────────
+  // That link lands on Garments with nothing priced, which is the same low
+  // total by another door.
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ status: 500, json: { products: [], error: "down" } })
+    );
+    await page.click('[data-testid="hoodie-special-ad"]');
+    await page.waitForSelector('[data-testid="hoodie-special-leave"]');
+    const special = await page.evaluate(
+      () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+    );
+    check(
+      "S&S down: the hoodie special keeps its price",
+      /\$\d/.test(special),
+      JSON.stringify(special)
+    );
+    await page.click('[data-testid="hoodie-special-leave"]');
+    await page.waitForTimeout(900);
+    const bar = await page.evaluate(
+      () => document.querySelector("[data-estimate-bar]")?.innerText || ""
+    );
+    check(
+      "S&S down: switching to a regular quote shows no low total",
+      /We.ll confirm your price/i.test(bar) && !/\$\d/.test(bar),
+      JSON.stringify(bar)
+    );
     await page.close();
   }
 

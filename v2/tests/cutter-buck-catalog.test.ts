@@ -12,7 +12,7 @@
  * Buck. The 50 Hoodie Special's flat price is its own file and untouched.
  */
 import { strict as assert } from "node:assert";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
@@ -21,9 +21,8 @@ import { calculateApparelPricing } from "../lib/apparel-pricing";
 import {
   CUTTER_BUCK_HOODIE,
   cutterBuckHoodieProduct,
-  isDirectCatalogStyle,
 } from "../lib/cutter-buck-catalog";
-import { HOODIE_SPECIAL, quoteHoodieSpecial } from "../lib/hoodie-special";
+import { HOODIE_SPECIAL, isDirectCatalogStyle, quoteHoodieSpecial } from "../lib/hoodie-special";
 import { isLightGarment } from "../lib/light-garments";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { fetchSsActivewearCatalog } from "../lib/ss-activewear";
@@ -87,25 +86,24 @@ describe("regular pricing on a $9.60 blank", () => {
     assert.equal(CUTTER_BUCK_HOODIE.blankCost, 9.6);
     const sizes = cutterBuckHoodieProduct().colors.flatMap((color) => color.sizes);
     for (const size of sizes) {
-      // 9.60 × 2.5 × 1.03, 9.60 × 2.4 × 1.03, 9.60 × 2.3 × 1.03.
-      // "50" is the DTF blank, 9.60 × 1.5 × 1.03 (lib/dtf-pricing-config.ts).
-      assert.deepEqual(size.priceByMarkup, { "150": 24.72, "140": 23.73, "130": 22.74, "50": 14.83 });
-      assert.equal(size.markedUpPrice, 24.72);
+      // 9.60 × 1.5 × 1.03, 9.60 × 1.4 × 1.03, 9.60 × 1.3 × 1.03.
+      assert.deepEqual(size.priceByRow, { "1": 14.83, "144": 13.84, "2496": 12.85 });
+      assert.equal(size.markedUpPrice, 14.83);
       // The cost itself never reaches the browser.
       assert.equal("wholesalePrice" in size, false);
     }
   });
 
-  test("12 black hoodies, 1-colour front: $508.82 (regular, not the flat rate)", () => {
+  test("12 black hoodies, 1-colour front: $362.06 (regular, not the flat rate)", () => {
     const size = cutterBuckHoodieProduct().colors[0].sizes[0];
     const quote = calculateApparelPricing({
       quantity: 12,
-      garmentPriceByMarkup: size.priceByMarkup,
+      garmentPriceByRow: size.priceByRow,
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: !isLightGarment("Black"),
     });
-    assert.equal(quote.total, 508.82);
+    assert.equal(quote.total, 362.06);
   });
 
   test("the 50 Hoodie Special is still its own flat price", () => {
@@ -115,7 +113,7 @@ describe("regular pricing on a $9.60 blank", () => {
       printLocations: ["Front", "Back"],
       sizeBreakdown: "M-50",
     });
-    assert.equal(special.total, 1650);
+    assert.equal(special.total, 1400);
   });
 });
 
@@ -123,7 +121,7 @@ describe("the shop orders it from Cutter & Buck", () => {
   test("the production note says where to buy the blank, not an S&S style", () => {
     const pricing = calculateApparelPricing({
       quantity: 12,
-      garmentPriceByMarkup: cutterBuckHoodieProduct().colors[0].sizes[0].priceByMarkup,
+      garmentPriceByRow: cutterBuckHoodieProduct().colors[0].sizes[0].priceByRow,
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: true,
@@ -162,9 +160,18 @@ describe("the shop orders it from Cutter & Buck", () => {
 
     assert.match(
       plan.productionNote,
-      /Blank: Cutter & Buck Clique Stockholm Pullover Hoodie \(style MQK00107\), order from Cutter & Buck/
+      /Blank: Clique Stockholm Pullover Hoodie \(Cutter & Buck MQK00107\) \(style MQK00107\), order from Cutter & Buck: Black, M-6, L-6/
     );
-    assert.doesNotMatch(plan.productionNote, /S&S style/);
+    assert.doesNotMatch(plan.productionNote, /S&S|SanMar/);
     assert.doesNotMatch(plan.customerNote, /Cutter & Buck|Blank: /);
+  });
+});
+
+describe("the shop's cost stays on the server", () => {
+  test("the order page does not import the file that holds it", () => {
+    const page = readFileSync(join(__dirname, "../app/page.tsx"), "utf8");
+    assert.doesNotMatch(page, /from "[^"]*cutter-buck-catalog"/);
+    const special = readFileSync(join(__dirname, "../lib/hoodie-special.ts"), "utf8");
+    assert.doesNotMatch(special, /from "\.\/cutter-buck-catalog"/);
   });
 });

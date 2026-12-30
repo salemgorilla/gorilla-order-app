@@ -11,8 +11,8 @@
 # never creates anything. Three GETs against public endpoints:
 #   1. the homepage renders and still carries the price anchor
 #   2. /api/printavo-test says the shop's Printavo credentials still work
-#   3. /api/ss-catalog still serves real garments (the check that would
-#      have caught the 401 in one day instead of seven)
+#   3. /api/ss-catalog still serves real garments, priced (SanMar first,
+#      S&S next since 29 Dec; the route kept its old name)
 #   4. /api/artwork-upload reports uploads as CONFIGURED — not merely that
 #      the store is reachable. Those came apart between 21 and 24 Sep:
 #      the store answered every probe while three separate faults stopped
@@ -71,7 +71,7 @@ jobs:
             });
           '
 
-      - name: The S&S catalog still serves garments
+      - name: The garment catalog still serves garments
         run: |
           json=$(curl -sS --max-time 60 https://labs.gorillasalem.com/api/ss-catalog)
           echo "$json" | node -e '
@@ -82,10 +82,10 @@ jobs:
               const products = Array.isArray(r.products) ? r.products : [];
               const colors = products.reduce((n, p) => n + (p.colors?.length ?? 0), 0);
               if (products.length === 0) {
-                console.error("::error::S&S catalog returned ZERO products — this is the week-long-401 failure mode. Check the key.");
+                console.error("::error::The garment catalog returned ZERO products, so no garment on the page has a price.");
                 process.exit(1);
               }
-              console.log(`S&S catalog alive: ${products.length} products, ${colors} colors`);
+              console.log(`Garment catalog alive: ${products.length} products, ${colors} colors`);
             });
           '
 

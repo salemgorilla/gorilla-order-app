@@ -12,7 +12,7 @@ import {
   rebuildLearnedRanking,
   vercelUsageStore,
 } from "../../../../lib/order-usage-store";
-import { fetchSsActivewearCatalog } from "../../../../lib/ss-activewear";
+import { fetchGarmentCatalog } from "../../../../lib/garment-catalog";
 import { buildUsageReport } from "../../../../lib/usage-report";
 
 /**
@@ -106,10 +106,10 @@ export async function GET(request: Request) {
     ]);
 
     // The colour names per garment, so the report can show the top twelve as
-    // a customer sees them today. Optional: without S&S it reports the rest.
+    // a customer sees them today. Optional: without the catalogue it reports the rest.
     let catalogColors: Record<string, string[]> | undefined;
     try {
-      const catalog = await fetchSsActivewearCatalog(apparelCatalogStyles);
+      const catalog = await fetchGarmentCatalog(apparelCatalogStyles);
       catalogColors = Object.fromEntries(
         catalog.products.map((product) => [
           product.catalogStyle,

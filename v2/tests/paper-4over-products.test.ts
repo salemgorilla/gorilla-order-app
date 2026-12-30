@@ -13,9 +13,9 @@ import {
   paperShippingLines,
   paperShippingQuote,
   paperSellPrice,
-  paperShopCostLines,
 } from "../lib/paper-pricing";
 import { PAPER_MARKUP_MULTIPLIER } from "../lib/paper-pricing-config";
+import { paperShopCostLines } from "../lib/paper-shop-costs";
 import { quotePaperShipping } from "../lib/paper-shipping";
 import { REF_RATES } from "../lib/paper-shipping-data";
 import { stateFromZip } from "../lib/us-zip-state";

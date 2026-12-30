@@ -23,14 +23,23 @@
  * this file still checks the config against the export rather than against
  * itself. The markup column is a multiplier of cost, not a price, and is
  * compared unchanged. A NEW export dropped in is still an old-book export.
+ *
+ * THE 2027 MATRIX, 2026-12-29. Gabe agreed to move the app to the matrix
+ * worked out from the shop's contract sheet (+10%, x 1.5). The file is the one
+ * made for loading into Printavo, committed as it was made. It starts at 12
+ * pieces, so 1 to 11 keep the 6 Sep export's first row, and it has no 288 row:
+ * 288 to 359 price at the 144 row, or at the 360 row once that costs less.
  */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { apparelPricingConfig } from "../lib/apparel-pricing-config";
+import { GARMENT_MARKUP } from "../lib/garment-markup";
 
-const CSV_PATH = new URL(
+const CSV_PATH = new URL("./fixtures/printavo-screen-print-2027.csv", import.meta.url);
+/** Only its first row, 1 to 11 pieces, is still the app's price. */
+const UNDER_12_CSV_PATH = new URL(
   "./fixtures/printavo-screen-print-matrix-2026-09-06.csv",
   import.meta.url
 );
@@ -40,8 +49,8 @@ const retail = (oldCell: number) => Math.round(oldCell * 1.03 * 100 + 1e-7) / 10
 
 type CsvRow = { quantity: number; perPieceByColors: number[]; garmentMarkup: number };
 
-function readMatrix(): CsvRow[] {
-  const lines = readFileSync(CSV_PATH, "utf8").trim().split(/\r?\n/);
+function readMatrix(path: URL): CsvRow[] {
+  const lines = readFileSync(path, "utf8").trim().split(/\r?\n/);
   const header = lines[0].split(",").map((cell) => cell.trim());
 
   assert.deepEqual(
@@ -64,12 +73,12 @@ function readMatrix(): CsvRow[] {
 }
 
 describe("the config is the Printavo export, cell for cell", () => {
-  const csv = readMatrix();
+  const csv = [...readMatrix(UNDER_12_CSV_PATH).slice(0, 1), ...readMatrix(CSV_PATH)];
 
-  test("the export has the eleven rows the shop quotes from", () => {
+  test("the ten rows the shop quotes from", () => {
     assert.deepEqual(
       csv.map((row) => row.quantity),
-      [1, 12, 24, 48, 72, 144, 288, 360, 840, 2496, 5001]
+      [1, 12, 24, 48, 72, 144, 360, 840, 2496, 5001]
     );
   });
 
@@ -101,9 +110,10 @@ describe("the config is the Printavo export, cell for cell", () => {
         );
       });
       assert.equal(
-        tier.garmentMarkup,
+        // Printavo multiplies the cost by its column: 150 is × 1.5.
+        Math.round((1 + GARMENT_MARKUP[tier.garmentRow]) * 100) / 100,
         row.garmentMarkup,
-        `qty ${row.quantity} markup: config ${tier.garmentMarkup} vs export ${row.garmentMarkup}`
+        `qty ${row.quantity} markup: config ${GARMENT_MARKUP[tier.garmentRow]} vs export ${row.garmentMarkup}`
       );
     });
   }

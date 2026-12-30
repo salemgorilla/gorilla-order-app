@@ -19,6 +19,8 @@
  */
 
 import { looksLikeEmailAddress } from "./email";
+import { garmentCosts } from "./garment-price-list";
+import { missingSanmarSettings, sanmarMode, sanmarPasswordTooLong } from "./sanmar-live";
 import { readClientUploadsReady } from "./blob-health";
 import { subscriberStoreKind } from "./subscriber-store";
 
@@ -246,17 +248,47 @@ export function getConfigHealth(): {
 
   // ---- apparel -------------------------------------------------------------
   /**
-   * The garment catalogue, and — when it is dark — enough to tell WHY.
+   * The garment catalogue: SanMar first, S&S next (lib/garment-price-list.ts).
    *
-   * This section header existed with no capability under it, so the apparel
-   * catalogue being down was the one integration the health check could not
-   * report. It has been 401ing in production and nothing here said so.
+   * GARMENT_COSTS prices every tee, and SanMar's live service, once it is
+   * on, keeps its half fresh. So this says whether there is a price at all,
+   * how old the figures are, and whether they are live. The date and the
+   * names of settings only, never what they hold.
+   */
+  const sanmar = sanmarMode();
+  const sanmarFix = [
+    ...missingSanmarSettings(),
+    ...(sanmarPasswordTooLong() ? ["SANMAR_PASSWORD (28 characters at most)"] : []),
+    ...(sanmar === "checking" ? ["SANMAR_LIVE"] : []),
+  ];
+  const costs = garmentCosts();
+
+  capabilities.push({
+    key: "garment-prices",
+    name: "Garment costs (SanMar, then S&S)",
+    state: !costs ? "off" : sanmar === "on" ? "live" : "degraded",
+    summary: !costs
+      ? "GARMENT_COSTS is empty or cannot be read, so tees are priced from S&S's data feed alone, and have no price when it is down."
+      : sanmar === "on"
+      ? `SanMar's live prices and stock are asked for. The costs read ${costs.readOn} price any garment they do not answer for.`
+      : sanmar === "checking"
+      ? `SanMar is being asked and compared in the log, and prices nothing yet: tees are priced from the costs read on ${costs.readOn}. Set SANMAR_LIVE to on once the comparison has been read.`
+      : `Tees are priced from the costs read off the shop's accounts on ${costs.readOn}. They have no stock, and do not follow a price change until somebody updates them.`,
+    fix: [...(costs ? [] : ["GARMENT_COSTS"]), ...sanmarFix],
+  });
+
+  /**
+   * S&S's own data feed, and, when it is dark, enough to tell WHY.
+   *
+   * No tee is priced from it while GARMENT_COSTS is filled in: S&S is the
+   * second choice, from the same setting. It is asked only about a style that
+   * has no cost there.
    *
    * S&S credentials are concatenated into a Basic auth token, so a trailing
    * newline on either value produces a 401 byte-identical to a wrong key.
    * That is invisible in the Vercel UI and invisible in the error, which
    * makes "re-paste the key" reproduce it exactly. The character counts below
-   * are what distinguishes the two — a count one higher than the value you
+   * are what distinguishes the two: a count one higher than the value you
    * pasted is whitespace, not a bad credential.
    *
    * Counts and a whitespace flag only, never content. Same rule as every
@@ -271,7 +303,7 @@ export function getConfigHealth(): {
 
   capabilities.push({
     key: "apparel-catalog",
-    name: "S&S garment catalogue",
+    name: "S&S data feed (second choice)",
     state: ssPairComplete ? "degraded" : "off",
     summary: ssPairComplete
       ? [
@@ -283,7 +315,7 @@ export function getConfigHealth(): {
             ? "AT LEAST ONE CARRIED SURROUNDING WHITESPACE, which is now stripped before use — if the catalogue was 401ing, this was very likely why."
             : "Neither carries stray whitespace, so a 401 means the value itself is wrong or the account is not API-enabled.",
         ].join(" ")
-      : "Apparel cannot load garment prices. The two values are a pair — setting one without the other fails exactly like setting neither.",
+      : "Tees with a cost in GARMENT_COSTS are not affected. The two values are a pair: setting one without the other fails exactly like setting neither.",
     fix: ssPairComplete ? [] : ["SS_ACCOUNT_NUMBER", "SS_API_KEY"],
   });
 

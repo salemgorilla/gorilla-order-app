@@ -202,7 +202,7 @@ export const productCategories: ProductCategory[] = [
    * Before that, a HAND QUOTE, deliberately. Gabe chose "instant price, pay online"
    * with prices built from 4over cost plus his markup, and that needs 4over's
    * real costs, which this repo has never seen. Until
-   * lib/paper-pricing-config.ts holds them and a test order has been
+   * lib/paper-customer-prices.ts holds them and a test order has been
    * reconciled, no paper price is shown and no payment link is raised, and
    * this line says so rather than promising what the server will not do.
    * tests/product-fulfilment.test.ts checks that claim against the server.

@@ -155,8 +155,8 @@ export function nextDtfBreak(quantity: number): number | null {
 /**
  * Price the run. The DTF sibling of priceApparelRun (lib/apparel-pricing.ts)
  * with the same two rules: read the tier by step-down, and never charge more
- * than a bigger run would cost. A single markup covers every DTF tier, so
- * the blanks never change the choice.
+ * than a bigger run would cost. The blank costs the same at every
+ * DTF tier, so it never changes the choice.
  *
  * A size the table does not hold is charged at its biggest band so the
  * figure on screen is never low; validation refuses the quote either way.

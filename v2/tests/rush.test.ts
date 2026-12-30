@@ -133,9 +133,9 @@ describe("the fee", () => {
       today: MONDAY,
     });
 
-    assert.equal(goods.total.toFixed(2), "220.87");
-    assert.equal(rush.fee.toFixed(2), "55.22");
-    assert.equal((goods.total + rush.fee).toFixed(2), "276.09");
+    assert.equal(goods.total.toFixed(2), "303.67");
+    assert.equal(rush.fee.toFixed(2), "75.92");
+    assert.equal((goods.total + rush.fee).toFixed(2), "379.59");
   });
 });
 

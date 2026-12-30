@@ -130,7 +130,7 @@ export const BILLED_FIGURE_RULES: readonly PathRule[] = [
   // (4over cost + the shop's markup), and no billed figure until
   // pricesConfirmed is switched on and a test order has been reconciled.
   {
-    test: /^lib\/paper(-pricing(-config)?)?\.ts$/,
+    test: /^lib\/paper(-pricing(-config)?|-customer-prices|-retail-prices|-4over-sheets)?\.ts$/,
     flow: "paper",
     why: "paper cost table, markup and the price it produces",
   },
@@ -139,6 +139,11 @@ export const BILLED_FIGURE_RULES: readonly PathRule[] = [
     test: /^lib\/apparel-(pricing|pricing-config|cart|cart-lines|per-line|blend)\.ts$/,
     flow: "apparel",
     why: "garment estimate arithmetic and the per-line size rows",
+  },
+  {
+    test: /^lib\/(garment-price-list|garment-markup|garment-catalog|sanmar-live)\.ts$/,
+    flow: "apparel",
+    why: "what the blank costs and which supplier it is priced from",
   },
   // ── every flow ────────────────────────────────────────────────────────
   {

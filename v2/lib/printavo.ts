@@ -4,6 +4,9 @@ import {
   isTaxableFlow,
   SALES_TAX,
 } from "./tax";
+import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
+import { garmentOrderLines, listedStyle } from "./garment-price-list";
+import { sanmarStock } from "./sanmar-live";
 import {
   SIGNS_FEE_KINDS,
   signsFeeTotal,
@@ -14,6 +17,7 @@ import {
   HOODIE_SPECIAL,
   hoodieSpecialInkRule,
   hoodieSpecialShopArtLine,
+  isDirectCatalogStyle,
 } from "./hoodie-special";
 import { teeDealFor, teeDealNote } from "./tee-deal";
 import { getTrackUrl } from "./order-status";
@@ -35,9 +39,9 @@ import { sanitizePaperProof } from "./paper-proof-payload";
 import {
   describePaperSpecWithPrice,
   paperSellPrice,
-  paperShopCostLines,
   paperShippingLines,
 } from "./paper-pricing";
+import { paperShopCostLines } from "./paper-shop-costs";
 import { needByLabel } from "./need-by";
 import { achRefund } from "./retail";
 import { WINDOW_DAYS } from "./press-activity";
@@ -1249,6 +1253,8 @@ export function buildPrintavoQuotePlan(input: {
   artworkAnalysis: AnyRecord | null;
   attachmentInfo?: string;
   artworkLinks?: ArtworkLink[];
+  /** SanMar's live count by the app's style key, for the staff note alone. */
+  sanmarStock?: Map<string, Map<string, number>>;
 }): PrintavoQuotePlan {
   /**
    * Set when the order was taken on the shop's own terminal. Read straight
@@ -1565,6 +1571,9 @@ export function buildPrintavoQuotePlan(input: {
   const needsHandPricing =
     productNeedsHandPricing || addOns.some((a) => Boolean(a.quoteRequired));
   const isSpecialOrder = Boolean(product.specialOrder);
+  // A garment on this quote has no price, so nothing on it is billed and
+  // every place the shop reads says so (lib/garment-cost.ts).
+  const garmentCostMissing = apparel && isGarmentCostMissing(pricing);
   // A Black Friday tee deal (lib/tee-deal.ts), or null on every other quote.
   const teeDeal = teeDealFor(product.promo);
 
@@ -1601,7 +1610,11 @@ export function buildPrintavoQuotePlan(input: {
 
   const nicknameBase = apparel
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${garmentLabel}${
-        isSpecialOrder ? " (SPECIAL ORDER - NEEDS QUOTE)" : ""
+        isSpecialOrder
+          ? " (SPECIAL ORDER - NEEDS QUOTE)"
+          : garmentCostMissing
+          ? " (GARMENT COST MISSING - NEEDS PRICING)"
+          : ""
       }`
     : paper
     ? `${nicknamePrefix} ${quoteNumber} - ${quantity} ${paperLabel} (NEEDS PRICING)`
@@ -1707,6 +1720,42 @@ export function buildPrintavoQuotePlan(input: {
   };
 
   /**
+   * Who to buy each garment from. SanMar first, S&S next, and a line for each
+   * one its price came from (lib/garment-price-list.ts), so a total priced
+   * from both suppliers says so. Every garment in a cart, not only the first.
+   */
+  const garmentsToOrder: string[] = (() => {
+    const inCart = Array.isArray(pricing.lines)
+      ? (pricing.lines as AnyRecord[]).filter((line) => num(line.quantity) > 0)
+      : [];
+    const garments = inCart.length > 0 ? inCart : [{} as AnyRecord];
+
+    return garments.flatMap((line) => {
+      const style = str(line.catalogStyle, str(supplier.catalogStyle));
+      const color = str(line.colorName, str(product.garmentColor, str(supplier.colorName)));
+      const sizes = str(line.sizeBreakdown, garments.length === 1 ? str(product.sizeBreakdown) : "");
+
+      // Bought direct (the Cutter & Buck hoodie, 2026-12-15).
+      if (isDirectCatalogStyle(style)) {
+        return [
+          `Blank: ${HOODIE_SPECIAL.supplierProductName} (style ${style}), order from ${
+            HOODIE_SPECIAL.supplier
+          }: ${color || "no color chosen"}, ${sizes || "sizes not entered"}`,
+        ];
+      }
+      if (!style || style === "Not selected") {
+        return ["Blank: none chosen. SanMar first, S&S next."];
+      }
+      return (
+        garmentOrderLines(style, color, sizes, undefined, input.sanmarStock?.get(style)) ?? [
+          // Not on the price list, so only S&S's feed could have priced it.
+          `S&S style: ${style} / SKU ${str(supplier.sku, "N/A")}`,
+        ]
+      );
+    });
+  })();
+
+  /**
    * What the shop buys the blank off, and the deal's screen rule: shop-only.
    * The customer note and the row description are both printed on the quote
    * the customer opens to pay, so these ride in the production note instead
@@ -1715,28 +1764,20 @@ export function buildPrintavoQuotePlan(input: {
   const apparelShopLines: string[] = apparel
     ? [
         // A flat-rate offer names its own blank and where it comes from:
-        // the 50 Hoodie Special's is ordered from Cutter & Buck, not S&S.
-        str(product.promo) === HOODIE_SPECIAL.id
-          ? `Blank: ${str(supplier.supplierProductName, "N/A")}, order from ${str(
-              supplier.source,
-              "N/A"
-            )}`
-          : // A blank bought direct (the Cutter & Buck hoodie in the regular
-          // builder, 2026-12-15) says where to order it, not "S&S style".
-          str(supplier.source) && str(supplier.source) !== "S&S Activewear"
-          ? `Blank: ${str(supplier.supplierProductName, "N/A")} (style ${str(
-              supplier.catalogStyle,
-              "N/A"
-            )}), order from ${str(supplier.source, "N/A")} / sample ${str(
-              supplier.sampleSize,
-              "N/A"
-            )} @ $${num(supplier.markedUpGarmentPrice).toFixed(2)}`
-          : `S&S style: ${str(supplier.catalogStyle, "N/A")} / SKU ${str(
-              supplier.sku,
-              "N/A"
-            )} / sample ${str(supplier.sampleSize, "N/A")} @ $${num(
-              supplier.markedUpGarmentPrice
-            ).toFixed(2)}`,
+        // the 50 Hoodie Special's is ordered from Cutter & Buck.
+        ...(str(product.promo) === HOODIE_SPECIAL.id
+          ? [
+              `Blank: ${str(supplier.supplierProductName, "N/A")}, order from ${str(
+                supplier.source,
+                "N/A"
+              )}`,
+            ]
+          : [
+              ...garmentsToOrder,
+              `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
+                supplier.markedUpGarmentPrice
+              ).toFixed(2)}`,
+            ]),
         ...(str(product.printMethod) === "DTF"
           ? [
               "*** DTF TRANSFERS, NOT SCREEN PRINT: order by the sizes on the Print line ***",
@@ -1885,6 +1926,10 @@ export function buildPrintavoQuotePlan(input: {
               str(product.specialOrderNotes, "No details given"),
             ]
           : []),
+        // The customer reads this one, on the quote's own page.
+        ...(garmentCostMissing
+          ? ["", "PRICE TO BE CONFIRMED - Gorilla Salem will reply with your full price."]
+          : []),
       ].join("\n")
     : stickerItems.length > 1
     ? // A cart. The note has to say what the run actually is, not repeat
@@ -1958,7 +2003,9 @@ export function buildPrintavoQuotePlan(input: {
       : []),
     "",
     "WEBSITE ESTIMATE",
-    `Total: $${total.toFixed(2)}`,
+    garmentCostMissing
+      ? "To be confirmed. No price was shown on the website."
+      : `Total: $${total.toFixed(2)}`,
     /**
      * THE FIGURE THE CUSTOMER ACTUALLY AGREED TO.
      *
@@ -2008,6 +2055,8 @@ export function buildPrintavoQuotePlan(input: {
         // things that do not average. Each design's own price is on its own
         // line item, which is where it belongs.
         ["Per design: see the line items"]
+      : garmentCostMissing
+      ? []
       : [`Each: $${unitPrice.toFixed(2)}`]),
     ...(shippingPrice > 0
       ? [
@@ -2079,6 +2128,25 @@ export function buildPrintavoQuotePlan(input: {
     "Auto-created by Gorilla Order from a website quote request.",
     "STATUS: UNCONFIRMED — review pricing, artwork, sizes and stock before quoting the customer.",
     "Website pricing is an estimate only.",
+    // First thing under the status: a $0 or part-filled total must not be
+    // approved as the price. Figures are listed, never summed.
+    ...(garmentCostMissing
+      ? (() => {
+          const { printing, setup, rush } = workedOutWithoutGarment(pricing);
+          return [
+            "",
+            "*** GARMENT COST MISSING - DO NOT APPROVE THIS TOTAL ***",
+            "The garment price did not load, so the customer was shown no total and nothing is priced on this quote.",
+            "Add the garment cost, then these, which were worked out without it:",
+            `  Printing: $${printing.toFixed(2)}`,
+            `  Screens / setup: $${setup.toFixed(2)}`,
+            ...(rush
+              ? ["  Rush: this date needs it. Work it out on the full price."]
+              : []),
+            "",
+          ];
+        })()
+      : []),
     /**
      * This line said "Artwork is attached to the quote email, not uploaded to
      * Printavo" for every order. It was false twice over: a template order has
@@ -2577,6 +2645,22 @@ export function buildPrintavoQuotePlan(input: {
   };
 }
 
+/** What SanMar has of each style in the order. Empty until it is switched on. */
+async function stockForOrder(order: AnyRecord): Promise<Map<string, Map<string, number>>> {
+  const lines = (order.pricing as AnyRecord | undefined)?.lines;
+  const supplier = (order.product as AnyRecord | undefined)?.supplier as AnyRecord | undefined;
+  const keys = [supplier, ...(Array.isArray(lines) ? (lines as AnyRecord[]) : [])].map((from) =>
+    str(from?.catalogStyle)
+  );
+  const found = await Promise.all(
+    [...new Set(keys)].map(async (key) => {
+      const style = listedStyle(key);
+      return [key, style ? await sanmarStock(style.sanmarStyle) : null] as const;
+    })
+  );
+  return new Map(found.flatMap(([key, stock]) => (stock ? [[key, stock] as const] : [])));
+}
+
 /**
  * Creates the draft/unconfirmed quote in Printavo.
  * Returns { created:false, skipped:true } when credentials aren't configured.
@@ -2592,7 +2676,10 @@ export async function createPrintavoQuote(input: {
     return { created: false, skipped: true };
   }
 
-  const plan = buildPrintavoQuotePlan(input);
+  const plan = buildPrintavoQuotePlan({
+    ...input,
+    sanmarStock: await stockForOrder(input.order),
+  });
 
   try {
     // 1. Attach the quote to the real customer — reuse their Printavo record

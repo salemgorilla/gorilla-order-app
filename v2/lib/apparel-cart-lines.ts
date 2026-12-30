@@ -43,7 +43,7 @@
  * refuses to submit with one still blank.
  */
 import type { SsCatalogColor, SsCatalogProduct } from "../features/types";
-import { blendedGarmentUnitPrice, garmentPriceByMarkup } from "./apparel-blend";
+import { blendedGarmentUnitPrice, garmentPriceByRow } from "./apparel-blend";
 import type { ApparelCartLine, ApparelCartPrintSpec } from "./apparel-cart";
 import { pruneSizeQuantities } from "./size-quantities";
 import { isLightGarment } from "./light-garments";
@@ -250,11 +250,11 @@ export function resolveExtraGarmentLines(
       garmentLabel: product.customerLabel || product.displayName,
       colorName: color.colorName,
       catalogStyle: product.catalogStyle,
-      // At every markup: the cart picks the tier for the WHOLE run and, with
+      // For every run size: the cart picks the tier for the WHOLE run and, with
       // it, which of these the blank is charged at. EXACT from this line's
       // own grid when it has one — every size at its own SKU, the same
       // footing the first garment gets — and blended when it does not.
-      garmentPriceByMarkup: garmentPriceByMarkup(color, sizeQuantities, quantity),
+      garmentPriceByRow: garmentPriceByRow(color, sizeQuantities, quantity),
       garmentUnitPrice: blendedGarmentUnitPrice(color),
       quantity,
       // Carried so the invoice can file this line under real S/M/L rows
@@ -264,6 +264,24 @@ export function resolveExtraGarmentLines(
   }
 
   return resolved;
+}
+
+/**
+ * True when an added garment the customer has fully chosen is NOT in the
+ * figure: its garment or color is no longer in the catalogue, so
+ * resolveExtraGarmentLines left it out. A line still being filled in is not
+ * this; its own row says what to choose next.
+ */
+export function hasLeftOutGarmentLine(
+  lines: ExtraGarmentLine[],
+  products: SsCatalogProduct[]
+): boolean {
+  return lines.some(
+    (line) =>
+      Boolean(line.productId && line.colorName) &&
+      extraLineQuantity(line) > 0 &&
+      !findExtraLineColor(line, products)
+  );
 }
 
 /**

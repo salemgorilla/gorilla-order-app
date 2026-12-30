@@ -32,6 +32,8 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | _(none yet)_ | | stickers | **#153–#158 (setup $15, the cent fix, per-sticker term, v1 modifiers, die-cut 20%, two curves, $45 minimum)** | **owed** — #153 moved money between the two invoice lines AND changed how per-line unit prices are sent to Printavo (`lineUnitPrice`, 4 dp). A **multi-design cart** is the one to check: three designs at mixed sizes, expect Printavo to match the website to the cent. Reference gloss circle $85.00 pre-tax; the die-cut pack $97.60; Lexi's matte circle $88.50 |
 | GS-20260928-2IESH8SB | 2026-09-28 | stickers | the first multi-design cart anyone paid | ❌ **2 cents over** — 4 designs, pickup. The app's rule gave $159.17 plus $7.60 tax = $166.77 (worked out from the filed unit prices, not seen on a screen); Printavo collected **$166.79** on #102592. Read off the Printavo payment email on 2026-12-28. Cause: row rounding, see "The page and the bill, 2026-12-28" below. |
 | GS-20261218-FG35KRX1 | 2026-12-18 | stickers | retail prices, on a multi-design cart | ❌ **1 cent under** — health-check order, 2 × 65 die cut 4 x 4, pickup. App showed $190.49; the payment request asked **$190.48**. Same cause. With the fix the app works out $190.48 for this order. **Still to void in Printavo.** |
+| _(none yet)_ | | apparel | **the 29 Dec prices (2027 printing matrix, blank at cost x 1.5, Hoodie Special $21 / $28)** | **owed** — one 50 Hoodie Special (50 black, front print = $1,050.00, the only garment price here that takes a card), and one regular garment quote |
+| _(none yet)_ | | apparel | **garments priced from SanMar, 29 Dec** | **owed** — one regular garment quote with sizes entered: the garment line on the Printavo quote matches the page to the cent, and the production note says who to order the blank from |
 | _(none yet)_ | | apparel | #98 #132 #134 | **owed** — one catalogue garment, and one CART so the per-line size rows can be seen |
 | _(none yet)_ | | stickers | #159 #162 #163 #184 | **owed** — computed by `npm run reconcile:debt`, not recalled. USPS weight×zone shipping, discount codes folded in before Printavo, and the re-rate. One sticker order WITH a code applied and shipping chosen is the one to place |
 | _(none yet)_ | | signs | #160 #161 | **owed** — computed. Dibond at $15/sqft and +$4/sqft on every rigid material. A rigid sign, not a banner: the banner rates did not move |
@@ -76,6 +78,113 @@ the payload, the per-line `taxed` flags and Printavo's arithmetic all agree,
 to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
+
+## Shop figures live in server-only files, 2026-12-29
+
+Gabe's rule (2026-12-15): customers see retail, only staff see cost and margin.
+The order page now loads finished prices only. NO PRICE CHANGED.
+
+- **Server only:** `lib/garment-markup.ts`, `lib/paper-pricing-config.ts`,
+  `lib/paper-shop-costs.ts`, `lib/paper-4over-sheets.ts` and
+  `lib/paper-4over-specs.ts`, beside the garment cost and supplier files.
+- **The page loads:** `lib/paper-customer-prices.ts`, which reads
+  `lib/paper-retail-prices.ts` (finished customer prices), and the
+  print matrix, whose rows name which blank price applies (`garmentRow`: "1",
+  "144" or "2496", the run size it starts at) and not how it was worked out. The
+  catalogue sends `priceByRow` with the same three keys.
+- **To change a paper price:** the shop's row first, then the customer's. The
+  test compares every one of them to the cent.
+- `tests/shop-figures-stay-on-the-server.test.ts` walks the imports of every
+  page and fails if one reaches a server-only file. Add new cost files to its
+  list.
+
+## SanMar's live prices and stock, 2026-12-29 — built, draft PR, never run against SanMar
+
+SanMar answered the access request on 29 Dec: the owner signs their agreement,
+then setup takes about two business days. Their Web Services guide is 24.8.
+
+- **Three states** (`sanmarMode()` in `lib/sanmar-live.ts`):
+  - *off*: any of `SANMAR_CUSTOMER_NUMBER`, `SANMAR_USERNAME`,
+    `SANMAR_PASSWORD` is empty. This is where it stands.
+  - *checking*: all three set. SanMar is asked after a page has been answered,
+    and the Vercel log gets one `SANMAR LIVE <style>` line per tee: how many
+    prices match the ones on file, how many moved and by what percent. Never a
+    price. Nothing a customer or the staff sees changes.
+  - *on*: `SANMAR_LIVE=on` too. **Only on Gabe's yes, after that line is read.**
+- **On, prices:** SanMar's live price replaces the one in `GARMENT_COSTS`, S&S
+  is still next where SanMar has none, and `GARMENT_COSTS` prices everything
+  whenever SanMar does not answer. A price more than a third away from the one
+  on file is not believed. A sale price is never used: the regular price is.
+- **On, stock:** staff only. The Printavo production note says what SanMar had
+  of each size when the order came in, and which sizes are short (S&S is
+  next). Being short never changes the customer's price. A size is sold out on
+  the page only when SanMar has none and there is no S&S price for it.
+- **Calls:** by style, prices kept a day and stock an hour. A failure waits 5
+  minutes, and a refused sign-in an hour, so that a wrong password cannot lock
+  the shop's sanmar.com login. The guide asks for few calls and sets no limit.
+- The password can be 28 characters at most (the guide).
+- **Not built, not asked for:** purchase orders, and their FTP files.
+- **Not known until access is on:** whether the colour and size names in the
+  answers are the guide's, and how fast it answers from Vercel (port 8080).
+
+## Garments priced from SanMar, S&S next, 2026-12-29 — live since 7:20 PM ET (#267)
+
+Gabe: "for now let's just use sanmar for all garment purchasing", then
+"Let's have sanmar be the first choice and next s&s". S&S's data feed has
+answered 401 since before Christmas, so garments had no price at all.
+
+- What the shop pays is in one private setting, `GARMENT_COSTS`, read off both
+  accounts on 29 Dec: the regular prices, not that week's sale. **This
+  repository was public that day. Never put a supplier's price in the code, a
+  test, a comment or a PR.** Until the setting is filled in, tees are priced
+  from S&S's feed alone, as before.
+- `lib/garment-price-list.ts` (server only) has the styles, colors and
+  suppliers. Its `garmentCost()` is the one place the order is written:
+  SanMar, then S&S for a style, color or size SanMar has no price for, then
+  none. None still shows "We'll confirm your price".
+- `lib/garment-catalog.ts` builds what `/api/ss-catalog` serves (the route
+  kept its name: the canary, the browser smoke and open PRs use it). A style
+  with no cost on file is asked of S&S's feed as before. The Cutter & Buck
+  hoodie is unchanged.
+- All three tees are at SanMar, in every color but two: Heather Marmalade
+  (3001CVC, a few left in 3XL and 4XL) and Russet (5000, S only) are priced
+  from S&S. Colors keep the names customers already see; the production note
+  gives SanMar's name and code.
+- The shop sees the supplier on the Printavo production note, a line per
+  garment and per supplier. The page, its script, the shop email and the
+  public route name none, and the route no longer sends `markupRate`.
+- `lib/sanmar-live.ts` asks SanMar's own service for prices and stock, once it
+  is switched on: see the entry above. Until then no stock is known, so every
+  listed size is offered.
+- The tee deals' struck-through prices moved with the blank: $205.15, $333.91
+  and $377.66 (were $196.15, $315.91, $359.66). The deal prices did not move.
+- No photo for the Gildan 5000 (S&S's come only through the feed): the deals
+  show the color swatch and "No photo. We'll send a mockup with your quote."
+- The DTF draft (#262) reads garment prices from the same route, so it needs
+  only a merge from main after this.
+
+## No garment price, no total, 2026-12-29 (Gabe: "Do both")
+
+S&S has answered our feed with a 401 since 2026-11-23, so `/api/ss-catalog`
+500s. Printing and screens are priced here, so they still added up: 24 tees
+at $137.11 with the shirts at $0.00.
+
+- **The rule** (`lib/garment-cost.ts`): any garment being ordered with no
+  price means no total, on the order page, kiosk, Pro Desk, review,
+  confirmation, copied quote, shop email and Printavo. It asks whether THIS
+  garment has a price, never whether the feed errored: the Cutter & Buck
+  hoodie prices itself while S&S is down. One unpriced size counts.
+- **The order still goes in**, as a hand quote (`total: 0`, `quoteRequired`,
+  `garmentCostMissing`). The shop email and Printavo's production note list
+  printing and screens separately and never sum them. The Printavo quote is
+  filed at $0 with `GARMENT COST MISSING` in its name, and the Pro Desk
+  Approve button stays off until somebody has priced it.
+- **The server asks again** (`withholdUnpricedGarments` in `app/api/quote`),
+  because a tab opened before a deploy still sends the low total.
+- **Fixed-price offers are not touched** and totals come back on the next page
+  load once S&S answers.
+- **Still open: S&S itself.** Same key since August, and it priced a garment on
+  28 Nov. Ask S&S why the account is refused before making a new key.
 
 ## The page and the bill, 2026-12-28 — built, draft PR, not live
 
@@ -384,7 +493,7 @@ Gabe, 2026-11-23: "a button in the apparel section, for the 50 hoody special.
 It should be a flat fee, nothing will change the end price ... as long as it's
 2 colors or under, there should be 2 pricing outcomes."
 
-- **Offer:** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
+- **Offer (now $21 / $28, 2026-12-29):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
   one price, up to 2 inks per side, setup included, 50 pieces or more, the
   8 colours on his special art. All numbers in that one object.
 - **One blank, hard rule (Gabe, Nov 23):** Cutter & Buck's Clique Stockholm
@@ -522,9 +631,12 @@ only", charged "At cost". What changed:
 - **Products.** One standard 4over spec per kind (21 products), read from the
   shop's 4over account and kept in `gorilla-lab/4over/products.json` (shared
   project folder). `gen4over.py` (same folder) generates
-  `lib/paper-4over-catalog.ts` (catalogue, `spec4over` = exact 4over setup,
-  shop-facing) and `lib/paper-4over-sheets.ts` (cost rows). Do not hand-edit the
-  generated files. Postcards, brochures, letterhead and menus kept their ids.
+  `lib/paper-4over-catalog.ts` (catalogue) and, on the server only,
+  `lib/paper-4over-sheets.ts` (cost rows) and `lib/paper-4over-specs.ts` (the
+  exact 4over setup). The script still writes the setup into the catalogue as
+  `spec4over`: move it over after a run. A new or changed cost row also needs
+  its customer price in `lib/paper-retail-prices.ts`; the test says which. Do
+  not hand-edit the generated files. Postcards, brochures, letterhead and menus kept their ids.
   Products with one way of printing set `sidesFixed`; the rest offer printed
   or blank on the second side at the same price. Odd 4over rows are kept as
   4over shows them (hang tags 7,500 cheaper than 5,000).
@@ -3180,7 +3292,7 @@ Working and verified:
   blank markup per row; lib/apparel-pricing.ts holds the rules beside
   it — step-down, never-pay-more (kept), each placement its own matrix
   pass, the underbase as one more colour, $25 a screen. The catalogue
-  serves every size at 150/140/130% (`priceByMarkup`, computed
+  serves every size at 150/140/130% (`priceByRow` since 2026-12-29, computed
   server-side from the unrounded S&S price; SS_MARKUP_RATE is no longer
   read); page.tsx stopped adding the underbase to the ink count because
   the engine adds it now. The committed catalog fixture was re-expressed

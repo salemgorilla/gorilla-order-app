@@ -3,19 +3,13 @@
  *
  * Gabe, 2026-12-18: price DTF by the print's SQUARE INCHES and the run size
  * ("instead of # of colors by quantity"), and 2026-12-29: "Use new pricing"
- * in this app, then: "I want to upcharge whatever Ninja charges me. So one
- * point five is the markup." It is not the older Printavo DTF matrix, which
- * charged a left chest and a full back the same.
+ * in this app, repriced that afternoon. It is not the older Printavo DTF
+ * matrix, which charged a left chest and a full back the same.
  *
  * ── WHERE A CELL COMES FROM ───────────────────────────────────────────────
- * The 18 Dec workbook's cost sheet, with x 1.5 in place of its "just under
- * retail, never below cost x 1.25":
- *
- *   transfer        Ninja's by-size cost for the band's biggest print, plus
- *                   5% waste, x 1.5
- *   labor           press time and 10 minutes of setup spread over the run,
- *                   at $75 an hour, NOT marked up
- *   then            $3.00 at least, rounded up to the next $0.25
+ * The shop's own DTF pricing workbook, which is not in this repository. This
+ * file is in the script every visitor downloads, so it holds finished prices
+ * and never how one was made.
  *
  * ── THE SHAPE ─────────────────────────────────────────────────────────────
  * Quantity tiers down, size bands across. Every cell is ONE PRINT, per
@@ -24,13 +18,14 @@
  *
  *   tier lookup     step-down: 20 pieces price at the 12 row
  *   never pay more  a bigger tier's minimum never costs more than your count
- *   the blank       supplier price x (1 + garmentMarkup), as elsewhere
+ *   the blank       the catalogue's finished price, the same at every count
  *   retail          every dollar figure plus 3% (lib/retail.ts)
  *
  * Ink colours, white underbase and garment colour change nothing: a transfer
  * is full colour with its own white.
  */
 
+import type { GarmentRow } from "./apparel-pricing-config";
 import { retail2 } from "./retail";
 
 export type DtfSizeBand = {
@@ -77,18 +72,15 @@ export const engineDtfConfig = {
    * Gabe, 2026-12-29: "for the setup, let's just do $20 per image." Each
    * different piece of art on the quote pays one, however many garments it
    * goes on; the same art in two spots is one image. A repeat design pays
-   * none. It replaces his $45 per quote. The table above still carries 10
-   * minutes of setup labor as well; 0 here makes the table the whole charge.
+   * none. It replaces his $45 per quote. 0 makes the table the whole charge.
    */
   setupFeePerImage: 20,
 
   /**
-   * THE ONE PLACE the DTF blank's markup lives, as "cost x (1 + this)".
-   * The 18 Dec table's column said 140 (cost x 1.4). Gabe, 2026-12-29, on
-   * hearing that: "Let's do 1.5." So 0.5 at every quantity, and the
-   * catalogue serves it (garmentMarkups in lib/apparel-pricing-config.ts).
+   * Which of the blank's served prices a DTF order uses, at every quantity
+   * (Gabe, 2026-12-29): the smallest run's, lib/apparel-pricing-config.ts.
    */
-  garmentMarkup: 0.5,
+  garmentRow: "1" as GarmentRow,
 };
 
 /** The same table at retail: prints and setup plus 3%, to the cent. */

@@ -38,7 +38,7 @@ const TEE = {
   id: "tee",
   garmentLabel: "Basic Tee",
   colorName: "White",
-  garmentPriceByMarkup: { "150": 5.24, "140": 5.0, "130": 4.75 },
+  garmentPriceByRow: { "1": 5.24, "144": 5.0, "2496": 4.75 },
   quantity: 24,
 };
 
@@ -46,7 +46,7 @@ const HOODIE = {
   id: "hoodie",
   garmentLabel: "Classic Hoodie",
   colorName: "Black",
-  garmentPriceByMarkup: { "150": 22.31, "140": 21.3, "130": 20.24 },
+  garmentPriceByRow: { "1": 22.31, "144": 21.3, "2496": 20.24 },
   quantity: 12,
 };
 
@@ -126,9 +126,10 @@ describe("what every piece pays whatever it is", () => {
      * Two colours over 36 pieces is the real configuration that did it.
      */
     // The real configuration that did it: two inks on a coloured garment,
-    // so the underbase makes three, over 36 pieces — charged at the
-    // 48-piece rate because that costs less.
-    const quote = quoteApparelCart([TEE, HOODIE], {
+    // so the underbase makes three — charged at the 48-piece rate because
+    // that costs less. 42 pieces since 2026-12-29: on the new matrix 36 no
+    // longer reaches it.
+    const quote = quoteApparelCart([TEE, { ...HOODIE, quantity: 18 }], {
       ...PRINT,
       inkColors: "2 colors",
       hasUnderbase: true,

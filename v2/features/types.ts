@@ -88,16 +88,15 @@ export type QuoteConfirmation = {
 export type SsCatalogSize = {
   sku: string;
   sizeName: string;
-  /** At the matrix's base markup (150%) — what the size grid shows. */
+  /** The smallest run's price — what the size grid shows. */
   markedUpPrice: number;
   /**
-   * The same size at every blank markup the matrix uses, keyed "150" /
-   * "140" / "130" (lib/apparel-pricing-config.ts garmentMarkupKey). Computed
-   * server-side from the unrounded S&S price; the estimate re-prices the
-   * blank at the chosen run size's markup from here. Absent on fixtures
-   * captured before 6 Sep — lib/apparel-blend.ts derives by ratio then.
+   * The same size's price for every stretch of run sizes, keyed by the run
+   * each starts at (lib/apparel-pricing-config.ts GARMENT_ROWS). Finished
+   * prices, worked out on the server; the estimate uses the charged run's.
+   * Absent on hand-made fixtures, which have the one price.
    */
-  priceByMarkup?: Record<string, number>;
+  priceByRow?: Record<string, number>;
   isAvailable: boolean;
   outOfStock: boolean;
 };

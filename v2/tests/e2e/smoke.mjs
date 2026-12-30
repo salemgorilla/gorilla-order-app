@@ -259,7 +259,7 @@ try {
     check("catalog: not fetched on page load", state.catalogRequests === 0);
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
     /**
       * NAME THE RUN — the field only a browser can prove exists.
@@ -268,24 +268,24 @@ try {
       * stops rendering or stops reaching the payload the shop silently goes
       * back to reading "Design 1" and nothing in the unit suite notices.
       */
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForTimeout(400);
     const nameField = page.locator('input[placeholder="Fall Market Stickers"]').first();
     const hasNameField = await nameField.isVisible().catch(() => false);
     check("stickers: the design-name field is on the builder", hasNameField);
     if (hasNameField) await nameField.fill("Fall Market Stickers");
 
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -363,19 +363,19 @@ try {
     const page = await openPage(state, "/", { width: 360, height: 780 });
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "in-person-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const amount = async (method) =>
@@ -437,7 +437,7 @@ try {
     await page.click('[data-testid="hoodie-special-color-Black"]');
     await page.locator('input[aria-label="Hoodie M quantity"]').fill("50");
     await page.waitForTimeout(200);
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const shown = await page
       .locator("[data-pay-choice]")
@@ -458,7 +458,7 @@ try {
     const page = await openPage(state);
 
     await page.click("text=Vinyl Banners");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const review = await reviewText(page);
     check("banners: review shows the banner product", review.includes("Vinyl Banner"));
@@ -517,7 +517,7 @@ try {
     const page = await openPage(state);
 
     await page.click("text=Yard Signs");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     const review = await reviewText(page);
 
@@ -610,22 +610,22 @@ try {
     await page.waitForTimeout(600);
     check("catalog: fetched exactly once, on apparel selection", state.catalogRequests === 1, `${state.catalogRequests} requests`);
 
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForSelector("text=Garment Catalog");
     await page.click('button:has-text("Basic Tee")');
     await page.waitForTimeout(300);
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-shirt.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -787,7 +787,7 @@ try {
 
     await page.click("text=T-Shirts & Apparel");
     await page.waitForTimeout(600);
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.waitForSelector("text=Garment Catalog");
     await page.waitForTimeout(400);
 
@@ -809,17 +809,17 @@ try {
     );
 
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "smoke-shirt.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
 
     const review = await reviewText(page);
@@ -894,16 +894,16 @@ try {
     const page = await openPage(state, "/kiosk");
 
     await page.click("text=Custom Stickers");
-    await page.click('button:has-text("02")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await page.locator("input[type=date]").first().fill(NEED_BY);
-    await page.click('button:has-text("03")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await page.locator('input[type="file"]').first().setInputFiles({
       name: "kiosk-art.png",
       mimeType: "image/png",
       buffer: await makePng(page),
     });
     await page.waitForTimeout(900);
-    await page.click('button:has-text("04")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
 
     const newsletterTicked = await page.evaluate(() =>
       [...document.querySelectorAll("input[type=checkbox]")].some(
@@ -916,7 +916,7 @@ try {
 
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Walk-in Customer");
     await page.locator("input[type=email]").first().fill("walkin@example.com");
-    await page.click('button:has-text("05")');
+    await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await page.waitForTimeout(400);
     check(
       "kiosk: no pay question, staff take it at the counter",

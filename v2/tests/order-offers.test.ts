@@ -139,11 +139,23 @@ describe("sticker offers", () => {
   });
 
   test("under the minimum, the bigger count really is still at the minimum", () => {
-    const state = stickers(10, 2);
+    // Holographic: the 50 sticker deal is white vinyl, so nothing undercuts it.
+    const state = stickers(10, 1, { material: "Holographic" });
     const row = stickerOffers(state, stickerBar(state)).find((r) => r.id === "sticker_fill_minimum");
     assert.ok(row && row.change.type === "sticker-quantity" && row.change.quantity > 10);
     // Only tax can move, and tax on a $46.35 order is under $3.
     assert.ok(row.delta >= 0 && row.delta < 3, `$${row.delta}`);
+  });
+
+  test("no regular-price step up to a count the deal sells for less", () => {
+    for (const quantity of [1, 10, 25, 40, 50]) {
+      const state = stickers(quantity, 2);
+      for (const row of stickerOffers(state, stickerBar(state))) {
+        if (row.change.type === "sticker-quantity") {
+          assert.ok(row.change.quantity > STICKER_DEAL.quantity, `${quantity}: ${row.title}`);
+        }
+      }
+    }
   });
 
   test("says nothing when the screen shows a different figure", () => {
@@ -360,7 +372,7 @@ describe("apparel offers", () => {
   const two = { inkColors: "2 colors" };
   const orders: Record<string, ApparelOrderState> = {
     "12 white tees": apparel("39", "White", 12),
-    "20 white tees": apparel("39", "White", 20),
+    "20 white soft tees": apparel("7584", "White", 20),
     "24 black tees": apparel("39", "Black", 24),
     "24 white tees, sizes in": apparel("39", "White", 24, {}, { M: 12, L: 8, "2XL": 4 }),
     "48 black tees, 3 colors front, 1 back": apparel("39", "Black", 48, {
@@ -399,7 +411,7 @@ describe("apparel offers", () => {
   const ids = (name: string) => apparelOffers(orders[name], apparelBar(orders[name])).map((r) => r.id);
 
   test("a run already charged at the next step is told to fill it", () => {
-    const row = apparelOffers(orders["20 white tees"], apparelBar(orders["20 white tees"])).find(
+    const row = apparelOffers(orders["20 white soft tees"], apparelBar(orders["20 white soft tees"])).find(
       (r) => r.id === "apparel_next_run"
     );
     assert.deepEqual(row?.change, { type: "apparel-quantity", quantity: 24 });
@@ -415,6 +427,29 @@ describe("apparel offers", () => {
   test("30 hoodies are shown the special; 150 are not, because regular is lower there", () => {
     assert.ok(ids("30 hoodies").includes("hoodie_special_step_up"));
     assert.ok(!ids("150 hoodies").some((id) => id.startsWith("hoodie_special")));
+  });
+
+  test("24 hoodies: the special's 50, not 48 at regular for more money", () => {
+    for (const quantity of [24, 30, 49]) {
+      const state = apparel(HOODIE_SPECIAL.catalogStyle, "White", quantity);
+      const rows = apparelOffers(state, apparelBar(state));
+      assert.ok(!rows.some((r) => r.id === "apparel_next_run"), `${quantity}`);
+      assert.ok(rows.some((r) => r.id === "hoodie_special_step_up"), `${quantity}`);
+    }
+    const dozen = apparel(HOODIE_SPECIAL.catalogStyle, "White", 12);
+    const rows = apparelOffers(dozen, apparelBar(dozen)).map((r) => r.id);
+    assert.ok(rows.includes("apparel_next_run"));
+    assert.ok(!rows.includes("hoodie_special_step_up"));
+  });
+
+  test("12 of the tee the 24 deal is on are not offered 24 at regular", () => {
+    const next = (state: ApparelOrderState) =>
+      apparelOffers(state, apparelBar(state)).some((r) => r.id === "apparel_next_run");
+    assert.equal(next(apparel("39", "White", 12)), false);
+    assert.equal(next(apparel("39", "Black", 12)), false);
+    // A softer shirt, or a run past the deals, is not what the deal sells.
+    assert.equal(next(apparel("7584", "White", 12)), true);
+    assert.equal(next(apparel("39", "White", 24)), true);
   });
 
   test("a tee deal is named only to an order inside its own rules", () => {

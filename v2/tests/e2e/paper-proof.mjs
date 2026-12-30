@@ -251,7 +251,7 @@ try {
     {
       const { page, context } = await openPage(width);
       await page.click("text=Custom Stickers");
-      await page.click('button:has-text("03")');
+      await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
       const text = await page.locator("body").innerText();
       check(`${at} stickers: the upload tips keep the die-cut line and the white vinyl, exactly as before`, /CUT LINE/.test(text) && /#FF00FF/.test(text) && /Stickers print on white vinyl/.test(text) && !/SAFE AREA/.test(text));
       await context.close();

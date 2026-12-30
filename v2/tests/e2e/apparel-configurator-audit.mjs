@@ -154,7 +154,7 @@ try {
   await page.waitForTimeout(600);
   check("catalog fetched once on apparel selection", state.catalogRequests === 1);
 
-  await page.click('button:has-text("02")');
+  await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
   await page.waitForSelector("text=Garment Catalog");
   const shown = await page.textContent("text=/\\d+ shown/");
   check("all 3 catalog products offered", shown?.trim() === "3 shown", shown ?? "missing");
@@ -341,7 +341,7 @@ try {
   await page.screenshot({ path: S + "/audit-summary.png", fullPage: true });
 
   // Artwork step
-  await page.click('button:has-text("03")');
+  await page.click('nav[aria-label="Quote steps"] button:has-text("03")');
   const png = await makePng(page);
   await page.setInputFiles("input[type=file]", {
     name: "audit-logo.png",
@@ -351,12 +351,12 @@ try {
   await page.waitForTimeout(1500);
 
   // Contact
-  await page.click('button:has-text("04")');
+  await page.click('nav[aria-label="Quote steps"] button:has-text("04")');
   await page.locator("input[id*=ame], input[name*=ame]").first().fill("Audit Driver");
   await page.locator("input[type=email]").first().fill("audit@example.com");
 
   // Review
-  await page.click('button:has-text("05")');
+  await page.click('nav[aria-label="Quote steps"] button:has-text("05")');
   await page.waitForTimeout(400);
   const review = await page.evaluate(() => {
     const heading = [...document.querySelectorAll("p")].find(
@@ -477,7 +477,7 @@ try {
     const c = await openPage(cState);
     await c.click("text=T-Shirts & Apparel");
     await c.waitForTimeout(600);
-    await c.click('button:has-text("02")');
+    await c.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await c.waitForSelector("text=Garment Catalog");
     await c.click('button:has-text("Basic Tee")');
     await c.waitForTimeout(300);
@@ -515,13 +515,13 @@ try {
     await c.screenshot({ path: S + "/audit-cart.png", fullPage: true });
 
     // Through to review and submit.
-    await c.click('button:has-text("03")');
+    await c.click('nav[aria-label="Quote steps"] button:has-text("03")');
     await c.setInputFiles("input[type=file]", { name: "audit-logo.png", mimeType: "image/png", buffer: await makePng(c) });
     await c.waitForTimeout(1200);
-    await c.click('button:has-text("04")');
+    await c.click('nav[aria-label="Quote steps"] button:has-text("04")');
     await c.locator("input[id*=ame], input[name*=ame]").first().fill("Audit Driver");
     await c.locator("input[type=email]").first().fill("audit@example.com");
-    await c.click('button:has-text("05")');
+    await c.click('nav[aria-label="Quote steps"] button:has-text("05")');
     await c.waitForTimeout(400);
     const cReview = await c.evaluate(() => document.body.innerText);
     check("cart: review lists the hoodie line", /12 × Classic Hoodie \/ Black/.test(cReview));
@@ -633,7 +633,7 @@ try {
     const m = await openPage(mState, { width: 390, height: 844 });
     await m.click("text=T-Shirts & Apparel");
     await m.waitForTimeout(600);
-    await m.click('button:has-text("02")');
+    await m.click('nav[aria-label="Quote steps"] button:has-text("02")');
     await m.waitForSelector("text=Garment Catalog");
     await m.click('button:has-text("Basic Tee")');
     await m.waitForTimeout(400);

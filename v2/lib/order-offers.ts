@@ -16,7 +16,10 @@
  * 3. IF THIS FILE AND THE SCREEN DISAGREE, SAY NOTHING. Each builder is given
  *    the figure on the estimate bar and returns no rows unless it gets the
  *    same one for the order as it stands.
- * 4. NOTHING IS TAKEN FOR THE CUSTOMER. A row does something only when
+ * 4. NO STEP UP THAT ONE OF OUR DEALS BEATS. "24 tees instead of 12" is not
+ *    offered at the regular price while the same 24 are a set-price deal for
+ *    less; the deal is named instead, or the step is left out.
+ * 5. NOTHING IS TAKEN FOR THE CUSTOMER. A row does something only when
  *    pressed. Nothing is added in advance, nothing counts down, and nothing
  *    claims that others bought it.
  *
@@ -200,10 +203,24 @@ export function stickerOffers(
     priceStickers({ ...state, items: [{ ...item, ...updates }] });
 
   if (sized && quantity > 0 && !onDeal) {
+    // The flat deal, for an order this size or smaller. While it covers the
+    // same sticker, a regular-price step up starts past its count.
+    const deal = priceStickers({
+      ...state,
+      deal: STICKER_DEAL.id,
+      items: [{ ...item, quantity: STICKER_DEAL.quantity, material: STICKER_DEAL.material }],
+    });
+    const fits =
+      quantity <= STICKER_DEAL.quantity &&
+      item.widthInches <= STICKER_DEAL.maxInches &&
+      item.heightInches <= STICKER_DEAL.maxInches;
+    const dealIsLower =
+      fits && item.material === STICKER_DEAL.material && deal.shown <= now.shown;
+
     // UPSELL 1: under the order minimum, more stickers cost next to nothing.
     // The most the minimum already covers, in tens.
     let covered = quantity;
-    if (now.pricing.minimumPrice > 0) {
+    if (now.pricing.minimumPrice > 0 && !dealIsLower) {
       for (let q = Math.floor(quantity / 10) * 10 + 10; q <= 5000; q += 10) {
         if (withItem({ quantity: q }).goods > now.goods) break;
         covered = q;
@@ -223,7 +240,9 @@ export function stickerOffers(
     }
 
     // UPSELL 2: the next pack size, with what each one drops to.
-    const next = STICKER_STEPS.find((step) => step > covered);
+    const next = STICKER_STEPS.find(
+      (step) => step > (dealIsLower ? STICKER_DEAL.quantity : covered)
+    );
     if (next) {
       const then = withItem({ quantity: next });
       const each = now.goods / quantity;
@@ -242,15 +261,6 @@ export function stickerOffers(
     }
 
     // DOWNSELL 1: the flat sticker deal, when this order would fit it.
-    const deal = priceStickers({
-      ...state,
-      deal: STICKER_DEAL.id,
-      items: [{ ...item, quantity: STICKER_DEAL.quantity, material: STICKER_DEAL.material }],
-    });
-    const fits =
-      quantity <= STICKER_DEAL.quantity &&
-      item.widthInches <= STICKER_DEAL.maxInches &&
-      item.heightInches <= STICKER_DEAL.maxInches;
     if (fits && now.shown - deal.shown >= WORTH_SAYING) {
       const changes = [
         quantity === STICKER_DEAL.quantity ? "" : `exactly ${STICKER_DEAL.quantity}`,
@@ -564,6 +574,10 @@ export function apparelOffers(
     });
   }
 
+  // Hoodies that fit the 50 Hoodie Special, priced on it at a given run.
+  const onSpecial = (pieces: number) => hoodieSpecialCost(state, inksAt, pieces);
+  let specialBeatsNextRun = false;
+
   // UPSELL 1: the next run size. When the run is already charged at a bigger
   // step (never pay more, lib/apparel-pricing.ts), that is the step to name.
   if (single && !underMinimum) {
@@ -578,7 +592,15 @@ export function apparelOffers(
     if (target) {
       const then = priceApparel(state, { quantity: target });
       const more = target - now.quantity;
-      if (then.unitPrice < now.unitPrice && then.total > now.total) {
+      // Never "48 for $1,073" when the special is 50 for $1,050.
+      const special = onSpecial(target);
+      specialBeatsNextRun = special !== null && special.total <= then.total;
+      // Nor 24 of the tee our 24 tee deal is on, for more than the deal.
+      const teeDeal =
+        product.catalogStyle === TEE_STEPS.basic ? teeDealFor(state, inksAt, target) : null;
+      const beaten =
+        specialBeatsNextRun || (teeDeal !== null && teeDealTotal(teeDeal) <= then.total);
+      if (then.unitPrice < now.unitPrice && then.total > now.total && !beaten) {
         rows.push({
           id: "apparel_next_run",
           kind: "more",
@@ -596,7 +618,7 @@ export function apparelOffers(
   }
 
   // THE 50 HOODIE SPECIAL, when these hoodies would fit it.
-  const special = hoodieSpecialMatch(state, now, inksAt);
+  const special = hoodieSpecialMatch(state, now, onSpecial(now.quantity), specialBeatsNextRun);
   if (special) rows.push(special);
 
   // UPSELL 2: a back print.
@@ -738,12 +760,16 @@ export function apparelOffers(
   return rows;
 }
 
-/** These hoodies on the 50 Hoodie Special, when they fit it and it pays. */
-function hoodieSpecialMatch(
+/**
+ * What these hoodies cost on the 50 Hoodie Special at `pieces`, or at its
+ * smallest run if that is more. Null when the order does not fit the special,
+ * or when regular pricing is lower at that count.
+ */
+function hoodieSpecialCost(
   state: ApparelOrderState,
-  now: ApparelCartQuote,
-  inksAt: (location: string) => number
-): OfferRow | null {
+  inksAt: (location: string) => number,
+  pieces: number
+): { quantity: number; unit: number; total: number } | null {
   const { quote, product, color } = state;
   if (
     !isHoodieSpecialOpen() ||
@@ -763,7 +789,7 @@ function hoodieSpecialMatch(
   }
   if (locations.some((id) => inksAt(id) > maxInksPerSide)) return null;
 
-  const quantity = Math.max(minPieces, now.quantity);
+  const quantity = Math.max(minPieces, pieces);
   if (
     regularBeatsHoodieSpecial({
       quantity,
@@ -776,7 +802,21 @@ function hoodieSpecialMatch(
   }
 
   const unit = hoodieSpecialUnitPrice(locations);
-  const delta = cents(unit * quantity - now.total);
+  return { quantity, unit, total: cents(unit * quantity) };
+}
+
+/** These hoodies on the 50 Hoodie Special, when they fit it and it pays. */
+function hoodieSpecialMatch(
+  state: ApparelOrderState,
+  now: ApparelCartQuote,
+  special: ReturnType<typeof hoodieSpecialCost>,
+  /** The special costs no more than the regular run this would step up to. */
+  beatsNextRun: boolean
+): OfferRow | null {
+  if (!special) return null;
+  const { quantity, unit } = special;
+  const locations = state.quote.printLocations;
+  const delta = cents(special.total - now.total);
   const change: OfferChange = { type: "hoodie-special", sides: hoodieSpecialSides(locations) };
 
   if (quantity === now.quantity) {
@@ -793,8 +833,9 @@ function hoodieSpecialMatch(
       : null;
   }
 
-  // Half way there or more. Someone after a dozen is not after fifty.
-  if (now.quantity * 2 < minPieces) return null;
+  // Half way there or more, or the next run costs as much anyway. Someone
+  // after a dozen is not after fifty.
+  if (now.quantity * 2 < HOODIE_SPECIAL.minPieces && !beatsNextRun) return null;
   return {
     id: "hoodie_special_step_up",
     kind: "more",
@@ -806,12 +847,12 @@ function hoodieSpecialMatch(
   };
 }
 
-/** The set-price tee deal this order could take, when it costs less. */
-function teeDealMatch(
+/** The set-price tee deal whose rules this art fits, for a run of `pieces`. */
+function teeDealFor(
   state: ApparelOrderState,
-  now: ApparelCartQuote,
-  inksAt: (location: string) => number
-): OfferRow | null {
+  inksAt: (location: string) => number,
+  pieces: number
+) {
   const { quote, color, product } = state;
   if (
     garmentFamily({ catalogStyle: product?.catalogStyle }) !== "tee" ||
@@ -824,13 +865,25 @@ function teeDealMatch(
   const inks = inksAt(quote.printLocations[0]);
   const dark = !isLightGarment(color?.colorName ?? "");
 
-  const deal = TEE_DEALS.find(
-    (candidate) =>
-      now.quantity <= candidate.quantity &&
-      inks <= candidate.maxInks &&
-      inks + (dark ? 1 : 0) <= candidate.maxScreens
+  return (
+    TEE_DEALS.find(
+      (candidate) =>
+        pieces <= candidate.quantity &&
+        inks <= candidate.maxInks &&
+        inks + (dark ? 1 : 0) <= candidate.maxScreens
+    ) ?? null
   );
+}
+
+/** That deal as a row, when it costs less than the order as it stands. */
+function teeDealMatch(
+  state: ApparelOrderState,
+  now: ApparelCartQuote,
+  inksAt: (location: string) => number
+): OfferRow | null {
+  const deal = teeDealFor(state, inksAt, now.quantity);
   if (!deal) return null;
+  const inks = inksAt(state.quote.printLocations[0]);
 
   const delta = cents(teeDealTotal(deal) - now.total);
   if (delta > -WORTH_SAYING) return null;

@@ -96,6 +96,8 @@ them to our app". NO PRICE CHANGED and no new discount was made.
   one and shows the difference. If it cannot reproduce the figure on the
   estimate bar, it shows nothing. Not on the Pro Desk, a deal, the hoodie
   special, paper or a hand quote.
+  A regular-price step up is left out when one of our own deals sells that many
+  of the same thing for less: 24 hoodies are shown the special's 50, not 48.
 - **The review step's strip** (`lib/addons.ts`) leads with the sticker or tee
   deal. As before, a ticked row is requested, never charged.
 - **After an order**, `features/NextOffers.tsx` suggests the same art on

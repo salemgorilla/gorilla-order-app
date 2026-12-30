@@ -596,7 +596,7 @@ export default function QuoteConfirmationScreen({
                     {apparelQuote.quantity.toLocaleString()}{" "}
                     {apparelQuote.garmentType}
                   </p>
-                  <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
+                  <p className="mt-1 whitespace-pre-wrap text-fine font-medium text-[var(--ink-muted)]">
                     {apparelQuote.specialOrderNotes.trim() ||
                       "Details to be confirmed with Gorilla Salem"}
                   </p>
@@ -788,7 +788,7 @@ export default function QuoteConfirmationScreen({
                         basisNote={
                           apparelEstimateBasis === "exact"
                             ? "Priced from your sizes"
-                            : `${describeAssumedMix()} We'll confirm sizes with you.`
+                            : `${describeAssumedMix(selectedSsColor)} We'll confirm sizes with you.`
                         }
                       />
                     </div>

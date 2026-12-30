@@ -6,6 +6,8 @@ import {
 } from "./tax";
 import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
 import { garmentOrderLines, listedStyle } from "./garment-price-list";
+import { readRequestedGarments } from "./garment-request";
+import { garmentRequestShopLines } from "./garment-search";
 import { sanmarStock } from "./sanmar-live";
 import {
   SIGNS_FEE_KINDS,
@@ -1818,6 +1820,9 @@ export function buildPrintavoQuotePlan(input: {
         ];
       }
       if (!style || style === "Not selected") {
+        // The quote-first path: each garment the customer named, and who has it.
+        const asked = readRequestedGarments(product.requestedGarments);
+        if (asked.length > 0) return garmentRequestShopLines(asked);
         return ["Blank: none chosen. SanMar first, S&S next."];
       }
       return (
@@ -1848,9 +1853,13 @@ export function buildPrintavoQuotePlan(input: {
             ]
           : [
               ...garmentsToOrder,
-              `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
-                supplier.markedUpGarmentPrice
-              ).toFixed(2)}`,
+              ...(product.quoteFirst === true
+                ? ["ESTIMATE FIRST: send the customer an estimate. Nothing is ordered or billed until they approve it."]
+                : [
+                    `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
+                      supplier.markedUpGarmentPrice
+                    ).toFixed(2)}`,
+                  ]),
             ]),
         ...(str(product.printMethod) === "DTF"
           ? [

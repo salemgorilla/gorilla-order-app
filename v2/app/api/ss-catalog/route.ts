@@ -14,7 +14,6 @@ import {
 import { checkSanmar, fetchGarmentCatalog } from "../../../lib/garment-catalog";
 import {
   apparelCatalogItems,
-  dealCatalogItems,
   apparelCatalogStyles,
 } from "../../../lib/apparel-catalog";
 
@@ -89,7 +88,7 @@ export async function GET(request: Request) {
     // Merge Gorilla's customer-facing labels/categories onto the
     // catalogue's products, matching on the style code each product was fetched under.
     const products = catalog.products.map((product) => {
-      const catalogItem = [...apparelCatalogItems, ...dealCatalogItems].find(
+      const catalogItem = apparelCatalogItems.find(
         (item) => item.style === product.catalogStyle
       );
 

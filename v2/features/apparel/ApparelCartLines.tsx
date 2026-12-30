@@ -165,7 +165,8 @@ export default function ApparelCartLines({
                       <option value="">Choose a garment…</option>
                       {products.map((candidate) => (
                         <option key={candidate.id} value={candidate.id}>
-                          {candidate.customerLabel || candidate.displayName}
+                          {candidate.customerLabel || candidate.displayName} (
+                          {candidate.brandName} {candidate.styleName})
                         </option>
                       ))}
                     </select>
@@ -290,8 +291,8 @@ export default function ApparelCartLines({
                         {" — "}
                         {/* Only the first letter drops case: the sizes in the
                             sentence are "2XL", not "2xl". */}
-                        {describeAssumedMix().charAt(0).toLowerCase() +
-                          describeAssumedMix().slice(1)}
+                        {describeAssumedMix(color).charAt(0).toLowerCase() +
+                          describeAssumedMix(color).slice(1)}
                       </>
                     )}
                   </p>

@@ -709,6 +709,103 @@ try {
     await page.close();
   }
 
+  // ── Flow 3c: THE SHORT LISTS, AND "IS THERE SOMETHING YOU DIDN'T SEE?" ──
+  // Gabe, 2026-12-30. The search is the app's own, not stubbed: its answer
+  // is what must never name a supplier.
+  for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
+    const at = `quote-first at ${viewport.width}`;
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, "/", viewport);
+    const step = (n) => page.click(`nav[aria-label="Quote steps"] button:has-text("${n}")`);
+    const barText = () =>
+      page.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+    const fits = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+      );
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    check(`${at}: opens on the tee, priced`, /Basic Tee/.test(await barText()) && /\$\d/.test(await barText()), await barText());
+
+    // A hat is offered as an estimate, and the tee's colors do not follow it.
+    await page.click('button:text-is("Dad Hats")');
+    await page.waitForSelector('[data-testid="quote-first-VC300A"]');
+    check(`${at}: the hats show no tee colors`, (await page.locator("text=Garment Color").count()) === 0);
+    check(`${at}: and say what the order still is`, /Basic Tee/.test(await page.innerText('[data-testid="still-on-garment"]')));
+    check(`${at}: the hats fit the screen`, await fits());
+    await page.click('[data-testid="quote-first-VC300A"]');
+    await page.waitForSelector('[data-testid="garment-request"]');
+    check(`${at}: the hat is on the request`, /VC300A/.test(await page.innerText('[data-testid="requested-garments"]')));
+    check(`${at}: no price anywhere`, !/\$\d/.test(await barText()), await barText());
+
+    // One search. The garment with an online price says so.
+    const search = async (text) => {
+      const answer = page.waitForResponse((r) => r.url().includes("/api/garment-search"));
+      await page.fill("#garment-search", text);
+      await answer;
+      await page.waitForTimeout(150);
+    };
+    await search("dickies");
+    const found = await page.innerText('[data-testid="garment-search-results"]');
+    check(`${at}: a brand only S&S sells is found, and nobody says whose it is`, /Dickies/.test(found) && !/sanmar|activewear|s&s/i.test(found));
+    check(`${at}: the results fit the screen`, await fits());
+    await page.locator('button[aria-label^="Add Dickies"]').first().click();
+    await search("gildan 2000");
+    check(`${at}: a garment with a price offers it`, (await page.locator('button:has-text("Price it now")').count()) === 1);
+    await search("zzzz9");
+    await page.click('button:has-text("Ask us about")');
+    check(`${at}: what the search misses goes in the notes`, /zzzz9/.test(await page.inputValue("#garment-request-notes")));
+    await page.fill("#garment-request-notes", "Logo embroidered on the hats");
+    await page.fill("#garment-request-quantity", "30");
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+
+    await step("04");
+    await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    const review = await reviewText(page);
+    check(
+      `${at}: review repeats the request and none of the tee's answers`,
+      /VC300A/.test(review) && /Dickies/.test(review) && /30/.test(review) && !/Basic Tee|Ink Colors|\$\d/.test(review),
+      JSON.stringify(review.slice(0, 300))
+    );
+    check(`${at}: no pay question`, (await page.locator("[data-pay-choice]").count()) === 0);
+    check(`${at}: review fits the screen`, await fits());
+
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForSelector("text=Quote Number", { timeout: 8000 });
+    const done = await page.evaluate(() => document.body.innerText);
+    check(`${at}: confirmation repeats it, with no way to pay`, /VC300A/.test(done) && !/pay now|pay deposit/i.test(done));
+
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`${at}: payload is a hand quote`, order?.product?.specialOrder === true && order?.pricing?.total === 0 && order?.pricing?.quoteRequired === true);
+    check(`${at}: payload names both garments`, order?.product?.requestedGarments?.length === 2);
+    check(`${at}: payload carries no color, print or blank they never chose`, order?.product?.garmentColor === "" && order?.product?.printLocations?.length === 0 && order?.product?.supplier?.catalogStyle === "Not selected");
+    await page.close();
+  }
+
+  // The way back: "Price it now" returns to that garment, priced.
+  {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state);
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
+    await page.click('[data-testid="garment-request-extra"]');
+    await page.waitForSelector('[data-testid="garment-request"]');
+    check("quote-first: opened from a garment, it brings the garment", /2000/.test(await page.innerText('[data-testid="requested-garments"]')));
+    await page.fill("#garment-search", "gildan 2000");
+    await page.locator('button:has-text("Price it now")').click();
+    await page.waitForSelector("text=Garment Catalog");
+    const bar = await page.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+    check("quote-first: Price it now is back on the priced tee", /Basic Tee/.test(bar) && /\$\d/.test(bar), bar);
+    await page.close();
+  }
+
   // ── Flow 3b: THE HOODIE SPECIAL, past the count where regular is lower ─
   // With the S&S list DOWN, because it was on the day this was found: the
   // switch has to price the hoodie itself, never the printing alone. The
@@ -1197,10 +1294,16 @@ try {
         await page.waitForTimeout(150);
         check(`${name}: a pick clears the note`, (await said.count()) === 0);
 
-        // And the way back keeps the pick wherever the regular tee has it.
+        // The deal's tee is on the regular list too (2026-12-30), so the way
+        // back is the same shirt, in the color just picked, at its own price.
         await page.click('[data-testid="tee-deal-active-leave"]');
         await page.waitForTimeout(150);
-        check(`${name}: leaving says Navy is not on this tee`, /Navy/.test(await said.innerText()));
+        const left = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
+        check(
+          `${name}: leaving keeps the shirt and its color`,
+          /Heavy Cotton Tee/.test(left) && /Navy/.test(left) && (await said.count()) === 0,
+          left
+        );
         await page.close();
       }
     }

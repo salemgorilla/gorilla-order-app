@@ -44,8 +44,8 @@ import {
  *                        SanMar's live service replaces its own figures once
  *                        it is on.
  *   Cutter & Buck        bought direct, unchanged.
- *   no cost on file      S&S's feed is asked, as it always was. That feed
- *                        failing too is "We'll confirm your price".
+ *   no cost on file      S&S's feed is asked by its own number, as it always
+ *                        was. A garment nobody priced is offered as a quote.
  */
 const IMAGES = "https://www.ssactivewear.com/Images";
 
@@ -176,7 +176,9 @@ export async function checkSanmar(styles: string[]): Promise<void> {
   const costs = garmentCosts();
   for (const key of new Set(styles)) {
     const style = listedStyle(key);
-    if (style && costs?.styles[key]) await readSanmar(style, costs);
+    if (style && costs?.styles[key] && style.colors.some((color) => color.sanmar)) {
+      await readSanmar(style, costs);
+    }
   }
 }
 
@@ -192,9 +194,19 @@ export async function fetchGarmentCatalog(styles: string[]): Promise<GorillaCata
 
       const style = listedStyle(key);
       if (style && costs?.styles[key]) {
-        const live = sanmarMode() === "on" ? await readSanmar(style, costs) : null;
-        return [listedProduct(style, costs, live)];
+        // SanMar is only asked about what it sells.
+        const live =
+          sanmarMode() === "on" && style.colors.some((color) => color.sanmar)
+            ? await readSanmar(style, costs)
+            : null;
+        const product = listedProduct(style, costs, live);
+        if (product.colors.length > 0) return [product];
       }
+
+      // The app's own key, not an S&S number: its feed would answer 404. With
+      // no cost on file the page offers the garment as a quote instead
+      // (quoteFirstCards in lib/apparel-catalog.ts).
+      if (style && !/^\d+$/.test(key)) return [];
 
       try {
         return (await fetchSsActivewearCatalog([key])).products;

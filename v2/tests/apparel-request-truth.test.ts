@@ -48,15 +48,15 @@ describe("the pinned catalog defaults cannot speak for a request customer", () =
   test("chosenSs* null out the pinned selection in request mode", () => {
     assert.match(
       page,
-      /const chosenSsProduct = apparelIsRequestFlow \? null : selectedSsProduct;/
+      /const chosenSsProduct = isApparelRequest \? null : selectedSsProduct;/
     );
     assert.match(
       page,
-      /const chosenSsColor = apparelIsRequestFlow \? null : selectedSsColor;/
+      /const chosenSsColor = isApparelRequest \? null : selectedSsColor;/
     );
     assert.match(
       page,
-      /const chosenSsSize = apparelIsRequestFlow \? null : selectedSsSize;/
+      /const chosenSsSize = isApparelRequest \? null : selectedSsSize;/
     );
   });
 

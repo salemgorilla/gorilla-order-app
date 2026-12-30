@@ -8,11 +8,14 @@ import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import type { ArtworkAnalysis } from "../../lib/artwork";
 import { shouldListGarments } from "../../lib/apparel-cart-lines";
 import ApparelMoney from "./ApparelMoney";
+import type { SsCatalogColor } from "../types";
 import { DEAL_PAYMENT_TERMS } from "../../lib/deal-payment";
 import type { ApparelLineEach } from "../../lib/apparel-per-line";
 import type { UnpricedGarmentCopy } from "../../lib/garment-cost";
 
 type Props = {
+  /** The first garment's color, for what its sizes cost. */
+  garmentColor?: SsCatalogColor | null;
   apparelQuote: ApparelQuote;
   apparelPricing: ApparelPricingResult;
   /**
@@ -86,6 +89,7 @@ function nextQuantityBreak(quantity: number): number | null {
 }
 
 export default function ApparelSummaryCard({
+  garmentColor,
   apparelQuote,
   apparelPricing,
   unpricedGarment = null,
@@ -340,7 +344,7 @@ export default function ApparelSummaryCard({
             </p>
           ) : (
             <p className="mt-3 border-t border-[var(--rule-faint)] pt-3 text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              * {describeAssumedMix()}{" "}
+              * {describeAssumedMix(garmentColor)}{" "}
               <span className="font-bold text-[var(--ink-black)]">
                 Enter your sizes and this becomes exact.
               </span>

@@ -302,7 +302,8 @@ describe("the builder, which the order page, kiosk and Pro Desk all render", () 
         onSelectInkColors={noop}
         onSelectLocationInkColors={noop}
         onUpdatePrintMethod={noop}
-        onUpdateSpecialOrder={noop}
+        onOpenRequest={noop}
+      quoteFirstCards={[]}
         onUpdateSizeQuantity={noop}
         onSetSizeQuantity={noop}
         onResetSizeBreakdown={noop}

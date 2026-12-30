@@ -202,7 +202,16 @@ export function garmentPriceByRow(
  * table so the copy and the arithmetic cannot disagree. Talks about
  * quantity mix, never money.
  */
-export function describeAssumedMix(): string {
+export function describeAssumedMix(color?: SsCatalogColor | null): string {
+  // Youth and toddler shirts have none of those sizes and one price for all.
+  if (
+    color &&
+    color.sizes.length > 0 &&
+    !ASSUMED_EXTENDED_MIX.some((row) => color.sizes.some((size) => size.sizeName === row.size))
+  ) {
+    return "Every size is the same price.";
+  }
+
   const totalShare = ASSUMED_EXTENDED_MIX.reduce((sum, row) => sum + row.share, 0);
   const sizes = ASSUMED_EXTENDED_MIX.map((row) => row.size).join(" or ");
 

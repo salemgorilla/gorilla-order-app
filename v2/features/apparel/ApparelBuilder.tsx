@@ -3,11 +3,12 @@
 import { useState } from "react";
 
 import OptionSelector from "../../components/OptionSelector";
-import SpecialOrderEscape from "../../components/SpecialOrderEscape";
+import { GarmentRequestEntry } from "./GarmentRequest";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
 import { apparelCatalog, type ApparelQuote } from "../../lib/apparel";
+import type { QuoteFirstCard } from "../../lib/apparel-catalog";
 import { POPULAR_COLOR_COUNT } from "../../lib/garment-color-ranking";
 import { isLightGarment } from "../../lib/light-garments";
 import {
@@ -30,6 +31,8 @@ type Props = {
   ssCatalogStatus: "idle" | "loading" | "loaded" | "error";
   hasSsProducts: boolean;
   filteredSsProducts: SsCatalogProduct[];
+  /** Short-list garments with no online price: hats, or one not priced yet. */
+  quoteFirstCards: QuoteFirstCard[];
   apparelCategories: string[];
   selectedApparelCategory: string;
   selectedSsProduct: SsCatalogProduct | null;
@@ -59,10 +62,11 @@ type Props = {
     dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
   }) => void;
-  onUpdateSpecialOrder: (updates: {
-    specialOrder?: boolean;
-    specialOrderNotes?: string;
-  }) => void;
+  /**
+   * Open the quote-first path (features/apparel/GarmentRequest.tsx): empty,
+   * with one of the cards above, or with the garment being configured.
+   */
+  onOpenRequest: (from?: QuoteFirstCard | "selected") => void;
   onUpdateSizeQuantity: (sizeName: string, change: number) => void;
   onSetSizeQuantity: (sizeName: string, value: number) => void;
   onResetSizeBreakdown: () => void;
@@ -107,6 +111,7 @@ export default function ApparelBuilder({
   ssCatalogStatus,
   hasSsProducts,
   filteredSsProducts,
+  quoteFirstCards,
   apparelCategories,
   selectedApparelCategory,
   selectedSsProduct,
@@ -125,7 +130,7 @@ export default function ApparelBuilder({
   onSelectInkColors,
   onSelectLocationInkColors,
   onUpdatePrintMethod,
-  onUpdateSpecialOrder,
+  onOpenRequest,
   onUpdateSizeQuantity,
   onSetSizeQuantity,
   onResetSizeBreakdown,
@@ -148,6 +153,15 @@ export default function ApparelBuilder({
     ? apparelCatalog.inkColors.filter((option) => fixedDeal.inks.includes(option))
     : apparelCatalog.inkColors;
   const sizeTotal = Object.values(sizeQuantities).reduce((sum, n) => sum + (n || 0), 0);
+
+  /**
+   * Looking at another kind of garment (the hats, say) than the one the order
+   * is on. Its color grid would read as the hat's, so it waits, and a line
+   * says what the order still is.
+   */
+  const selectedIsListed =
+    !selectedSsProduct ||
+    filteredSsProducts.some((product) => product.id === selectedSsProduct.id);
 
   // The colour list arrives most-ordered first (lib/garment-color-ranking.ts),
   // so the first POPULAR_COLOR_COUNT are the likely picks. The rest wait
@@ -236,7 +250,7 @@ export default function ApparelBuilder({
                 </p>
 
                 <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                  {filteredSsProducts.length} shown
+                  {filteredSsProducts.length + quoteFirstCards.length} shown
                 </p>
               </div>
 
@@ -318,7 +332,7 @@ export default function ApparelBuilder({
                                 {product.customerLabel || product.displayName}
                               </p>
                               <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                                {product.customerCategory}
+                                {product.brandName} {product.styleName}
                               </p>
                             </div>
 
@@ -349,10 +363,87 @@ export default function ApparelBuilder({
                     </button>
                   );
                 })}
+
+                {quoteFirstCards.map((card) => (
+                  <button
+                    key={card.style}
+                    type="button"
+                    data-testid={`quote-first-${card.style}`}
+                    onClick={() => onOpenRequest(card)}
+                    className="cursor-pointer border border-[var(--rule)] bg-white/70 p-4 text-left transition hover:bg-white"
+                  >
+                    <div className="flex gap-4">
+                      <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden border border-[var(--rule)] bg-[var(--shirt-blank)]">
+                        {card.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- same bare <img> as the priced cards above
+                          <img
+                            src={card.image}
+                            alt={`${card.label} preview`}
+                            className="h-full w-full object-contain p-2"
+                          />
+                        ) : (
+                          <span className="px-2 text-center text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                            No Image
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="font-bold text-[var(--ink-black)]">{card.label}</p>
+                            <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
+                              {card.brand} {card.styleName}
+                            </p>
+                          </div>
+                          <span className="bg-[var(--shirt-blank)] px-3 py-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+                            Estimate first
+                          </span>
+                        </div>
+                        <p className="mt-3 text-spec font-medium leading-5 text-[var(--ink-muted)]">
+                          Tell us how many and what goes on it. We&rsquo;ll send
+                          you an estimate before anything is made.
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
               </div>
+
+              {!fixedDeal && (
+                <div className="mt-3">
+                  <GarmentRequestEntry
+                    testId="garment-request-open"
+                    onOpen={() => onOpenRequest()}
+                  />
+                </div>
+              )}
+
+              {selectedSsProduct && !selectedIsListed && (
+                <div
+                  role="status"
+                  data-testid="still-on-garment"
+                  className="mt-3 flex flex-wrap items-center justify-between gap-3 bg-white p-4"
+                >
+                  <p className="text-fine font-medium text-[var(--ink-black)]">
+                    Your order is still on the{" "}
+                    <span className="font-bold">
+                      {selectedSsProduct.customerLabel || selectedSsProduct.displayName}
+                    </span>
+                    .
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory(selectedSsProduct.customerCategory)}
+                    className="min-h-[44px] cursor-pointer px-3 text-fine font-bold text-[var(--ink-black)] underline"
+                  >
+                    Go back to it
+                  </button>
+                </div>
+              )}
             </div>
 
-            {selectedSsProduct && (
+            {selectedSsProduct && selectedIsListed && (
               <div>
                 <p className="mb-3 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
                   Garment Color
@@ -473,7 +564,7 @@ export default function ApparelBuilder({
               </div>
             )}
 
-            {selectedSsColor && !fixedDeal && (
+            {selectedSsColor && selectedIsListed && !fixedDeal && (
               <div>
                 <p className="mb-3 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
                   Garment Prices by Size
@@ -552,6 +643,11 @@ export default function ApparelBuilder({
               onSelect={(garmentColor) =>
                 onSelectFallbackGarmentColor(garmentColor)
               }
+            />
+
+            <GarmentRequestEntry
+              testId="garment-request-open"
+              onOpen={() => onOpenRequest()}
             />
           </div>
         )}
@@ -814,21 +910,15 @@ export default function ApparelBuilder({
         </p>
       )}
 
-      {/* The same control signs use — see components/SpecialOrderEscape for
-          why it is one component and why it is never a heuristic on the
-          notes field. Apparel's consequence line differs from the other
-          flows': it has no payment link to withhold, only a number. */}
+      {/* The same garment with something this step cannot price. It carries
+          the garment over, so it is not asked for twice. */}
       {!fixedDeal && (
-      <SpecialOrderEscape
-        idPrefix="apparel-special-order"
-        checked={Boolean(apparelQuote.specialOrder)}
-        notes={apparelQuote.specialOrderNotes || ""}
-        examples="Different garment (crewneck, long sleeve, youth, hats), another print location (inside tag, hood, pocket), embroidery, or anything custom."
-        placeholder="e.g. 40 crewnecks, left chest logo + full back, plus 12 embroidered hats"
-        consequence="Heads up: special orders don't get an online price. Everything you fill in above still comes through — Gorilla Salem will price it and reply."
-        error={fieldErrors?.specialOrderNotes}
-        onChange={onUpdateSpecialOrder}
-      />
+        <GarmentRequestEntry
+          testId="garment-request-extra"
+          title="Need embroidery, or a print spot that isn't here?"
+          detail="Inside tag, hood, pocket or anything custom. Tell us and we'll send you an estimate first."
+          onOpen={() => onOpenRequest("selected")}
+        />
       )}
 
       {/* Ink colours do not set a DTF price, so there is nothing to count. */}

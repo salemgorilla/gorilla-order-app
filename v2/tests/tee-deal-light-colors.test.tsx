@@ -67,7 +67,8 @@ function render(lightOnly: boolean) {
       onSelectInkColors={noop}
       onSelectLocationInkColors={noop}
       onUpdatePrintMethod={noop}
-      onUpdateSpecialOrder={noop}
+      onOpenRequest={noop}
+      quoteFirstCards={[]}
       onUpdateSizeQuantity={noop}
       onSetSizeQuantity={noop}
       onResetSizeBreakdown={noop}

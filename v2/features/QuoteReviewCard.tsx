@@ -308,7 +308,7 @@ export default function QuoteReviewCard({
 
             <div className="flex justify-between gap-4">
               <span className="shrink-0">Your request</span>
-              <span className="text-right font-bold text-[var(--ink-black)]">
+              <span className="whitespace-pre-wrap text-right font-bold text-[var(--ink-black)]">
                 {apparelQuote.specialOrderNotes.trim() || "Not entered"}
               </span>
             </div>

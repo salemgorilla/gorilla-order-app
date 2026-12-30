@@ -38,7 +38,7 @@ const TEE = {
   id: "tee",
   garmentLabel: "Basic Tee",
   colorName: "White",
-  garmentPriceByMarkup: { "150": 5.24, "140": 5.0, "130": 4.75 },
+  garmentPriceByRow: { "1": 5.24, "144": 5.0, "2496": 4.75 },
   quantity: 24,
 };
 
@@ -46,7 +46,7 @@ const HOODIE = {
   id: "hoodie",
   garmentLabel: "Classic Hoodie",
   colorName: "Black",
-  garmentPriceByMarkup: { "150": 22.31, "140": 21.3, "130": 20.24 },
+  garmentPriceByRow: { "1": 22.31, "144": 21.3, "2496": 20.24 },
   quantity: 12,
 };
 

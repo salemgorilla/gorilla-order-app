@@ -33,7 +33,7 @@ import {
   paperPricingConfig,
   paperRetailPrices,
 } from "../lib/paper-pricing-config";
-import { paperShopCostLines } from "../lib/paper-pricing";
+import { paperShopCostLines } from "../lib/paper-shop-costs";
 
 const cards = paperProductById("business-cards")!;
 

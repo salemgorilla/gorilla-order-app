@@ -101,6 +101,7 @@ import {
   describeGarmentLines,
   describeQuoteSizeBasis,
   extraGarmentLineErrors,
+  hasLeftOutGarmentLine,
   newExtraGarmentLine,
   resetExtraLineSizes,
   resolveExtraGarmentLines,
@@ -110,15 +111,22 @@ import {
 } from "../lib/apparel-cart-lines";
 import {
   describeAssumedMix,
-  garmentPriceByMarkup,
+  garmentPriceByRow,
 } from "../lib/apparel-blend";
 import { pruneSizeQuantities } from "../lib/size-quantities";
 import { turnaroundLaneFor, turnaroundNote } from "../lib/turnaround";
 import {
   earliestRushNeedBy,
   rushChosenNote,
+  rushChosenUnpricedNote,
   rushOffer,
 } from "../lib/rush";
+import {
+  UNPRICED_GARMENT_COPY,
+  hasUnpricedGarment,
+  unpricedGarmentPricing,
+  type UnpricedGarmentCopy,
+} from "../lib/garment-cost";
 import { apparelCatalogStyles } from "../lib/apparel-catalog";
 import { DEAL_PAYMENT_TERMS } from "../lib/deal-payment";
 import { hoodieSpecialSaving, inPersonFigures } from "../lib/pay-less";
@@ -972,12 +980,12 @@ export default function Home() {
      * contributes 0 exactly as before — printing and screens still price,
      * the garment is quoted by hand.
      */
-    // At EVERY markup the matrix uses: the engine picks the run's tier and,
+    // For EVERY stretch of run sizes: the engine picks the run's tier and,
     // with it, which of these the blank is charged at. Blended until sizes
     // exist, exact from the grid once they do; zero without a catalogue
     // colour, exactly as before (printing and screens still price, the
     // garment is quoted by hand).
-    const garmentPrices = garmentPriceByMarkup(
+    const garmentPrices = garmentPriceByRow(
       chosenSsColor,
       apparelEstimateBasis === "exact" ? sizeQuantities : null,
       apparelQuote.quantity
@@ -1001,7 +1009,7 @@ export default function Home() {
           garmentLabel: selectedGarmentLabel,
           colorName: apparelQuote.garmentColor,
           catalogStyle: chosenSsProduct?.catalogStyle,
-          garmentPriceByMarkup: garmentPrices,
+          garmentPriceByRow: garmentPrices,
           quantity: apparelQuote.quantity,
           // The first garment's own sizes, carried on the LINE and not only
           // on the quote. In a cart, lib/printavo.ts files each row's size
@@ -1042,6 +1050,29 @@ export default function Home() {
     isHoodieSpecial,
     sizeQuantityTotal,
   ]);
+
+  /**
+   * NO GARMENT PRICE, NO TOTAL (lib/garment-cost.ts). Asked of the garments
+   * in the quote, never of ssCatalogStatus: the Cutter & Buck hoodie is
+   * priced while the supplier is down. A special order already has no
+   * estimate, and the fixed-price offers carry the garment in their price.
+   */
+  const apparelGarmentUnpriced =
+    !teeDeal &&
+    !isHoodieSpecial &&
+    !apparelQuote.specialOrder &&
+    (hasUnpricedGarment(apparelPricing.lines) ||
+      hasLeftOutGarmentLine(extraGarmentLines, ssProducts) ||
+      (apparelPricing.lines.length === 0 && !chosenSsColor));
+
+  /** What the screens say in place of the total. Null when there is one. */
+  const unpricedGarment: UnpricedGarmentCopy | null = !apparelGarmentUnpriced
+    ? null
+    : ssCatalogStatus === "idle" || ssCatalogStatus === "loading"
+    ? UNPRICED_GARMENT_COPY.loading
+    : kiosk.enabled && kiosk.mode === "staff"
+    ? UNPRICED_GARMENT_COPY.staff
+    : UNPRICED_GARMENT_COPY.customer;
 
   /**
    * The colour-based minimum, said while the customer is still choosing —
@@ -1217,10 +1248,13 @@ export default function Home() {
           lines > 1
             ? `${lines} garments · ${run.toLocaleString()} pieces`
             : `${apparelQuote.quantity} × ${selectedGarmentLabel || "Apparel"}`,
-        total: apparelPricing.total,
-        priceable: !apparelQuote.specialOrder,
+        total: unpricedGarment ? 0 : apparelPricing.total,
+        priceable: !apparelQuote.specialOrder && !unpricedGarment,
+        unpricedTitle: unpricedGarment?.title,
         detail: apparelQuote.specialOrder
           ? "Special order — we'll quote it"
+          : unpricedGarment
+          ? unpricedGarment.detail
           : isHoodieSpecial
           ? apparelPricing.quantity > 0
             ? `$${apparelPricing.unitPrice.toFixed(2)} each · flat rate`
@@ -1278,6 +1312,7 @@ export default function Home() {
     signsPriceable,
     apparelQuote,
     apparelPricing,
+    unpricedGarment,
     selectedGarmentLabel,
     isHoodieSpecial,
     order.items,
@@ -3037,12 +3072,15 @@ export default function Home() {
           // rather than name the pinned default product, colour and SKU the
           // customer never chose. The shop reads this block to order blanks.
           supplier: {
-            // The Cutter & Buck hoodie is bought direct, not from S&S
-            // (lib/cutter-buck-catalog.ts); the shop orders it from its brand.
+            // The Cutter & Buck hoodie is bought direct (lib/cutter-buck-catalog.ts);
+            // the shop orders it from its brand. Every other blank is empty
+            // here: the server knows who it was priced from and writes it on
+            // the production note (lib/garment-price-list.ts). This page and
+            // its script name no supplier.
             source:
               chosenSsProduct && isDirectCatalogStyle(chosenSsProduct.catalogStyle)
                 ? chosenSsProduct.brandName
-                : "S&S Activewear",
+                : "",
             productName: selectedGarmentLabel || "Not selected",
             supplierProductName: chosenSsProduct?.displayName || "Not selected",
             catalogStyle: chosenSsProduct?.catalogStyle || "Not selected",
@@ -3101,6 +3139,10 @@ export default function Home() {
               promo: teeDeal.id,
               note: teeDealNote(teeDeal),
             }
+          : apparelGarmentUnpriced
+          ? // No garment price: no figure leaves this page. The shop email
+            // and Printavo say what is missing (lib/garment-cost.ts).
+            unpricedGarmentPricing(apparelPricing)
           : {
               ...apparelPricing,
               quoteRequired: false,
@@ -4257,6 +4299,8 @@ ${
               2
             )} = $${apparelPricing.total.toFixed(2)}
 Printing and setup: included in the flat rate.`
+          : unpricedGarment
+          ? "Price to be confirmed. Gorilla Salem will reply with your full price."
           : `Estimated Apparel Total: $${apparelPricing.total.toFixed(2)}
 Estimated Each: $${apparelPricing.unitPrice.toFixed(2)}
 Garments: $${apparelPricing.garmentTotal.toFixed(2)}
@@ -4534,6 +4578,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         garmentLines={apparelPricing.lines}
         apparelEach={apparelEach}
         apparelPricing={apparelPricing}
+        unpricedGarment={unpricedGarment}
         unitPrice={unitPrice}
         copyStatus={copyStatus}
         emailHref={getEmailQuoteLink()}
@@ -4804,6 +4849,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     <ApparelSummaryCard
       apparelQuote={apparelQuote}
       apparelPricing={apparelPricing}
+      unpricedGarment={unpricedGarment}
       apparelEstimateBasis={apparelEstimateBasis}
       artworkAnalysis={artworkAnalysis}
       garmentLines={apparelPricing.lines}
@@ -5405,7 +5451,11 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 turnaroundNote={turnaroundNote(turnaroundLane)}
                 rushOffer={rushOfferNote}
                 rushChosen={
-                  activeRushFee > 0 ? rushChosenNote(activeRushFee) : null
+                  activeRushFee > 0
+                    ? isApparelSelected && unpricedGarment
+                      ? rushChosenUnpricedNote()
+                      : rushChosenNote(activeRushFee)
+                    : null
                 }
                 arrivalCheck={isPaperSelected ? paperArrivalCheck : null}
               />
@@ -5762,6 +5812,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               order={order}
               apparelQuote={apparelQuote}
               apparelPricing={apparelPricing}
+              unpricedGarment={unpricedGarment}
               garmentLines={apparelPricing.lines}
               apparelEach={apparelEach}
               signsQuote={signsQuote}
@@ -5909,6 +5960,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             label={estimateBar.label}
             total={estimateBar.total}
             priceable={estimateBar.priceable}
+            unpricedTitle={estimateBar.unpricedTitle}
             detail={estimateBar.detail}
           />
 
@@ -6138,6 +6190,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             label={estimateBar.label}
             total={estimateBar.total}
             priceable={estimateBar.priceable}
+            unpricedTitle={estimateBar.unpricedTitle}
             detail={estimateBar.detail}
           />
         )}

@@ -87,7 +87,7 @@ describe("regular pricing on a $9.60 blank", () => {
     const sizes = cutterBuckHoodieProduct().colors.flatMap((color) => color.sizes);
     for (const size of sizes) {
       // 9.60 × 1.5 × 1.03, 9.60 × 1.4 × 1.03, 9.60 × 1.3 × 1.03.
-      assert.deepEqual(size.priceByMarkup, { "150": 14.83, "140": 13.84, "130": 12.85 });
+      assert.deepEqual(size.priceByRow, { "1": 14.83, "144": 13.84, "2496": 12.85 });
       assert.equal(size.markedUpPrice, 14.83);
       // The cost itself never reaches the browser.
       assert.equal("wholesalePrice" in size, false);
@@ -98,7 +98,7 @@ describe("regular pricing on a $9.60 blank", () => {
     const size = cutterBuckHoodieProduct().colors[0].sizes[0];
     const quote = calculateApparelPricing({
       quantity: 12,
-      garmentPriceByMarkup: size.priceByMarkup,
+      garmentPriceByRow: size.priceByRow,
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: !isLightGarment("Black"),
@@ -121,7 +121,7 @@ describe("the shop orders it from Cutter & Buck", () => {
   test("the production note says where to buy the blank, not an S&S style", () => {
     const pricing = calculateApparelPricing({
       quantity: 12,
-      garmentPriceByMarkup: cutterBuckHoodieProduct().colors[0].sizes[0].priceByMarkup,
+      garmentPriceByRow: cutterBuckHoodieProduct().colors[0].sizes[0].priceByRow,
       printLocations: ["Front"],
       inkColors: "1 color",
       hasUnderbase: true,
@@ -160,9 +160,9 @@ describe("the shop orders it from Cutter & Buck", () => {
 
     assert.match(
       plan.productionNote,
-      /Blank: Cutter & Buck Clique Stockholm Pullover Hoodie \(style MQK00107\), order from Cutter & Buck/
+      /Blank: Clique Stockholm Pullover Hoodie \(Cutter & Buck MQK00107\) \(style MQK00107\), order from Cutter & Buck: Black, M-6, L-6/
     );
-    assert.doesNotMatch(plan.productionNote, /S&S style/);
+    assert.doesNotMatch(plan.productionNote, /S&S|SanMar/);
     assert.doesNotMatch(plan.customerNote, /Cutter & Buck|Blank: /);
   });
 });

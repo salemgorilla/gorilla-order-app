@@ -497,7 +497,9 @@ export default function ApparelBuilder({
                           {size.sizeName}
                         </p>
                         <p className="mt-1 text-spec font-bold text-[var(--ink-muted)]">
-                          ${size.markedUpPrice.toFixed(2)}
+                          {size.markedUpPrice > 0
+                            ? `$${size.markedUpPrice.toFixed(2)}`
+                            : "Not priced yet"}
                         </p>
 
                         {/* A RESERVED slot, always rendered — the StepNav

@@ -65,7 +65,7 @@ export function cutterBuckHoodieProduct(): GorillaCatalogProduct {
         sku: `${CUTTER_BUCK_HOODIE.style}-${color.name}-${sizeName}`,
         sizeName,
         markedUpPrice: prices.markedUpPrice,
-        priceByMarkup: { ...prices.priceByMarkup },
+        priceByRow: { ...prices.priceByRow },
         isAvailable: true,
         outOfStock: false,
       })),

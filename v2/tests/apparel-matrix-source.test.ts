@@ -35,6 +35,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { apparelPricingConfig } from "../lib/apparel-pricing-config";
+import { GARMENT_MARKUP } from "../lib/garment-markup";
 
 const CSV_PATH = new URL("./fixtures/printavo-screen-print-2027.csv", import.meta.url);
 /** Only its first row, 1 to 11 pieces, is still the app's price. */
@@ -110,9 +111,9 @@ describe("the config is the Printavo export, cell for cell", () => {
       });
       assert.equal(
         // Printavo multiplies the cost by its column: 150 is × 1.5.
-        Math.round((1 + tier.garmentMarkup) * 100) / 100,
+        Math.round((1 + GARMENT_MARKUP[tier.garmentRow]) * 100) / 100,
         row.garmentMarkup,
-        `qty ${row.quantity} markup: config ${tier.garmentMarkup} vs export ${row.garmentMarkup}`
+        `qty ${row.quantity} markup: config ${GARMENT_MARKUP[tier.garmentRow]} vs export ${row.garmentMarkup}`
       );
     });
   }

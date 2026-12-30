@@ -7,7 +7,7 @@
  * worked back out of it, to the cent S&S prices in, and marked up again.
  * Before the 3% retail uplift, as the capture is.
  */
-type Size = { markedUpPrice: number; priceByMarkup?: Record<string, number> };
+type Size = { markedUpPrice: number; priceByRow?: Record<string, number> };
 
 export function repriceCapture<T>(raw: T): T {
   const catalog = raw as unknown as {
@@ -20,10 +20,10 @@ export function repriceCapture<T>(raw: T): T {
       for (const size of color.sizes) {
         const cost = cents(size.markedUpPrice / 2.5);
         size.markedUpPrice = cents(cost * 1.5);
-        size.priceByMarkup = {
-          "150": cents(cost * 1.5),
-          "140": cents(cost * 1.4),
-          "130": cents(cost * 1.3),
+        size.priceByRow = {
+          "1": cents(cost * 1.5),
+          "144": cents(cost * 1.4),
+          "2496": cents(cost * 1.3),
         };
       }
     }

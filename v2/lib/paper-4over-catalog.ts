@@ -5,8 +5,9 @@
  * (lib/paper-4over-sheets.ts) can never disagree.
  *
  * Gabe, 2026-12-15: "add every product to the paper section". One standard
- * 4over spec per kind of product; `spec4over` is the exact 4over setup the
- * cost was read for, so the shop orders the same thing it priced.
+ * 4over spec per kind of product. This file is what the customer can order;
+ * the exact 4over setup each cost was read for is shop information and lives
+ * in lib/paper-4over-specs.ts, which no page loads.
  */
 export type FourOverProductId =
   | "greeting-cards"
@@ -38,8 +39,6 @@ export type FourOverProduct = {
   size: { label: string; widthInches: number; heightInches: number };
   stock: string;
   quantities: number[];
-  /** The exact 4over product and options the cost was read for. Shop-facing. */
-  spec4over: string;
   /** Shipping weight of the stock against 4over 14pt C2S (1). See lib/paper-shipping.ts. */
   shipStockFactor: number;
   /** Printed and blank on back (or inside) cost the same here. */
@@ -58,7 +57,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "5\" x 7\" folded (7\" x 10\" flat)", widthInches: 7, heightInches: 10 },
     stock: "14pt UV Coated",
     quantities: [25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 10000],
-    spec4over: "4over Standard Greeting Cards: 7\" x 10\", 14PT C2S, 4/4, UV Coating Front Only, Score in Half, No Gift Card Slits, No Blank Envelopes, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed inside", "Blank inside"],
@@ -71,7 +69,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "4\" x 6\"", widthInches: 4, heightInches: 6 },
     stock: "14pt UV Coated",
     quantities: [25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000],
-    spec4over: "4over 14pt Postcards: 4\" x 6\", Rectangle, 14PT C2S, 4/4, UV Coating Front Only, No Scoring, No Bundling, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -84,7 +81,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\"", widthInches: 8.5, heightInches: 11 },
     stock: "100lb Gloss Text",
     quantities: [100, 250, 500, 1000, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 7500, 8000, 9000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000],
-    spec4over: "4over Flat Flyers & Brochures: 8.5\" x 11\", 100LB Gloss Book, 4/4, Aqueous Coating, FLAT - No Folding, 4 business days",
     shipStockFactor: 0.5,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -97,7 +93,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\" (folds to 3.67\" x 8.5\")", widthInches: 8.5, heightInches: 11 },
     stock: "100lb Gloss Text",
     quantities: [100, 250, 500, 1000, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 7500, 8000, 9000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000],
-    spec4over: "4over Tri-Fold Brochures: 8.5\" x 11\", 100LB Gloss Book, 4/4, Aqueous Coating, Tri-Fold / Letter Fold, 4 business days",
     shipStockFactor: 0.5,
     blankBackSamePrice: true,
     sideLabels: ["Printed both sides", "Printed outside only"],
@@ -110,7 +105,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "9\" x 12\"", widthInches: 9, heightInches: 12 },
     stock: "14pt UV Coated",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over 9x12 Presentation Folder: 9\" x 12\", 14PT C2S, 4/0, UV on 4-color side, 2 Pockets, Business Card Slit On Right (Back) Pocket - Horizontal, No CD Slit, 4 business days",
     shipStockFactor: 2.6,
     blankBackSamePrice: false,
     sidesFixed: "Printed outside, blank inside",
@@ -124,7 +118,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "5\" x 7\"", widthInches: 5, heightInches: 7 },
     stock: "14pt Uncoated",
     quantities: [100, 250, 500, 1000, 2500, 5000, 10000],
-    spec4over: "4over Standard Announcement Cards: 5\" x 7\", Rectangle, 14PT Uncoated, 4/4, No Coating, No Blank Envelopes, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -137,7 +130,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "5.5\" x 8.5\", 16 pages", widthInches: 5.5, heightInches: 8.5 },
     stock: "100lb Gloss Text, self cover",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over Gloss Booklets: 5.5\" x 8.5\" - 16 page, 100LB Gloss Book (cover 100LB Gloss Book), 4/4, Aqueous Coating, Long Edge, Saddle Stitch, 4 business days",
     shipStockFactor: 4,
     blankBackSamePrice: false,
     sidesFixed: "Full color on every page",
@@ -151,7 +143,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2\" x 7\"", widthInches: 2, heightInches: 7 },
     stock: "14pt UV Coated",
     quantities: [100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000],
-    spec4over: "4over 2x7 Bookmarks: 2\" x 7\", 14PT C2S, 4/4, UV on 4-color side, No Drill Hole, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -164,7 +155,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "3.5\" x 8.5\"", widthInches: 3.5, heightInches: 8.5 },
     stock: "14pt UV Coated",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over Standard Door Hangers: 3.5\" x 8.5\", 14PT C2S, 4/4, UV on 4-color side, Regular Door Hangers, Standard Die Cut, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -177,7 +167,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "#10 (4.125\" x 9.5\")", widthInches: 4.125, heightInches: 9.5 },
     stock: "70lb Premium Opaque",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over Offset Envelopes: 4.125\" x 9.5\", 70LB Premium Opaque, 4/0, No Coating, No Window, 4 business days",
     shipStockFactor: 0.75,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the front",
@@ -191,7 +180,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2\" x 5.5\"", widthInches: 2, heightInches: 5.5 },
     stock: "16pt UV Coated",
     quantities: [100, 250, 500, 1000, 2500],
-    spec4over: "4over Standard Event Tickets: 2\" x 5.5\", 16PT C2S, 4/4, UV on 4-color side, Perforation 1.5\" from Right, No Numbering, 4 business days",
     shipStockFactor: 1.14,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -204,7 +192,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2\" x 3.5\"", widthInches: 2, heightInches: 3.5 },
     stock: "14pt Aqueous Coated",
     quantities: [250, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000, 25000],
-    spec4over: "4over Standard Hang Tags: 2\" x 3.5\", Rectangle, 14PT C2S, 4/4, Aqueous Coating, Standard Drill Hole 1/8\", 4 business days. Note: 4over lists 7,500 cheaper than 5,000; kept as shown.",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -217,7 +204,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\"", widthInches: 8.5, heightInches: 11 },
     stock: "70lb Premium Opaque",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over Premium Opaque Letterheads: 8.5\" x 11\", Offset, 70LB Premium Opaque, 4/0, No Coating, FLAT - No Folding, No Blank Envelopes, No second blank sheets, 4 business days",
     shipStockFactor: 0.36,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the front",
@@ -231,7 +217,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2\" x 3.5\"", widthInches: 2, heightInches: 3.5 },
     stock: "17pt Magnet",
     quantities: [250, 500, 1000, 2000, 5000],
-    spec4over: "4over Standard Magnets (UV Coating): 2\" x 3.5\" (US Standard), Rectangle, 17PT Magnet, 4/0, UV Coating Front Only, 4 business days",
     shipStockFactor: 2.5,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the front",
@@ -245,7 +230,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\"", widthInches: 8.5, heightInches: 11 },
     stock: "100lb Gloss Cover, UV coated",
     quantities: [500, 1000, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 7500, 8000, 9000, 10000, 15000, 20000, 25000],
-    spec4over: "4over Common Menus: 8.5\" x 11\", 100LB Gloss Cover, 4/4, UV on 4-color side, FLAT - No Folding, No Scoring and Folding, 4 business days",
     shipStockFactor: 0.9,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -258,7 +242,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\"", widthInches: 8.5, heightInches: 11 },
     stock: "20lb 2-part carbonless",
     quantities: [100, 250, 500, 1000],
-    spec4over: "4over 2-Part NCR Forms w/ Variable Numbering: 8.5\" x 11\", 20LB-2 Part, 1/0, No Coating, No Numbering, 4 business days (run size = sets)",
     shipStockFactor: 0.52,
     blankBackSamePrice: false,
     sidesFixed: "Black ink on the front",
@@ -272,7 +255,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "4.25\" x 5.5\", 50 sheets", widthInches: 4.25, heightInches: 5.5 },
     stock: "60lb Premium Opaque",
     quantities: [50, 100, 250, 500, 1000],
-    spec4over: "4over Premium Opaque Notepads: 4.25\" x 5.5\", 60LB Premium Opaque, 4/0, No Coating, 50 Sheets per pad, 4 business days (run size = pads)",
     shipStockFactor: 17,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the front of each sheet",
@@ -286,7 +268,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2.5\" x 2.5\"", widthInches: 2.5, heightInches: 2.5 },
     stock: "20pt Clear Plastic",
     quantities: [100, 250, 500, 1000, 2500, 5000],
-    spec4over: "4over 2.5x2.5 Social Cards: 2.5\" x 2.5\", Rounded 4 Corners, Rounded 1/8\", 20PT-Clear Plastic, 4/0, No Coating, 4 business days",
     shipStockFactor: 1.6,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the front",
@@ -300,7 +281,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "4\" x 6\"", widthInches: 4, heightInches: 6 },
     stock: "14pt UV Coated",
     quantities: [250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over 4x6 Table Tent: 4\" x 6\", 14PT C2S, 4/0, UV on 4-color side, 4 business days",
     shipStockFactor: 2.2,
     blankBackSamePrice: false,
     sidesFixed: "Printed on the outside",
@@ -314,7 +294,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "2.5\" x 3.5\"", widthInches: 2.5, heightInches: 3.5 },
     stock: "14pt UV Coated",
     quantities: [25, 50, 75, 100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over 14pt Trading Cards: 2.5\" x 3.5\", 14PT C2S, 4/4, UV on 4-color side, 4 business days",
     shipStockFactor: 1,
     blankBackSamePrice: true,
     sideLabels: ["Printed on back", "Blank on back"],
@@ -327,7 +306,6 @@ export const fourOverProducts: FourOverProduct[] = [
     size: { label: "8.5\" x 11\", 24 pages", widthInches: 8.5, heightInches: 11 },
     stock: "100lb Gloss Text, 14pt cover",
     quantities: [100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000],
-    spec4over: "4over 8.5x11 Calendars: 8.5\" x 11\" - 24 page, 100LB Gloss Book, cover 14PT C2S, 4/4, UV Coating Front Only, Standard Drill Hole 7/16\", Saddle Stitch, Short Edge, 4 business days",
     shipStockFactor: 7,
     blankBackSamePrice: false,
     sidesFixed: "Full color on every page",

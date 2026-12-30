@@ -45,9 +45,9 @@ describe("the deals' numbers", () => {
   });
 
   // The struck-through price has to be what the app charges for the same
-  // order. White Gildan 5000 at the November supplier price: a $2.58 blend.
+  // order. White Gildan 5000 on the usual size mix, as the page prices it.
   test("the regular price shown is the app's own price for the same order", () => {
-    const WHITE_BLANK = { "150": 4.0, "140": 3.75, "130": 3.5 };
+    const WHITE_BLANK = { "1": 4.75, "144": 4.45, "2496": 4.1 };
     for (const [deal, inkColors] of [
       [twelve, "1 color"],
       [oneColor, "1 color"],
@@ -55,7 +55,7 @@ describe("the deals' numbers", () => {
     ] as const) {
       const regular = calculateApparelPricing({
         quantity: deal.quantity,
-        garmentPriceByMarkup: WHITE_BLANK,
+        garmentPriceByRow: WHITE_BLANK,
         printLocations: ["Front"],
         inkColors,
         hasUnderbase: false,
@@ -65,7 +65,7 @@ describe("the deals' numbers", () => {
   });
 
   test("the shop's note works the saving out, it does not promise a round one", () => {
-    assert.match(teeDealNote(twoColor), /\$95\.42 off the regular \$359\.66/);
+    assert.match(teeDealNote(twoColor), /\$113\.42 off the regular \$377\.66/);
   });
 
   test("the 12-tee deal is 1-color art on any Gildan 5000 color", () => {

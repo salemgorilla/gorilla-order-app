@@ -59,6 +59,7 @@ const BANNED: RegExp[] = [
   /upcharge/i,
   /wholesale/i,
   /\bS&S\b/i,
+  /\bSanMar\b/i,
   /\bSKU\b/i,
   /supplierProductName/i,
   /catalogStyle/i,
@@ -252,6 +253,7 @@ describe("the ordering details are not deleted, only moved", () => {
     lineItems: { description: string }[];
   };
 
+  // Not on the price list, so S&S's feed priced it: the note as it was.
   it("style, SKU, sample size and blank cost all reach the internal note", () => {
     assert.match(plan.productionNote, new RegExp(`S&S style: ${STYLE}`));
     assert.match(plan.productionNote, new RegExp(`SKU ${SKU}`));
@@ -269,7 +271,7 @@ describe("the ordering details are not deleted, only moved", () => {
   it("none of it is on the quote the customer opens", () => {
     const visible = [plan.customerNote, ...plan.lineItems.map((row) => row.description)];
     for (const part of visible) {
-      assert.doesNotMatch(part, /S&S style|SKU |sample M @/);
+      assert.doesNotMatch(part, /S&S style|SKU |sample M @|Blank: |SanMar/);
     }
   });
 });

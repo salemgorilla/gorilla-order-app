@@ -2,11 +2,8 @@ import { RETAIL_MULTIPLIER } from "./retail";
 import { sortColorsByPopularity } from "./garment-color-ranking";
 import { cutterBuckHoodieProduct } from "./cutter-buck-catalog";
 import { isDirectCatalogStyle } from "./hoodie-special";
-import {
-  apparelPricingConfig,
-  garmentMarkupKey,
-  garmentMarkups,
-} from "./apparel-pricing-config";
+import { apparelPricingConfig, GARMENT_ROWS } from "./apparel-pricing-config";
+import { GARMENT_MARKUP } from "./garment-markup";
 type SsProduct = {
   sku?: string;
   styleID?: number;
@@ -28,8 +25,8 @@ type SsProduct = {
 };
 
 export type GorillaCatalogSize = {
-  /** See features/types.ts SsCatalogSize.priceByMarkup. */
-  priceByMarkup?: Record<string, number>;
+  /** See features/types.ts SsCatalogSize.priceByRow. */
+  priceByRow?: Record<string, number>;
   sku: string;
   sizeName: string;
   markedUpPrice: number;
@@ -60,7 +57,8 @@ export type GorillaCatalogProduct = {
 };
 
 export type GorillaCatalogResponse = {
-  source: "ss-activewear";
+  /** Its own feed, or lib/garment-catalog.ts, which prices SanMar first. */
+  source: "ss-activewear" | "garment-catalog";
   generatedAt: string;
   markupRate: number;
   products: GorillaCatalogProduct[];
@@ -106,11 +104,11 @@ function getRequiredEnv(name: string) {
  * variable. `SS_MARKUP_RATE` (0.4 by default, since the catalogue was
  * built) is no longer read: the matrix carries a markup per run-size tier
  * — cost × 1.5, 1.4, 1.3 — and the catalogue serves every size at each of them
- * (`priceByMarkup`), with the headline `markedUpPrice` at the base tier.
+ * (`priceByRow`), with the headline `markedUpPrice` at the base tier.
  * Gabe, 2026-09-06: the Printavo matrix is the source of the app's price.
  */
 function getMarkupRate() {
-  return apparelPricingConfig.baseGarmentMarkup;
+  return GARMENT_MARKUP[apparelPricingConfig.baseGarmentRow];
 }
 
 function getBasicAuthHeader() {
@@ -149,12 +147,12 @@ function getMarkedUpPrice(customerPrice: number | undefined, markupRate: number)
   return roundCurrency(customerPrice * (1 + markupRate) * RETAIL_MULTIPLIER);
 }
 
-/** The size at every markup the matrix uses, from the UNROUNDED cost. */
-function getPriceByMarkup(customerPrice: number | undefined): Record<string, number> {
+/** The size's price for every stretch of run sizes, from the UNROUNDED cost. */
+function getPriceByRow(customerPrice: number | undefined): Record<string, number> {
   const prices: Record<string, number> = {};
 
-  for (const markup of garmentMarkups()) {
-    prices[garmentMarkupKey(markup)] = getMarkedUpPrice(customerPrice, markup);
+  for (const row of GARMENT_ROWS) {
+    prices[row] = getMarkedUpPrice(customerPrice, GARMENT_MARKUP[row]);
   }
 
   return prices;
@@ -167,11 +165,11 @@ function getPriceByMarkup(customerPrice: number | undefined): Record<string, num
  */
 export function catalogSizePrices(cost: number): {
   markedUpPrice: number;
-  priceByMarkup: Record<string, number>;
+  priceByRow: Record<string, number>;
 } {
   return {
     markedUpPrice: getMarkedUpPrice(cost, getMarkupRate()),
-    priceByMarkup: getPriceByMarkup(cost),
+    priceByRow: getPriceByRow(cost),
   };
 }
 
@@ -267,7 +265,7 @@ function normalizeProducts(
       sku: product.sku || "",
       sizeName: product.sizeName || "Unknown Size",
       markedUpPrice,
-      priceByMarkup: getPriceByMarkup(Number(product.customerPrice || 0)),
+      priceByRow: getPriceByRow(Number(product.customerPrice || 0)),
       isAvailable,
       outOfStock: !isAvailable,
       ...(options.exposeWholesale

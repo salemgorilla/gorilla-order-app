@@ -23,12 +23,13 @@ import {
   validatePaperSpec,
   type PaperSpec,
 } from "../lib/paper";
-import { paperSellPrice, paperShopCostLines } from "../lib/paper-pricing";
+import { paperSellPrice } from "../lib/paper-pricing";
 import {
   paperRetailPrices,
   rackCardLargeSheet,
   rackCardSheet,
 } from "../lib/paper-pricing-config";
+import { paperShopCostLines } from "../lib/paper-shop-costs";
 import { paperProducts } from "../lib/paper";
 
 const rack = paperProductById("rack-cards")!;

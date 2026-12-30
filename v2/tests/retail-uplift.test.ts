@@ -167,7 +167,7 @@ describe("every price in the signs and apparel books carries the 3%", () => {
     /^banner > recommendReinforcementOverSqft$/,
     /^velcro > placements > /,
   ];
-  const APPAREL_NON_PRICES = [/ > minQuantity$/, / > garmentMarkup$/, /^maxColorsPerLocation$/, /^baseGarmentMarkup$/];
+  const APPAREL_NON_PRICES = [/ > minQuantity$/, / > garmentRow$/, /^maxColorsPerLocation$/];
 
   function check(
     engine: unknown,

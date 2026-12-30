@@ -233,7 +233,10 @@ describe("the route actually calls it", () => {
     );
 
     assert.match(route, /const signsPriced = repriceSigns\(priced\.order\)/);
-    assert.match(route, /const pricedOrder = signsPriced\.order/);
+    assert.match(
+      route,
+      /const pricedOrder = withholdUnpricedGarments\(signsPriced\.order\)/
+    );
     // The mismatch note and the console line read whichever flow repriced.
     assert.match(route, /describeRepricing\(priceCheck\)/);
   });

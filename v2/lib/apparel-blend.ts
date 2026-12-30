@@ -1,9 +1,5 @@
 import type { SsCatalogColor, SsCatalogSize } from "../features/types";
-import {
-  apparelPricingConfig,
-  garmentMarkupKey,
-  garmentMarkups,
-} from "./apparel-pricing-config";
+import { apparelPricingConfig, GARMENT_ROWS, type GarmentRow } from "./apparel-pricing-config";
 
 /**
  * The blended garment price — apparel's number before sizes are known.
@@ -41,33 +37,27 @@ export const ASSUMED_EXTENDED_MIX = [
 const STANDARD_SIZES = ["S", "M", "L", "XL"];
 
 /**
- * A size's price at a given blank markup.
+ * A size's price in a run of a given size.
  *
- * The catalogue serves `priceByMarkup` for every markup the matrix uses,
- * computed server-side from the unrounded S&S price, so the browser never
- * sees cost. `markedUpPrice` is the same figure at the matrix's base markup
- * (cost × 1.5) and is what the size grid shows before a run size exists.
+ * The catalogue serves `priceByRow`, one finished price for each stretch of
+ * run sizes, worked out on the server. `markedUpPrice` is the smallest run's
+ * and is what the size grid shows before a run size exists.
  *
- * FALLBACK, for a colour that predates `priceByMarkup` (the committed
- * fixtures, an old payload): re-derive from `markedUpPrice` by ratio. That
- * can land a cent off the server's figure on some prices — fine for a
- * fixture, which is why the live catalogue never takes this path.
+ * FALLBACK, for a colour that carries no `priceByRow` (a hand-made fixture, an
+ * old payload): the one price it has. The live catalogue never takes this
+ * path.
  */
-export function sizePriceAtMarkup(size: SsCatalogSize, markup: number): number {
-  const exact = size.priceByMarkup?.[garmentMarkupKey(markup)];
-  if (typeof exact === "number") return exact;
-
-  const base = apparelPricingConfig.baseGarmentMarkup;
-  return Math.round((size.markedUpPrice * (1 + markup)) / (1 + base) * 100) / 100;
+export function sizePriceAtRow(size: SsCatalogSize, row: GarmentRow): number {
+  return size.priceByRow?.[row] ?? size.markedUpPrice;
 }
 
 function priceOf(
   color: SsCatalogColor,
   sizeName: string,
-  markup: number = apparelPricingConfig.baseGarmentMarkup
+  row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number | null {
   const size = color.sizes.find((s) => s.sizeName === sizeName);
-  return size ? sizePriceAtMarkup(size, markup) : null;
+  return size ? sizePriceAtRow(size, row) : null;
 }
 
 /**
@@ -77,14 +67,16 @@ function priceOf(
  */
 export function baseGarmentUnitPrice(
   color: SsCatalogColor,
-  markup: number = apparelPricingConfig.baseGarmentMarkup
+  row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number {
   for (const name of ["M", ...STANDARD_SIZES]) {
-    const price = priceOf(color, name, markup);
-    if (price !== null) return price;
+    const price = priceOf(color, name, row);
+    // A size carried at no price is not a price (lib/garment-cost.ts).
+    if (price !== null && price > 0) return price;
   }
 
-  return color.sizes[0] ? sizePriceAtMarkup(color.sizes[0], markup) : 0;
+  const priced = color.sizes.find((size) => sizePriceAtRow(size, row) > 0);
+  return priced ? sizePriceAtRow(priced, row) : 0;
 }
 
 /**
@@ -106,13 +98,13 @@ export function baseGarmentUnitPrice(
  */
 export function blendedGarmentUnitPrice(
   color: SsCatalogColor,
-  markup: number = apparelPricingConfig.baseGarmentMarkup
+  row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number {
-  const base = baseGarmentUnitPrice(color, markup);
+  const base = baseGarmentUnitPrice(color, row);
 
   let blended = base;
   for (const { size, share } of ASSUMED_EXTENDED_MIX) {
-    const price = priceOf(color, size, markup);
+    const price = priceOf(color, size, row);
     if (price === null) continue;
 
     blended += share * Math.max(0, price - base);
@@ -130,14 +122,14 @@ export function blendedGarmentUnitPrice(
 export function exactGarmentTotal(
   color: SsCatalogColor,
   sizeQuantities: Record<string, number>,
-  markup: number = apparelPricingConfig.baseGarmentMarkup
+  row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number {
   let total = 0;
 
   for (const [sizeName, quantity] of Object.entries(sizeQuantities)) {
     if (!(quantity > 0)) continue;
 
-    const price = priceOf(color, sizeName, markup);
+    const price = priceOf(color, sizeName, row);
     if (price === null) continue;
 
     total += price * quantity;
@@ -160,37 +152,46 @@ export function exactGarmentTotal(
  * Ceil, not round: the residue is under half a cent per shirt, and it
  * lands on the side the customer never remembers — the invoice can only
  * match or run a hair under the estimate, never over it.
+ *
+ * ZERO MEANS NO PRICE. If any size being ordered has none, the figure for the
+ * rest is an average that leaves shirts out, so this answers 0 for the whole
+ * garment and the quote shows no total (lib/garment-cost.ts).
  */
 export function garmentUnitPriceFromSizes(
   color: SsCatalogColor,
   sizeQuantities: Record<string, number>,
   quantity: number,
-  markup: number = apparelPricingConfig.baseGarmentMarkup
+  row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number {
-  const total = exactGarmentTotal(color, sizeQuantities, markup);
+  const unpricedSize = Object.entries(sizeQuantities).some(
+    ([sizeName, count]) => count > 0 && !((priceOf(color, sizeName, row) ?? 0) > 0)
+  );
+  if (unpricedSize) return 0;
+
+  const total = exactGarmentTotal(color, sizeQuantities, row);
 
   return Math.ceil((total / Math.max(1, quantity)) * 100) / 100;
 }
 
 /**
- * The blank's per-shirt price at EVERY markup the matrix uses — what the
- * engine wants (ApparelPricingInput.garmentPriceByMarkup). Blended while no
+ * The blank's per-shirt price for EVERY stretch of run sizes — what the
+ * engine wants (ApparelPricingInput.garmentPriceByRow). Blended while no
  * sizes are known; exact from the grid once they are. The engine picks the
  * tier and, with it, which of these applies.
  */
-export function garmentPriceByMarkup(
+export function garmentPriceByRow(
   color: SsCatalogColor | null,
   sizeQuantities: Record<string, number> | null,
   quantity: number
 ): Record<string, number> {
   const prices: Record<string, number> = {};
 
-  for (const markup of garmentMarkups()) {
-    prices[garmentMarkupKey(markup)] = !color
+  for (const row of GARMENT_ROWS) {
+    prices[row] = !color
       ? 0
       : sizeQuantities
-      ? garmentUnitPriceFromSizes(color, sizeQuantities, quantity, markup)
-      : blendedGarmentUnitPrice(color, markup);
+      ? garmentUnitPriceFromSizes(color, sizeQuantities, quantity, row)
+      : blendedGarmentUnitPrice(color, row);
   }
 
   return prices;

@@ -4,6 +4,8 @@
  * (cost each, cost total), read from the product page on 2026-12-15 at the
  * spec in lib/paper-4over-catalog.ts. The customer price is twice the cost
  * (costRow, PAPER_MARKUP_MULTIPLIER in lib/paper-pricing-config.ts).
+ *
+ * SERVER ONLY. The order page is priced from lib/paper-retail-prices.ts.
  */
 
 export const fourOverCostSheets: Readonly<Record<string, readonly (readonly [number, number, number])[]>> = {

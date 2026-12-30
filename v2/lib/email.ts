@@ -22,6 +22,7 @@
 // Type-only import — erased at build time, so the email path stays free of
 // the add-on catalogue and the pricing engines behind it.
 import type { AddOn } from "../types/order";
+import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
 import type { RepricingNote } from "./repricing-note";
 
 // Re-exported so the many existing callers here keep working; the rule itself
@@ -737,6 +738,18 @@ export function buildQuoteEmail(input: {
     if (pricing.note) {
       estimateLines.push(line("Basis", str(pricing.note)));
     }
+  } else if (apparel && isGarmentCostMissing(pricing)) {
+    // The rows are named one by one and never added up: the sum is the low
+    // figure this quote was stopped from showing (lib/garment-cost.ts).
+    const { printing, setup, rush } = workedOutWithoutGarment(pricing);
+    estimateLines.push(
+      line("*** GARMENT COST ***", "MISSING. Add it before you quote or approve a price."),
+      line("Printing (worked out)", money(printing)),
+      line("Setup / Screens (worked out)", money(setup)),
+      ...(rush
+        ? [line("Rush scheduling", "This date needs it. Work it out on the full price.")]
+        : [])
+    );
   } else if (apparel) {
     estimateLines.push(
       line("Garments", money(pricing.garmentTotal)),

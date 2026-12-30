@@ -323,7 +323,7 @@ export function quoteHoodieSpecial(input: {
             },
           ]
         : [],
-    garmentMarkup: 0,
+    garmentRow: null,
     quantity,
     garmentTotal: total,
     garmentUnitPrice: quantity > 0 ? unit : 0,

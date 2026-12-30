@@ -114,6 +114,7 @@ export type FieldKey =
   | "width"
   | "height"
   | "quantity"
+  | "garmentColor"
   | "printLocations"
   | "specialOrderNotes"
   /** The apparel cart's extra garment lines — see lib/apparel-cart-lines. */
@@ -548,6 +549,9 @@ export function getApparelValidationSummary(
   if (fields.quantity) {
     problems.push({ field: "quantity", message: fields.quantity });
   }
+  if (fields.garmentColor) {
+    problems.push({ field: "garmentColor", message: fields.garmentColor });
+  }
   if (fields.printLocations) {
     problems.push({ field: "printLocations", message: fields.printLocations });
   }
@@ -600,6 +604,12 @@ export function getApparelFieldErrors(
      */
     promo?: string;
     garmentColor?: string;
+    /**
+     * Set when a change of garment lost the customer's shirt colour and no
+     * close one exists (lib/garment-color-match.ts): what to say until they
+     * pick one.
+     */
+    colorToPick?: string;
     /**
      * Salem's date for the offer's cut-off, when a caller pins it (tests).
      * Left out, the special reads the shop's own clock — not `today` below,
@@ -702,6 +712,8 @@ export function getApparelFieldErrors(
         : {}),
     };
   }
+
+  if (apparelQuote.colorToPick) errors.garmentColor = apparelQuote.colorToPick;
 
   if (apparelQuote.printLocations.length === 0) {
     errors.printLocations = "Choose at least one print location.";

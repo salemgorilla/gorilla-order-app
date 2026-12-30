@@ -468,6 +468,21 @@ describe("apparel offers", () => {
     assert.equal(dealFor(apparel(HOODIE_SPECIAL.catalogStyle, "White", 24)), null);
   });
 
+  test("a tee deal takes the order's own placement and inks with it", () => {
+    const change = (state: ApparelOrderState) => {
+      const row = apparelOffers(state, apparelBar(state)).find((r) => r.id === "tee_deal");
+      assert.ok(row?.change.type === "tee-deal");
+      return [row.change.deal.id, row.change.printLocation, row.change.inkColors];
+    };
+    assert.deepEqual(change(apparel("39", "Black", 24)), ["tees-24-2c", "Front", "1 color"]);
+    assert.deepEqual(change(apparel("39", "White", 24, two)), ["tees-24-2c", "Front", "2 colors"]);
+    assert.deepEqual(change(apparel("7584", "Black", 12, { printLocations: ["Left Chest"] })), [
+      "tees-12-1c",
+      "Left Chest",
+      "1 color",
+    ]);
+  });
+
   test("a set-price offer or a hand quote gets no rows", () => {
     for (const quote of [{ promo: HOODIE_SPECIAL.id }, { promo: TEE_DEALS[0].id }, { specialOrder: true }]) {
       const state = apparel("39", "White", 24, quote as Partial<ApparelQuote>);

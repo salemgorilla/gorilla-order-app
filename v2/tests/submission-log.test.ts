@@ -293,7 +293,7 @@ describe("the route emits it", () => {
     );
     const reason = call.slice(call.indexOf("reason: "));
 
-    assert.match(reason, /reason: isStickers\s*\?\s*stickersAutoBill\.reason/);
+    assert.match(reason, /reason: inPerson\s*\?\s*"paying in person"\s*:\s*isStickers\s*\?\s*stickersAutoBill\.reason/);
     assert.match(reason, /isSignsOrder\(pricedOrder\)\s*\?\s*signsAutoBill\.reason/);
     assert.match(reason, /:\s*undefined/);
   });

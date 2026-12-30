@@ -166,6 +166,16 @@ the 3% after payment clears.`). X is the PRE-TAX retail total minus that total
 divided by 1.03, to the cent (retail $327.13 → $9.53); tax is never part of it.
 Never pay a test quote, so you cannot exercise the refund — only read it.
 
+**Check or cash saves the same amount (Gabe, 2026-12-29).** The review step
+asks "How would you like to pay?" on every order that bills online, with
+"Pay online" ticked. Place scheduled test orders that way, as before. The
+email that carries the payment link, the last screen and the Printavo note
+each say what check or cash comes to: the card total minus the refund above.
+On the 50 Hoodie Special it is a straight 3% off the flat price (50 with a
+front print: $1,050.00, or $1,018.50). An order that chose "Pay at the shop"
+raises NO payment link, is named PAY AT SHOP in Printavo and holds the cash
+price there; a pay link on one of those is a P0. See lib/pay-in-person.ts.
+
 **Anchors (Local Pickup, no discount code), as of the 3% retail uplift,
 2026-11-11:**
 

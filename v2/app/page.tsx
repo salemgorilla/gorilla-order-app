@@ -1917,6 +1917,12 @@ export default function Home() {
   function takeOffer({ id, change }: OfferRow) {
     sendAnalyticsEvent({ name: "offer_taken", flow: analyticsFlow, offer: id });
 
+    // A deal swaps the whole builder above the button, so start them at its
+    // top instead of wherever the shorter or longer page happens to land.
+    if (["sticker-deal", "hoodie-special", "tee-deal"].includes(change.type)) {
+      setStepScrollToken((token) => token + 1);
+    }
+
     switch (change.type) {
       case "sticker-quantity":
         return updateItem({ quantity: change.quantity });

@@ -840,9 +840,9 @@ function hoodieSpecialMatch(
     id: "hoodie_special_step_up",
     kind: "more",
     title: `${quantity} hoodies on the ${HOODIE_SPECIAL.name}`,
-    detail: `${money(unit)} each instead of ${money(now.unitPrice)}, setup included. Paid in full up front.`,
+    detail: `${money(unit)} each instead of ${money(now.unitPrice)}, setup included. You enter the ${quantity} sizes next. Paid in full up front.`,
     delta,
-    action: `Make it ${quantity}`,
+    action: "Use the special",
     change,
   };
 }

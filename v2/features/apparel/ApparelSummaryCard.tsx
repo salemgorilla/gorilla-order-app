@@ -1,6 +1,6 @@
 "use client";
 
-import { describeInkColors } from "../../lib/apparel-pricing";
+import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import type { ApparelQuote } from "../../lib/apparel";
 import { describeAssumedMix } from "../../lib/apparel-blend";
 import type { ApparelPricingResult } from "../../lib/apparel-pricing";
@@ -99,6 +99,7 @@ export default function ApparelSummaryCard({
   // See shouldListGarments: not simply "more than one line" — a quote
   // whose only priced garment is an ADDED one has to list it, or the card
   // describes the configured garment nobody ordered.
+  const isDtf = isDtfQuote(apparelQuote);
   const isCart = shouldListGarments(garmentLines, apparelQuote.quantity);
 
   // The run: every garment on a cart, the configurator's count otherwise.
@@ -106,6 +107,10 @@ export default function ApparelSummaryCard({
   const runQuantity = isCart
     ? garmentLines.reduce((sum, line) => sum + line.quantity, 0)
     : apparelQuote.quantity;
+
+  const nextBreak = isDtf
+    ? nextDtfBreak(runQuantity)
+    : nextQuantityBreak(apparelQuote.quantity);
 
   return (
     <div className=" border border-[var(--rule)] bg-white p-6">
@@ -168,8 +173,8 @@ export default function ApparelSummaryCard({
           <span className="text-right font-bold text-[var(--ink-black)]">{apparelQuote.printLocations.join(", ")}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span>Ink</span>
-          <span className="text-right font-bold text-[var(--ink-black)]">{describeInkColors(apparelQuote)}
+          <span>{isDtf ? "Print" : "Ink"}</span>
+          <span className="text-right font-bold text-[var(--ink-black)]">{describePrint(apparelQuote)}
             {underbase && !flatRate ? " + white underbase" : ""}
           </span>
         </div>
@@ -194,7 +199,7 @@ export default function ApparelSummaryCard({
 
         {/* The special covers the underbase, so "+ underbase" here would
             read as a charge the customer is not paying. */}
-        {artworkAnalysis?.estimatedColorCount && !flatRate && (
+        {artworkAnalysis?.estimatedColorCount && !flatRate && !isDtf && (
           <div className="flex justify-between gap-4">
             <span>Auto Count</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
@@ -302,7 +307,7 @@ export default function ApparelSummaryCard({
           </div>
 
           <div className="flex justify-between gap-4">
-            <span>Setup / Screens</span>
+            <span>{isDtf ? "DTF Setup" : "Setup / Screens"}</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
               ${apparelPricing.setupTotal.toFixed(2)}
             </span>
@@ -359,10 +364,10 @@ export default function ApparelSummaryCard({
               </>
             ) : (
               <>
-                What moves this number: ink colors, print locations, and run
-                size
-                {nextQuantityBreak(apparelQuote.quantity) !== null
-                  ? ` — at ${nextQuantityBreak(apparelQuote.quantity)} shirts the printing rate drops.`
+                What moves this number: {isDtf ? "print size" : "ink colors"},
+                print locations, and run size
+                {nextBreak !== null
+                  ? ` — at ${nextBreak} shirts the printing rate drops.`
                   : "."}
               </>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { describeInkColors } from "../lib/apparel-pricing";
+import { describePrint, isDtfQuote } from "../lib/dtf";
 import type { Order } from "../types/order";
 import { getSignsTotals, getStickerTotals } from "../lib/tax";
 import { BankTransferNote } from "./BankTransferNote";
@@ -396,9 +396,9 @@ export default function QuoteReviewCard({
             </div>
 
             <div className="flex justify-between gap-4">
-              <span>Ink Colors</span>
+              <span>{isDtfQuote(apparelQuote) ? "Print" : "Ink Colors"}</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
-                {describeInkColors(apparelQuote)}
+                {describePrint(apparelQuote)}
               </span>
             </div>
 

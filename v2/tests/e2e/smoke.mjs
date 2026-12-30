@@ -938,6 +938,96 @@ try {
     }
     await page.close();
   }
+
+  // ── Flow 5: DTF on the order page, the counter kiosk and the Pro Desk ──
+  // One form behind three doors (Gabe, 2026-12-29: DTF in the quoting app,
+  // the kiosk and Pro Desk). 24 tees, left chest plus full back, submitted
+  // through each: the same two prints, the same setup, no payment link. The
+  // staff PIN check is stubbed; no real PIN is in this file or needed.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, door);
+    const pro = door === "/kiosk/pro";
+    const step = async (number) => {
+      if (!pro) await page.click(`button:has-text("${number}")`);
+    };
+
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+    await page.locator('[data-testid="print-method"] button', { hasText: "DTF transfer" }).click();
+    for (const placement of [/^Left Chest/, /^Back/]) {
+      await page.locator("button[aria-pressed]").filter({ hasText: placement }).first().click();
+    }
+    const sizes = await page.locator('[data-testid="dtf-sizes"]').innerText();
+    check(
+      `dtf ${door}: asks for a size per print, each in its price band`,
+      /Left Chest/.test(sizes) && /up to 16 sq in/.test(sizes) && /101 to 154 sq in/.test(sizes),
+      JSON.stringify(sizes)
+    );
+    check(
+      `dtf ${door}: the ink question is gone`,
+      (await page.locator("h3", { hasText: "Ink Colors" }).count()) === 0
+    );
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-dtf.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await step("04");
+    await page.locator("input[id*=ame]:not(#staff-name), input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+
+    const review = await reviewText(page);
+    check(
+      `dtf ${door}: the review names both print sizes`,
+      review.includes('Left Chest 4" x 4", Back 11" x 14"'),
+      JSON.stringify(review.slice(0, 400))
+    );
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`dtf ${door}: payload captured`, Boolean(order));
+    if (order) {
+      const pricing = order.pricing || {};
+      check(`dtf ${door}: the shop is told it is DTF`, order.product?.printMethod === "DTF");
+      // 24 x ($3.09 + $15.19), and two images' setup at $20.60.
+      check(
+        `dtf ${door}: prints and setup at the table`,
+        pricing.printTotal === 438.72 && pricing.setupTotal === 41.2,
+        JSON.stringify([pricing.printTotal, pricing.setupTotal])
+      );
+      check(
+        `dtf ${door}: the total is its parts`,
+        pricing.garmentTotal > 0 &&
+          Math.abs(pricing.total - pricing.garmentTotal - pricing.printTotal - pricing.setupTotal) < 0.005,
+        JSON.stringify([pricing.garmentTotal, pricing.total])
+      );
+      check(`dtf ${door}: never auto-bills`, !isStickerOrder(order));
+      check(
+        `dtf ${door}: the kiosk marker`,
+        order.kiosk?.mode === (door === "/" ? undefined : pro ? "staff" : "self"),
+        JSON.stringify(order.kiosk)
+      );
+    }
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

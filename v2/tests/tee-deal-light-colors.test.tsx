@@ -66,6 +66,7 @@ function render(lightOnly: boolean) {
       onTogglePrintLocation={noop}
       onSelectInkColors={noop}
       onSelectLocationInkColors={noop}
+      onUpdatePrintMethod={noop}
       onUpdateSpecialOrder={noop}
       onUpdateSizeQuantity={noop}
       onSetSizeQuantity={noop}

@@ -37,6 +37,7 @@ const render = (props: Partial<Parameters<typeof ApparelBuilder>[0]> = {}) =>
       onTogglePrintLocation={noop}
       onSelectInkColors={noop}
       onSelectLocationInkColors={noop}
+      onUpdatePrintMethod={noop}
       onUpdateSpecialOrder={noop}
       onUpdateSizeQuantity={noop}
       onSetSizeQuantity={noop}

@@ -18,6 +18,8 @@ import type { SsCatalogProduct } from "../types";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 
 type Props = {
+  /** DTF transfers: no screens to share, still one setup (lib/dtf.ts). */
+  isDtf?: boolean;
   lines: ExtraGarmentLine[];
   products: SsCatalogProduct[];
   /** Per-line problems, keyed by line id — extraGarmentLineErrors(). */
@@ -52,6 +54,7 @@ type Props = {
  * NumberField beside it does.
  */
 export default function ApparelCartLines({
+  isDtf = false,
   lines,
   products,
   lineErrors,
@@ -81,8 +84,8 @@ export default function ApparelCartLines({
       <div className="mb-4">
         <p className="eyebrow">More garments, same print</p>
         <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-          Adding hoodies or a second color to your {primaryDescription}? Same
-          screens, one setup — and the print price is tiered on the whole run.
+          Adding hoodies or a second color to your {primaryDescription}? Same{" "}
+          {isDtf ? "transfers" : "screens"}, one setup — and the print price is tiered on the whole run.
         </p>
       </div>
 
@@ -318,7 +321,7 @@ export default function ApparelCartLines({
       >
         + Add another garment
         <span className="ml-2 font-normal text-[var(--ink-muted)]">
-          same screens, no extra setup
+          same {isDtf ? "transfers" : "screens"}, no extra setup
         </span>
       </button>
     </div>

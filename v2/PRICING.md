@@ -360,11 +360,40 @@ Do not quote from it. Kept so a quote from that fortnight can be explained.
 
 ---
 
-## 5 · DTF — Printavo only, carried from 22 Aug
+## 5 · DTF — by print size, in the app
 
-Not in the codebase. Quantity-only pricing against area-driven vendor cost;
-a 9–17× cost spread carried by one price. Needs a size dimension before any
-implementation (D4). Table and analysis unchanged from the 22 Aug doc.
+Gabe, 18 Dec: price DTF by square inches and run size. 29 Dec: "I need to add
+a DTF section to our quoting app" and "Use new pricing", repriced the same
+afternoon. `lib/dtf-pricing-config.ts` holds the finished prices; how they are
+worked out is in the shop's own pricing workbook, not here, because this
+repository and the page can be read by anyone. The quantity-only Printavo
+matrix of 22 Aug (D4) is not used here.
+
+**One print, per piece, before the 3% retail:**
+
+| Qty | to 16 sq in | 17-36 | 37-64 | 65-100 | 101-154 | 155-204 | 205-260 | 261-330 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 15.00 | 16.75 | 19.50 | 23.00 | 28.00 | 32.50 | 38.00 | 44.25 |
+| 2 | 8.75 | 10.50 | 13.25 | 16.75 | 21.75 | 26.25 | 31.75 | 38.00 |
+| 6 | 4.50 | 6.50 | 9.00 | 12.50 | 17.50 | 22.00 | 27.50 | 34.00 |
+| 12 | 3.50 | 5.50 | 8.00 | 11.50 | 16.50 | 21.00 | 26.50 | 32.75 |
+| 24 | 3.00 | 4.50 | 7.00 | 10.25 | 14.75 | 19.00 | 24.00 | 29.75 |
+| 48 | 3.00 | 4.25 | 6.25 | 9.50 | 13.75 | 17.75 | 22.50 | 28.00 |
+| 96 | 3.00 | 4.00 | 6.00 | 9.00 | 13.25 | 17.00 | 21.50 | 26.75 |
+| 192 | 3.00 | 3.75 | 6.00 | 9.00 | 13.00 | 16.75 | 21.50 | 26.75 |
+| 350 | 3.00 | 3.75 | 6.00 | 9.00 | 13.00 | 16.75 | 21.50 | 26.75 |
+
+| Rule | |
+|---|---|
+| Prints | each placement is its own size and its own cell; a left chest plus a full back is two cells added |
+| Tier lookup, never pay more | as screen printing (§4a) |
+| Setup | $20 per image, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
+| The blank | the smallest run's price at every quantity (Gabe, 2026-12-29). `garmentRow` |
+| Colours, underbase, garment colour | change nothing |
+| Minimum | none stated; the table prices from one piece, and the ink-colour minimums do not apply |
+| Bigger than 330 sq in | special order |
+
+`tests/dtf-pricing.test.tsx` pins every cell and the Printavo rows.
 
 ## 6 · Embroidery — Printavo only, carried from 22 Aug
 
@@ -420,7 +449,7 @@ The app charges the same (§4a). `SS_MARKUP_RATE` is no longer read.
 | D1 | Printavo screen print, qty 360 | Critical — was live | Corrected 2026-08-22 |
 | D2 | Printavo screen print, qty 840 (3c+) | Critical — was live | Corrected 2026-08-22 |
 | D3 | Printavo screen print, 12→24 | Minor | Corrected 2026-08-22 |
-| D4 | DTF size blindness | Structural | **Open** — pricing decision |
+| D4 | DTF size blindness | Structural | **Closed 2026-12-29**: priced by print size (§5) |
 | D5 | Embroidery stitch-tier gaps | Coverage | **Open** |
 | D6 | Embroidery qty 6 backwards cell | Minor | **Open** |
 | D7 | Signs priced from two sources | Drift | **Built 2026-09-05** — corners, holes, velcro are selectable untaxed services; custom size / double-sided / stakes stay as the app has them ("the app's, right now"). Website still to update on those three. |
@@ -482,7 +511,7 @@ Proposal, not current state. Nothing here is committed to.
   tiers + never-pay-more + per-piece adders). Importing Printavo's matrix
   shape is a *replacement*, not an addition — gated on D9.
 - **S2 — DTF size tiers.** Unchanged; four tiers matching the vendor's nesting
-  (to 4×4, 5×5, 8×10, 11×14). Decision D4 first.
+  (to 4×4, 5×5, 8×10, 11×14). Done differently: eight square-inch bands (§5).
 - **S3 — invariant checks in CI.** Done (§10).
 - **S4 — does the matrix include the blank?** Answered: no, on both sides
   now — §4b's matrix is print only, with screens and the blank as their own
@@ -499,7 +528,7 @@ Proposal, not current state. Nothing here is committed to.
 2. S4 for Printavo — does the matrix price include the blank? (Only matters
    if the matrix ever becomes the app's source.)
 3. D7 — update the website's three stale adders (and the price boards, #16).
-4. D4 / D5 / D6 — DTF size tiers; embroidery gaps and the qty-6 cell.
+4. D5 / D6 — embroidery gaps and the qty-6 cell.
 5. The flat 288→840 ladder — keep, or redesign the colour adder?
 
 *Sticker, sign and app-apparel figures read from the repo 2026-09-04. Printavo

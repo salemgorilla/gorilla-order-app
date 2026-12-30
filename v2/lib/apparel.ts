@@ -1,3 +1,5 @@
+import type { DtfSize, PrintMethod } from "./dtf";
+
 export const apparelCatalog = {
   quantities: [12, 24, 36, 50, 75, 100, 150, 250, 500],
   garmentTypes: ["T-Shirts", "Hoodies", "Crewnecks", "Long Sleeves", "Hats"],
@@ -54,6 +56,18 @@ export const defaultApparelQuote = {
    * written before the field existed still prices correctly.
    */
   inkColorsByLocation: {} as Record<string, string>,
+  /**
+   * Screen printing or DTF transfers (lib/dtf.ts). One method for the whole
+   * quote, like the artwork. DTF asks for a size per placement instead of an
+   * ink count; a placement with no entry in `dtfSizes` prints at its usual
+   * size.
+   */
+  printMethod: "screen" as PrintMethod,
+  dtfSizes: {} as Record<string, DtfSize>,
+  /** Different pieces of art across the placements; null is one each. */
+  dtfImages: null as number | null,
+  /** The shop has printed this design as DTF before: no setup. */
+  dtfRepeatDesign: false,
   sizeBreakdown: "",
   /**
    * The customer needs something outside the simple menu (a different garment,

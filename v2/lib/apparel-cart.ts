@@ -1,5 +1,7 @@
 import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
+import { priceDtfRun, type DtfSize } from "./dtf";
+import { dtfPricingConfig } from "./dtf-pricing-config";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -93,6 +95,11 @@ export type ApparelCartPrintSpec = {
   /** Per-location ink overrides; a location without one uses `inkColors`. */
   inkColorsByLocation?: Record<string, string>;
   hasUnderbase: boolean;
+  /**
+   * Present on a DTF quote (lib/dtf.ts): one size per print location. The
+   * print is then priced by square inches and the ink fields are not read.
+   */
+  dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
 };
 
 export type ApparelCartQuote = {
@@ -192,28 +199,44 @@ export function quoteApparelCart(
   // One count per placement — see locationColorCounts. A spec with no
   // per-location settings resolves to the same number on every location,
   // which is exactly what this used to compute.
-  const colorsByLocation = locationColorCounts({
-    printLocations: print.printLocations,
-    inkColors: print.inkColors,
-    inkColorsByLocation: print.inkColorsByLocation,
-    hasUnderbase: print.hasUnderbase,
-  });
+  const colorsByLocation = print.dtf
+    ? []
+    : locationColorCounts({
+        printLocations: print.printLocations,
+        inkColors: print.inkColors,
+        inkColorsByLocation: print.inkColorsByLocation,
+        hasUnderbase: print.hasUnderbase,
+      });
 
   // THE CORE, shared with the single-garment engine: the tier is chosen
   // for the COMBINED count (20 tees and 20 hoodies is a 40-piece run, which
   // is what the press does), never-pay-more included, and every line's
   // blank is then charged at that tier's price.
-  const run = priceApparelRun({
-    quantity,
-    colorsByLocation,
-    garmentTotalAt: (row) =>
-      usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0),
-  });
+  const garmentTotalAt = (row: GarmentRow) =>
+    usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
 
-  const row = run.tier.garmentRow;
+  // DTF: the same cart, its prints priced by size instead of ink colours.
+  const run = print.dtf
+    ? {
+        ...priceDtfRun({
+          quantity,
+          sizes: print.dtf.sizes,
+          images: print.dtf.images,
+          repeatDesign: print.dtf.repeatDesign,
+        }),
+        garmentRow: dtfPricingConfig.garmentRow,
+        garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
+      }
+    : (() => {
+        const priced = priceApparelRun({ quantity, colorsByLocation, garmentTotalAt });
+        return { ...priced, garmentRow: priced.tier.garmentRow };
+      })();
 
-  // Setup, per the rule: once for the quote, or once per garment line.
-  const setupTotal = apparelCartRules.shareSetupAcrossLines
+  const row = run.garmentRow;
+
+  // Setup, per the rule: once for the quote, or once per garment line. DTF
+  // setup is per image by Gabe's own words, so the flag does not reach it.
+  const setupTotal = apparelCartRules.shareSetupAcrossLines || print.dtf
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));
 
@@ -235,7 +258,7 @@ export function quoteApparelCart(
     setupTotal: round2(setupTotal),
     total,
     unitPrice: quantity > 0 ? round2(total / quantity) : 0,
-    inkColorCount: Math.max(...colorsByLocation),
+    inkColorCount: colorsByLocation.length ? Math.max(...colorsByLocation) : 0,
     colorsByLocation,
     locationCount,
     printTierQuantity: run.printTierQuantity,

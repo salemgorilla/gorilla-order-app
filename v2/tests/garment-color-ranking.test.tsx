@@ -155,6 +155,7 @@ function render(selected: string | null) {
       onTogglePrintLocation={noop}
       onSelectInkColors={noop}
       onSelectLocationInkColors={noop}
+      onUpdatePrintMethod={noop}
       onUpdateSpecialOrder={noop}
       onUpdateSizeQuantity={noop}
       onSetSizeQuantity={noop}

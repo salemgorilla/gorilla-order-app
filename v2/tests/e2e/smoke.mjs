@@ -815,8 +815,10 @@ try {
     const teeBar = await bar();
     await page.click('button:text-is("Dad Hats")');
     await page.waitForSelector('[data-testid="embroidery-options"]');
-    const screen = await page.evaluate(() => document.querySelector("main")?.innerText || document.body.innerText);
-    check(`${at}: asks about embroidery and nothing about printing`, !/Ink Colors|Print Method|Size Breakdown/i.test(screen));
+    const printing = await page
+      .locator('[data-testid="print-method"], h3:has-text("Ink Colors"), p:text-is("Print Locations"), p:text-is("Current Breakdown")')
+      .count();
+    check(`${at}: asks about embroidery and nothing about printing`, printing === 0, `${printing} printing questions`);
     check(`${at}: says digitizing is extra, with no figure`, /turn your art into stitches/.test(await page.innerText('[data-testid="digitizing-note"]')) && !/\$/.test(await page.innerText('[data-testid="embroidery-options"]')));
 
     const count = page.locator('label:has-text("How many do you need?") input');
@@ -837,6 +839,13 @@ try {
     );
 
     await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-hat.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
     await step("04");
     await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
     await page.locator("input[type=email]").first().fill("smoke@example.com");

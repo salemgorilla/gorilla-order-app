@@ -406,6 +406,8 @@ export default function ApparelSummaryCard({
             ? `A fixed deal price. ${DEAL_PAYMENT_TERMS} We send a proof before anything goes to print.`
             : unpricedGarment
             ? "Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."
+            : isEmbroidery
+            ? "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, stitch count, and timeline before confirming the final price."
             : "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."}
         </p>
       </div>

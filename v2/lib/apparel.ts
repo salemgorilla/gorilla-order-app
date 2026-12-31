@@ -1,4 +1,6 @@
 import type { DtfSize, PrintMethod } from "./dtf";
+import { DEFAULT_STITCHES } from "./embroidery";
+import type { RequestedGarment } from "./garment-request";
 
 export const apparelCatalog = {
   quantities: [12, 24, 36, 50, 75, 100, 150, 250, 500],
@@ -68,6 +70,8 @@ export const defaultApparelQuote = {
   dtfImages: null as number | null,
   /** The shop has printed this design as DTF before: no setup. */
   dtfRepeatDesign: false,
+  /** The stitch band a hat is priced in (lib/embroidery.ts). */
+  embroideryStitches: DEFAULT_STITCHES,
   sizeBreakdown: "",
   /**
    * The customer needs something outside the simple menu (a different garment,
@@ -76,6 +80,15 @@ export const defaultApparelQuote = {
    */
   specialOrder: false,
   specialOrderNotes: "",
+  /**
+   * The customer is on "Is there something you didn't see?"
+   * (lib/garment-request.ts): garments named or described, no configurator,
+   * an estimate from the shop first. `specialOrder` is on with it, which is
+   * what keeps any price and payment link off the order.
+   */
+  quoteFirst: false,
+  /** Garments they picked from the search or a quoted-first card. */
+  requestedGarments: [] as RequestedGarment[],
   /**
    * A flat-rate offer the customer chose from the apparel section — today
    * only "hoodie-50", the 50 Hoodie Special (lib/hoodie-special.ts). Empty

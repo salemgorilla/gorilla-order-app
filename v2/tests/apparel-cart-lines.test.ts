@@ -153,7 +153,7 @@ describe("what is wrong with a line, in the order the customer fills it", () => 
         [{ id: "g1", productId: "discontinued", colorName: "", quantity: 12 }],
         CATALOG
       ).g1,
-      /no longer in the catalog/
+      /can't go on this quote/
     );
   });
 

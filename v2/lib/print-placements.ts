@@ -26,7 +26,20 @@
 
 export type PlacementSide = "front" | "back";
 
-export type GarmentFamily = "tee" | "longSleeve" | "crewneck" | "hoodie";
+export type GarmentFamily =
+  | "tee"
+  | "longSleeve"
+  | "crewneck"
+  | "hoodie"
+  // The zip runs through a full front, so the front is a chest print.
+  | "zipHoodie"
+  // The placket does the same on a polo.
+  | "polo"
+  // The chart's sizes are for adult shirts. A youth or toddler print is sized
+  // to the shirt, and the proof says what that came to.
+  | "youthTee"
+  // Hats and beanies: embroidered, on the front (lib/embroidery.ts).
+  | "headwear";
 
 export type PrintPlacement = {
   /** Stored on the quote, shown to the shop. Never rename one. */
@@ -37,6 +50,8 @@ export type PrintPlacement = {
   /** The chart's size, per garment family. Absent = not offered on it. */
   sizes: Partial<Record<GarmentFamily, string>>;
 };
+
+const SIZED_TO_SHIRT = "Sized to fit the shirt";
 
 const TEE_AND_CREW = (size: string) => ({
   tee: size,
@@ -49,7 +64,13 @@ export const printPlacements: PrintPlacement[] = [
     id: "Left Chest",
     side: "front",
     area: "front",
-    sizes: { ...TEE_AND_CREW('2.5–5" wide'), hoodie: '2.5–5" wide' },
+    sizes: {
+      ...TEE_AND_CREW('2.5–5" wide'),
+      hoodie: '2.5–5" wide',
+      zipHoodie: '2.5–5" wide',
+      polo: '2.5–5" wide',
+      youthTee: SIZED_TO_SHIRT,
+    },
   },
   {
     id: "Center Chest",
@@ -62,7 +83,12 @@ export const printPlacements: PrintPlacement[] = [
     side: "front",
     area: "front",
     // Hoodie: the pouch pocket caps the height.
-    sizes: { ...TEE_AND_CREW('Full front, 10–12" wide'), hoodie: 'Full front, 10–12" wide, above the pocket' },
+    sizes: {
+      ...TEE_AND_CREW('Full front, 10–12" wide'),
+      hoodie: 'Full front, 10–12" wide, above the pocket',
+      youthTee: SIZED_TO_SHIRT,
+      headwear: "Centered on the front",
+    },
   },
   {
     id: "Oversize Front",
@@ -82,13 +108,24 @@ export const printPlacements: PrintPlacement[] = [
     id: "Upper Back",
     side: "back",
     area: "back",
-    sizes: { ...TEE_AND_CREW('10–14" wide, 1–6" tall'), hoodie: '10–14" wide, below the hood' },
+    sizes: {
+      ...TEE_AND_CREW('10–14" wide, 1–6" tall'),
+      hoodie: '10–14" wide, below the hood',
+      zipHoodie: '10–14" wide, below the hood',
+      polo: '10–14" wide, 1–6" tall',
+    },
   },
   {
     id: "Back",
     side: "back",
     area: "back",
-    sizes: { ...TEE_AND_CREW('Full back, 10–14" wide'), hoodie: 'Full back, 10–14" wide, below the hood' },
+    sizes: {
+      ...TEE_AND_CREW('Full back, 10–14" wide'),
+      hoodie: 'Full back, 10–14" wide, below the hood',
+      zipHoodie: 'Full back, 10–14" wide, below the hood',
+      polo: 'Full back, 10–14" wide',
+      youthTee: SIZED_TO_SHIRT,
+    },
   },
   {
     id: "Sleeve",
@@ -100,6 +137,8 @@ export const printPlacements: PrintPlacement[] = [
       longSleeve: 'Down the sleeve, up to 2" x 11.5"',
       crewneck: 'Down the sleeve, up to 2" x 11.5"',
       hoodie: 'Down the sleeve, up to 2" x 11.5"',
+      zipHoodie: 'Down the sleeve, up to 2" x 11.5"',
+      polo: '1–4"',
     },
   },
 ];
@@ -127,7 +166,27 @@ const STYLE_FAMILY: Record<string, GarmentFamily> = {
   // Cutter & Buck's Clique Stockholm Pullover Hoodie: the 50 Hoodie
   // Special's only blank (lib/hoodie-special.ts). Not an S&S style.
   MQK00107: "hoodie",
+  BC3001: "tee",
+  CC1717: "tee",
+  PRM4500: "hoodie",
+  SS4500: "hoodie",
+  S101: "hoodie",
+  G18600: "zipHoodie",
+  SS4500Z: "zipHoodie",
+  NL9007: "crewneck",
+  G8800: "polo",
+  G5000B: "youthTee",
+  G2000B: "youthTee",
+  G5100P: "youthTee",
+  VC300A: "headwear",
+  LP101: "headwear",
+  "6089M": "headwear",
+  SP12: "headwear",
 };
+
+/** Embroidered, one size, and never on the same quote as a printed garment. */
+export const isHeadwear = (catalogStyle: string | null | undefined): boolean =>
+  Boolean(catalogStyle) && STYLE_FAMILY[catalogStyle!] === "headwear";
 
 export function garmentFamily(input: {
   catalogStyle?: string | null;
@@ -137,6 +196,9 @@ export function garmentFamily(input: {
   if (fromStyle) return fromStyle;
 
   const name = (input.garmentType || "").toLowerCase();
+  if (/zip/.test(name)) return "zipHoodie";
+  if (/polo/.test(name)) return "polo";
+  if (/youth|toddler/.test(name)) return "youthTee";
   if (/hood/.test(name)) return "hoodie";
   if (/crew|sweat/.test(name)) return "crewneck";
   if (/long/.test(name)) return "longSleeve";
@@ -173,6 +235,10 @@ export function keepOfferedPlacements(
   current: string[],
   family: GarmentFamily
 ): string[] {
+  // A hat's one place is not a choice (EMBROIDERY_LOCATIONS), so the shirt
+  // placements wait, untouched, for the customer to come back to a shirt.
+  if (family === "headwear") return current;
+
   const kept = current.filter((id) => {
     const placement = getPrintPlacement(id);
     return !placement || Boolean(placement.sizes[family]);
@@ -185,5 +251,10 @@ export function keepOfferedPlacements(
   );
   const hasFront = kept.some((id) => getPrintPlacement(id)?.area === "front");
 
-  return lostFront && !hasFront ? ["Front", ...kept] : kept;
+  if (!lostFront || hasFront) return kept;
+  // A zip hoodie or a polo has no full front: its front print is a chest one.
+  const front = placementsFor(family).some((placement) => placement.id === "Front")
+    ? "Front"
+    : "Left Chest";
+  return [front, ...kept];
 }

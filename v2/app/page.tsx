@@ -10,6 +10,13 @@ import {
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
 import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
+import {
+  DIGITIZING_NOTE,
+  EMBROIDERY_LOCATIONS,
+  embroideryMinimumMessage,
+  isEmbroideryQuote,
+} from "../lib/embroidery";
+import { ONE_SIZE, isOneSize } from "../lib/one-size";
 import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
 import { SHOP } from "../lib/shop";
 import { SKU } from "../lib/sku";
@@ -113,6 +120,7 @@ import {
 } from "../lib/apparel-cart-lines";
 import {
   describeAssumedMix,
+  describeEstimateSizes,
   garmentPriceByRow,
 } from "../lib/apparel-blend";
 import { pruneSizeQuantities } from "../lib/size-quantities";
@@ -129,12 +137,25 @@ import {
   unpricedGarmentPricing,
   type UnpricedGarmentCopy,
 } from "../lib/garment-cost";
-import { apparelCatalogStyles } from "../lib/apparel-catalog";
+import {
+  APPAREL_CATEGORIES,
+  apparelCatalogStyles,
+  byShortListOrder,
+  quoteFirstCards as listQuoteFirstCards,
+  type QuoteFirstCard,
+} from "../lib/apparel-catalog";
+import {
+  garmentRequestLabel,
+  garmentRequestNotes,
+  MAX_REQUESTED_GARMENTS,
+  type RequestedGarment,
+} from "../lib/garment-request";
 import { DEAL_PAYMENT_TERMS } from "../lib/deal-payment";
 import { hoodieSpecialSaving, inPersonFigures } from "../lib/pay-less";
 import { FULL_PAYMENT_CEILING } from "../lib/payment-ceiling";
 import {
   garmentFamily,
+  isHeadwear,
   keepOfferedPlacements,
   togglePlacement,
 } from "../lib/print-placements";
@@ -208,6 +229,7 @@ import DecalBuilder from "../features/decals/DecalBuilder";
 import DecalPreviewCard from "../features/decals/DecalPreviewCard";
 import ApparelBuilder from "../features/apparel/ApparelBuilder";
 import ApparelCartLines from "../features/apparel/ApparelCartLines";
+import GarmentRequest from "../features/apparel/GarmentRequest";
 import ApparelRequestBuilder from "../features/apparel/ApparelRequestBuilder";
 import PaperRequestBuilder from "../features/paper/PaperRequestBuilder";
 import PaperBackUpload from "../features/paper/PaperBackUpload";
@@ -295,6 +317,9 @@ import type {
   SsCatalogSize,
 } from "../features/types";
 import { newSubmissionKey } from "../lib/submission-key";
+
+/** One empty list, so a memo reading it does not see a new one each render. */
+const NO_EXTRA_LINES: ExtraGarmentLine[] = [];
 
 export default function Home() {
   /**
@@ -426,7 +451,7 @@ export default function Home() {
   /** Set when a change of garment could not keep the customer's own color. */
   const [shirtColorNote, setShirtColorNote] = useState<GarmentColorNote | null>(null);
   const [selectedSsSizeName, setSelectedSsSizeName] = useState("");
-  const [selectedApparelCategory, setSelectedApparelCategory] = useState("All");
+  const [selectedApparelCategory, setSelectedApparelCategory] = useState<string>(APPAREL_CATEGORIES[0]);
   const [sizeQuantities, setSizeQuantities] = useState<Record<string, number>>({});
   /**
    * The garments ADDED under the configurator — "and 12 of these as
@@ -578,7 +603,19 @@ export default function Home() {
   const apparelIsRequestFlow =
     productCategories.find((product) => product.id === "apparel")?.status ===
     "request";
-  const isApparelRequest = isApparelSelected && apparelIsRequestFlow;
+  /**
+   * "Is there something you didn't see?" (lib/garment-request.ts): garments
+   * named or described, and an estimate from the shop before anything else.
+   * The same rule as the request flow, so it shares every branch of it: none
+   * of the configurator's answers may be read as the customer's.
+   */
+  const isQuoteFirst =
+    isApparelSelected &&
+    !apparelIsRequestFlow &&
+    apparelQuoteState.quoteFirst &&
+    apparelQuoteState.specialOrder;
+  const isApparelRequest =
+    isApparelSelected && (apparelIsRequestFlow || isQuoteFirst);
   /**
    * The 50 Hoodie Special is on (lib/hoodie-special.ts). Its own builder
    * replaces the catalogue and its own flat price replaces the matrix; every
@@ -767,9 +804,9 @@ export default function Home() {
    * payload's supplier block and the quote-details text all read THESE;
    * ApparelBuilder keeps the raw values because pinning is its job.
    */
-  const chosenSsProduct = apparelIsRequestFlow ? null : selectedSsProduct;
-  const chosenSsColor = apparelIsRequestFlow ? null : selectedSsColor;
-  const chosenSsSize = apparelIsRequestFlow ? null : selectedSsSize;
+  const chosenSsProduct = isApparelRequest ? null : selectedSsProduct;
+  const chosenSsColor = isApparelRequest ? null : selectedSsColor;
+  const chosenSsSize = isApparelRequest ? null : selectedSsSize;
 
   const selectedGarmentPrice = chosenSsSize?.markedUpPrice || 0;
   const selectedGarmentImage = chosenSsColor?.frontImage || null;
@@ -791,6 +828,8 @@ export default function Home() {
       // estimate bar and as "WEB QUOTE GS-… - 50 Hoodie Special (…)" in the
       // Printavo list, where the shop has to spot it.
       `Hoodie Special (${HOODIE_SPECIAL.garmentLabel})`
+    : isQuoteFirst
+    ? garmentRequestLabel(apparelQuoteState.requestedGarments)
     : chosenSsProduct?.customerLabel ||
       chosenSsProduct?.displayName ||
       apparelQuoteState.garmentType;
@@ -857,6 +896,19 @@ export default function Home() {
     // that number straight back to the empty grid's 0, and the form then
     // complained "enter roughly how many you need" about a box the customer
     // had just filled in, with no way to clear it.
+    if (isQuoteFirst) {
+      // Written out once, here: the bar, the review, the email, Printavo and
+      // the customer's copy all read these two fields already.
+      return {
+        ...apparelQuoteState,
+        garmentType: garmentRequestLabel(apparelQuoteState.requestedGarments),
+        specialOrderNotes: garmentRequestNotes(
+          apparelQuoteState.requestedGarments,
+          apparelQuoteState.specialOrderNotes
+        ),
+        sizeBreakdown: "",
+      };
+    }
     if (isApparelRequest) return apparelQuoteState;
 
     /**
@@ -879,37 +931,75 @@ export default function Home() {
         ? sizeQuantityTotal
         : apparelQuoteState.quantity;
 
+    /**
+     * A HAT IS EMBROIDERED, and that follows from the garment, so it is
+     * worked out here and never stored (lib/embroidery.ts). The method, the
+     * placements and the inks the customer picked for a shirt stay in the
+     * state, and are back the moment they pick a shirt again.
+     */
+    if (!isHoodieSpecial && !teeDeal && isHeadwear(chosenSsProduct?.catalogStyle)) {
+      return {
+        ...apparelQuoteState,
+        quantity: effectiveQuantity,
+        printMethod: "embroidery" as const,
+        printLocations: EMBROIDERY_LOCATIONS,
+        sizeBreakdown: ONE_SIZE,
+      };
+    }
+
     return apparelQuoteState.quantity === effectiveQuantity
       ? // Same object when nothing changed, so memo consumers downstream do
         // not see a new reference every render.
         apparelQuoteState
       : { ...apparelQuoteState, quantity: effectiveQuantity };
-  }, [apparelQuoteState, isApparelRequest, isHoodieSpecial, teeDeal, sizeQuantityTotal]);
+  }, [apparelQuoteState, isApparelRequest, isQuoteFirst, isHoodieSpecial, teeDeal, sizeQuantityTotal, chosenSsProduct?.catalogStyle]);
 
   const sizeBreakdownFromButtons = useMemo(() => {
+    if (isOneSize(chosenSsColor)) return ONE_SIZE;
     return Object.entries(sizeQuantities)
       .filter(([, quantity]) => quantity > 0)
       .map(([size, quantity]) => `${size}-${quantity}`)
       .join(", ");
-  }, [sizeQuantities]);
+  }, [chosenSsColor, sizeQuantities]);
+
+  // The short lists' garments with no price behind them. Not on a deal, which
+  // is one garment, and not until the catalogue has said what it can price.
+  const quoteFirstCards = useMemo(
+    () =>
+      teeDealStyle || ssProducts.length === 0
+        ? []
+        : listQuoteFirstCards(new Set(ssProducts.map((product) => product.catalogStyle))),
+    [teeDealStyle, ssProducts]
+  );
 
   const apparelCategories = useMemo(() => {
-    const categories = visibleSsProducts
-      .map((product) => product.customerCategory)
-      .filter(Boolean);
+    const offered = new Set([
+      ...visibleSsProducts.map((product) => product.customerCategory),
+      ...quoteFirstCards.map((card) => card.category),
+    ]);
+    const known: string[] = APPAREL_CATEGORIES.filter((category) => offered.has(category));
 
-    return ["All", ...Array.from(new Set(categories))];
-  }, [visibleSsProducts]);
+    return [
+      ...known,
+      ...[...offered].filter((category) => category && !known.includes(category)),
+    ];
+  }, [quoteFirstCards, visibleSsProducts]);
 
-  const filteredSsProducts = useMemo(() => {
-    if (selectedApparelCategory === "All") {
-      return visibleSsProducts;
-    }
+  // A deal or a missing garment can leave the chosen kind with nothing in it.
+  const activeApparelCategory = apparelCategories.includes(selectedApparelCategory)
+    ? selectedApparelCategory
+    : apparelCategories[0] ?? "";
 
-    return visibleSsProducts.filter(
-      (product) => product.customerCategory === selectedApparelCategory
-    );
-  }, [selectedApparelCategory, visibleSsProducts]);
+  const filteredSsProducts = useMemo(
+    () =>
+      visibleSsProducts.filter(
+        (product) => (product.customerCategory || "") === activeApparelCategory
+      ),
+    [activeApparelCategory, visibleSsProducts]
+  );
+  const filteredQuoteFirstCards = quoteFirstCards.filter(
+    (card) => card.category === activeApparelCategory
+  );
 
   // One quote, however many designs are in it. The $15 setup is per design,
   // so quoteSignsCart is a sum rather than a second pricing engine — see
@@ -932,6 +1022,9 @@ export default function Home() {
   const apparelEstimateBasis: "assumed" | "exact" =
     sizeQuantityTotal > 0 ? "exact" : "assumed";
 
+  /** The added garments this quote counts: none while it is a request. */
+  const quotedExtraLines = isApparelRequest ? NO_EXTRA_LINES : extraGarmentLines;
+
   /**
    * The print spec the PRICE, the MINIMUM and the validation all read — one
    * object, so they cannot disagree about the underbase (see
@@ -941,12 +1034,25 @@ export default function Home() {
    * anyGarmentNeedsUnderbase for why a mixed cart errs high rather than low.
    */
   const apparelPrint = useMemo(
-    () => apparelPrintSpec(apparelQuote, extraGarmentLines),
-    [apparelQuote, extraGarmentLines]
+    () => apparelPrintSpec(apparelQuote, quotedExtraLines),
+    [apparelQuote, quotedExtraLines]
   );
   const apparelNeedsUnderbase = apparelPrint.hasUnderbase;
   /** Printed as DTF transfers rather than screen printed (lib/dtf.ts). */
   const apparelIsDtf = isDtfQuote(apparelQuote);
+  /** Hats and beanies (lib/embroidery.ts). */
+  const apparelIsEmbroidery = isEmbroideryQuote(apparelQuote);
+  /**
+   * What can be added to this quote. One quote is one design made one way, so
+   * hats go with hats and shirts with shirts.
+   */
+  const cartProducts = useMemo(
+    () =>
+      ssProducts.filter(
+        (product) => isHeadwear(product.catalogStyle) === apparelIsEmbroidery
+      ),
+    [apparelIsEmbroidery, ssProducts]
+  );
 
   /** Why the quote is not on its tee deal yet, said in the deal strip. */
   const teeDealLiveProblem = teeDeal
@@ -957,7 +1063,7 @@ export default function Home() {
         printLocations: apparelQuote.printLocations,
         inkColors: apparelQuote.inkColors,
         inkColorsByLocation: apparelQuote.inkColorsByLocation,
-        extraLines: extraGarmentLines.length,
+        extraLines: quotedExtraLines.length,
       })
     : null;
   /** The same for the sticker deal: the cart prices at list until it fits. */
@@ -1042,7 +1148,7 @@ export default function Home() {
         // The "and also" garments, resolved against the live catalogue so
         // the figure is always today's. Empty until the customer adds one,
         // which keeps the cart-of-one invariant exactly true.
-        ...resolveExtraGarmentLines(extraGarmentLines, ssProducts),
+        ...resolveExtraGarmentLines(quotedExtraLines, cartProducts),
       ],
       // The shared spec: locations, ink (per placement where the customer
       // set it) and the underbase, exactly as the minimum reads them.
@@ -1065,8 +1171,8 @@ export default function Home() {
     apparelQuote.garmentColor,
     chosenSsProduct?.catalogStyle,
     sizeBreakdownFromButtons,
-    extraGarmentLines,
-    ssProducts,
+    quotedExtraLines,
+    cartProducts,
     apparelPrint,
     isHoodieSpecial,
     sizeQuantityTotal,
@@ -1083,7 +1189,7 @@ export default function Home() {
     !isHoodieSpecial &&
     !apparelQuote.specialOrder &&
     (hasUnpricedGarment(apparelPricing.lines) ||
-      hasLeftOutGarmentLine(extraGarmentLines, ssProducts) ||
+      hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
       (apparelPricing.lines.length === 0 && !chosenSsColor));
 
   /** What the screens say in place of the total. Null when there is one. */
@@ -1111,13 +1217,15 @@ export default function Home() {
       // The colour minimums pay for screens; DTF burns none (lib/dtf.ts).
       !apparelIsDtf &&
       apparelPricing.quantity > 0
-        ? screenPrintMinimumMessage(
+        ? apparelIsEmbroidery
+          ? embroideryMinimumMessage(apparelPricing.quantity)
+          : screenPrintMinimumMessage(
             apparelPricing.quantity,
             designColorCount(apparelPrint),
             { underbase: apparelPrint.hasUnderbase }
           )
         : null,
-    [apparelQuote, apparelIsDtf, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
+    [apparelQuote, apparelIsDtf, apparelIsEmbroidery, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
   );
 
   /**
@@ -1167,8 +1275,8 @@ export default function Home() {
    * catalogue here because the validator does not know the catalogue.
    */
   const extraLineErrors = useMemo(
-    () => extraGarmentLineErrors(extraGarmentLines, ssProducts),
-    [extraGarmentLines, ssProducts]
+    () => extraGarmentLineErrors(quotedExtraLines, cartProducts),
+    [quotedExtraLines, cartProducts]
   );
 
   /**
@@ -1278,7 +1386,9 @@ export default function Home() {
         priceable: !apparelQuote.specialOrder && !unpricedGarment,
         unpricedTitle: unpricedGarment?.title,
         detail: apparelQuote.specialOrder
-          ? "Special order — we'll quote it"
+          ? isQuoteFirst
+            ? "Estimate first. Nothing to pay until you approve it."
+            : "Special order — we'll quote it"
           : unpricedGarment
           ? unpricedGarment.detail
           : isHoodieSpecial
@@ -1337,6 +1447,7 @@ export default function Home() {
     // Whether there is a figure to show at all — a special order has none.
     signsPriceable,
     apparelQuote,
+    isQuoteFirst,
     apparelPricing,
     unpricedGarment,
     selectedGarmentLabel,
@@ -1378,18 +1489,13 @@ export default function Home() {
           throw new Error(data.error);
         }
 
-        setSsProducts(data.products);
+        // The short lists' own order, most-ordered first (lib/apparel-catalog.ts),
+        // so the customer lands on the Basic Tee. The catalog comes sorted by
+        // name, which opened on whichever garment happened to sort first.
+        const products = [...data.products].sort(byShortListOrder);
+        setSsProducts(products);
         setSsCatalogStatus("loaded");
-
-        // Pin the Basic Tee rather than taking products[0]. The catalog is
-        // sorted by displayName, so index 0 is an alphabetical accident — the
-        // customer landed on whichever garment happened to sort first.
-        const firstProduct =
-          data.products.find((product) =>
-            /starter tee/i.test(
-              product.customerLabel || product.displayName || ""
-            )
-          ) || data.products[0];
+        const firstProduct = products[0];
 
         // Prefer White for the same reason the default is White: every other
         // colour carries an underbase charge, so anything else is a surcharge
@@ -1522,6 +1628,7 @@ export default function Home() {
       firstColor?.sizes.find((size) => size.isAvailable) || firstColor?.sizes[0];
 
     setSelectedSsProductId(product.id);
+    if (product.customerCategory) setSelectedApparelCategory(product.customerCategory);
     setSelectedSsColorName(firstColor?.colorName || "");
     setShirtColorNote(null);
     setSelectedSsSizeName(firstSize?.sizeName || "");
@@ -1542,14 +1649,61 @@ export default function Home() {
   function handleApparelCategorySelect(category: string) {
     setSelectedApparelCategory(category);
 
-    const firstProduct =
-      category === "All"
-        ? visibleSsProducts[0]
-        : visibleSsProducts.find((product) => product.customerCategory === category);
+    // Back to the kind the order is already on: leave its garment alone.
+    if (selectedSsProduct?.customerCategory === category) return;
+
+    const firstProduct = visibleSsProducts.find(
+      (product) => product.customerCategory === category
+    );
 
     if (firstProduct) {
       handleSsProductSelect(firstProduct);
     }
+  }
+
+  /** The quote-first path, with a garment already named when there is one. */
+  function openGarmentRequest(from?: QuoteFirstCard | "selected") {
+    const picked: RequestedGarment | null =
+      from === "selected"
+        ? selectedSsProduct
+          ? {
+              brand: selectedSsProduct.brandName,
+              style: selectedSsProduct.styleName,
+              name: selectedSsProduct.customerLabel || selectedSsProduct.displayName,
+            }
+          : null
+        : from
+        ? { brand: from.brand, style: from.styleName, name: from.label }
+        : null;
+
+    setShowFieldErrors(false);
+    setApparelQuoteState((current) => ({
+      ...current,
+      quoteFirst: true,
+      specialOrder: true,
+      // The count they had already worked out, sizes included.
+      quantity: apparelQuote.quantity || current.quantity,
+      requestedGarments:
+        picked &&
+        !current.requestedGarments.some(
+          (item) => item.brand === picked.brand && item.style === picked.style
+        )
+          ? [...current.requestedGarments, picked].slice(-MAX_REQUESTED_GARMENTS)
+          : current.requestedGarments,
+    }));
+    setStepScrollToken((token) => token + 1);
+  }
+
+  /** Back to the garments with online prices, on `product` when one is named. */
+  function closeGarmentRequest(product?: SsCatalogProduct) {
+    setShowFieldErrors(false);
+    setApparelQuoteState((current) => ({
+      ...current,
+      quoteFirst: false,
+      specialOrder: false,
+    }));
+    if (product) handleSsProductSelect(product);
+    setStepScrollToken((token) => token + 1);
   }
 
   /** A size with pieces in it: counted once per visit (lib/usage-beacon.ts). */
@@ -2414,7 +2568,7 @@ export default function Home() {
     }
 
     const chosen = hoodie;
-    setSelectedApparelCategory("All");
+    setSelectedApparelCategory(chosen.customerCategory);
     setSelectedSsProductId(chosen.id);
     setSelectedSsColorName(apparelQuoteState.garmentColor);
     setSelectedSsSizeName(
@@ -3036,7 +3190,7 @@ export default function Home() {
         hasUnderbase: apparelNeedsUnderbase,
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
-        extraLineCount: extraGarmentLines.length,
+        extraLineCount: quotedExtraLines.length,
         colorToPick: shirtColorNote?.mustPick ? shirtColorNote.text : undefined,
       },
       order,
@@ -3058,7 +3212,7 @@ export default function Home() {
         hasUnderbase: apparelNeedsUnderbase,
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
-        extraLineCount: extraGarmentLines.length,
+        extraLineCount: quotedExtraLines.length,
         colorToPick: shirtColorNote?.mustPick ? shirtColorNote.text : undefined,
       },
       order,
@@ -3240,10 +3394,17 @@ export default function Home() {
                 dtfImages: dtfImageCount(apparelQuote),
                 dtfRepeatDesign: apparelQuote.dtfRepeatDesign,
               }
+            : apparelIsEmbroidery && !isApparelRequest
+            ? { printMethod: "EMBROIDERY" }
             : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,
           specialOrder: apparelQuote.specialOrder,
           specialOrderNotes: apparelQuote.specialOrderNotes,
+          // Who sells each one is added on the server, on the shop's own
+          // note (lib/garment-search.ts). This page is never told.
+          ...(isQuoteFirst
+            ? { quoteFirst: true, requestedGarments: apparelQuote.requestedGarments }
+            : {}),
           // The flat-rate offer, when the customer chose it. The shop email
           // and the Printavo note name it; absent on a regular quote.
           ...(isHoodieSpecial
@@ -3350,8 +3511,12 @@ export default function Home() {
                * a rule the code no longer follows is worse than none.
                */
               note: (() => {
+                if (apparelIsEmbroidery) {
+                  return "Priced by stitches, before digitizing. Final pricing reviewed by Gorilla Salem.";
+                }
+
                 const { basis, assumedGarments } = quoteSizeBasis;
-                const assumption = describeAssumedMix().toLowerCase();
+                const assumption = describeAssumedMix(chosenSsColor).toLowerCase();
                 const reviewed = "Final pricing reviewed by Gorilla Salem.";
 
                 if (basis === "exact") {
@@ -4464,8 +4629,8 @@ Garment Color: ${apparelQuote.garmentColor}${
 All Garments: ${describeGarmentLines(apparelPricing.lines)}`
           : ""
       }
-Print Locations: ${apparelQuote.printLocations.join(", ")}
-${apparelIsDtf ? "Print" : "Ink Colors"}: ${describePrint(apparelQuote)}${
+${apparelIsEmbroidery ? "Location" : "Print Locations"}: ${apparelQuote.printLocations.join(", ")}
+${apparelIsEmbroidery ? "Decoration" : apparelIsDtf ? "Print" : "Ink Colors"}: ${describePrint(apparelQuote)}${
         // On a cart the sizes ride WITH each garment on the All Garments
         // line above, because every garment has its own grid now. A second
         // "Size Breakdown:" naming only the first one reads as the whole
@@ -4496,20 +4661,26 @@ Printing and setup: included in the flat rate.`
           : `Estimated Apparel Total: $${apparelPricing.total.toFixed(2)}
 Estimated Each: $${apparelPricing.unitPrice.toFixed(2)}
 Garments: $${apparelPricing.garmentTotal.toFixed(2)}
-Printing: $${apparelPricing.printTotal.toFixed(2)}
-${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}
+${apparelIsEmbroidery ? "Embroidery" : "Printing"}: $${apparelPricing.printTotal.toFixed(2)}
+${
+              apparelIsEmbroidery
+                ? `Digitizing: ${DIGITIZING_NOTE}`
+                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}`
+            }
 Locations: ${apparelQuote.printLocations.length}
 ${
               // The whole quote's footing, not the first garment's — a cart
               // can be exact on the tees and assumed on the hoodies, and
               // the customer's own copy has to say which.
-              quoteSizeBasis.basis === "exact"
+              isOneSize(chosenSsColor)
+                ? describeAssumedMix(chosenSsColor)
+                : quoteSizeBasis.basis === "exact"
                 ? "Priced from your sizes."
                 : quoteSizeBasis.basis === "mixed"
                 ? `Priced from your sizes, except ${quoteSizeBasis.assumedGarments.join(
                     " and "
                   )}. ${describeAssumedMix()} Enter those sizes and this becomes exact.`
-                : `${describeAssumedMix()} Enter your sizes and this becomes exact.`
+                : describeEstimateSizes(chosenSsColor)
             }
 Pricing Note: Final pricing reviewed by Gorilla Salem.`
       }${addOnsSection}${artworkGapSection}
@@ -4749,7 +4920,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         isPaperSubmitted={isPaperSubmitted}
         paperSpec={paperSpec}
         isApparelSubmitted={isApparelSubmitted}
-        isApparelRequest={apparelIsRequestFlow}
+        isApparelRequest={isApparelRequest}
         apparelEstimateBasis={apparelEstimateBasis}
         isSignsSubmitted={isSignsSubmitted}
         signsQuote={signsQuote}
@@ -5040,6 +5211,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   ) : isApparelSelected ? (
     <ApparelSummaryCard
       apparelQuote={apparelQuote}
+      garmentColor={chosenSsColor}
       apparelPricing={apparelPricing}
       unpricedGarment={unpricedGarment}
       apparelEstimateBasis={apparelEstimateBasis}
@@ -5136,7 +5308,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               product: chosenSsProduct,
               color: chosenSsColor,
               sizes: apparelEstimateBasis === "exact" ? sizeQuantities : null,
-              extraLines: extraGarmentLines,
+              extraLines: quotedExtraLines,
               products: ssProducts,
               needBy: order.production.needBy,
               lane: turnaroundLane,
@@ -5192,6 +5364,8 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           {currentStepId === "details"
             ? isPaperSelected
               ? "Choose your paper options"
+              : isQuoteFirst
+              ? "Tell us what you want"
               : isApparelRequest
               ? "What do you need printed?"
               : isApparelSelected
@@ -5367,6 +5541,19 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     setPaperSpec((current) => ({ ...current, ...updates }))
                   }
                 />
+              ) : isQuoteFirst ? (
+                <GarmentRequest
+                  garments={apparelQuoteState.requestedGarments}
+                  notes={apparelQuoteState.specialOrderNotes}
+                  quantity={apparelQuoteState.quantity}
+                  pricedProducts={visibleSsProducts}
+                  fieldErrors={fieldErrors}
+                  onChange={(updates) =>
+                    setApparelQuoteState((current) => ({ ...current, ...updates }))
+                  }
+                  onPriceNow={closeGarmentRequest}
+                  onClose={() => closeGarmentRequest()}
+                />
               ) : isApparelRequest ? (
                 // The full ApparelBuilder is deliberately not rendered. See
                 // ApparelRequestBuilder — its pricing is not signed off, and
@@ -5454,8 +5641,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   ssCatalogStatus={ssCatalogStatus}
                   hasSsProducts={ssProducts.length > 0}
                   filteredSsProducts={filteredSsProducts}
+                  quoteFirstCards={filteredQuoteFirstCards}
                   apparelCategories={apparelCategories}
-                  selectedApparelCategory={selectedApparelCategory}
+                  selectedApparelCategory={activeApparelCategory}
                   selectedSsProduct={selectedSsProduct}
                   selectedSsColor={selectedSsColor}
                   selectedSsSize={selectedSsSize}
@@ -5506,9 +5694,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   onUpdatePrintMethod={(updates) =>
                     updateApparelQuote(updates)
                   }
-                  onUpdateSpecialOrder={(updates) =>
-                    updateApparelQuote(updates)
-                  }
+                  onOpenRequest={openGarmentRequest}
                   onUpdateSizeQuantity={updateSizeQuantity}
                   onSetSizeQuantity={setSizeQuantity}
                   onResetSizeBreakdown={resetSizeBreakdown}
@@ -5537,8 +5723,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   {!teeDeal && (
                   <ApparelCartLines
                     isDtf={apparelIsDtf}
+                    isEmbroidery={apparelIsEmbroidery}
                     lines={extraGarmentLines}
-                    products={ssProducts}
+                    products={cartProducts}
                     lineErrors={extraLineErrors}
                     fieldErrors={fieldErrors}
                     primaryDescription={
@@ -5560,7 +5747,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                           // stocked in, or the line silently orders shirts
                           // nobody can buy. See applyExtraLineUpdate.
                           line.id === id
-                            ? applyExtraLineUpdate(line, updates, ssProducts)
+                            ? applyExtraLineUpdate(line, updates, cartProducts)
                             : line
                         )
                       )

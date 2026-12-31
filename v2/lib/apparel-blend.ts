@@ -1,5 +1,6 @@
 import type { SsCatalogColor, SsCatalogSize } from "../features/types";
 import { apparelPricingConfig, GARMENT_ROWS, type GarmentRow } from "./apparel-pricing-config";
+import { isOneSize } from "./one-size";
 
 /**
  * The blended garment price — apparel's number before sizes are known.
@@ -101,6 +102,8 @@ export function blendedGarmentUnitPrice(
   row: GarmentRow = apparelPricingConfig.baseGarmentRow
 ): number {
   const base = baseGarmentUnitPrice(color, row);
+  // Nothing is assumed about a hat, so nothing is rounded up for it.
+  if (isOneSize(color)) return base;
 
   let blended = base;
   for (const { size, share } of ASSUMED_EXTENDED_MIX) {
@@ -202,9 +205,27 @@ export function garmentPriceByRow(
  * table so the copy and the arithmetic cannot disagree. Talks about
  * quantity mix, never money.
  */
-export function describeAssumedMix(): string {
+export function describeAssumedMix(color?: SsCatalogColor | null): string {
+  if (isOneSize(color)) return "One size, one price.";
+
+  // Youth and toddler shirts have none of those sizes and one price for all.
+  if (
+    color &&
+    color.sizes.length > 0 &&
+    !ASSUMED_EXTENDED_MIX.some((row) => color.sizes.some((size) => size.sizeName === row.size))
+  ) {
+    return "Every size is the same price.";
+  }
+
   const totalShare = ASSUMED_EXTENDED_MIX.reduce((sum, row) => sum + row.share, 0);
   const sizes = ASSUMED_EXTENDED_MIX.map((row) => row.size).join(" or ");
 
   return `Assumes about ${Math.round(totalShare * 100)}% of the order is ${sizes}.`;
+}
+
+/** The assumption and how to remove it, or just the fact when there is none. */
+export function describeEstimateSizes(color?: SsCatalogColor | null): string {
+  return isOneSize(color)
+    ? describeAssumedMix(color)
+    : `${describeAssumedMix(color)} Enter your sizes and this becomes exact.`;
 }

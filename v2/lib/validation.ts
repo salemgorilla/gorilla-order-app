@@ -12,6 +12,7 @@ import { designColorCount, screenPrintMinimumMessage } from "./print-minimums";
 import { HOODIE_SPECIAL, hoodieSpecialFieldErrors } from "./hoodie-special";
 import { teeDealFor, teeDealProblem } from "./tee-deal";
 import { dtfQuoteProblem, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
+import { embroideryMinimumMessage, isEmbroideryQuote } from "./embroidery";
 
 /**
  * The email rule, once, for all three flows.
@@ -792,7 +793,20 @@ export function getApparelFieldErrors(
   // A tee deal sets its own count (teeDealProblem above). The 12-tee deal
   // takes a dark tee's underbase at 12 (Gabe, 2026-11-28: "Same price, all
   // colors"), under the regular two-colour minimum of 24.
-  if (!errors.quantity && !teeDeal && !isDtf && apparelQuote.quantity > 0 && apparelQuote.inkColors) {
+  const isEmbroidery = isEmbroideryQuote(apparelQuote);
+  if (!errors.quantity && isEmbroidery) {
+    const short = embroideryMinimumMessage(apparelQuote.totalQuantity ?? apparelQuote.quantity);
+    if (short) errors.quantity = short;
+  }
+
+  if (
+    !errors.quantity &&
+    !teeDeal &&
+    !isDtf &&
+    !isEmbroidery &&
+    apparelQuote.quantity > 0 &&
+    apparelQuote.inkColors
+  ) {
     const short = screenPrintMinimumMessage(
       apparelQuote.totalQuantity ?? apparelQuote.quantity,
       designColorCount({

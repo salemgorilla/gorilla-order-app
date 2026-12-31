@@ -27,11 +27,18 @@ import { isLightGarment } from "../lib/light-garments";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { fetchSsActivewearCatalog } from "../lib/ss-activewear";
 
-describe("the builder's hoodie is the Cutter & Buck Stockholm", () => {
-  test("the catalogue's one hoodie line is MQK00107, and the Gildan 18500 is gone", () => {
-    const hoodies = apparelCatalogItems.filter((item) => item.category === "Sweatshirts");
-    assert.deepEqual(hoodies.map((item) => item.style), ["MQK00107"]);
-    assert.ok(!apparelCatalogStyles.includes("395"));
+describe("the Cutter & Buck Stockholm among the builder's hoodies", () => {
+  test("it is on the pullover short list, beside the four most ordered", () => {
+    // Alone from 2026-12-15 until Gabe's short lists of 2026-12-30.
+    const hoodies = apparelCatalogItems.filter((item) => item.category === "Pullover Hoodies");
+    assert.deepEqual(hoodies.map((item) => item.style), [
+      "395",
+      "PRM4500",
+      "SS4500",
+      "S101",
+      "MQK00107",
+    ]);
+    assert.ok(apparelCatalogStyles.includes("MQK00107"));
     assert.ok(isDirectCatalogStyle("MQK00107"));
     assert.ok(!isDirectCatalogStyle("39"));
   });

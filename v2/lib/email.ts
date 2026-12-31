@@ -45,6 +45,7 @@ import {
 import { STICKER_DEAL } from "./sticker-deal";
 import { teeDealFor, teeDealNote, type TeeDeal } from "./tee-deal";
 import { dtfImagesLabel } from "./dtf";
+import { EMBROIDERY_SHOP_NOTE } from "./embroidery";
 
 export type QuoteEmailResult = {
   sent: boolean;
@@ -421,9 +422,16 @@ export function buildQuoteEmail(input: {
           : str(product.printLocations, "Not specified")
       ),
       line(
-        str(product.printMethod) === "DTF" ? "*** DTF PRINT ***" : "Ink Colors",
+        str(product.printMethod) === "DTF"
+          ? "*** DTF PRINT ***"
+          : str(product.printMethod) === "EMBROIDERY"
+          ? "*** EMBROIDERY ***"
+          : "Ink Colors",
         str(product.inkColors, "Not specified")
       ),
+      ...(str(product.printMethod) === "EMBROIDERY"
+        ? [line("*** CHECK ***", EMBROIDERY_SHOP_NOTE)]
+        : []),
       // The customer's own tick waived the first-run setup: check it.
       ...(str(product.printMethod) === "DTF" && product.dtfRepeatDesign
         ? [line("*** CHECK ***", "Customer says this design was printed as DTF before, so no setup was charged")]
@@ -764,11 +772,18 @@ export function buildQuoteEmail(input: {
   } else if (apparel) {
     estimateLines.push(
       line("Garments", money(pricing.garmentTotal)),
-      line("Printing", money(pricing.printTotal)),
-      line(
-        str(product.printMethod) === "DTF" ? "DTF Setup" : "Setup / Screens",
-        money(pricing.setupTotal)
-      )
+      ...(str(product.printMethod) === "EMBROIDERY"
+        ? [
+            line("Embroidery", money(pricing.printTotal)),
+            line("Digitizing", "NOT in this price. Add it for a new design."),
+          ]
+        : [
+            line("Printing", money(pricing.printTotal)),
+            line(
+              str(product.printMethod) === "DTF" ? "DTF Setup" : "Setup / Screens",
+              money(pricing.setupTotal)
+            ),
+          ])
     );
 
     // Rush is a scheduling fee on top of the goods, and the shop has to

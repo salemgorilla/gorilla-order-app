@@ -80,6 +80,43 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Short lists and "Is there something you didn't see?", 2026-12-30 — PR 272
+
+Gabe asked for his standard blanks per product, and a path for everything else
+that is "get a quote estimate first". Then, on the list: "Draft it".
+
+- **The lists** are `lib/apparel-catalog.ts`, in the order the builder shows
+  them. They came from 320 approved Printavo orders over two years. Structured
+  hats and Hanes are out on his word. To add a garment: its row there, its
+  colors in `lib/garment-price-list.ts`, its family in
+  `lib/print-placements.ts`, its cost in GARMENT_COSTS.
+- **A garment with no cost on file is an "Estimate first" card**, never a
+  product with no price. So merging this before GARMENT_COSTS is updated is safe,
+  and shows most of the new garments as estimates.
+- **`features/apparel/GarmentRequest.tsx`** is the quote-first path. It is a
+  special order underneath (total 0, quoteRequired, no payment link), and it
+  replaced the "I need something not listed here" box on apparel only. Signs
+  still have the box. While it is open `isApparelRequest` is true, so none of
+  the configurator's answers reach the review, the email or Printavo.
+- **One search**, `lib/garment-search.ts` behind `/api/garment-search`. SanMar
+  first, S&S next, each style once. The page gets brand, style and name only;
+  who sells it goes on the production note. The styles in
+  `lib/garment-search-data.ts` were read off both sites on 2026-12-30: about
+  2,600, and capped at 96 a brand on SanMar's side, so big brands (Carhartt,
+  Nike, Port Authority) have gaps. The suppliers' feeds should replace it.
+- **No mockup on the new garments yet.** Their photos are not measured
+  (`lib/garment-zones.ts`), so the preview is the side-by-side one.
+- **Hats and beanies are embroidered** (`lib/embroidery.ts`), on Gabe's "Use
+  our old embroidery pricing for now": the matrix exported from Printavo on
+  2026-08-22, in `lib/embroidery-pricing-config.ts`. New prices go in that one
+  object. The garment picks the method, so page.tsx works it out and never
+  stores it, and hats never share a quote with shirts. Stitch counts in the
+  sheet's gaps charge at the next column up. Minimum 6. Digitizing is said to
+  be extra with NO figure: he has given more than one. Embroidery on any other
+  garment is still an estimate first.
+- **At launch:** load the new GARMENT_COSTS in Vercel, redeploy, then check one
+  new garment's price on the page.
+
 ## Offers and upsells, 2026-12-30 — live (PR 270)
 
 Gabe: "can we better display the offers? I want to use the strategy of
@@ -520,8 +557,8 @@ retail figures; the health check reads that, not a copied table.
 do not yet say a bank-transfer discount exists when the shop invoices (the
 skill's item 3) — they show the retail figure; (3) the unmerged customer quote
 link (`claude/customer-quote-link`) was converted off its 3% card fee locally
-and needs pushing; (4) embroidery pricing, when it ships, is ENGINE price —
-apply `retail2` to its cells.
+and needs pushing; (4) done 2026-12-30: embroidery's cells take
+`retail2` like the rest.
 
 ## 50 Hoodie Special button in apparel, 2026-11-23 — built, draft PR, not live
 

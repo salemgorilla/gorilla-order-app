@@ -21,12 +21,12 @@
  *   natural    Natural, Heather Natural, Heather Prism Natural
  *   ash        Ash (also "Ash Grey" on styles that name it so)
  *   sand       Sand, Heather Sand Dune
- * plus the one off-white whose name says neither: Heather French Vanilla.
+ * plus the off-whites whose names say neither: Heather French Vanilla, Bone.
  */
 const LIGHT_WORDS = /\b(white|off[- ]?white|ivory|cream|natural|ash|sand)\b/;
 
 /** Off-whites whose names carry none of the words above. */
-export const OFF_WHITE_NAMES: readonly string[] = ["Heather French Vanilla"];
+export const OFF_WHITE_NAMES: readonly string[] = ["Heather French Vanilla", "Bone"];
 
 const normalize = (name: string) => (name || "").trim().toLowerCase().replace(/\s+/g, " ");
 

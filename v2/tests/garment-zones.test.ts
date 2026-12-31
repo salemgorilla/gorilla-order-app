@@ -28,6 +28,14 @@ import { garmentFamily, placementsFor } from "../lib/print-placements";
  * cannot render until someone flips it after looking at the picture.
  */
 
+/**
+ * The garments whose photos have been measured. The rest of the short lists
+ * (2026-12-30) have none, so their preview is the side-by-side one: move a
+ * style up here only with its zones.
+ */
+const MEASURED = ["39", "7584", "395", "MQK00107"];
+const measuredItems = apparelCatalogItems.filter((item) => MEASURED.includes(item.style));
+
 const VERIFIED: GarmentZone = {
   verified: true,
   centerX: 0.5,
@@ -47,10 +55,13 @@ describe("the gate", () => {
     assert.equal(getVerifiedGarmentZone("39", "Back", zones), null);
   });
 
-  test("every catalog style composites, front and back", () => {
+  test("every measured style composites, front and back; the others never do", () => {
     // The measured table: each live garment has a verified zone on both
     // sides, so the mockup shows instead of the side-by-side fallback.
-    for (const item of apparelCatalogItems) {
+    for (const item of apparelCatalogItems.filter((i) => !MEASURED.includes(i.style))) {
+      assert.equal(getVerifiedGarmentZone(item.style, "Front"), null, item.label);
+    }
+    for (const item of measuredItems) {
       for (const placement of ["Front", "Back"] as const) {
         assert.ok(
           getVerifiedGarmentZone(item.style, placement),
@@ -77,17 +88,11 @@ describe("the gate", () => {
 });
 
 describe("the seeded table is coherent", () => {
-  test("every style in the apparel catalog has a zone entry, and no extras", () => {
-    // A new garment added to the catalog without a zone entry silently
-    // never composites; an entry for a removed garment is a stale guess
-    // waiting to be verified against a photo that no longer exists.
-    // The one extra is the Gildan 18500 (S&S "395"), parked on 2026-12-15
-    // when the Cutter & Buck hoodie (MQK00107) took its place in the builder.
-    // Its zones are measured and kept so it can come back as it was.
-    assert.deepEqual(
-      Object.keys(garmentZones).sort(),
-      [...apparelCatalogItems.map((item) => item.style), "395"].sort()
-    );
+  test("the table holds the measured styles, all still offered, and no extras", () => {
+    // An entry for a removed garment is a stale guess waiting to be verified
+    // against a photo that no longer exists.
+    assert.deepEqual(Object.keys(garmentZones).sort(), [...MEASURED].sort());
+    assert.equal(measuredItems.length, MEASURED.length);
   });
 
   test("every fraction is a fraction", () => {
@@ -142,8 +147,8 @@ describe("the seeded table is coherent", () => {
     }
   });
 
-  test("every placement a catalog garment offers has a verified zone, and no others", () => {
-    for (const item of apparelCatalogItems) {
+  test("every placement a measured garment offers has a verified zone, and no others", () => {
+    for (const item of measuredItems) {
       const offered = placementsFor(garmentFamily({ catalogStyle: item.style }))
         .map((placement) => placement.id)
         .sort();

@@ -6,6 +6,8 @@ import {
 } from "./tax";
 import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
 import { garmentOrderLines, listedStyle } from "./garment-price-list";
+import { readRequestedGarments } from "./garment-request";
+import { garmentRequestShopLines } from "./garment-search";
 import { sanmarStock } from "./sanmar-live";
 import {
   SIGNS_FEE_KINDS,
@@ -59,6 +61,7 @@ import {
   titleFromFileName,
 } from "./line-item-title";
 import { dtfImagesLabel } from "./dtf";
+import { EMBROIDERY_SHOP_NOTE } from "./embroidery";
 
 // Pushes each submitted quote into Printavo as a DRAFT/UNCONFIRMED quote.
 //
@@ -1818,6 +1821,9 @@ export function buildPrintavoQuotePlan(input: {
         ];
       }
       if (!style || style === "Not selected") {
+        // The quote-first path: each garment the customer named, and who has it.
+        const asked = readRequestedGarments(product.requestedGarments);
+        if (asked.length > 0) return garmentRequestShopLines(asked);
         return ["Blank: none chosen. SanMar first, S&S next."];
       }
       return (
@@ -1848,10 +1854,17 @@ export function buildPrintavoQuotePlan(input: {
             ]
           : [
               ...garmentsToOrder,
-              `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
-                supplier.markedUpGarmentPrice
-              ).toFixed(2)}`,
+              ...(product.quoteFirst === true
+                ? ["ESTIMATE FIRST: send the customer an estimate. Nothing is ordered or billed until they approve it."]
+                : [
+                    `Garment price: sample ${str(supplier.sampleSize, "N/A")} @ $${num(
+                      supplier.markedUpGarmentPrice
+                    ).toFixed(2)}`,
+                  ]),
             ]),
+        ...(str(product.printMethod) === "EMBROIDERY"
+          ? [`*** EMBROIDERY, NOT PRINT ***`, EMBROIDERY_SHOP_NOTE]
+          : []),
         ...(str(product.printMethod) === "DTF"
           ? [
               "*** DTF TRANSFERS, NOT SCREEN PRINT: order by the sizes on the Print line ***",
@@ -1969,7 +1982,13 @@ export function buildPrintavoQuotePlan(input: {
             ? (product.printLocations as string[]).join(", ")
             : str(product.printLocations, "TBD")
         }`,
-        `${str(product.printMethod) === "DTF" ? "Print" : "Ink"}: ${str(
+        `${
+          str(product.printMethod) === "DTF"
+            ? "Print"
+            : str(product.printMethod) === "EMBROIDERY"
+            ? "Decoration"
+            : "Ink"
+        }: ${str(
           product.inkColors,
           "TBD"
         )}`,
@@ -2537,7 +2556,9 @@ export function buildPrintavoQuotePlan(input: {
       ...(apparel && !isSpecialOrder && num(pricing.printTotal) > 0
         ? [
             {
-              description: `Printing (${
+              description: `${
+                str(product.printMethod) === "EMBROIDERY" ? "Embroidery" : "Printing"
+              } (${
                 Array.isArray(product.printLocations)
                   ? (product.printLocations as string[]).length
                   : 1
@@ -2546,7 +2567,7 @@ export function buildPrintavoQuotePlan(input: {
                 // tier's minimum (never-pay-more, lib/apparel-pricing.ts),
                 // and "23 x $6.00" would not multiply to the line's price.
                 num(pricing.printTierQuantity) > quantity
-                  ? `${quantity} pcs printed at the ${num(
+                  ? `${quantity} pcs at the ${num(
                       pricing.printTierQuantity
                     )}-piece rate, $${num(pricing.printUnitPrice).toFixed(2)} each`
                   : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`

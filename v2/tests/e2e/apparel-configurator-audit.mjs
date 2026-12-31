@@ -157,13 +157,14 @@ try {
   await page.click('nav[aria-label="Quote steps"] button:has-text("02")');
   await page.waitForSelector("text=Garment Catalog");
   const shown = await page.textContent("text=/\\d+ shown/");
-  check("all 3 catalog products offered", shown?.trim() === "3 shown", shown ?? "missing");
+  // The five tees of the short list: two priced here, three as estimates.
+  check("the tee short list is offered", shown?.trim() === "5 shown", shown ?? "missing");
 
   // Category filter
   await page.click('button:has-text("Sweatshirts")');
   const shown2 = await page.textContent("text=/\\d+ shown/");
   check("category filter narrows the list", shown2?.trim() === "1 shown", shown2 ?? "");
-  await page.click('div.mb-4 >> button:has-text("All")').catch(() => page.click('button:has-text("All")'));
+  await page.click('button:text-is("T-Shirts")');
   await page.waitForTimeout(200);
 
   // Product: Basic Tee (60 colors)

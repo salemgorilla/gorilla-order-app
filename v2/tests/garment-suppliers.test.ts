@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, test } from "node:test";
 
-import { apparelCatalogStyles, dealCatalogItems } from "../lib/apparel-catalog";
+import { apparelCatalogStyles } from "../lib/apparel-catalog";
 import { getConfigHealth } from "../lib/config-health";
 import {
   checkSanmar,
@@ -104,7 +104,7 @@ afterEach(() => {
 
 describe("SanMar first, S&S next, then no price", () => {
   test("SanMar's price wins wherever it has one, even beside S&S's", () => {
-    for (const style of GARMENT_STYLES) {
+    for (const style of GARMENT_STYLES.filter((s) => COSTS.styles[s.catalogStyle])) {
       for (const color of style.colors.filter((c) => c.sanmar)) {
         for (const size of color.sizes) {
           const priced = garmentCost(COSTS, style, color, size);
@@ -180,8 +180,7 @@ describe("the private setting", () => {
 
 describe("the price list", () => {
   test("covers every garment the page offers that is not bought direct", () => {
-    const offered = [...apparelCatalogStyles, ...dealCatalogItems.map((item) => item.style)];
-    for (const key of offered.filter((style) => !isDirectCatalogStyle(style))) {
+    for (const key of apparelCatalogStyles.filter((style) => !isDirectCatalogStyle(style))) {
       assert.ok(listedStyle(key), `${key} has no entry`);
     }
   });
@@ -207,10 +206,54 @@ describe("the price list", () => {
   });
 });
 
+describe("the short lists' new garments", () => {
+  test("a style only S&S sells is priced from S&S, and SanMar is never asked for it", async () => {
+    process.env.GARMENT_COSTS = JSON.stringify({
+      ...COSTS,
+      styles: { ...COSTS.styles, PRM4500: { ss: { color: [20, 21] } } },
+    });
+    process.env.SANMAR_CUSTOMER_NUMBER = "1";
+    process.env.SANMAR_USERNAME = "a";
+    process.env.SANMAR_PASSWORD = "b";
+    process.env.SANMAR_LIVE = "on";
+    globalThis.fetch = (() => assert.fail("nothing should be fetched")) as typeof fetch;
+    const [hoodie] = (await fetchGarmentCatalog(["PRM4500"])).products;
+    const black = hoodie.colors.find((c) => c.colorName === "Pigment Black")!;
+    // 20 x 1.5 x 1.03, and 21 for 2XL and up.
+    assert.deepEqual(
+      black.sizes.map((s) => [s.sizeName, s.markedUpPrice]).filter(([name]) => name === "M" || name === "3XL"),
+      [["M", 30.9], ["3XL", 32.45]]
+    );
+    assert.match(garmentOrderLines("PRM4500", "Pigment Black", "M-24")!.join("\n"), /S&S Activewear/);
+  });
+
+  test("youth and toddler sizes are priced, and named in order", () => {
+    const costs = { ...COSTS, styles: { G5000B: { sanmar: { color: [2], light: [1] } }, G5100P: { sanmar: { color: [2], light: [1] } } } };
+    const sizes = (key: string) => listedProduct(listedStyle(key)!, costs).colors[0].sizes;
+    assert.deepEqual(sizes("G5000B").map((s) => s.sizeName), ["YXS", "YS", "YM", "YL", "YXL"]);
+    assert.deepEqual(sizes("G5100P").map((s) => s.sizeName), ["2T", "3T", "4T", "5T", "6T"]);
+    assert.ok(sizes("G5100P").every((s) => s.markedUpPrice > 0));
+  });
+
+  test("one with no cost on file is left out, and nobody is asked for it by a key they don't know", async () => {
+    globalThis.fetch = (() => assert.fail("nothing should be fetched")) as typeof fetch;
+    const catalog = await fetchGarmentCatalog(["39", "BC3001", "S101"]);
+    assert.deepEqual(catalog.products.map((p) => p.catalogStyle), ["39"]);
+    assert.equal(catalog.warnings, undefined);
+  });
+
+  test("no new key could be read as another garment's S&S number", () => {
+    const old = ["39", "7584", "395", "372", "135", "16"];
+    for (const key of apparelCatalogStyles) {
+      assert.ok(old.includes(key) || /[A-Z]/.test(key), key);
+    }
+  });
+});
+
 describe("the catalogue route's answer", () => {
   test("prices every garment from the costs on file, and asks nobody", async () => {
     globalThis.fetch = (() => assert.fail("nothing should be fetched")) as typeof fetch;
-    const catalog = await fetchGarmentCatalog([...apparelCatalogStyles, "16"]);
+    const catalog = await fetchGarmentCatalog(["39", "7584", "16", "MQK00107"]);
     assert.deepEqual(catalog.products.map((p) => p.catalogStyle).sort(), [
       "16",
       "39",

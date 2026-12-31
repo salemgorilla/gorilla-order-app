@@ -392,7 +392,7 @@ export default function ApparelPreview({
 
             <div className="bg-white p-3">
               <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                {embroidered ? "Decoration" : "Ink"}
+                {embroidered ? "Method" : "Ink"}
               </p>
               <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
                 {inkColors}

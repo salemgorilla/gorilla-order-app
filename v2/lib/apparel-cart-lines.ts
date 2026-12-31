@@ -423,6 +423,7 @@ export function apparelPrintSpec(
     dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
+    embroideryRepeatDesign?: boolean;
     promo?: string;
   },
   extraLines: ExtraGarmentLine[]
@@ -433,7 +434,10 @@ export function apparelPrintSpec(
       printLocations: quote.printLocations,
       inkColors: quote.inkColors,
       hasUnderbase: false,
-      embroidery: { stitches: stitchBandFor(quote.embroideryStitches) },
+      embroidery: {
+        stitches: stitchBandFor(quote.embroideryStitches),
+        repeatDesign: Boolean(quote.embroideryRepeatDesign),
+      },
     };
   }
 

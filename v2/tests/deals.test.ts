@@ -58,9 +58,9 @@ describe("the deals list", () => {
     assert.equal(byId["tees-24-2color"].price, 264.24);
     assert.equal(byId["tees-24-2color"].regularPrice, 377.66);
     assert.equal(byId["beanies-12"].price, 109.8);
-    assert.equal(byId["beanies-12"].regularPrice, 146.4);
+    assert.equal(byId["beanies-12"].regularPrice, 120);
     assert.equal(byId["hats-12"].price, 159.72);
-    assert.equal(byId["hats-12"].regularPrice, 213);
+    assert.equal(byId["hats-12"].regularPrice, 188.52);
     assert.equal(byId["polos-6"], undefined);
   });
 });

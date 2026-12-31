@@ -1,7 +1,7 @@
 "use client";
 
 import Chip from "../../components/ui/Chip";
-import { DIGITIZING_NOTE, stitchBandFor, stitchBandLabel } from "../../lib/embroidery";
+import { digitizingNote, stitchBandFor, stitchBandLabel } from "../../lib/embroidery";
 import { EMBROIDERY_STITCH_BANDS } from "../../lib/embroidery-pricing-config";
 
 /**
@@ -14,10 +14,14 @@ import { EMBROIDERY_STITCH_BANDS } from "../../lib/embroidery-pricing-config";
  */
 export function EmbroideryOptions({
   stitches,
+  repeatDesign,
   onSetStitches,
+  onSetRepeatDesign,
 }: {
   stitches: number;
+  repeatDesign: boolean;
   onSetStitches: (stitches: number) => void;
+  onSetRepeatDesign: (repeatDesign: boolean) => void;
 }) {
   const chosen = stitchBandFor(stitches);
 
@@ -45,12 +49,25 @@ export function EmbroideryOptions({
           />
         ))}
       </div>
-      <p
-        data-testid="digitizing-note"
-        className="mt-3 text-fine font-medium leading-5 text-[var(--ink-black)]"
-      >
-        {DIGITIZING_NOTE}
-      </p>
+      <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 border-t border-[var(--rule-faint)] pt-4">
+        <input
+          type="checkbox"
+          checked={repeatDesign}
+          onChange={(event) => onSetRepeatDesign(event.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+        />
+        <span>
+          <span className="block text-fine font-bold text-[var(--ink-black)]">
+            Gorilla has embroidered this exact design before
+          </span>
+          <span
+            data-testid="digitizing-note"
+            className="mt-1 block text-fine font-medium leading-5 text-[var(--ink-muted)]"
+          >
+            {digitizingNote({ embroideryRepeatDesign: repeatDesign })}
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

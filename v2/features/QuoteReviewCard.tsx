@@ -1,7 +1,7 @@
 "use client";
 
 import { describePrint, isDtfQuote } from "../lib/dtf";
-import { isEmbroideryQuote } from "../lib/embroidery";
+import { digitizingNote, isEmbroideryQuote } from "../lib/embroidery";
 import type { Order } from "../types/order";
 import { getSignsTotals, getStickerTotals } from "../lib/tax";
 import { BankTransferNote } from "./BankTransferNote";
@@ -455,6 +455,7 @@ export default function QuoteReviewCard({
                 unitPrice={apparelPricing.unitPrice}
               lines={apparelEach}
                 quantity={runQuantity}
+                basisNote={isEmbroideryQuote(apparelQuote) ? digitizingNote(apparelQuote) : null}
               />
             )}
           </>

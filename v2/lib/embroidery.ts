@@ -1,5 +1,6 @@
 import type { GarmentRow } from "./apparel-pricing-config";
 import {
+  DIGITIZING_FEE,
   EMBROIDERY_STITCH_BANDS,
   embroideryPricingConfig,
   type EmbroideryTier,
@@ -48,16 +49,27 @@ export function describeEmbroidery(quote: { embroideryStitches?: number }): stri
   return `Embroidered, ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 }
 
+const DIGITIZING_MONEY = `$${DIGITIZING_FEE.toFixed(2)}`;
+
 /**
- * Digitizing, in the customer's words. No figure on purpose: see "what is not
- * in it" in lib/embroidery-pricing-config.ts.
+ * Digitizing, in the customer's words, beside every hat total. It is IN the
+ * total, like screens and DTF setup are, so the page, the shop's email and the
+ * Printavo quote all carry one figure.
  */
-export const DIGITIZING_NOTE =
-  "A new design has a one-time charge to turn your art into stitches. It isn't in this price. We'll tell you what it is with your proof, before you pay.";
+export function digitizingNote(quote: { embroideryRepeatDesign?: boolean }): string {
+  return quote.embroideryRepeatDesign
+    ? "No digitizing charge, because we've stitched this design before. We check before confirming."
+    : `Includes a one-time ${DIGITIZING_MONEY} digitizing charge to turn a new design into stitches. Reorders of the same design don't pay it again.`;
+}
 
 /** On the shop's email and production note only. */
-export const EMBROIDERY_SHOP_NOTE =
-  "Count the stitches against the band priced here. Digitizing is NOT in the price: add it for a new design.";
+export function embroideryShopNote(product: { embroideryRepeatDesign?: unknown }): string {
+  return `Count the stitches against the band priced here. ${
+    product.embroideryRepeatDesign
+      ? `Customer says we have stitched this design before, so no digitizing was charged: check, and add ${DIGITIZING_MONEY} if it is new.`
+      : `The one-time ${DIGITIZING_MONEY} digitizing charge is in the price: take it off if we have the design on file.`
+  }`;
+}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -78,6 +90,8 @@ export function nextEmbroideryBreak(quantity: number): number | null {
 export function priceEmbroideryRun(input: {
   quantity: number;
   stitches: number;
+  /** The shop has stitched this design before: no digitizing. */
+  repeatDesign?: boolean;
   /** The blanks for the whole run at one of the catalogue's run-size prices. */
   garmentTotalAt: (row: GarmentRow) => number;
 }): {
@@ -107,7 +121,7 @@ export function priceEmbroideryRun(input: {
         printUnitPrice,
         printTierQuantity,
         printTotal,
-        setupTotal: 0,
+        setupTotal: input.repeatDesign ? 0 : DIGITIZING_FEE,
       };
     }
   }

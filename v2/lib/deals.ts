@@ -1,3 +1,4 @@
+import { DEFAULT_STITCHES, priceEmbroideryRun } from "./embroidery";
 import { getStickerPrice } from "./pricing";
 import { STICKER_DEAL } from "./sticker-deal";
 import { TEE_DEALS, TEE_DEAL_SIZES, teeDealTotal } from "./tee-deal";
@@ -80,6 +81,20 @@ export interface Deal {
 const [teeTwelve, teeOne, teeTwo] = TEE_DEALS;
 const teeSizes = `sizes ${TEE_DEAL_SIZES[0]} to ${TEE_DEAL_SIZES[TEE_DEAL_SIZES.length - 1]}`;
 
+/**
+ * What 12 of a hat cost on the order page, up to 5,000 stitches and before
+ * digitizing: the embroidery table's own price, so a new table moves these.
+ * `blankEach` is the page's "Price Before Embroidery" for that hat.
+ */
+const twelveEmbroidered = (blankEach: number): number => {
+  const run = priceEmbroideryRun({
+    quantity: 12,
+    stitches: DEFAULT_STITCHES,
+    garmentTotalAt: () => blankEach * 12,
+  });
+  return Math.round((run.garmentTotal + run.printTotal) * 100) / 100;
+};
+
 export const DEALS: readonly Deal[] = [
   {
     id: "stickers-50",
@@ -151,14 +166,13 @@ export const DEALS: readonly Deal[] = [
     start: "tees-24-2c",
   },
   {
-    // Gabe, 2026-11-23: Sportsman 12" cuffed beanie, embroidered, "add the
-    // beanies times 1.5", "make the embroidery price $8 flat". So: blank
-    // $2.80 x 1.5 = $4.20 + $8.00 embroidery = $12.20 each, $146.40
-    // regular; less 25% = $9.15 each, $109.80.
+    // Gabe, 2026-11-23: Sportsman 12" cuffed beanie, embroidered. The deal
+    // price is his. The regular price was typed from a flat embroidery rate
+    // until 2026-12-31 ("Fix both"), when the page began charging less.
     id: "beanies-12",
     title: "12 Embroidered Beanies",
     price: 109.8,
-    regularPrice: 146.4,
+    regularPrice: twelveEmbroidered(4.33),
     item: 'Sportsman SP12 12" cuffed knit beanie, solid colors',
     quantity: "Exactly 12",
     print: "Embroidered front",
@@ -167,15 +181,12 @@ export const DEALS: readonly Deal[] = [
   },
   {
     // Gabe, 2026-11-23: "Let's make that twelve, baseball hats", priced like
-    // the beanies, on "the YP classic flat brim snapback". S&S lists it as
-    // YP Classics 6089M: blank $6.50 ($16.25 at the app's 150% list / 2.5)
-    // x 1.5 = $9.75 + $8.00 embroidery = $17.75 each, $213.00 regular;
-    // less 25% = $13.31 each (to the cent), $159.72. Solid colors only:
-    // camo and Multicam cost more.
+    // the beanies, on "the YP classic flat brim snapback", YP Classics
+    // 6089M. Solid colors only: camo and Multicam cost more.
     id: "hats-12",
     title: "12 Embroidered Baseball Hats",
     price: 159.72,
-    regularPrice: 213,
+    regularPrice: twelveEmbroidered(10.04),
     item: "YP Classics 6089M flat bill snapback, solid colors, one size",
     quantity: "Exactly 12",
     print: "Embroidered front",

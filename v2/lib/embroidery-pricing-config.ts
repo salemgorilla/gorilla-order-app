@@ -22,10 +22,10 @@
  * bands below start where the one before them ends. At 6 pieces the sheet's
  * 11,000 cell is under its 10,000 one. It is copied as it stands.
  *
- * ── WHAT IS NOT IN IT ─────────────────────────────────────────────────────
- * Digitizing, the one-time work of turning a new design into stitches. The
- * shop has quoted more than one figure for it, so the page says it is extra
- * and that the shop confirms it, and shows no number.
+ * ── DIGITIZING ────────────────────────────────────────────────────────────
+ * The one-time work of turning a new design into stitches, once per quote.
+ * Gabe, 2026-12-31: "show $35". It is the figure the customer sees, so it does
+ * NOT take the 3% uplift. None on a design the shop has stitched before.
  */
 
 import type { GarmentRow } from "./apparel-pricing-config";
@@ -35,6 +35,9 @@ import { retail2 } from "./retail";
 export const EMBROIDERY_STITCH_BANDS = [
   5000, 7000, 8000, 9000, 10000, 11000, 13000, 20000,
 ] as const;
+
+/** What a customer is charged for a new design, once. Already at retail. */
+export const DIGITIZING_FEE = 35;
 
 export type EmbroideryTier = {
   minQuantity: number;

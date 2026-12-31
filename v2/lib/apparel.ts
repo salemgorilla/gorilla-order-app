@@ -72,6 +72,8 @@ export const defaultApparelQuote = {
   dtfRepeatDesign: false,
   /** The stitch band a hat is priced in (lib/embroidery.ts). */
   embroideryStitches: DEFAULT_STITCHES,
+  /** The shop has stitched this design before: no digitizing. */
+  embroideryRepeatDesign: false,
   sizeBreakdown: "",
   /**
    * The customer needs something outside the simple menu (a different garment,

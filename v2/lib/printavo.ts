@@ -61,7 +61,7 @@ import {
   titleFromFileName,
 } from "./line-item-title";
 import { dtfImagesLabel } from "./dtf";
-import { EMBROIDERY_SHOP_NOTE } from "./embroidery";
+import { embroideryShopNote } from "./embroidery";
 
 // Pushes each submitted quote into Printavo as a DRAFT/UNCONFIRMED quote.
 //
@@ -1863,7 +1863,7 @@ export function buildPrintavoQuotePlan(input: {
                   ]),
             ]),
         ...(str(product.printMethod) === "EMBROIDERY"
-          ? [`*** EMBROIDERY, NOT PRINT ***`, EMBROIDERY_SHOP_NOTE]
+          ? [`*** EMBROIDERY, NOT PRINT ***`, embroideryShopNote(product)]
           : []),
         ...(str(product.printMethod) === "DTF"
           ? [
@@ -2585,6 +2585,8 @@ export function buildPrintavoQuotePlan(input: {
               description:
                 str(product.printMethod) === "DTF"
                   ? `DTF setup (first run, ${dtfImagesLabel(product)})`
+                  : str(product.printMethod) === "EMBROIDERY"
+                  ? "Digitizing (one time, new design)"
                   : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),

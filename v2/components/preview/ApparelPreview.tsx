@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { composeGarmentMockup } from "../../lib/garment-composite";
 import { getVerifiedGarmentZone, type GarmentZone } from "../../lib/garment-zones";
-import { getPrintPlacement } from "../../lib/print-placements";
+import { getPrintPlacement, isHeadwear } from "../../lib/print-placements";
 
 type Props = {
   artworkPreview: string | null;
@@ -157,6 +157,8 @@ export default function ApparelPreview({
   backArtworkPreview = null,
 }: Props) {
   const swatch = getSwatchColor(garmentColor, garmentColorHex);
+  // A hat is stitched, not printed (lib/embroidery.ts).
+  const embroidered = isHeadwear(catalogStyle);
 
   /**
    * The composited mockup, for the styles where a human has verified where
@@ -390,7 +392,7 @@ export default function ApparelPreview({
 
             <div className="bg-white p-3">
               <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                Ink
+                {embroidered ? "Decoration" : "Ink"}
               </p>
               <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
                 {inkColors}
@@ -402,7 +404,7 @@ export default function ApparelPreview({
               as text, they are accurate; drawn on a photo, they were not. */}
           <div className="mt-3 bg-white p-3 text-center">
             <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
-              Print Locations
+              {embroidered ? "Location" : "Print Locations"}
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
               {printLocations.length > 0

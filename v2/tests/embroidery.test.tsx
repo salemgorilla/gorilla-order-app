@@ -3,8 +3,9 @@
  * beanies on the short lists.
  *
  * Gabe, 2026-12-30: "Use our old embroidery pricing for now". Pins: every cell
- * of that sheet, a gap charged at the next column up, his 6-piece minimum, no
- * figure anywhere for digitizing, printed garments staying where they were,
+ * of that sheet, a gap charged at the next column up, his 6-piece minimum, his
+ * $35 digitizing for a new design ("show $35", 2026-12-31) in the total and
+ * once per quote, printed garments staying where they were,
  * and one total on the screen and on the Printavo quote. The blank costs here
  * are made up: the shop's own never go in this repository.
  */
@@ -29,7 +30,7 @@ import {
 import { apparelCatalogItems } from "../lib/apparel-catalog";
 import { describePrint } from "../lib/dtf";
 import {
-  DIGITIZING_NOTE,
+  digitizingNote,
   EMBROIDERY_LOCATIONS,
   embroideryMinimumMessage,
   isEmbroideryQuote,
@@ -38,6 +39,7 @@ import {
   stitchBandFor,
 } from "../lib/embroidery";
 import {
+  DIGITIZING_FEE,
   EMBROIDERY_STITCH_BANDS,
   embroideryPricingConfig,
   engineEmbroideryConfig,
@@ -143,8 +145,8 @@ describe("pricing a run of hats", () => {
     // Made-up $4 blank: 6.00 -> 6.18, stitching 5.50 -> 5.67.
     assert.equal(quote.garmentUnitPrice, 6.18);
     assert.equal(quote.printUnitPrice, 5.67);
-    assert.equal(quote.setupTotal, 0);
-    assert.equal(quote.total, 142.2);
+    assert.equal(quote.setupTotal, 35);
+    assert.equal(quote.total, 177.2);
     assert.equal(quote.garmentRow, "1");
   });
 
@@ -182,6 +184,7 @@ describe("pricing a run of hats", () => {
       apparelPrintSpec(hats(), lines)
     );
     assert.equal(quote.printUnitPrice, retail2(5));
+    assert.equal(quote.setupTotal, 35);
     assert.equal(quote.lines[1].sizeBreakdown, ONE_SIZE);
     assert.equal(nextEmbroideryBreak(12), 48);
     assert.equal(nextEmbroideryBreak(1000), null);
@@ -192,8 +195,16 @@ describe("pricing a run of hats", () => {
     assert.equal(cart(hats(), 12).total, cart(hats({ garmentColor: "White" }), 12).total);
   });
 
-  test("the run function itself never answers setup", () => {
-    assert.equal(priceEmbroideryRun({ quantity: 6, stitches: 5000, garmentTotalAt: () => 0 }).setupTotal, 0);
+  test("digitizing is $35 as the customer sees it, once, and nothing on a design we have stitched", () => {
+    assert.equal(DIGITIZING_FEE, 35);
+    const run = { quantity: 6, stitches: 5000, garmentTotalAt: () => 0 };
+    assert.equal(priceEmbroideryRun(run).setupTotal, 35);
+    assert.equal(priceEmbroideryRun({ ...run, repeatDesign: true }).setupTotal, 0);
+    for (const quantity of [6, 12, 48, 144, 1000]) {
+      const again = cart(hats({ embroideryRepeatDesign: true }), quantity);
+      assert.equal(again.setupTotal, 0);
+      assert.equal(cart(hats(), quantity).total, Math.round((again.total + 35) * 100) / 100);
+    }
   });
 });
 
@@ -201,7 +212,10 @@ describe("printed garments are untouched", () => {
   test("a stitch count left on a shirt does not move it", () => {
     const line = [{ id: "a", garmentLabel: "Tee", colorName: "White", garmentUnitPrice: 10, quantity: 24 }];
     const plain = quoteApparelCart(line, apparelPrintSpec(defaultApparelQuote, []));
-    const left = quoteApparelCart(line, apparelPrintSpec({ ...defaultApparelQuote, embroideryStitches: 20000 }, []));
+    const left = quoteApparelCart(
+      line,
+      apparelPrintSpec({ ...defaultApparelQuote, embroideryStitches: 20000, embroideryRepeatDesign: true }, [])
+    );
     assert.deepEqual(left, plain);
     assert.equal(plain.setupTotal, 25.75);
   });
@@ -272,10 +286,12 @@ describe("the form's rules", () => {
 });
 
 describe("what the shop receives", () => {
-  for (const quantity of [6, 11, 12, 47, 48, 143, 144, 1000]) {
+  for (const [quantity, embroideryRepeatDesign] of [6, 11, 12, 47, 48, 143, 144, 1000].flatMap(
+    (n) => [[n, false], [n, true]] as Array<[number, boolean]>
+  )) {
     for (const needBy of ["2026-09-17", "2026-10-14"]) {
-      test(`${quantity} hats, in hand ${needBy}: the Printavo quote is the screen's total`, () => {
-        const quote = hats({ quantity, embroideryStitches: 8000 });
+      test(`${quantity} hats, ${embroideryRepeatDesign ? "a reorder" : "a new design"}, in hand ${needBy}: the Printavo quote is the screen's total`, () => {
+        const quote = hats({ quantity, embroideryStitches: 8000, embroideryRepeatDesign });
         const pricing = withApparelRush(cart(quote, quantity), { needBy, lane: "slow", today: "2026-09-04" });
         const order = {
           customer: { customerName: "Sweep", email: "sweep@example.com" },
@@ -287,6 +303,7 @@ describe("what the shop receives", () => {
             garmentColor: "Black",
             printLocations: quote.printLocations,
             printMethod: "EMBROIDERY",
+            embroideryRepeatDesign,
             inkColors: describePrint(quote),
             sizeBreakdown: ONE_SIZE,
             supplier: { productName: "Flat Bill Snapback", catalogStyle: "6089M", sku: "X" },
@@ -298,14 +315,20 @@ describe("what the shop receives", () => {
         assert.equal(isStickerOrder(order as never), false);
         const text = JSON.stringify(plan);
         assert.match(text, /EMBROIDERY, NOT PRINT/);
-        assert.match(text, /Digitizing is NOT in the price/);
+        if (embroideryRepeatDesign) {
+          assert.match(text, /no digitizing was charged: check, and add \$35\.00/);
+          assert.doesNotMatch(text, /Digitizing \(one time/);
+        } else {
+          assert.match(text, /The one-time \$35\.00 digitizing charge is in the price/);
+          assert.match(text, /"description":"Digitizing \(one time, new design\)"[^}]*"price":35\b/);
+        }
         assert.match(text, /up to 8,000 stitches/);
         assert.doesNotMatch(text, /Screens \/ setup|Printing \(|Ink:/);
       });
     }
   }
 
-  test("the shop email says embroidery and what is not in it", () => {
+  test("the shop email says embroidery and carries the digitizing", () => {
     const quote = hats({ quantity: 12 });
     const email = JSON.stringify(
       buildQuoteEmail({
@@ -331,7 +354,8 @@ describe("what the shop receives", () => {
       } as never)
     );
     assert.match(email, /\*\*\* EMBROIDERY \*\*\*/);
-    assert.match(email, /NOT in this price/);
+    assert.match(email, /Digitizing: \$35\.00/);
+    assert.match(email, /digitizing charge is in the price/);
     assert.doesNotMatch(email, /Setup \/ Screens|Ink Colors/);
   });
 });
@@ -406,23 +430,28 @@ describe("the screens, which the order page, kiosk and Pro Desk all render", () 
     assert.doesNotMatch(html, /Ink Colors|Print Method|Print Locations|Size Breakdown|Auto Color Count|screens|Shirt price/i);
   });
 
-  test("digitizing is said on the builder and the summary, with no figure", () => {
-    const quote = hats({ quantity: 12 });
-    const pricing = cart(quote, 12);
-    const summary = renderToStaticMarkup(
-      <ApparelSummaryCard
-        garmentColor={black}
-        apparelQuote={quote}
-        apparelPricing={pricing as never}
-        apparelEstimateBasis="assumed"
-        artworkAnalysis={null}
-      />
-    );
-    const said = DIGITIZING_NOTE.replace(/'/g, "&#x27;");
-    for (const html of [builder(quote), summary]) assert.ok(html.includes(said));
-    assert.doesNotMatch(DIGITIZING_NOTE, /\$|\d/);
-    assert.match(summary, /Digitizing[\s\S]*Not included/);
-    assert.match(summary, /at 48 pieces the embroidery rate drops/);
-    assert.doesNotMatch(summary, /Screens|Printing|shirts|Enter your sizes|Size Breakdown/);
+  test("digitizing is $35 on the builder and in the summary's total, and gone on a reorder", () => {
+    for (const [quote, row, words] of [
+      [hats({ quantity: 12 }), "$35.00", /Includes a one-time \$35\.00 digitizing charge/],
+      [hats({ quantity: 12, embroideryRepeatDesign: true }), "$0.00", /No digitizing charge/],
+    ] as Array<[ApparelQuote, string, RegExp]>) {
+      const pricing = cart(quote, 12);
+      const summary = renderToStaticMarkup(
+        <ApparelSummaryCard
+          garmentColor={black}
+          apparelQuote={quote}
+          apparelPricing={pricing as never}
+          apparelEstimateBasis="assumed"
+          artworkAnalysis={null}
+        />
+      );
+      assert.match(digitizingNote(quote), words);
+      const said = digitizingNote(quote).replace(/'/g, "&#x27;");
+      for (const html of [builder(quote), summary]) assert.ok(html.includes(said));
+      assert.ok(summary.replace(/<[^>]+>/g, "").includes(`Digitizing${row}`));
+      assert.doesNotMatch(summary, /Not included/);
+      assert.match(summary, /at 48 pieces the embroidery rate drops/);
+      assert.doesNotMatch(summary, /Screens|Printing|shirts|Enter your sizes|Size Breakdown/);
+    }
   });
 });

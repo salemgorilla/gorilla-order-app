@@ -102,7 +102,7 @@ export type ApparelCartPrintSpec = {
    */
   dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
   /** Present on a hat quote (lib/embroidery.ts): priced by stitches. */
-  embroidery?: { stitches: number };
+  embroidery?: { stitches: number; repeatDesign?: boolean };
 };
 
 export type ApparelCartQuote = {
@@ -221,7 +221,7 @@ export function quoteApparelCart(
   // DTF and embroidery: the same cart, priced by print size or by stitches
   // instead of ink colours.
   const run = print.embroidery
-    ? priceEmbroideryRun({ quantity, stitches: print.embroidery.stitches, garmentTotalAt })
+    ? priceEmbroideryRun({ quantity, ...print.embroidery, garmentTotalAt })
     : print.dtf
     ? {
         ...priceDtfRun({
@@ -241,8 +241,9 @@ export function quoteApparelCart(
   const row = run.garmentRow;
 
   // Setup, per the rule: once for the quote, or once per garment line. DTF
-  // setup is per image by Gabe's own words, so the flag does not reach it.
-  const setupTotal = apparelCartRules.shareSetupAcrossLines || print.dtf
+  // setup is per image by Gabe's own words, and digitizing is once per design,
+  // so the flag reaches neither.
+  const setupTotal = apparelCartRules.shareSetupAcrossLines || print.dtf || print.embroidery
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));
 

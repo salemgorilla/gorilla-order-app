@@ -8,7 +8,7 @@ import { useKiosk } from "../components/kiosk/KioskProvider";
 import type { Order } from "../types/order";
 import type { ApparelQuote } from "../lib/apparel";
 import { describeAssumedMix } from "../lib/apparel-blend";
-import { DIGITIZING_NOTE, isEmbroideryQuote } from "../lib/embroidery";
+import { digitizingNote, isEmbroideryQuote } from "../lib/embroidery";
 import { isOneSize } from "../lib/one-size";
 import type { ApparelPricingResult } from "../lib/apparel-pricing";
 import type { QuoteConfirmation, SsCatalogColor } from "./types";
@@ -789,7 +789,7 @@ export default function QuoteConfirmationScreen({
                         quantity={runQuantity}
                         basisNote={
                           isEmbroideryQuote(apparelQuote)
-                            ? DIGITIZING_NOTE
+                            ? digitizingNote(apparelQuote)
                             : isOneSize(selectedSsColor)
                             ? null
                             : apparelEstimateBasis === "exact"

@@ -45,7 +45,7 @@ import {
 import { STICKER_DEAL } from "./sticker-deal";
 import { teeDealFor, teeDealNote, type TeeDeal } from "./tee-deal";
 import { dtfImagesLabel } from "./dtf";
-import { EMBROIDERY_SHOP_NOTE } from "./embroidery";
+import { embroideryShopNote } from "./embroidery";
 
 export type QuoteEmailResult = {
   sent: boolean;
@@ -430,7 +430,7 @@ export function buildQuoteEmail(input: {
         str(product.inkColors, "Not specified")
       ),
       ...(str(product.printMethod) === "EMBROIDERY"
-        ? [line("*** CHECK ***", EMBROIDERY_SHOP_NOTE)]
+        ? [line("*** CHECK ***", embroideryShopNote(product))]
         : []),
       // The customer's own tick waived the first-run setup: check it.
       ...(str(product.printMethod) === "DTF" && product.dtfRepeatDesign
@@ -775,7 +775,7 @@ export function buildQuoteEmail(input: {
       ...(str(product.printMethod) === "EMBROIDERY"
         ? [
             line("Embroidery", money(pricing.printTotal)),
-            line("Digitizing", "NOT in this price. Add it for a new design."),
+            line("Digitizing", money(pricing.setupTotal)),
           ]
         : [
             line("Printing", money(pricing.printTotal)),

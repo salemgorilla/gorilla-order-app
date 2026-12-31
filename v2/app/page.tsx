@@ -11,7 +11,7 @@ import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from ".
 import { getTrackUrl } from "../lib/order-status";
 import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
 import {
-  DIGITIZING_NOTE,
+  digitizingNote,
   EMBROIDERY_LOCATIONS,
   embroideryMinimumMessage,
   isEmbroideryQuote,
@@ -3395,7 +3395,10 @@ export default function Home() {
                 dtfRepeatDesign: apparelQuote.dtfRepeatDesign,
               }
             : apparelIsEmbroidery && !isApparelRequest
-            ? { printMethod: "EMBROIDERY" }
+            ? {
+                printMethod: "EMBROIDERY",
+                embroideryRepeatDesign: apparelQuote.embroideryRepeatDesign,
+              }
             : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,
           specialOrder: apparelQuote.specialOrder,
@@ -3512,7 +3515,7 @@ export default function Home() {
                */
               note: (() => {
                 if (apparelIsEmbroidery) {
-                  return "Priced by stitches, before digitizing. Final pricing reviewed by Gorilla Salem.";
+                  return "Priced by stitches. Final pricing reviewed by Gorilla Salem.";
                 }
 
                 const { basis, assumedGarments } = quoteSizeBasis;
@@ -4664,7 +4667,8 @@ Garments: $${apparelPricing.garmentTotal.toFixed(2)}
 ${apparelIsEmbroidery ? "Embroidery" : "Printing"}: $${apparelPricing.printTotal.toFixed(2)}
 ${
               apparelIsEmbroidery
-                ? `Digitizing: ${DIGITIZING_NOTE}`
+                ? `Digitizing: $${apparelPricing.setupTotal.toFixed(2)}
+${digitizingNote(apparelQuote)}`
                 : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}`
             }
 Locations: ${apparelQuote.printLocations.length}

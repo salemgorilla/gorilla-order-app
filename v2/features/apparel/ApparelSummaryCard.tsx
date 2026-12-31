@@ -1,7 +1,7 @@
 "use client";
 
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
-import { DIGITIZING_NOTE, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
+import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
 import type { ApparelQuote } from "../../lib/apparel";
 import { describeAssumedMix } from "../../lib/apparel-blend";
@@ -320,14 +320,12 @@ export default function ApparelSummaryCard({
               {isEmbroidery ? "Digitizing" : isDtf ? "DTF Setup" : "Setup / Screens"}
             </span>
             <span className="text-right font-bold text-[var(--ink-black)]">
-              {isEmbroidery
-                ? "Not included"
-                : `$${apparelPricing.setupTotal.toFixed(2)}`}
+              ${apparelPricing.setupTotal.toFixed(2)}
             </span>
           </div>
           {isEmbroidery && (
             <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              {DIGITIZING_NOTE}
+              {digitizingNote(apparelQuote)}
             </p>
           )}
 

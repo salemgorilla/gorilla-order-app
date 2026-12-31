@@ -819,7 +819,7 @@ try {
       .locator('[data-testid="print-method"], h3:has-text("Ink Colors"), p:text-is("Print Locations"), p:text-is("Current Breakdown")')
       .count();
     check(`${at}: asks about embroidery and nothing about printing`, printing === 0, `${printing} printing questions`);
-    check(`${at}: says digitizing is extra, with no figure`, /turn your art into stitches/.test(await page.innerText('[data-testid="digitizing-note"]')) && !/\$/.test(await page.innerText('[data-testid="embroidery-options"]')));
+    check(`${at}: says the price includes $35 digitizing`, /Includes a one-time \$35\.00/.test(await page.innerText('[data-testid="digitizing-note"]')));
 
     const count = page.locator('label:has-text("How many do you need?") input');
     await count.fill("5");
@@ -827,11 +827,16 @@ try {
     check(`${at}: 5 is under the minimum of 6`, /starts at 6 pieces/.test(await page.innerText('[data-testid="apparel-minimum-notice"]')));
     await count.fill("12");
     await page.waitForTimeout(200);
-    check(`${at}: 12 hats are $142.20`, /142\.20/.test(await bar()), await bar());
+    check(`${at}: 12 hats of a new design are $177.20`, /177\.20/.test(await bar()), await bar());
+    const reorder = page.locator('[data-testid="embroidery-options"] input[type="checkbox"]');
+    await reorder.check();
+    await page.waitForTimeout(200);
+    check(`${at}: a design we have stitched before is $35 less`, /142\.20/.test(await bar()) && /No digitizing charge/.test(await page.innerText('[data-testid="digitizing-note"]')), await bar());
+    await reorder.uncheck();
     await page.click('button:text-is("Up to 8,000 stitches")');
     await page.waitForTimeout(200);
-    // 12 x (6.18 + 6.80)
-    check(`${at}: more stitches, more money`, /155\.76/.test(await bar()), await bar());
+    // 12 x (6.18 + 6.80) + 35
+    check(`${at}: more stitches, more money`, /190\.76/.test(await bar()), await bar());
     await page.click('button:text-is("Up to 5,000 stitches")');
     check(
       `${at}: fits the screen`,
@@ -852,13 +857,13 @@ try {
     await step("05");
     await page.waitForTimeout(400);
     const review = await reviewText(page);
-    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /142\.20/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
+    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /177\.20/.test(review) && /one-time \$35\.00 digitizing/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
     await page.click('button:has-text("Request Quote")');
     await page.waitForSelector("text=Quote Number", { timeout: 8000 });
     const done = await page.evaluate(() => document.body.innerText);
-    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /142\.20/.test(done) && !/pay now|pay deposit/i.test(done));
+    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /177\.20/.test(done) && /one-time \$35\.00 digitizing/.test(done) && !/pay now|pay deposit/i.test(done));
     const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
-    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 142.2 && order?.pricing?.setupTotal === 0 && !isStickerOrder(order));
+    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 177.2 && order?.pricing?.setupTotal === 35 && order?.product?.embroideryRepeatDesign === false && !isStickerOrder(order));
     await page.close();
 
     // Back to the shirt: exactly the order it was.

@@ -65,6 +65,7 @@ type Props = {
     dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
+    embroideryRepeatDesign?: boolean;
   }) => void;
   /**
    * Open the quote-first path (features/apparel/GarmentRequest.tsx): empty,
@@ -801,7 +802,11 @@ export default function ApparelBuilder({
       {isEmbroidery ? (
         <EmbroideryOptions
           stitches={apparelQuote.embroideryStitches}
+          repeatDesign={apparelQuote.embroideryRepeatDesign}
           onSetStitches={(embroideryStitches) => onUpdatePrintMethod({ embroideryStitches })}
+          onSetRepeatDesign={(embroideryRepeatDesign) =>
+            onUpdatePrintMethod({ embroideryRepeatDesign })
+          }
         />
       ) : (
       <div data-invalid={fieldErrors?.printLocations ? "true" : undefined}>

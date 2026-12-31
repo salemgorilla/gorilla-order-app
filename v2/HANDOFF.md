@@ -111,9 +111,11 @@ that is "get a quote estimate first". Then, on the list: "Draft it".
   2026-08-22, in `lib/embroidery-pricing-config.ts`. New prices go in that one
   object. The garment picks the method, so page.tsx works it out and never
   stores it, and hats never share a quote with shirts. Stitch counts in the
-  sheet's gaps charge at the next column up. Minimum 6. Digitizing is said to
-  be extra with NO figure: he has given more than one. Embroidery on any other
-  garment is still an estimate first.
+  sheet's gaps charge at the next column up. Minimum 6. Digitizing is $35.00 as
+  the customer sees it ("show $35", 2026-12-31), `DIGITIZING_FEE`, IN the total
+  once per quote, and off when they tick that we have stitched the design
+  before; the email and production note tell the shop to check the tick.
+  Embroidery on any other garment is still an estimate first.
 - **At launch:** load the new GARMENT_COSTS in Vercel, redeploy, then check one
   new garment's price on the page.
 

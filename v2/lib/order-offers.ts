@@ -44,6 +44,7 @@ import { apparelPricingConfig } from "./apparel-pricing-config";
 import { getInkColorCount } from "./apparel-pricing";
 import type { ApparelQuote } from "./apparel";
 import { nextDtfBreak, isDtfQuote } from "./dtf";
+import { isEmbroideryQuote, nextEmbroideryBreak } from "./embroidery";
 import {
   HOODIE_SPECIAL,
   hoodieSpecialSides,
@@ -53,7 +54,7 @@ import {
   type HoodieSpecialSides,
 } from "./hoodie-special";
 import { isLightGarment } from "./light-garments";
-import { designColorCount, screenPrintMinimum } from "./print-minimums";
+import { designColorCount, EMBROIDERY_MINIMUM, screenPrintMinimum } from "./print-minimums";
 import {
   garmentFamily,
   getPrintPlacement,
@@ -559,9 +560,11 @@ export function apparelOffers(
   const rows: OfferRow[] = [];
   const single = state.extraLines.length === 0;
   const isDtf = isDtfQuote(quote);
+  const isEmbroidery = isEmbroideryQuote(quote);
   const print = apparelPrintSpec(quote, state.extraLines);
   const screens = isDtf ? 0 : designColorCount(print);
-  const underMinimum = !isDtf && now.quantity < screenPrintMinimum(screens);
+  const underMinimum =
+    !isDtf && now.quantity < (isEmbroidery ? EMBROIDERY_MINIMUM : screenPrintMinimum(screens));
   const inksAt = (location: string) =>
     getInkColorCount(quote.inkColorsByLocation?.[location] || quote.inkColors);
   const locations = quote.printLocations;
@@ -571,7 +574,7 @@ export function apparelOffers(
 
   // SAVE THE ORDER: too few pieces for this many screens. As a transfer it
   // can be ordered today, so say what that costs before they give up.
-  if (underMinimum) {
+  if (underMinimum && !isEmbroidery) {
     const then = priceApparel(state, { quote: { printMethod: "dtf" } });
     rows.push({
       id: "apparel_dtf_no_minimum",
@@ -595,6 +598,8 @@ export function apparelOffers(
       ? nextDtfBreak(now.quantity)
       : now.printTierQuantity > now.quantity
         ? now.printTierQuantity
+        : isEmbroidery
+        ? nextEmbroideryBreak(now.quantity)
         : apparelPricingConfig.tiers
             .map((tier) => tier.minQuantity)
             .sort((a, b) => a - b)
@@ -729,7 +734,7 @@ export function apparelOffers(
     });
   };
 
-  if (!isDtf && !underMinimum) {
+  if (!isDtf && !isEmbroidery && !underMinimum) {
     // One ink fewer, on the busiest placement.
     const busiest = [...locations].sort((a, b) => inksAt(b) - inksAt(a))[0];
     const inks = busiest ? inksAt(busiest) : 1;

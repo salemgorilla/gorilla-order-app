@@ -224,16 +224,8 @@ export const apparelCatalogItems: ApparelCatalogItem[] = [
     notes: "Gildan 5100P, toddler sizes 2T to 6T.",
     photo: 40590,
   },
-];
-
-export const apparelCatalogStyles = apparelCatalogItems.map((item) => item.style);
-
-/**
- * On the short lists, and quoted first: hats are embroidered, and the app has
- * no embroidery price. Never sent to the catalogue route. Structured hats are
- * out on Gabe's word (2026-12-30): no style is a clear seller.
- */
-export const quoteFirstCatalogItems: ApparelCatalogItem[] = [
+  // Embroidered, priced by stitches (lib/embroidery.ts). Structured hats are
+  // out on Gabe's word (2026-12-30): no style is a clear seller.
   {
     label: "Classic Dad Hat",
     category: "Dad Hats",
@@ -272,9 +264,9 @@ export const quoteFirstCatalogItems: ApparelCatalogItem[] = [
   },
 ];
 
-const ORDER = new Map(
-  [...apparelCatalogItems, ...quoteFirstCatalogItems].map((item, index) => [item.style, index])
-);
+export const apparelCatalogStyles = apparelCatalogItems.map((item) => item.style);
+
+const ORDER = new Map(apparelCatalogItems.map((item, index) => [item.style, index]));
 
 /** Short-list order, most-ordered first. Anything not on a list goes last. */
 export function byShortListOrder(a: { catalogStyle: string }, b: { catalogStyle: string }): number {
@@ -292,16 +284,13 @@ export type QuoteFirstCard = {
 };
 
 /**
- * The cards with no price behind them: the hats, and any listed garment the
- * catalogue came back without. A garment with no price is still offered, as a
+ * The cards with no price behind them: any listed garment the catalogue came
+ * back without. A garment with no price is still offered, as a
  * quote, rather than shown with none (Gabe, 2026-11-28: no product without
  * pricing).
  */
 export function quoteFirstCards(priced: ReadonlySet<string>): QuoteFirstCard[] {
-  return [
-    ...apparelCatalogItems.filter((item) => !priced.has(item.style)),
-    ...quoteFirstCatalogItems,
-  ].map((item) => ({
+  return apparelCatalogItems.filter((item) => !priced.has(item.style)).map((item) => ({
     style: item.style,
     label: item.label,
     category: item.category,

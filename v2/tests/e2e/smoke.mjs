@@ -788,6 +788,87 @@ try {
     await page.close();
   }
 
+  // ── Flow 3d: A HAT WITH A PRICE ─────────────────────────────────────────
+  // Embroidered, one size, priced by stitches (lib/embroidery.ts). The shirt's
+  // answers must not follow it, and must be back when the customer goes back.
+  for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
+    const at = `hat at ${viewport.width}`;
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, "/", viewport);
+    const color = (colorName) => ({
+      ...CATALOG.products[0].colors[0],
+      colorName,
+      // A made-up blank: $6.18, and $5.77 from 144.
+      sizes: [{ sku: `VC300A-${colorName}-One size`, sizeName: "One size", markedUpPrice: 6.18, priceByRow: { "1": 6.18, "144": 5.77, "2496": 5.36 }, isAvailable: true, outOfStock: false }],
+    });
+    const hat = { ...CATALOG.products[0], id: "hat", brandName: "Valucap", styleName: "VC300A", displayName: "Valucap VC300A", customerLabel: "Classic Dad Hat", customerCategory: "Dad Hats", catalogStyle: "VC300A", colors: [color("Black"), color("Navy")] };
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ json: { ...CATALOG, products: [...CATALOG.products, hat] } })
+    );
+    const step = (n) => page.click(`nav[aria-label="Quote steps"] button:has-text("${n}")`);
+    const bar = () => page.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    const teeBar = await bar();
+    await page.click('button:text-is("Dad Hats")');
+    await page.waitForSelector('[data-testid="embroidery-options"]');
+    const screen = await page.evaluate(() => document.querySelector("main")?.innerText || document.body.innerText);
+    check(`${at}: asks about embroidery and nothing about printing`, !/Ink Colors|Print Method|Size Breakdown/i.test(screen));
+    check(`${at}: says digitizing is extra, with no figure`, /turn your art into stitches/.test(await page.innerText('[data-testid="digitizing-note"]')) && !/\$/.test(await page.innerText('[data-testid="embroidery-options"]')));
+
+    const count = page.locator('label:has-text("How many do you need?") input');
+    await count.fill("5");
+    await page.waitForTimeout(200);
+    check(`${at}: 5 is under the minimum of 6`, /starts at 6 pieces/.test(await page.innerText('[data-testid="apparel-minimum-notice"]')));
+    await count.fill("12");
+    await page.waitForTimeout(200);
+    check(`${at}: 12 hats are $142.20`, /142\.20/.test(await bar()), await bar());
+    await page.click('button:text-is("Up to 8,000 stitches")');
+    await page.waitForTimeout(200);
+    // 12 x (6.18 + 6.80)
+    check(`${at}: more stitches, more money`, /155\.76/.test(await bar()), await bar());
+    await page.click('button:text-is("Up to 5,000 stitches")');
+    check(
+      `${at}: fits the screen`,
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+    );
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("04");
+    await page.locator("input[id*=ame], input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    const review = await reviewText(page);
+    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /142\.20/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForSelector("text=Quote Number", { timeout: 8000 });
+    const done = await page.evaluate(() => document.body.innerText);
+    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /142\.20/.test(done) && !/pay now|pay deposit/i.test(done));
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 142.2 && order?.pricing?.setupTotal === 0 && !isStickerOrder(order));
+    await page.close();
+
+    // Back to the shirt: exactly the order it was.
+    const again = await openPage({ catalogRequests: 0, quoteRaw: null }, "/", viewport);
+    await again.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({ json: { ...CATALOG, products: [...CATALOG.products, hat] } })
+    );
+    await again.click("text=T-Shirts & Apparel");
+    await again.waitForTimeout(600);
+    await again.click('nav[aria-label="Quote steps"] button:has-text("02")');
+    await again.click('button:text-is("Dad Hats")');
+    await again.waitForSelector('[data-testid="embroidery-options"]');
+    await again.click('button:text-is("T-Shirts")');
+    await again.waitForSelector("text=Print Method");
+    const back = await again.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+    check(`${at}: going back to the shirt is the same shirt order`, back === teeBar, `${back} vs ${teeBar}`);
+    await again.close();
+  }
+
   // The way back: "Price it now" returns to that garment, priced.
   {
     const state = { catalogRequests: 0, quoteRaw: null };

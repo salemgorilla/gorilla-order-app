@@ -1,5 +1,6 @@
 import { describeInkColors } from "./apparel-pricing";
 import { dtfPricingConfig, dtfSizeBands, type DtfTier } from "./dtf-pricing-config";
+import { describeEmbroidery, isEmbroideryQuote } from "./embroidery";
 
 /**
  * DTF (direct-to-film transfers) on the apparel flow.
@@ -11,7 +12,8 @@ import { dtfPricingConfig, dtfSizeBands, type DtfTier } from "./dtf-pricing-conf
  * and which table prices it (lib/dtf-pricing-config.ts).
  */
 
-export type PrintMethod = "screen" | "dtf";
+/** "embroidery" is the hats' and is never picked: see lib/embroidery.ts. */
+export type PrintMethod = "screen" | "dtf" | "embroidery";
 
 /** Inches. */
 export type DtfSize = { width: number; height: number };
@@ -129,15 +131,17 @@ export function describeDtfPrints(quote: DtfQuoteFields): string {
 
 /**
  * How the print reads on every surface: the DTF sizes on a DTF quote, the
- * ink colours otherwise. One function, so the summary, the review card, the
+ * stitches on an embroidered one, the ink colours otherwise. One function, so the summary, the review card, the
  * confirmation, the email and Printavo cannot describe different prints.
  */
 export function describePrint(
   quote: DtfQuoteFields & {
     inkColors: string;
     inkColorsByLocation?: Record<string, string>;
+    embroideryStitches?: number;
   }
 ): string {
+  if (isEmbroideryQuote(quote)) return describeEmbroidery(quote);
   return isDtfQuote(quote) ? describeDtfPrints(quote) : describeInkColors(quote);
 }
 

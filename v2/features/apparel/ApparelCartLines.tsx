@@ -2,6 +2,7 @@
 
 import NumberField from "../../components/ui/NumberField";
 import { describeAssumedMix } from "../../lib/apparel-blend";
+import { isOneSize } from "../../lib/one-size";
 import {
   extraLineHasSizes,
   extraLineQuantity,
@@ -20,6 +21,8 @@ import SizeBreakdownGrid from "./SizeBreakdownGrid";
 type Props = {
   /** DTF transfers: no screens to share, still one setup (lib/dtf.ts). */
   isDtf?: boolean;
+  /** Hats and beanies: embroidered, and a quote of their own. */
+  isEmbroidery?: boolean;
   lines: ExtraGarmentLine[];
   products: SsCatalogProduct[];
   /** Per-line problems, keyed by line id — extraGarmentLineErrors(). */
@@ -55,6 +58,7 @@ type Props = {
  */
 export default function ApparelCartLines({
   isDtf = false,
+  isEmbroidery = false,
   lines,
   products,
   lineErrors,
@@ -82,10 +86,23 @@ export default function ApparelCartLines({
       data-invalid={fieldErrors?.garmentLines ? "true" : undefined}
     >
       <div className="mb-4">
-        <p className="eyebrow">More garments, same print</p>
+        <p className="eyebrow">
+          {isEmbroidery ? "More hats or beanies, same design" : "More garments, same print"}
+        </p>
         <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-          Adding hoodies or a second color to your {primaryDescription}? Same{" "}
-          {isDtf ? "transfers" : "screens"}, one setup — and the print price is tiered on the whole run.
+          {isEmbroidery ? (
+            <>
+              Adding a second color or style to your {primaryDescription}? The
+              embroidery price is tiered on the whole run. Shirts and hoodies go
+              on a quote of their own.
+            </>
+          ) : (
+            <>
+              Adding hoodies or a second color to your {primaryDescription}? Same{" "}
+              {isDtf ? "transfers" : "screens"}, one setup — and the print price is tiered on the whole run.
+              Hats and beanies are embroidered, so they go on a quote of their own.
+            </>
+          )}
         </p>
       </div>
 
@@ -245,7 +262,7 @@ export default function ApparelCartLines({
                     no way to enter the size breakdown" on an added garment.
                     It needs a colour first: the rows ARE that colour's size
                     run, and S&S does not stock every style in every size. */}
-                {color && (
+                {color && !isOneSize(color) && (
                   <div className="mt-4 border-t border-[var(--rule)] pt-4">
                     <p className="eyebrow">Size Breakdown</p>
                     <p className="mb-3 mt-1 text-fine font-medium text-[var(--ink-muted)]">
@@ -283,7 +300,7 @@ export default function ApparelCartLines({
                     <span className="spec font-bold text-[var(--ink-black)]">
                       ${unit.toFixed(2)}
                     </span>{" "}
-                    per garment before printing
+                    {isEmbroidery ? "each before embroidery" : "per garment before printing"}
                     {hasSizes ? (
                       <> — priced from your sizes.</>
                     ) : (
@@ -322,7 +339,9 @@ export default function ApparelCartLines({
       >
         + Add another garment
         <span className="ml-2 font-normal text-[var(--ink-muted)]">
-          same {isDtf ? "transfers" : "screens"}, no extra setup
+          {isEmbroidery
+            ? "same design"
+            : `same ${isDtf ? "transfers" : "screens"}, no extra setup`}
         </span>
       </button>
     </div>

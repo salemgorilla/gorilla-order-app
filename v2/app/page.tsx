@@ -10,6 +10,13 @@ import {
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
 import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
+import {
+  DIGITIZING_NOTE,
+  EMBROIDERY_LOCATIONS,
+  embroideryMinimumMessage,
+  isEmbroideryQuote,
+} from "../lib/embroidery";
+import { ONE_SIZE, isOneSize } from "../lib/one-size";
 import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
 import { SHOP } from "../lib/shop";
 import { SKU } from "../lib/sku";
@@ -113,6 +120,7 @@ import {
 } from "../lib/apparel-cart-lines";
 import {
   describeAssumedMix,
+  describeEstimateSizes,
   garmentPriceByRow,
 } from "../lib/apparel-blend";
 import { pruneSizeQuantities } from "../lib/size-quantities";
@@ -147,6 +155,7 @@ import { hoodieSpecialSaving, inPersonFigures } from "../lib/pay-less";
 import { FULL_PAYMENT_CEILING } from "../lib/payment-ceiling";
 import {
   garmentFamily,
+  isHeadwear,
   keepOfferedPlacements,
   togglePlacement,
 } from "../lib/print-placements";
@@ -922,19 +931,36 @@ export default function Home() {
         ? sizeQuantityTotal
         : apparelQuoteState.quantity;
 
+    /**
+     * A HAT IS EMBROIDERED, and that follows from the garment, so it is
+     * worked out here and never stored (lib/embroidery.ts). The method, the
+     * placements and the inks the customer picked for a shirt stay in the
+     * state, and are back the moment they pick a shirt again.
+     */
+    if (!isHoodieSpecial && !teeDeal && isHeadwear(chosenSsProduct?.catalogStyle)) {
+      return {
+        ...apparelQuoteState,
+        quantity: effectiveQuantity,
+        printMethod: "embroidery" as const,
+        printLocations: EMBROIDERY_LOCATIONS,
+        sizeBreakdown: ONE_SIZE,
+      };
+    }
+
     return apparelQuoteState.quantity === effectiveQuantity
       ? // Same object when nothing changed, so memo consumers downstream do
         // not see a new reference every render.
         apparelQuoteState
       : { ...apparelQuoteState, quantity: effectiveQuantity };
-  }, [apparelQuoteState, isApparelRequest, isQuoteFirst, isHoodieSpecial, teeDeal, sizeQuantityTotal]);
+  }, [apparelQuoteState, isApparelRequest, isQuoteFirst, isHoodieSpecial, teeDeal, sizeQuantityTotal, chosenSsProduct?.catalogStyle]);
 
   const sizeBreakdownFromButtons = useMemo(() => {
+    if (isOneSize(chosenSsColor)) return ONE_SIZE;
     return Object.entries(sizeQuantities)
       .filter(([, quantity]) => quantity > 0)
       .map(([size, quantity]) => `${size}-${quantity}`)
       .join(", ");
-  }, [sizeQuantities]);
+  }, [chosenSsColor, sizeQuantities]);
 
   // The short lists' garments with no price behind them. Not on a deal, which
   // is one garment, and not until the catalogue has said what it can price.
@@ -1014,6 +1040,19 @@ export default function Home() {
   const apparelNeedsUnderbase = apparelPrint.hasUnderbase;
   /** Printed as DTF transfers rather than screen printed (lib/dtf.ts). */
   const apparelIsDtf = isDtfQuote(apparelQuote);
+  /** Hats and beanies (lib/embroidery.ts). */
+  const apparelIsEmbroidery = isEmbroideryQuote(apparelQuote);
+  /**
+   * What can be added to this quote. One quote is one design made one way, so
+   * hats go with hats and shirts with shirts.
+   */
+  const cartProducts = useMemo(
+    () =>
+      ssProducts.filter(
+        (product) => isHeadwear(product.catalogStyle) === apparelIsEmbroidery
+      ),
+    [apparelIsEmbroidery, ssProducts]
+  );
 
   /** Why the quote is not on its tee deal yet, said in the deal strip. */
   const teeDealLiveProblem = teeDeal
@@ -1109,7 +1148,7 @@ export default function Home() {
         // The "and also" garments, resolved against the live catalogue so
         // the figure is always today's. Empty until the customer adds one,
         // which keeps the cart-of-one invariant exactly true.
-        ...resolveExtraGarmentLines(quotedExtraLines, ssProducts),
+        ...resolveExtraGarmentLines(quotedExtraLines, cartProducts),
       ],
       // The shared spec: locations, ink (per placement where the customer
       // set it) and the underbase, exactly as the minimum reads them.
@@ -1133,7 +1172,7 @@ export default function Home() {
     chosenSsProduct?.catalogStyle,
     sizeBreakdownFromButtons,
     quotedExtraLines,
-    ssProducts,
+    cartProducts,
     apparelPrint,
     isHoodieSpecial,
     sizeQuantityTotal,
@@ -1150,7 +1189,7 @@ export default function Home() {
     !isHoodieSpecial &&
     !apparelQuote.specialOrder &&
     (hasUnpricedGarment(apparelPricing.lines) ||
-      hasLeftOutGarmentLine(quotedExtraLines, ssProducts) ||
+      hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
       (apparelPricing.lines.length === 0 && !chosenSsColor));
 
   /** What the screens say in place of the total. Null when there is one. */
@@ -1178,13 +1217,15 @@ export default function Home() {
       // The colour minimums pay for screens; DTF burns none (lib/dtf.ts).
       !apparelIsDtf &&
       apparelPricing.quantity > 0
-        ? screenPrintMinimumMessage(
+        ? apparelIsEmbroidery
+          ? embroideryMinimumMessage(apparelPricing.quantity)
+          : screenPrintMinimumMessage(
             apparelPricing.quantity,
             designColorCount(apparelPrint),
             { underbase: apparelPrint.hasUnderbase }
           )
         : null,
-    [apparelQuote, apparelIsDtf, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
+    [apparelQuote, apparelIsDtf, apparelIsEmbroidery, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
   );
 
   /**
@@ -1234,8 +1275,8 @@ export default function Home() {
    * catalogue here because the validator does not know the catalogue.
    */
   const extraLineErrors = useMemo(
-    () => extraGarmentLineErrors(quotedExtraLines, ssProducts),
-    [quotedExtraLines, ssProducts]
+    () => extraGarmentLineErrors(quotedExtraLines, cartProducts),
+    [quotedExtraLines, cartProducts]
   );
 
   /**
@@ -3353,6 +3394,8 @@ export default function Home() {
                 dtfImages: dtfImageCount(apparelQuote),
                 dtfRepeatDesign: apparelQuote.dtfRepeatDesign,
               }
+            : apparelIsEmbroidery && !isApparelRequest
+            ? { printMethod: "EMBROIDERY" }
             : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,
           specialOrder: apparelQuote.specialOrder,
@@ -3468,6 +3511,10 @@ export default function Home() {
                * a rule the code no longer follows is worse than none.
                */
               note: (() => {
+                if (apparelIsEmbroidery) {
+                  return "Priced by stitches, before digitizing. Final pricing reviewed by Gorilla Salem.";
+                }
+
                 const { basis, assumedGarments } = quoteSizeBasis;
                 const assumption = describeAssumedMix(chosenSsColor).toLowerCase();
                 const reviewed = "Final pricing reviewed by Gorilla Salem.";
@@ -4582,8 +4629,8 @@ Garment Color: ${apparelQuote.garmentColor}${
 All Garments: ${describeGarmentLines(apparelPricing.lines)}`
           : ""
       }
-Print Locations: ${apparelQuote.printLocations.join(", ")}
-${apparelIsDtf ? "Print" : "Ink Colors"}: ${describePrint(apparelQuote)}${
+${apparelIsEmbroidery ? "Location" : "Print Locations"}: ${apparelQuote.printLocations.join(", ")}
+${apparelIsEmbroidery ? "Decoration" : apparelIsDtf ? "Print" : "Ink Colors"}: ${describePrint(apparelQuote)}${
         // On a cart the sizes ride WITH each garment on the All Garments
         // line above, because every garment has its own grid now. A second
         // "Size Breakdown:" naming only the first one reads as the whole
@@ -4614,20 +4661,26 @@ Printing and setup: included in the flat rate.`
           : `Estimated Apparel Total: $${apparelPricing.total.toFixed(2)}
 Estimated Each: $${apparelPricing.unitPrice.toFixed(2)}
 Garments: $${apparelPricing.garmentTotal.toFixed(2)}
-Printing: $${apparelPricing.printTotal.toFixed(2)}
-${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}
+${apparelIsEmbroidery ? "Embroidery" : "Printing"}: $${apparelPricing.printTotal.toFixed(2)}
+${
+              apparelIsEmbroidery
+                ? `Digitizing: ${DIGITIZING_NOTE}`
+                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}`
+            }
 Locations: ${apparelQuote.printLocations.length}
 ${
               // The whole quote's footing, not the first garment's — a cart
               // can be exact on the tees and assumed on the hoodies, and
               // the customer's own copy has to say which.
-              quoteSizeBasis.basis === "exact"
+              isOneSize(chosenSsColor)
+                ? describeAssumedMix(chosenSsColor)
+                : quoteSizeBasis.basis === "exact"
                 ? "Priced from your sizes."
                 : quoteSizeBasis.basis === "mixed"
                 ? `Priced from your sizes, except ${quoteSizeBasis.assumedGarments.join(
                     " and "
                   )}. ${describeAssumedMix()} Enter those sizes and this becomes exact.`
-                : `${describeAssumedMix(chosenSsColor)} Enter your sizes and this becomes exact.`
+                : describeEstimateSizes(chosenSsColor)
             }
 Pricing Note: Final pricing reviewed by Gorilla Salem.`
       }${addOnsSection}${artworkGapSection}
@@ -5670,8 +5723,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   {!teeDeal && (
                   <ApparelCartLines
                     isDtf={apparelIsDtf}
+                    isEmbroidery={apparelIsEmbroidery}
                     lines={extraGarmentLines}
-                    products={ssProducts}
+                    products={cartProducts}
                     lineErrors={extraLineErrors}
                     fieldErrors={fieldErrors}
                     primaryDescription={
@@ -5693,7 +5747,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                           // stocked in, or the line silently orders shirts
                           // nobody can buy. See applyExtraLineUpdate.
                           line.id === id
-                            ? applyExtraLineUpdate(line, updates, ssProducts)
+                            ? applyExtraLineUpdate(line, updates, cartProducts)
                             : line
                         )
                       )

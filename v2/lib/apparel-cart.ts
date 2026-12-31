@@ -2,6 +2,7 @@ import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
+import { priceEmbroideryRun } from "./embroidery";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -100,6 +101,8 @@ export type ApparelCartPrintSpec = {
    * print is then priced by square inches and the ink fields are not read.
    */
   dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
+  /** Present on a hat quote (lib/embroidery.ts): priced by stitches. */
+  embroidery?: { stitches: number };
 };
 
 export type ApparelCartQuote = {
@@ -199,7 +202,7 @@ export function quoteApparelCart(
   // One count per placement — see locationColorCounts. A spec with no
   // per-location settings resolves to the same number on every location,
   // which is exactly what this used to compute.
-  const colorsByLocation = print.dtf
+  const colorsByLocation = print.dtf || print.embroidery
     ? []
     : locationColorCounts({
         printLocations: print.printLocations,
@@ -215,8 +218,11 @@ export function quoteApparelCart(
   const garmentTotalAt = (row: GarmentRow) =>
     usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
 
-  // DTF: the same cart, its prints priced by size instead of ink colours.
-  const run = print.dtf
+  // DTF and embroidery: the same cart, priced by print size or by stitches
+  // instead of ink colours.
+  const run = print.embroidery
+    ? priceEmbroideryRun({ quantity, stitches: print.embroidery.stitches, garmentTotalAt })
+    : print.dtf
     ? {
         ...priceDtfRun({
           quantity,

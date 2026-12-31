@@ -47,6 +47,8 @@ import { blendedGarmentUnitPrice, garmentPriceByRow } from "./apparel-blend";
 import type { ApparelCartLine, ApparelCartPrintSpec } from "./apparel-cart";
 import { pruneSizeQuantities } from "./size-quantities";
 import { isLightGarment } from "./light-garments";
+import { ONE_SIZE, isOneSize } from "./one-size";
+import { isEmbroideryQuote, stitchBandFor } from "./embroidery";
 import { dtfImageCount, dtfSizeFor, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
 
 export type ExtraGarmentLine = {
@@ -259,7 +261,7 @@ export function resolveExtraGarmentLines(
       quantity,
       // Carried so the invoice can file this line under real S/M/L rows
       // rather than one `size_other` bucket. "" when it has no sizes.
-      sizeBreakdown: extraLineSizeBreakdown(line),
+      sizeBreakdown: isOneSize(color) ? ONE_SIZE : extraLineSizeBreakdown(line),
     });
   }
 
@@ -298,7 +300,7 @@ export function extraGarmentLineErrors(
     if (!line.productId) {
       errors[line.id] = "Choose a garment.";
     } else if (!findExtraLineProduct(line, products)) {
-      errors[line.id] = "That garment is no longer in the catalog — choose another.";
+      errors[line.id] = "That garment can't go on this quote. Choose another, or remove it.";
     } else if (!line.colorName || !findExtraLineColor(line, products)) {
       errors[line.id] = "Choose a color.";
     } else if (!(extraLineQuantity(line) > 0)) {
@@ -420,10 +422,21 @@ export function apparelPrintSpec(
     dtfSizes?: Record<string, DtfSize>;
     dtfImages?: number | null;
     dtfRepeatDesign?: boolean;
+    embroideryStitches?: number;
     promo?: string;
   },
   extraLines: ExtraGarmentLine[]
 ): ApparelCartPrintSpec {
+  // Thread needs no underbase, and no screens.
+  if (isEmbroideryQuote(quote)) {
+    return {
+      printLocations: quote.printLocations,
+      inkColors: quote.inkColors,
+      hasUnderbase: false,
+      embroidery: { stitches: stitchBandFor(quote.embroideryStitches) },
+    };
+  }
+
   // A transfer carries its own white, so a dark garment adds nothing.
   if (isDtfQuote(quote)) {
     return {

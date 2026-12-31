@@ -11,7 +11,6 @@ import {
   apparelCatalogItems,
   byShortListOrder,
   quoteFirstCards,
-  quoteFirstCatalogItems,
 } from "../lib/apparel-catalog";
 import { isFixedPriceDealOrder, isSpecialOrder } from "../lib/auto-bill";
 import { classifyOrderFlow } from "../lib/order-flow";
@@ -51,7 +50,7 @@ describe("the short lists", () => {
     const byKind = Object.fromEntries(
       APPAREL_CATEGORIES.map((kind) => [
         kind,
-        [...apparelCatalogItems, ...quoteFirstCatalogItems]
+        apparelCatalogItems
           .filter((item) => item.category === kind)
           .map((item) => item.styleName),
       ])
@@ -78,11 +77,12 @@ describe("the short lists", () => {
     );
   });
 
-  test("a listed garment with no price becomes an estimate-first card, and hats always are", () => {
+  test("a listed garment with no price becomes an estimate-first card, hats included", () => {
     const everything = new Set(apparelCatalogItems.map((item) => item.style));
-    assert.deepEqual(quoteFirstCards(everything).map((card) => card.style), ["VC300A", "LP101", "6089M", "SP12"]);
+    assert.deepEqual(quoteFirstCards(everything), []);
     everything.delete("S101");
-    assert.ok(quoteFirstCards(everything).some((card) => card.style === "S101"));
+    everything.delete("SP12");
+    assert.deepEqual(quoteFirstCards(everything).map((card) => card.style), ["S101", "SP12"]);
   });
 });
 
@@ -122,6 +122,9 @@ describe("where the new garments print", () => {
       "Long Sleeves": "longSleeve",
       Polos: "polo",
       Youth: "youthTee",
+      "Dad Hats": "headwear",
+      Snapbacks: "headwear",
+      Beanies: "headwear",
     });
   });
 });

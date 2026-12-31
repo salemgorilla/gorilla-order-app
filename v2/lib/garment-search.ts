@@ -1,4 +1,4 @@
-import { apparelCatalogItems, quoteFirstCatalogItems } from "./apparel-catalog";
+import { apparelCatalogItems } from "./apparel-catalog";
 import type { RequestedGarment } from "./garment-request";
 import { SANMAR_STYLES, SS_STYLES } from "./garment-search-data";
 
@@ -107,7 +107,7 @@ const meanings = (word: string): string[] => [
 
 /** The shop's own short lists come up first among equals. */
 const SHORT_LIST = new Set(
-  [...apparelCatalogItems, ...quoteFirstCatalogItems].map(
+  apparelCatalogItems.map(
     (item) => `${key(item.brand)}|${key(item.styleName)}`
   )
 );

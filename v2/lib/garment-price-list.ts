@@ -1,3 +1,4 @@
+import { ONE_SIZE } from "./one-size";
 import { liveFor } from "./sanmar-live";
 
 /**
@@ -75,9 +76,9 @@ export type ListedStyle = {
   colors: ListedColor[];
 };
 
-// Toddler and youth sizes come first: a style never mixes them with adult
+// One size, toddler and youth sizes come first: a style never mixes them with adult
 // sizes, and a price row's first figure covers everything up to XL.
-const SIZES = ["2T", "3T", "4T", "5T", "6T", "YXS", "YS", "YM", "YL", "YXL", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+const SIZES = [ONE_SIZE, "2T", "3T", "4T", "5T", "6T", "YXS", "YS", "YM", "YL", "YXL", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
 
 /** name, SanMar's name, SanMar's code, hex, cost group, sizes, photo, swatch */
 type Row = [
@@ -93,7 +94,7 @@ type Row = [
 
 const colors = (rows: Row[]): ListedColor[] =>
   rows.map(([name, sanmarName, code, hex, group, run, photo = null, swatch = null]) => {
-    const [first, last] = run.split("-");
+    const [first, last = first] = run.split("-");
     return {
       name,
       sanmar: sanmarName && code ? { name: sanmarName, code } : null,
@@ -734,6 +735,167 @@ export const GARMENT_STYLES: ListedStyle[] = [
       ["Light Pink", "Light Pink", "LightPink", "#E4C6D4", "color", "2T-6T", 40588, 33710],
     ]),
   },
+  // The hats and beanies: embroidered (lib/embroidery.ts), one size, and S&S's
+  // alone, so SanMar's fields are null. Solid colors on S&S on 2026-12-30; the
+  // camos cost more and are left out.
+  {
+    catalogStyle: "VC300A",
+    brandName: "Valucap",
+    styleName: "VC300A",
+    sanmarStyle: "VC300A",
+    colors: colors([
+      ["White", null, null, "#FFFFFF", "color", ONE_SIZE, 27798],
+      ["Black", null, null, "#1E1E20", "color", ONE_SIZE, 20492],
+      ["Baby Blue", null, null, "#A9C7E3", "color", ONE_SIZE, 20491],
+      ["Brown", null, null, "#5B4032", "color", ONE_SIZE, 20494],
+      ["Butter", null, null, "#F3E3A4", "color", ONE_SIZE, 20496],
+      ["Cardinal", null, null, "#8A1F33", "color", ONE_SIZE, 20497],
+      ["Charcoal", null, null, "#55575B", "color", ONE_SIZE, 20498],
+      ["Forest Green", null, null, "#1F3D2E", "color", ONE_SIZE, 20499],
+      ["Gold", null, null, "#F2B32B", "color", ONE_SIZE, 20500],
+      ["Grey", null, null, "#9A9B9D", "color", ONE_SIZE, 20502],
+      ["Kelly", null, null, "#0F8A4D", "color", ONE_SIZE, 27796],
+      ["Khaki", null, null, "#C8B48F", "color", ONE_SIZE, 20503],
+      ["Lavender", null, null, "#B9A6D3", "color", ONE_SIZE, 20504],
+      ["Light Pink", null, null, "#F1C6D1", "color", ONE_SIZE, 20505],
+      ["Maroon", null, null, "#5B2233", "color", ONE_SIZE, 20506],
+      ["Navy", null, null, "#1F2A44", "color", ONE_SIZE, 20507],
+      ["Olive", null, null, "#6B6A48", "color", ONE_SIZE, 20508],
+      ["Orange", null, null, "#E9682A", "color", ONE_SIZE, 20509],
+      ["Pink", null, null, "#E9A0B7", "color", ONE_SIZE, 20510],
+      ["Purple", null, null, "#4E3A82", "color", ONE_SIZE, 20511],
+      ["Red", null, null, "#BE1E2D", "color", ONE_SIZE, 20512],
+      ["Royal", null, null, "#24509A", "color", ONE_SIZE, 20513],
+      ["Sky Blue", null, null, "#7FB2DD", "color", ONE_SIZE, 20514],
+      ["Stone", null, null, "#D8CDB8", "color", ONE_SIZE, 20515],
+      ["Texas Orange", null, null, "#BF5B2A", "color", ONE_SIZE, 27797],
+      ["Yellow", null, null, "#F6D84B", "color", ONE_SIZE, 20523],
+      ["Neon Blue", null, null, "#1FA7E0", "color", ONE_SIZE, 35139],
+      ["Neon Green", null, null, "#7EE04B", "color", ONE_SIZE, 35142],
+      ["Neon Orange", null, null, "#FF7A2E", "color", ONE_SIZE, 35141],
+      ["Neon Pink", null, null, "#FF5FA8", "color", ONE_SIZE, 39075],
+      ["Neon Yellow", null, null, "#E6F23C", "color", ONE_SIZE, 35140],
+      ["Black/Stone Stitch", null, null, "#1E1E20", "color", ONE_SIZE, 32674],
+      ["Navy/Stone Stitch", null, null, "#1F2A44", "color", ONE_SIZE, 32673],
+      ["Olive/Stone Stitch", null, null, "#6B6A48", "color", ONE_SIZE, 32672],
+    ]),
+  },
+  {
+    catalogStyle: "LP101",
+    brandName: "Adams",
+    styleName: "LP101",
+    sanmarStyle: "LP101",
+    colors: colors([
+      ["White", null, null, "#FFFFFF", "color", ONE_SIZE, 104968],
+      ["Black", null, null, "#1E1E20", "color", ONE_SIZE, 104970],
+      ["Navy", null, null, "#1F2A44", "color", ONE_SIZE, 104948],
+      ["Charcoal", null, null, "#55575B", "color", ONE_SIZE, 104935],
+      ["Khaki", null, null, "#C8B48F", "color", ONE_SIZE, 104941],
+      ["Stone", null, null, "#D8CDB8", "color", ONE_SIZE, 104963],
+      ["Ivory", null, null, "#F2ECDD", "color", ONE_SIZE, 104940],
+      ["Forest Green", null, null, "#1F3D2E", "color", ONE_SIZE, 104938],
+      ["Midnight Blue", null, null, "#2A3350", "color", ONE_SIZE, 104943],
+      ["Baby Blue", null, null, "#A9C7E3", "color", ONE_SIZE, 104930],
+      ["Burgundy", null, null, "#6A2436", "color", ONE_SIZE, 104931],
+      ["Cactus", null, null, "#7E9A72", "color", ONE_SIZE, 104932],
+      ["Caribbean Blue", null, null, "#2FA6BE", "color", ONE_SIZE, 104934],
+      ["Coral", null, null, "#F0836F", "color", ONE_SIZE, 104936],
+      ["Dusk", null, null, "#7C7F98", "color", ONE_SIZE, 104937],
+      ["Espresso", null, null, "#4A372E", "color", ONE_SIZE, 130907],
+      ["Grape", null, null, "#6A4C7D", "color", ONE_SIZE, 130908],
+      ["Hot Pink", null, null, "#E24C8B", "color", ONE_SIZE, 104939],
+      ["Lemon", null, null, "#F5E27A", "color", ONE_SIZE, 131335],
+      ["Mustard", null, null, "#D2A03A", "color", ONE_SIZE, 104946],
+      ["Nautical Red", null, null, "#C2453F", "color", ONE_SIZE, 104947],
+      ["Neon Pink", null, null, "#FF5FA8", "color", ONE_SIZE, 104951],
+      ["Olive", null, null, "#6B6A48", "color", ONE_SIZE, 133251],
+      ["Pale Pink", null, null, "#F2D3D6", "color", ONE_SIZE, 104952],
+      ["Periwinkle", null, null, "#8E9BD0", "color", ONE_SIZE, 104954],
+      ["Poppy", null, null, "#E8563F", "color", ONE_SIZE, 104956],
+      ["Purple", null, null, "#4E3A82", "color", ONE_SIZE, 104958],
+      ["Red", null, null, "#BE1E2D", "color", ONE_SIZE, 104960],
+      ["Royal", null, null, "#24509A", "color", ONE_SIZE, 104961],
+      ["Seafoam", null, null, "#9CD3C0", "color", ONE_SIZE, 104962],
+      ["Spruce Green", null, null, "#2F5A4C", "color", ONE_SIZE, 130921],
+      ["Tangerine", null, null, "#F2914A", "color", ONE_SIZE, 104964],
+      ["Teal", null, null, "#1F7F85", "color", ONE_SIZE, 104965],
+      ["Terracotta", null, null, "#B8694A", "color", ONE_SIZE, 104967],
+      ["Wild Plum", null, null, "#7A3E5E", "color", ONE_SIZE, 104969],
+      ["Khaki/Black", null, null, "#C8B48F", "color", ONE_SIZE, 130910],
+      ["Khaki/Forest", null, null, "#C8B48F", "color", ONE_SIZE, 130915],
+      ["Khaki/Navy", null, null, "#C8B48F", "color", ONE_SIZE, 130917],
+      ["Khaki/Spruce Green", null, null, "#C8B48F", "color", ONE_SIZE, 130920],
+      ["Stone/Black", null, null, "#D8CDB8", "color", ONE_SIZE, 130923],
+    ]),
+  },
+  {
+    catalogStyle: "6089M",
+    brandName: "YP Classics",
+    styleName: "6089M",
+    sanmarStyle: "6089M",
+    colors: colors([
+      ["Black", null, null, "#1E1E20", "color", ONE_SIZE, 34673],
+      ["Navy", null, null, "#1F2A44", "color", ONE_SIZE, 34679],
+      ["Dark Navy", null, null, "#18203A", "color", ONE_SIZE, 34678],
+      ["Dark Grey", null, null, "#4B4D52", "color", ONE_SIZE, 34677],
+      ["Dark Heather", null, null, "#55585F", "color", ONE_SIZE, 62232],
+      ["Heather Grey", null, null, "#A9ABAE", "color", ONE_SIZE, 43707],
+      ["White", null, null, "#FFFFFF", "color", ONE_SIZE, 62753],
+      ["Red", null, null, "#BE1E2D", "color", ONE_SIZE, 34680],
+      ["Royal Blue", null, null, "#24509A", "color", ONE_SIZE, 34681],
+      ["Maroon", null, null, "#5B2233", "color", ONE_SIZE, 35534],
+      ["Spruce", null, null, "#1F4A3E", "color", ONE_SIZE, 35539],
+      ["Natural", null, null, "#EDE4D0", "color", ONE_SIZE, 35535],
+      ["Silver", null, null, "#B9BCC0", "color", ONE_SIZE, 35538],
+      ["Orange", null, null, "#E9682A", "color", ONE_SIZE, 35536],
+      ["Purple", null, null, "#4E3A82", "color", ONE_SIZE, 35537],
+      ["Black/Silver", null, null, "#1E1E20", "color", ONE_SIZE, 34676],
+      ["Black/Red", null, null, "#1E1E20", "color", ONE_SIZE, 34675],
+      ["Navy/Red", null, null, "#1F2A44", "color", ONE_SIZE, 44716],
+      ["Heather/Black", null, null, "#A9ABAE", "color", ONE_SIZE, 44717],
+      ["Natural/Black", null, null, "#EDE4D0", "color", ONE_SIZE, 34682],
+    ]),
+  },
+  {
+    catalogStyle: "SP12",
+    brandName: "Sportsman",
+    styleName: "SP12",
+    sanmarStyle: "SP12",
+    colors: colors([
+      ["White", null, null, "#FFFFFF", "color", ONE_SIZE, 28632],
+      ["Black", null, null, "#1E1E20", "color", ONE_SIZE, 25968],
+      ["Navy", null, null, "#1F2A44", "color", ONE_SIZE, 25977],
+      ["Heather Grey", null, null, "#A9ABAE", "color", ONE_SIZE, 25975],
+      ["Heather Charcoal", null, null, "#55585D", "color", ONE_SIZE, 25972],
+      ["Dark Heather Grey", null, null, "#63666B", "color", ONE_SIZE, 91529],
+      ["Blaze Orange", null, null, "#FF6A1F", "color", ONE_SIZE, 25969],
+      ["Brown", null, null, "#5B4032", "color", ONE_SIZE, 25970],
+      ["Camel", null, null, "#B98B5A", "color", ONE_SIZE, 31197],
+      ["Cardinal", null, null, "#8A1F33", "color", ONE_SIZE, 25971],
+      ["Forest Green", null, null, "#1F3D2E", "color", ONE_SIZE, 25973],
+      ["Gold", null, null, "#F2B32B", "color", ONE_SIZE, 25974],
+      ["Heather Brown", null, null, "#7A6152", "color", ONE_SIZE, 82362],
+      ["Heather Cardinal", null, null, "#96394A", "color", ONE_SIZE, 82355],
+      ["Heather Dark Royal", null, null, "#3A5588", "color", ONE_SIZE, 82366],
+      ["Heather Kelly", null, null, "#3B9A66", "color", ONE_SIZE, 82356],
+      ["Heather Navy", null, null, "#3B4660", "color", ONE_SIZE, 70918],
+      ["Heather Orange", null, null, "#E8834F", "color", ONE_SIZE, 82360],
+      ["Heather Purple", null, null, "#6B5A95", "color", ONE_SIZE, 70923],
+      ["Heather Red", null, null, "#C64A55", "color", ONE_SIZE, 70914],
+      ["Kelly", null, null, "#0F8A4D", "color", ONE_SIZE, 46322],
+      ["Maroon", null, null, "#5B2233", "color", ONE_SIZE, 25976],
+      ["Neon Fuchsia", null, null, "#FF4FB0", "color", ONE_SIZE, 44688],
+      ["Neon Green", null, null, "#7EE04B", "color", ONE_SIZE, 44689],
+      ["Neon Pink", null, null, "#FF5FA8", "color", ONE_SIZE, 44690],
+      ["Neon Yellow", null, null, "#E6F23C", "color", ONE_SIZE, 44691],
+      ["Orange", null, null, "#E9682A", "color", ONE_SIZE, 25978],
+      ["Pink", null, null, "#E9A0B7", "color", ONE_SIZE, 25979],
+      ["Purple", null, null, "#4E3A82", "color", ONE_SIZE, 29256],
+      ["Red", null, null, "#BE1E2D", "color", ONE_SIZE, 25980],
+      ["Royal", null, null, "#24509A", "color", ONE_SIZE, 25981],
+      ["Safety Yellow", null, null, "#D9EF3B", "color", ONE_SIZE, 29257],
+    ]),
+  },
 ];
 
 export const listedStyle = (catalogStyle: string): ListedStyle | undefined =>
@@ -858,7 +1020,11 @@ export function garmentOrderLines(
     return [`Blank: ${blank}, ${colorName || "no color chosen"}: not on the list. SanMar first, S&S next.`];
   }
 
-  const entered = orderedSizes(sizeBreakdown);
+  // A hat has no sizes to list: its one size is the whole line.
+  const entered: Array<[string, string]> =
+    color.sizes.length === 1
+      ? [[color.sizes[0], sizeBreakdown || color.sizes[0]]]
+      : orderedSizes(sizeBreakdown);
   const wanted: Array<[string, string]> =
     entered.length > 0 ? entered : color.sizes.map((size) => [size, ""]);
 

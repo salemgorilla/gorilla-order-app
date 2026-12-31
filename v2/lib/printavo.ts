@@ -61,6 +61,7 @@ import {
   titleFromFileName,
 } from "./line-item-title";
 import { dtfImagesLabel } from "./dtf";
+import { EMBROIDERY_SHOP_NOTE } from "./embroidery";
 
 // Pushes each submitted quote into Printavo as a DRAFT/UNCONFIRMED quote.
 //
@@ -1861,6 +1862,9 @@ export function buildPrintavoQuotePlan(input: {
                     ).toFixed(2)}`,
                   ]),
             ]),
+        ...(str(product.printMethod) === "EMBROIDERY"
+          ? [`*** EMBROIDERY, NOT PRINT ***`, EMBROIDERY_SHOP_NOTE]
+          : []),
         ...(str(product.printMethod) === "DTF"
           ? [
               "*** DTF TRANSFERS, NOT SCREEN PRINT: order by the sizes on the Print line ***",
@@ -1978,7 +1982,13 @@ export function buildPrintavoQuotePlan(input: {
             ? (product.printLocations as string[]).join(", ")
             : str(product.printLocations, "TBD")
         }`,
-        `${str(product.printMethod) === "DTF" ? "Print" : "Ink"}: ${str(
+        `${
+          str(product.printMethod) === "DTF"
+            ? "Print"
+            : str(product.printMethod) === "EMBROIDERY"
+            ? "Decoration"
+            : "Ink"
+        }: ${str(
           product.inkColors,
           "TBD"
         )}`,
@@ -2546,7 +2556,9 @@ export function buildPrintavoQuotePlan(input: {
       ...(apparel && !isSpecialOrder && num(pricing.printTotal) > 0
         ? [
             {
-              description: `Printing (${
+              description: `${
+                str(product.printMethod) === "EMBROIDERY" ? "Embroidery" : "Printing"
+              } (${
                 Array.isArray(product.printLocations)
                   ? (product.printLocations as string[]).length
                   : 1
@@ -2555,7 +2567,7 @@ export function buildPrintavoQuotePlan(input: {
                 // tier's minimum (never-pay-more, lib/apparel-pricing.ts),
                 // and "23 x $6.00" would not multiply to the line's price.
                 num(pricing.printTierQuantity) > quantity
-                  ? `${quantity} pcs printed at the ${num(
+                  ? `${quantity} pcs at the ${num(
                       pricing.printTierQuantity
                     )}-piece rate, $${num(pricing.printUnitPrice).toFixed(2)} each`
                   : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`

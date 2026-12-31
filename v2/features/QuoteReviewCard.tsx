@@ -1,6 +1,7 @@
 "use client";
 
 import { describePrint, isDtfQuote } from "../lib/dtf";
+import { isEmbroideryQuote } from "../lib/embroidery";
 import type { Order } from "../types/order";
 import { getSignsTotals, getStickerTotals } from "../lib/tax";
 import { BankTransferNote } from "./BankTransferNote";
@@ -389,14 +390,20 @@ export default function QuoteReviewCard({
             )}
 
             <div className="flex justify-between gap-4">
-              <span>Print Locations</span>
+              <span>{isEmbroideryQuote(apparelQuote) ? "Location" : "Print Locations"}</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 {apparelQuote.printLocations.join(", ") || "Not selected"}
               </span>
             </div>
 
             <div className="flex justify-between gap-4">
-              <span>{isDtfQuote(apparelQuote) ? "Print" : "Ink Colors"}</span>
+              <span>
+                {isEmbroideryQuote(apparelQuote)
+                  ? "Decoration"
+                  : isDtfQuote(apparelQuote)
+                  ? "Print"
+                  : "Ink Colors"}
+              </span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 {describePrint(apparelQuote)}
               </span>

@@ -1,6 +1,8 @@
 "use client";
 
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
+import { DIGITIZING_NOTE, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
+import { isOneSize } from "../../lib/one-size";
 import type { ApparelQuote } from "../../lib/apparel";
 import { describeAssumedMix } from "../../lib/apparel-blend";
 import type { ApparelPricingResult } from "../../lib/apparel-pricing";
@@ -104,6 +106,7 @@ export default function ApparelSummaryCard({
   // whose only priced garment is an ADDED one has to list it, or the card
   // describes the configured garment nobody ordered.
   const isDtf = isDtfQuote(apparelQuote);
+  const isEmbroidery = isEmbroideryQuote(apparelQuote);
   const isCart = shouldListGarments(garmentLines, apparelQuote.quantity);
 
   // The run: every garment on a cart, the configurator's count otherwise.
@@ -112,7 +115,9 @@ export default function ApparelSummaryCard({
     ? garmentLines.reduce((sum, line) => sum + line.quantity, 0)
     : apparelQuote.quantity;
 
-  const nextBreak = isDtf
+  const nextBreak = isEmbroidery
+    ? nextEmbroideryBreak(runQuantity)
+    : isDtf
     ? nextDtfBreak(runQuantity)
     : nextQuantityBreak(apparelQuote.quantity);
 
@@ -177,7 +182,7 @@ export default function ApparelSummaryCard({
           <span className="text-right font-bold text-[var(--ink-black)]">{apparelQuote.printLocations.join(", ")}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span>{isDtf ? "Print" : "Ink"}</span>
+          <span>{isEmbroidery ? "Decoration" : isDtf ? "Print" : "Ink"}</span>
           <span className="text-right font-bold text-[var(--ink-black)]">{describePrint(apparelQuote)}
             {underbase && !flatRate ? " + white underbase" : ""}
           </span>
@@ -203,7 +208,7 @@ export default function ApparelSummaryCard({
 
         {/* The special covers the underbase, so "+ underbase" here would
             read as a charge the customer is not paying. */}
-        {artworkAnalysis?.estimatedColorCount && !flatRate && !isDtf && (
+        {artworkAnalysis?.estimatedColorCount && !flatRate && !isDtf && !isEmbroidery && (
           <div className="flex justify-between gap-4">
             <span>Auto Count</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
@@ -217,7 +222,7 @@ export default function ApparelSummaryCard({
       {/* One garment: one panel. On a cart each garment carries its own
           sizes in the list above, and a single panel here would show the
           first garment's under a heading that reads as the whole order's. */}
-      {!isCart && (
+      {!isCart && !isOneSize(garmentColor) && (
         <div className="mt-5 bg-[var(--shirt-blank)] p-4">
           <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
             Size Breakdown
@@ -304,18 +309,27 @@ export default function ApparelSummaryCard({
           </div>
 
           <div className="flex justify-between gap-4">
-            <span>Printing</span>
+            <span>{isEmbroidery ? "Embroidery" : "Printing"}</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
               ${apparelPricing.printTotal.toFixed(2)}
             </span>
           </div>
 
           <div className="flex justify-between gap-4">
-            <span>{isDtf ? "DTF Setup" : "Setup / Screens"}</span>
+            <span>
+              {isEmbroidery ? "Digitizing" : isDtf ? "DTF Setup" : "Setup / Screens"}
+            </span>
             <span className="text-right font-bold text-[var(--ink-black)]">
-              ${apparelPricing.setupTotal.toFixed(2)}
+              {isEmbroidery
+                ? "Not included"
+                : `$${apparelPricing.setupTotal.toFixed(2)}`}
             </span>
           </div>
+          {isEmbroidery && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              {DIGITIZING_NOTE}
+            </p>
+          )}
 
           {/* The two figures the order is about, as peers — see
               ApparelMoney. The each used to be a muted row a third the size
@@ -338,7 +352,7 @@ export default function ApparelSummaryCard({
               assumed size mix" on every cart. True only while added garments
               had no size grid — #134 gave them one, and a note that states a
               rule the code no longer follows is worse than no note. */}
-          {apparelEstimateBasis === "exact" ? (
+          {isOneSize(garmentColor) ? null : apparelEstimateBasis === "exact" ? (
             <p className="mt-3 border-t border-[var(--rule-faint)] pt-3 text-fine font-bold leading-5 text-[var(--gorilla-green)]">
               Priced from your sizes.
             </p>
@@ -361,18 +375,24 @@ export default function ApparelSummaryCard({
               // customer at 23 shirts is not told the rate drops at 24
               // when they are already getting it.
               <>
-                Printing is charged at the {apparelPricing.printTierQuantity}
-                -piece rate, because that costs less than{" "}
-                {runQuantity} at the smaller-run rate — you never
-                pay more than you would for more shirts.
+                {isEmbroidery ? "Embroidery" : "Printing"} is charged at the{" "}
+                {apparelPricing.printTierQuantity}-piece rate, because that
+                costs less than {runQuantity} at the smaller-run rate — you never
+                pay more than you would for more{" "}
+                {isEmbroidery ? "pieces" : "shirts"}.
               </>
             ) : (
               <>
-                What moves this number: {isDtf ? "print size" : "ink colors"},
-                print locations, and run size
-                {nextBreak !== null
-                  ? ` — at ${nextBreak} shirts the printing rate drops.`
-                  : "."}
+                {isEmbroidery
+                  ? "What moves this number: stitch count and run size"
+                  : `What moves this number: ${
+                      isDtf ? "print size" : "ink colors"
+                    }, print locations, and run size`}
+                {nextBreak === null
+                  ? "."
+                  : isEmbroidery
+                  ? ` — at ${nextBreak} pieces the embroidery rate drops.`
+                  : ` — at ${nextBreak} shirts the printing rate drops.`}
               </>
             )}
           </p>

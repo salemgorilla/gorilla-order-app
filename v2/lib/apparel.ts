@@ -1,4 +1,5 @@
 import type { DtfSize, PrintMethod } from "./dtf";
+import { DEFAULT_STITCHES } from "./embroidery";
 import type { RequestedGarment } from "./garment-request";
 
 export const apparelCatalog = {
@@ -69,6 +70,8 @@ export const defaultApparelQuote = {
   dtfImages: null as number | null,
   /** The shop has printed this design as DTF before: no setup. */
   dtfRepeatDesign: false,
+  /** The stitch band a hat is priced in (lib/embroidery.ts). */
+  embroideryStitches: DEFAULT_STITCHES,
   sizeBreakdown: "",
   /**
    * The customer needs something outside the simple menu (a different garment,

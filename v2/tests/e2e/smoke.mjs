@@ -1221,6 +1221,19 @@ try {
     await page.close();
   }
 
+  // ── Flow: THE DEALS PAGE — what a set price leaves out ─────────────────
+  for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
+    const at = `deals page at ${viewport.width}`;
+    const page = await openPage({ catalogRequests: 0, quoteRaw: null }, "/deals", viewport);
+    for (const [id, price] of [["beanies-12", "$109.80"], ["hats-12", "$159.72"]]) {
+      const card = await page.innerText(`[data-testid="deal-${id}"]`);
+      check(`${at}: ${id} says digitizing is extra`, card.includes(price) && /Digitizing is extra: \$35\.00 one time for a new design/.test(card) && /Ordering opens soon/.test(card), card);
+    }
+    check(`${at}: only those two do`, (await page.locator('[data-testid="deal-extra"]').count()) === 2);
+    check(`${at}: fits the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await page.close();
+  }
+
   // ── Flow: OFFERS — the deals strip, the upsells, the lower-cost rows ───
   // Gabe, 2026-12-30: "can we better display the offers?" The unit suite
   // proves each row's arithmetic; only a browser can prove the button does

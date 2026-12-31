@@ -62,6 +62,9 @@ export function digitizingNote(quote: { embroideryRepeatDesign?: boolean }): str
     : `Includes a one-time ${DIGITIZING_MONEY} digitizing charge to turn a new design into stitches. Reorders of the same design don't pay it again.`;
 }
 
+/** On a deal whose set price leaves digitizing out (lib/deals.ts). */
+export const DIGITIZING_EXTRA = `Digitizing is extra: ${DIGITIZING_MONEY} one time for a new design, nothing if we've embroidered it before.`;
+
 /** On the shop's email and production note only. */
 export function embroideryShopNote(product: { embroideryRepeatDesign?: unknown }): string {
   return `Count the stitches against the band priced here. ${

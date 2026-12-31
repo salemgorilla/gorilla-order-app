@@ -52,6 +52,14 @@ export default function DealsList() {
               </span>
             )}
           </p>
+          {deal.extra && (
+            <p
+              data-testid="deal-extra"
+              className="mt-2 text-fine font-bold leading-5 text-[var(--ink-black)]"
+            >
+              {deal.extra}
+            </p>
+          )}
 
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-fine">
             <Row label="You get" value={deal.item} />

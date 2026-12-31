@@ -1,4 +1,4 @@
-import { DEFAULT_STITCHES, priceEmbroideryRun } from "./embroidery";
+import { DEFAULT_STITCHES, DIGITIZING_EXTRA, priceEmbroideryRun } from "./embroidery";
 import { getStickerPrice } from "./pricing";
 import { STICKER_DEAL } from "./sticker-deal";
 import { TEE_DEALS, TEE_DEAL_SIZES, teeDealTotal } from "./tee-deal";
@@ -63,6 +63,13 @@ export interface Deal {
    * page, where there is no room for the lines below.
    */
   limit?: string;
+  /**
+   * A charge the set price does NOT include, said right under it. Gabe,
+   * 2026-12-31, on digitizing and the two embroidery deals: "Not included".
+   * When one of these opens, its order has to add it too, and the strip on
+   * the order page can no longer say "setup included" over it.
+   */
+  extra?: string;
   /** What you get: the item and its spec. */
   item: string;
   /** How many, exactly. */
@@ -173,6 +180,7 @@ export const DEALS: readonly Deal[] = [
     title: "12 Embroidered Beanies",
     price: 109.8,
     regularPrice: twelveEmbroidered(4.33),
+    extra: DIGITIZING_EXTRA,
     item: 'Sportsman SP12 12" cuffed knit beanie, solid colors',
     quantity: "Exactly 12",
     print: "Embroidered front",
@@ -187,6 +195,7 @@ export const DEALS: readonly Deal[] = [
     title: "12 Embroidered Baseball Hats",
     price: 159.72,
     regularPrice: twelveEmbroidered(10.04),
+    extra: DIGITIZING_EXTRA,
     item: "YP Classics 6089M flat bill snapback, solid colors, one size",
     quantity: "Exactly 12",
     print: "Embroidered front",

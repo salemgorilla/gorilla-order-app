@@ -65,6 +65,29 @@ describe("the deals list", () => {
   });
 });
 
+describe("digitizing is not in the embroidery deals (Gabe, 2026-12-31)", () => {
+  it("both say so under the price, at the hat page's own figure, and no other deal does", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { default: DealsList } = await import("../components/DealsList");
+    const { DIGITIZING_FEE } = await import("../lib/embroidery-pricing-config");
+    const line = `Digitizing is extra: $${DIGITIZING_FEE.toFixed(2)} one time for a new design, nothing if we've embroidered it before.`;
+    assert.match(line, /\$35\.00/);
+    assert.deepEqual(DEALS.filter((d) => d.extra).map((d) => [d.id, d.extra]), [
+      ["beanies-12", line],
+      ["hats-12", line],
+    ]);
+    const html = renderToStaticMarkup(createElement(DealsList));
+    assert.equal(html.split(line.replace(/'/g, "&#x27;")).length, 3);
+  });
+  it("the order page's strip says setup is included, so it lists no deal with an extra", async () => {
+    const { featuredDeals } = await import("../lib/featured-deals");
+    const strip = readFileSync(new URL("../components/DealStrip.tsx", import.meta.url), "utf8");
+    assert.match(strip, /setup included/);
+    assert.ok(featuredDeals("2026-12-31").every((d) => !d.extra));
+  });
+});
+
 describe("every deal is paid in full up front (Gabe, 2026-11-24)", () => {
   it("every deal start that takes an order has a pay-in-full gate", async () => {
     const { DEAL_STARTS, DEALS } = await import("../lib/deals");

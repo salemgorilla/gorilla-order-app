@@ -33,3 +33,14 @@ window.suite=async(T,parts='all')=>{const q='theme='+T,on=p=>parts=='all'||parts
  if(on('c'))for(const u of['/deals','/track','/unsubscribe','/handoff/sample','/dropoff','/kiosk','/kiosk/pro','/go','/get-a-quote']){await go(u+'?'+q);const sk=doc().querySelector('#skip');if(sk){audit(u+' intro');sk.click();await sleep(500)}audit(u);if(u=='/track'){await type('input#track-number','GS-20270101-SAMPLE');await type('input[type=email]','sample@example.com');doc().querySelector('form').requestSubmit();await sleep(700);audit('/track result')}if(u=='/kiosk'){await press(/Custom Stickers/,'button');await step('02');audit('/kiosk 2')}}
 };
 })();
+// Named shots, for pictures: the same script on the old look and the new one.
+window.shot=async(n,T='default')=>{stub();const q='theme='+T,flow=async to=>{await go('/?'+q);if(to<2)return;await step('02');if(to<3)return;await date();await step('03');await art();if(to<4)return;await step('04');await contact();if(to<5)return;await step('05');if(to<6)return;await submit()};
+ if(n=='front')await flow(1);else if(n=='step')await flow(2);else if(n=='artwork')await flow(3);else if(n=='contact')await flow(4);else if(n=='review')await flow(5);else if(n=='pay')await flow(6);
+ else if(n=='track'){await go('/track?'+q);await type('input#track-number','GS-20270101-SAMPLE');await type('input[type=email]','sample@example.com');doc().querySelector('form').requestSubmit();await sleep(800)}
+ else if(/^(signs|banners|posters|apparel|paper)$/.test(n)){await go('/?start='+n+'&'+q);await sleep(900);await step('02')}
+ else if(n=='go'||n=='get-a-quote'){await go('/'+n);doc().querySelector('#skip')?.click();await sleep(700)}
+ else if(n=='intro')await go('/go');
+ else await go('/'+n+'?'+q);
+ doc().activeElement?.blur();};
+window.at=async(sel,off=0)=>{const e=doc().querySelector(sel);W2=f.contentWindow;if(e)W2.scrollTo(0,e.getBoundingClientRect().top+W2.scrollY-off);await sleep(300)};
+window.gallery=async(list,w,h)=>{f.style.display='none';out.style.display='none';document.body.style.cssText='margin:0;background:#888;white-space:nowrap';for(const x of list){const[n,T='default',extra='']=x.split('|');const i=document.createElement('iframe');i.style.cssText=`width:${w}px;height:${h}px;border:0;margin-right:10px;vertical-align:top`;i.src=`/look-check?quiet=1&w=${w}&h=${h}&wait=600&u=/unsubscribe#`+encodeURIComponent(`await shot('${n}','${T}');${extra}`);document.body.append(i)}};

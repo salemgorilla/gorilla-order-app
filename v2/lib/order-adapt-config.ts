@@ -21,7 +21,7 @@
 export const PINNED_COLOR_SLOTS: readonly (readonly string[])[] = [
   ["Black", "Solid Black Blend", "Black Heather", "Pigment Black", "Graphite Black"],
   ["Navy", "Heather Navy", "Solid Navy Blend", "Heather Midnight Navy", "Classic Navy", "Midnight Navy"],
-  ["Sport Grey", "Athletic Heather", "Heather Grey", "Heather Gray", "Grey Heather", "Oxford Grey", "Grey"],
+  ["Sport Grey", "Athletic Heather", "Heather Grey", "Heather Gray", "Grey Heather", "Oxford Grey", "Grey", "Dark Heather Grey"],
 ];
 
 /**

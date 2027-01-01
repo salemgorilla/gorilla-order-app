@@ -33,7 +33,7 @@ import { garmentFamily, placementsFor } from "../lib/print-placements";
  * (2026-12-30) have none, so their preview is the side-by-side one: move a
  * style up here only with its zones.
  */
-const MEASURED = ["39", "NL3600", "395", "MQK00107"];
+const MEASURED = ["39", "NL3600", "NL6210", "395", "MQK00107"];
 const measuredItems = apparelCatalogItems.filter((item) => MEASURED.includes(item.style));
 
 const VERIFIED: GarmentZone = {

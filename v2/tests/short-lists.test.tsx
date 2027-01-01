@@ -60,7 +60,7 @@ describe("the short lists", () => {
       ])
     );
     assert.deepEqual(byKind, {
-      "T-Shirts": ["2000", "5000", "3600", "1717"],
+      "T-Shirts": ["2000", "5000", "3600", "6210", "1717"],
       "Pullover Hoodies": ["18500", "PRM4500", "SS4500", "S101", "Clique Stockholm"],
       "Zip Hoodies": ["18600", "SS4500Z"],
       Crewnecks: ["18000", "9007"],
@@ -104,8 +104,6 @@ describe("the Next Level 3600 in place of both Bella+Canvas tees", () => {
     const found = styles("3001");
     assert.ok(found.includes("BELLA + CANVAS 3001") && found.includes("BELLA + CANVAS 3001CVC"));
     assert.equal(styles("next level")[0], "Next Level 3600");
-    // Someone who came for one of the heathers it does not have.
-    assert.equal(styles("heather tee")[0], "BELLA + CANVAS 3001CVC");
   });
 
   test("every color is priced, from SanMar first, up to its own biggest size", () => {
@@ -141,6 +139,49 @@ describe("the Next Level 3600 in place of both Bella+Canvas tees", () => {
   test("an order from a page left open before the swap still tells the shop what to buy", () => {
     assert.match(garmentOrderLines("7584", "Heather Navy", "M-12", costs)!.join(), /BC3001CVC.*Heather Navy/);
     assert.match(garmentOrderLines("BC3001", "Black", "M-12", costs)!.join(), /BC3001.*Black/);
+  });
+});
+
+// Gabe, 2027-01-01: "Price a heather tee", then "Add it".
+describe("the Next Level 6210, for the heathers the 3600 does not have", () => {
+  const costs = {
+    readOn: "2026-01-01",
+    styles: { NL6210: { ss: { color: [4, 5, 6, 7, 8] } } },
+  };
+  const tee = listedStyle("NL6210")!;
+
+  test("every color is priced, from S&S while there is no SanMar price for it", () => {
+    const { colors } = listedProduct(tee, costs);
+    assert.equal(colors.length, 44);
+    const biggest = (name: string) => colors.find((c) => c.colorName === name)!.sizes.at(-1)!.sizeName;
+    assert.deepEqual(["Dark Heather Grey", "Cardinal", "Heather Maroon"].map(biggest), ["5XL", "4XL", "3XL"]);
+    for (const color of colors) {
+      assert.ok(color.frontImage && color.swatchImage, color.colorName);
+      assert.equal(color.sizes[0].markedUpPrice, 6.18, color.colorName);
+    }
+    assert.match(garmentOrderLines("NL6210", "Heather Maroon", "M-12", costs)!.join(), /order from S&S.*6210.*Heather Maroon/);
+  });
+
+  test("a search for a heather tee opens on it, and the old one is still there", () => {
+    const found = styles("heather tee");
+    assert.equal(found[0], "Next Level 6210");
+    assert.ok(found.includes("BELLA + CANVAS 3001CVC"));
+  });
+
+  test("leads with Gabe's three, and its heathers are among the first twelve", () => {
+    const first = listedProduct(tee, costs).colors.slice(0, 12).map((c) => c.colorName);
+    assert.deepEqual(first.slice(0, 4), ["Black", "Midnight Navy", "Dark Heather Grey", "White"]);
+    for (const name of ["Heather Maroon", "Heather Forest Green", "Heather Columbia Blue"]) {
+      assert.ok(first.includes(name), name);
+    }
+  });
+
+  test("its 15 heathers all print on an underbase; only White, Cream and Sand do not", () => {
+    const names = tee.colors.map((c) => c.name);
+    const heathers = names.filter((name) => /heather/i.test(name));
+    assert.equal(heathers.length, 15);
+    assert.deepEqual(heathers.filter(isLightGarment), []);
+    assert.deepEqual(names.filter(isLightGarment).sort(), ["Cream", "Sand", "White"]);
   });
 });
 

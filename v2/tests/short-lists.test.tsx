@@ -150,7 +150,7 @@ describe("where the new garments print", () => {
 
   test("no full front across a zip or a placket", () => {
     for (const style of ["G18600", "SS4500Z", "G8800"]) {
-      assert.deepEqual(offered(style), ["Left Chest", "Upper Back", "Back", "Sleeve"], style);
+      assert.deepEqual(offered(style), ["Left Chest", "Upper Back", "Back", "Left Sleeve", "Right Sleeve"], style);
       assert.deepEqual(
         keepOfferedPlacements(["Front", "Back"], garmentFamily({ catalogStyle: style })),
         ["Left Chest", "Back"]

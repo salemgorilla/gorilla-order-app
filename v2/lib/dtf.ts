@@ -50,6 +50,9 @@ const DEFAULT_SIZES: Record<string, DtfSize> = {
   "Upper Back": { width: 12, height: 5 },
   Back: { width: 11, height: 14 },
   "Oversize Back": { width: 14, height: 16 },
+  "Left Sleeve": { width: 3, height: 3 },
+  "Right Sleeve": { width: 3, height: 3 },
+  // What a quote said before a customer could pick which (2027-01-01).
   Sleeve: { width: 3, height: 3 },
 };
 

@@ -20,7 +20,9 @@
  * ── ONE PER AREA ──────────────────────────────────────────────────────────
  * Placements in the same `area` overlap on the garment (a left chest sits
  * inside a full front), so picking one replaces the other. Collar back and
- * sleeve overlap nothing and combine with anything.
+ * the two sleeves overlap nothing and combine with anything, each other
+ * included (Gabe, 2027-01-01: "Add both sleeves"). Left and right are the
+ * wearer's. A quote from before that says just "Sleeve".
  *
  * Pricing does not read this file: every placement is one more print
  * location, priced by its ink colours like "Front" and "Back" always were.
@@ -60,6 +62,20 @@ const TEE_AND_CREW = (size: string) => ({
   longSleeve: size,
   crewneck: size,
 });
+
+// Long sleeves print down the arm (Stahls: 2" x 11.5").
+const SLEEVE = (arm: "left" | "right") => {
+  const short = `1–4", wearer's ${arm}`;
+  const long = `Down the wearer's ${arm} sleeve, up to 2" x 11.5"`;
+  return {
+    tee: short,
+    longSleeve: long,
+    crewneck: long,
+    hoodie: long,
+    zipHoodie: long,
+    polo: short,
+  };
+};
 
 export const printPlacements: PrintPlacement[] = [
   {
@@ -138,20 +154,8 @@ export const printPlacements: PrintPlacement[] = [
     // 2027-01-01: "Yes, $50 for backs too", then "Over 12 inches").
     sizes: TEE_AND_CREW('Over 12" wide, up to 16" tall'),
   },
-  {
-    id: "Sleeve",
-    side: "front",
-    area: null,
-    sizes: {
-      tee: '1–4"',
-      // Long sleeves print down the arm (Stahls: 2" x 11.5").
-      longSleeve: 'Down the sleeve, up to 2" x 11.5"',
-      crewneck: 'Down the sleeve, up to 2" x 11.5"',
-      hoodie: 'Down the sleeve, up to 2" x 11.5"',
-      zipHoodie: 'Down the sleeve, up to 2" x 11.5"',
-      polo: '1–4"',
-    },
-  },
+  { id: "Left Sleeve", side: "front", area: null, sizes: SLEEVE("left") },
+  { id: "Right Sleeve", side: "front", area: null, sizes: SLEEVE("right") },
 ];
 
 const byId = new Map(printPlacements.map((placement) => [placement.id, placement]));

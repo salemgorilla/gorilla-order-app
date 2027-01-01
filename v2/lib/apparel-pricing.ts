@@ -196,17 +196,19 @@ export function screenSetupTotal(
   );
 }
 
+/** How many sleeves an order prints. */
+export function sleeveCount(printLocations: readonly string[] = []): number {
+  return printLocations.filter((location) =>
+    apparelPricingConfig.sleeveLocations.includes(location)
+  ).length;
+}
+
 /**
  * What the sleeve prints on an order add to each shirt: one extra per sleeve
  * placement. Zero without one.
  */
 export function sleeveExtraUnit(printLocations: readonly string[] = []): number {
-  const { sleeveExtraPerPiece, sleeveLocations } = apparelPricingConfig;
-
-  return round2(
-    printLocations.filter((location) => sleeveLocations.includes(location)).length *
-      sleeveExtraPerPiece
-  );
+  return round2(sleeveCount(printLocations) * apparelPricingConfig.sleeveExtraPerPiece);
 }
 
 /** Does this order burn oversize screens? For the words beside the figure. */

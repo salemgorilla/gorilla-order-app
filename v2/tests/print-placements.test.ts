@@ -31,8 +31,8 @@ describe("the chart", () => {
     assert.equal(getPrintPlacement("Back")?.side, "back");
   });
 
-  test("a tee takes all nine", () => {
-    assert.equal(placementsFor("tee").length, 9);
+  test("a tee takes all ten", () => {
+    assert.equal(placementsFor("tee").length, 10);
   });
 
   test("a hoodie loses the oversize front (pocket) and the collar back (hood)", () => {
@@ -81,12 +81,23 @@ describe("picking placements", () => {
     assert.deepEqual(togglePlacement(["Front", "Back"], "Oversize Back"), ["Front", "Oversize Back"]);
   });
 
-  test("left chest plus full back plus sleeve plus collar back all combine", () => {
+  test("left chest, full back, both sleeves and collar back all combine", () => {
     let picked: string[] = [];
-    for (const id of ["Left Chest", "Back", "Sleeve", "Collar Back"]) {
+    for (const id of ["Left Chest", "Back", "Left Sleeve", "Right Sleeve", "Collar Back"]) {
       picked = togglePlacement(picked, id);
     }
-    assert.deepEqual(picked, ["Left Chest", "Back", "Sleeve", "Collar Back"]);
+    assert.deepEqual(picked, ["Left Chest", "Back", "Left Sleeve", "Right Sleeve", "Collar Back"]);
+  });
+
+  // Gabe, 2027-01-01: "Add both sleeves".
+  test("every garment that took a sleeve takes the left, the right or both", () => {
+    for (const family of ["tee", "longSleeve", "crewneck", "hoodie", "zipHoodie", "polo"] as const) {
+      const both = ["Left Sleeve", "Right Sleeve"];
+      assert.deepEqual(keepOfferedPlacements(both, family), both, family);
+      for (const id of both) assert.deepEqual(keepOfferedPlacements([id], family), [id], family);
+    }
+    assert.ok(!placementsFor("youthTee").some(({ id }) => id.includes("Sleeve")));
+    assert.deepEqual(togglePlacement(["Left Sleeve", "Right Sleeve"], "Left Sleeve"), ["Right Sleeve"]);
   });
 
   test("tapping a picked placement takes it off", () => {

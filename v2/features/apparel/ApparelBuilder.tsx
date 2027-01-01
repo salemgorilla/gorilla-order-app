@@ -811,7 +811,7 @@ export default function ApparelBuilder({
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
             {fixedDeal
               ? "The deal is one print on the front. Pick where it goes; we confirm the size on the proof."
-              : "One per side, plus a sleeve or collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
+              : "One per side, plus one or both sleeves and a collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
           </p>
         </div>
 

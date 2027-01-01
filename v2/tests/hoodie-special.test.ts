@@ -165,8 +165,8 @@ describe("the special's rules", () => {
     assert.ok(
       hoodieSpecialFieldErrors({
         ...base,
-        printLocations: ["Front", "Sleeve"],
-        inkColorsByLocation: { Front: "1 color", Sleeve: "1 color" },
+        printLocations: ["Front", "Left Sleeve"],
+        inkColorsByLocation: { Front: "1 color", "Left Sleeve": "1 color" },
       }).printLocations
     );
   });

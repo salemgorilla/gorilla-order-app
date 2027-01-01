@@ -111,8 +111,8 @@ describe("the seeded table is coherent", () => {
   });
 
   test("every box stays on the photo; the centred ones stay centred", () => {
-    // Left chest and sleeve sit off centre on purpose; nothing else does.
-    const offCentre = new Set(["Left Chest", "Sleeve"]);
+    // Left chest and the sleeves sit off centre on purpose; nothing else does.
+    const offCentre = new Set(["Left Chest", "Left Sleeve", "Right Sleeve"]);
 
     for (const [style, zones] of Object.entries(garmentZones)) {
       for (const [placement, zone] of Object.entries(zones)) {
@@ -128,14 +128,14 @@ describe("the seeded table is coherent", () => {
     }
   });
 
-  test("left chest and sleeve sit on the wearer's left: the photo's right", () => {
+  test("left and right are the wearer's: left sits on the photo's right", () => {
     for (const [style, zones] of Object.entries(garmentZones)) {
-      // The special's hoodie offers no sleeve print (front and back only).
-      const placements = style === "MQK00107" ? ["Left Chest"] : ["Left Chest", "Sleeve"];
-      for (const placement of placements) {
+      for (const placement of ["Left Chest", "Left Sleeve"]) {
         const zone = zones[placement];
         assert.ok(zone && zone.centerX > 0.55, `${style} ${placement} is not on the left side`);
       }
+      const right = zones["Right Sleeve"];
+      assert.ok(right && right.centerX < 0.45, `${style} Right Sleeve is not on the right side`);
     }
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { hasOversizeScreens } from "../../lib/apparel-pricing";
+import { hasOversizeScreens, sleeveCount } from "../../lib/apparel-pricing";
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -318,8 +318,11 @@ export default function ApparelSummaryCard({
 
           {(apparelPricing.sleeveExtraUnit ?? 0) > 0 && (
             <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              Includes ${(apparelPricing.sleeveExtraUnit ?? 0).toFixed(2)} a shirt for the
-              sleeve print.
+              Includes ${(apparelPricing.sleeveExtraUnit ?? 0).toFixed(2)} a shirt for{" "}
+              {sleeveCount(apparelQuote.printLocations) > 1
+                ? "the two sleeve prints"
+                : "the sleeve print"}
+              .
             </p>
           )}
 

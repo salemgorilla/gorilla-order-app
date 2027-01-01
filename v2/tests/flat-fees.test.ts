@@ -152,7 +152,7 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
       for (const ink of ["1 color", "3 colors"]) {
         for (const dark of [false, true]) {
           const front = quoteApparelCart(shirts(quantity), spec(["Front"], ink, dark));
-          const sleeve = quoteApparelCart(shirts(quantity), spec(["Sleeve"], ink, dark));
+          const sleeve = quoteApparelCart(shirts(quantity), spec(["Left Sleeve"], ink, dark));
           assert.equal(cents(sleeve.total - front.total), cents(1.03 * quantity), `${quantity} ${ink}`);
           assert.equal(sleeve.setupTotal, front.setupTotal);
         }
@@ -161,7 +161,7 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
   });
 
   test("72 shirts, 1 color: 7.44 against 6.44 before the 3%", () => {
-    const sleeve = quoteApparelCart(shirts(72), spec(["Sleeve"], "1 color", false));
+    const sleeve = quoteApparelCart(shirts(72), spec(["Right Sleeve"], "1 color", false));
     assert.equal(cents(sleeve.printTotal / 72), cents(7.44 * 1.03));
     assert.equal(sleeve.sleeveExtraUnit, 1.03);
     assert.equal(
@@ -171,8 +171,45 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
     );
   });
 
+  // Gabe, 2027-01-01: "Add both sleeves". Each is its own print and screens.
+  test("both sleeves are two prints, two sets of screens and the $1 twice", () => {
+    for (const quantity of [12, 24, 47, 72, 73, 144, 300]) {
+      for (const ink of ["1 color", "3 colors"]) {
+        for (const dark of [false, true]) {
+          const frontBack = quoteApparelCart(shirts(quantity), spec(["Front", "Back"], ink, dark));
+          const both = quoteApparelCart(
+            shirts(quantity),
+            spec(["Left Sleeve", "Right Sleeve"], ink, dark)
+          );
+          assert.equal(both.sleeveExtraUnit, 2.06);
+          assert.equal(cents(both.total - frontBack.total), cents(2.06 * quantity));
+          assert.equal(both.setupTotal, frontBack.setupTotal);
+          assert.equal(both.setupTotal % 50, 0);
+        }
+      }
+    }
+  });
+
+  test("a quote from before the two sleeves still prices its one", () => {
+    const at = (id: string) => quoteApparelCart(shirts(72), spec(["Front", id], "1 color", false));
+    assert.equal(at("Sleeve").total, at("Left Sleeve").total);
+  });
+
+  test("transfers take both sleeves at the price of two small prints", () => {
+    const at = (printLocations: string[]) =>
+      quoteApparelCart(
+        shirts(24),
+        toPrintSpec({ ...defaultApparelQuote, printMethod: "dtf" as const, printLocations })
+      );
+    const [one, both] = [at(["Left Sleeve"]), at(["Left Sleeve", "Right Sleeve"])];
+    assert.equal(both.sleeveExtraUnit, undefined);
+    assert.equal(at(["Sleeve"]).total, one.total);
+    assert.equal(at(["Right Sleeve"]).total, one.total);
+    assert.ok(both.printTotal > one.printTotal);
+  });
+
   test("DTF sleeves and orders with no sleeve do not move", () => {
-    const dtf = { ...defaultApparelQuote, printMethod: "dtf" as const, printLocations: ["Sleeve"] };
+    const dtf = { ...defaultApparelQuote, printMethod: "dtf" as const, printLocations: ["Left Sleeve", "Right Sleeve"] };
     assert.equal(quoteApparelCart(shirts(24), toPrintSpec(dtf)).sleeveExtraUnit, undefined);
     assert.equal(
       quoteApparelCart(shirts(24), spec(["Front", "Back"], "1 color", false)).sleeveExtraUnit,
@@ -182,7 +219,7 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
 });
 
 describe("the shop's copies agree with the screen", () => {
-  for (const printLocations of [["Front", "Sleeve"], ["Front"], ["Oversize Front"], ["Oversize Front", "Back"], ["Front", "Oversize Back"], ["Oversize Front", "Oversize Back"]]) {
+  for (const printLocations of [["Front", "Left Sleeve"], ["Front", "Left Sleeve", "Right Sleeve"], ["Right Sleeve"], ["Front"], ["Oversize Front"], ["Oversize Front", "Back"], ["Front", "Oversize Back"], ["Oversize Front", "Oversize Back"]]) {
     for (const inkChanges of [0, 1, 3]) {
       for (const needBy of [NINE_DAYS, TEN_DAYS]) {
         test(`${printLocations.join(" + ")}, ${inkChanges} ink changes, ${needBy}`, () => {
@@ -208,9 +245,16 @@ describe("the shop's copies agree with the screen", () => {
           const input = { quoteNumber: "GS-T", order, artworkAnalysis: null };
           const plan = buildPrintavoQuotePlan(input as never);
           assert.equal(printavoBill(plan).preTax, pricing.total);
+          const sleeves = printLocations.filter((location) => location.endsWith("Sleeve"));
           assert.equal(
             plan.feeLineItems.some((row) => row.description.includes(", plus sleeve 31 x $1.03")),
-            printLocations.includes("Sleeve")
+            sleeves.length === 1
+          );
+          assert.equal(
+            plan.feeLineItems.some((row) =>
+              row.description.includes(", plus both sleeves 31 x $2.06")
+            ),
+            sleeves.length === 2
           );
 
           const change = plan.feeLineItems.find(
@@ -237,6 +281,10 @@ describe("the shop's copies agree with the screen", () => {
             receivedAt: "2026-08-31T12:00:00Z",
           } as never);
           assert.ok(text.includes(saving.toFixed(2)), "the email names another refund");
+          for (const sleeve of sleeves) {
+            assert.ok(text.includes(sleeve), `the email does not say ${sleeve}`);
+            assert.ok(JSON.stringify(plan).includes(sleeve), `Printavo does not say ${sleeve}`);
+          }
           assert.ok(
             plan.customerNote.includes(saving.toFixed(2)),
             "Printavo names another refund"

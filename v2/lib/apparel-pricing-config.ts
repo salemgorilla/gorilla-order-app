@@ -116,8 +116,12 @@ export const engineApparelConfig = {
    * shirt". It is printing, not a fee, so it carries the 3% like the cells.
    */
   sleeveExtraPerPiece: 1,
-  /** Which print spots pay it (lib/print-placements.ts). */
-  sleeveLocations: ["Sleeve"],
+  /**
+   * Which print spots pay it (lib/print-placements.ts), each one on its own:
+   * both sleeves pay it twice. "Sleeve" is what a quote said before a customer
+   * could pick which.
+   */
+  sleeveLocations: ["Left Sleeve", "Right Sleeve", "Sleeve"],
 
   /**
    * The blank price the size grid shows before a run size exists: the

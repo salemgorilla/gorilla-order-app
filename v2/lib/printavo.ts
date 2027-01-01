@@ -1,4 +1,4 @@
-import { hasOversizeScreens, oversizeScreensLabel } from "./apparel-pricing";
+import { hasOversizeScreens, oversizeScreensLabel, sleeveCount } from "./apparel-pricing";
 import { apparelPricingConfig } from "./apparel-pricing-config";
 import {
   getSignsTotals,
@@ -2578,7 +2578,12 @@ export function buildPrintavoQuotePlan(input: {
                   : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`
               }${
                 num(pricing.sleeveExtraUnit) > 0
-                  ? `, plus sleeve ${quantity} x $${num(pricing.sleeveExtraUnit).toFixed(2)}`
+                  ? `, plus ${
+                      Array.isArray(product.printLocations) &&
+                      sleeveCount(product.printLocations.map(String)) > 1
+                        ? "both sleeves"
+                        : "sleeve"
+                    } ${quantity} x $${num(pricing.sleeveExtraUnit).toFixed(2)}`
                   : ""
               }`,
               itemNumber: SKU.APPAREL_PRINT,

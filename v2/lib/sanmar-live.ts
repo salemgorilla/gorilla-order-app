@@ -1,4 +1,5 @@
 import type { ListedColor } from "./garment-price-list";
+import { isSalePrice } from "./supplier-sale";
 
 /**
  * SANMAR'S OWN PRICE AND STOCK SERVICE.
@@ -104,23 +105,26 @@ function failure(xml: string): string | null {
 }
 
 /**
- * One item's REGULAR price for this account, never a sale's.
+ * One item's REGULAR price for this account, or nothing. Never a sale's.
  *
- * `myPrice` is the account's own, and during a sale it can be the sale price.
- * GARMENT_COSTS holds regular prices because a sale ends within days, and a
- * customer's quote would move with it. So when myPrice is only the sale
- * price, the account's program price or the case price stands in. Never
+ * Gabe, 2027-01-01: "For sanmar, always use the default price, never the sale
+ * price." `myPrice` is the account's own, and during a sale it can be the sale
+ * price, as can the account's program price (incentivePrice). Then the
+ * regular one stands in: the program price, else the case price. Never
  * piecePrice, which is the 5-or-fewer price.
+ *
+ * When the answer holds only the sale price, this says 0: the color and size
+ * go unpriced here and the regular price in GARMENT_COSTS stands.
  */
 function regularPrice(item: string): number {
   const figure = (name: string) => Number(text(item, name)) || 0;
-  const mine = figure("myPrice");
-  const sale = figure("salePrice");
-  const program = figure("incentivePrice");
-  const usual = Math.min(...[program, figure("casePrice")].filter((price) => price > 0));
-  if (!Number.isFinite(usual)) return mine;
-  if (!mine) return usual;
-  return mine === sale && usual > sale ? usual : mine;
+  const casePrice = figure("casePrice");
+  const regular = (price: number) =>
+    isSalePrice(price, { salePrice: figure("salePrice"), casePrice }) ? 0 : price;
+  const mine = regular(figure("myPrice"));
+  if (mine) return mine;
+  const usual = [regular(figure("incentivePrice")), casePrice].filter((price) => price > 0);
+  return usual.length > 0 ? Math.min(...usual) : 0;
 }
 
 /** The account's price for every colour and size in a getPricing answer. */

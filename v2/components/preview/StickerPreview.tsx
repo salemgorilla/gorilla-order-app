@@ -28,7 +28,7 @@ export default function StickerPreview({
   widthInches = 0,
   heightInches = 0,
 }: Props) {
-  const proofType = shape === "Die Cut" ? "Contour cut proof" : `${shape} Proof`;
+  const proofType = shape === "Die Cut" ? "Contour cut proof" : `${shape} proof`;
 
   // The proof stage is a fixed 288px. Four nested padded boxes used to squeeze
   // the column to 172px on a 375px phone, so the proof overflowed and the whole
@@ -48,7 +48,7 @@ export default function StickerPreview({
             </p>
           </div>
 
-          <div className=" bg-[var(--paper)] px-3 py-2 text-spec font-bold text-[var(--ink-black)]">
+          <div className="shrink-0 whitespace-nowrap bg-[var(--paper)] px-3 py-2 text-spec font-bold text-[var(--ink-black)]">
             {size}
           </div>
         </div>

@@ -99,7 +99,7 @@ export default function ApparelRequestBuilder({
         </label>
 
         <p className="mt-2 text-fine text-[var(--ink-muted)]">
-          Colours, where the print goes, sizes, deadline — whatever you know.
+          Colors, where the print goes, sizes, deadline — whatever you know.
           If you are not sure, say that instead and we will work it out.
         </p>
 

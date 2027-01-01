@@ -1,8 +1,14 @@
-import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
+import {
+  locationColorCounts,
+  priceApparelRun,
+  teePrintRates,
+  type PrintSplit,
+} from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
+import { hasTeePrintPrices } from "./print-placements";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -33,7 +39,8 @@ import type { TurnaroundLane } from "./turnaround";
  *
  * PRINTING is per piece across the COMBINED count, so the quantity tier is
  * read from the total: 20 tees and 20 hoodies is a 40-piece run and gets
- * the 24+ rate, which is exactly what the press does.
+ * the 24+ rate, which is exactly what the press does. Within that row the
+ * tees take the tee prices and the hoodies the standard one (2027-01-01).
  *
  * ── THE INVARIANT ─────────────────────────────────────────────────────────
  * A ONE-LINE CART PRICES EXACTLY AS THE SINGLE-GARMENT CONFIGURATOR DOES
@@ -133,6 +140,12 @@ export type ApparelCartQuote = {
   /** See ApparelPricingResult — the count the print charge was computed at. */
   printTierQuantity: number;
   /**
+   * Tees and other garments on one run, at their own print prices
+   * (priceApparelRun). Absent on every other quote, where printUnitPrice is
+   * the one price. The Printavo printing row reads it.
+   */
+  printSplit?: PrintSplit;
+  /**
    * Rush scheduling, when the need-by date calls for one — see
    * withApparelRush. Zero on an ordinary quote; always present so the
    * payload carries the field rather than depending on a spread.
@@ -218,6 +231,21 @@ export function quoteApparelCart(
   const garmentTotalAt = (row: GarmentRow) =>
     usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
 
+  const screenRun =
+    print.dtf || print.embroidery
+      ? null
+      : priceApparelRun({
+          quantity,
+          colorsByLocation,
+          garmentTotalAt,
+          tees: {
+            quantity: usable
+              .filter(hasTeePrintPrices)
+              .reduce((sum, line) => sum + line.quantity, 0),
+            rates: teePrintRates(print.printLocations, colorsByLocation),
+          },
+        });
+
   // DTF and embroidery: the same cart, priced by print size or by stitches
   // instead of ink colours.
   const run = print.embroidery
@@ -233,10 +261,7 @@ export function quoteApparelCart(
         garmentRow: dtfPricingConfig.garmentRow,
         garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
       }
-    : (() => {
-        const priced = priceApparelRun({ quantity, colorsByLocation, garmentTotalAt });
-        return { ...priced, garmentRow: priced.tier.garmentRow };
-      })();
+    : { ...screenRun!, garmentRow: screenRun!.tier.garmentRow };
 
   const row = run.garmentRow;
 
@@ -269,6 +294,7 @@ export function quoteApparelCart(
     colorsByLocation,
     locationCount,
     printTierQuantity: run.printTierQuantity,
+    ...(screenRun?.printSplit ? { printSplit: screenRun.printSplit } : {}),
   };
 }
 

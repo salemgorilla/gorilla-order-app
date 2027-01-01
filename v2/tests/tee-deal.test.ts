@@ -59,13 +59,14 @@ describe("the deals' numbers", () => {
         printLocations: ["Front"],
         inkColors,
         hasUnderbase: false,
+        tee: true,
       });
       assert.equal(regular.total, deal.regularPrice, deal.id);
     }
   });
 
   test("the shop's note works the saving out, it does not promise a round one", () => {
-    assert.match(teeDealNote(twoColor), /\$113\.42 off the regular \$377\.66/);
+    assert.match(teeDealNote(twoColor), /\$48\.38 off the regular \$312\.62/);
   });
 
   test("the 12-tee deal is 1-color art on any Gildan 5000 color", () => {

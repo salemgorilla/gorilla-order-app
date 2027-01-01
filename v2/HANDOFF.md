@@ -33,6 +33,7 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | GS-20260928-2IESH8SB | 2026-09-28 | stickers | the first multi-design cart anyone paid | ❌ **2 cents over** — 4 designs, pickup. The app's rule gave $159.17 plus $7.60 tax = $166.77 (worked out from the filed unit prices, not seen on a screen); Printavo collected **$166.79** on #102592. Read off the Printavo payment email on 2026-12-28. Cause: row rounding, see "The page and the bill, 2026-12-28" below. |
 | GS-20261218-FG35KRX1 | 2026-12-18 | stickers | retail prices, on a multi-design cart | ❌ **1 cent under** — health-check order, 2 × 65 die cut 4 x 4, pickup. App showed $190.49; the payment request asked **$190.48**. Same cause. With the fix the app works out $190.48 for this order. **Still to void in Printavo.** |
 | _(none yet)_ | | apparel | **the 29 Dec prices (2027 printing matrix, blank at cost x 1.5, Hoodie Special $21 / $28)** | **owed** — one 50 Hoodie Special (50 black, front print = $1,050.00, the only garment price here that takes a card), and one regular garment quote |
+| _(none yet)_ | | apparel | **tee front and back print prices, 2027-01-01** | **owed** — one regular tee quote printed front and back: the Printing row on the Printavo quote matches the page to the cent |
 | _(none yet)_ | | all flows | **pay in person and the ACH, check or cash price (2026-12-29)** | **owed** — one order submitted as "Pay at the shop": Printavo's total must equal the amount on the last screen, which proves the `discount` field on `quoteUpdate` (documented by Printavo, never run live). If it still asks for the card price, the production note tells staff to enter the discount by hand. An online order must bill exactly what it did before |
 | _(none yet)_ | | apparel | **garments priced from SanMar, 29 Dec** | **owed** — one regular garment quote with sizes entered: the garment line on the Printavo quote matches the page to the cent, and the production note says who to order the blank from |
 | _(none yet)_ | | apparel | #98 #132 #134 | **owed** — one catalogue garment, and one CART so the per-line size rows can be seen |
@@ -79,6 +80,24 @@ the payload, the per-line `taxed` flags and Printavo's arithmetic all agree,
 to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
+
+## Tees: a front price and a back price, 2027-01-01 — draft, not live
+
+Gabe asked for lower tee print prices, drafted. They go live on his own yes.
+
+- **The prices** (his pick of 2027-01-01, 3:17 PM) are `teeFrontByColors` and `teeBackByColors` in
+  `lib/apparel-pricing-config.ts`, held to the two files in `tests/fixtures/`.
+  PRICING.md §4a has the tables.
+- **The rule** is `teePrintRates()` in `lib/apparel-pricing.ts`: the front price
+  for the side with the most colours, the back price for the other side, the
+  matrix for a sleeve or a third print.
+- **Which garments** is `hasTeePrintPrices()` in `lib/print-placements.ts`. A new
+  tee needs its style in `STYLE_FAMILY` there, as it already does for placements.
+- **Tees beside hoodies** print at two prices on one run. `printSplit` on the
+  quote carries them, and the Printavo printing row and the per-garment prices
+  read it.
+- **The tee deals' struck-through prices** fell with it: $164.35, $269.11 and
+  $312.62. The deal prices did not move.
 
 ## The Gorilla look (2027-01-01), live
 

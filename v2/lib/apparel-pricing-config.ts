@@ -18,6 +18,16 @@
  * 288 row: 288 to 359 price at the 144 row, or at the 360 row's minimum once
  * that is less, so no count in that stretch costs more than a bigger one.
  *
+ * TEES HAVE THEIR OWN PRINT PRICES, 2027-01-01. T-shirts, long sleeve tees and
+ * tanks price the front and the back from two columns of their own
+ * (tests/fixtures/tee-front-2027-01.csv and tee-back-2027-01.csv). The front
+ * price goes to the side with the most colours, the back price to the other
+ * side at its own count. A sleeve or a third print, and every other garment,
+ * stay on `perPieceByColors`, and so do 1 to 11 pieces, which those files do
+ * not hold. Which print takes which price: teePrintRates() in
+ * lib/apparel-pricing.ts. Which garments are tees: hasTeePrintPrices() in
+ * lib/print-placements.ts.
+ *
  * ── THE SHAPE ─────────────────────────────────────────────────────────────
  * Quantity tiers down, colour count across, and which price of the blank goes
  * with each tier.
@@ -57,6 +67,12 @@ export type ApparelMatrixTier = {
   /** Print per piece, one location, indexed by colour count 1..7. */
   perPieceByColors: number[];
   /**
+   * The same, on a T-shirt, long sleeve tee or tank: the print on the side
+   * with the most colours, and the print on the other side.
+   */
+  teeFrontByColors: number[];
+  teeBackByColors: number[];
+  /**
    * Which of the blank's prices goes with this run size: the run the price
    * starts at. The catalogue serves one finished price for each.
    */
@@ -71,16 +87,76 @@ export type ApparelMatrixTier = {
  */
 export const engineApparelConfig = {
   tiers: [
-    { minQuantity: 1, perPieceByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0], garmentRow: "1" },
-    { minQuantity: 12, perPieceByColors: [9.90, 10.73, 11.55, 12.38, 13.20, 14.03, 14.85], garmentRow: "1" },
-    { minQuantity: 24, perPieceByColors: [7.85, 8.58, 9.24, 9.90, 10.56, 11.22, 11.88], garmentRow: "1" },
-    { minQuantity: 48, perPieceByColors: [6.77, 7.10, 7.43, 7.92, 8.25, 8.67, 8.91], garmentRow: "1" },
-    { minQuantity: 72, perPieceByColors: [6.44, 6.77, 7.10, 7.35, 7.59, 7.85, 8.10], garmentRow: "1" },
-    { minQuantity: 144, perPieceByColors: [3.96, 4.29, 4.62, 4.95, 5.28, 5.61, 5.94], garmentRow: "144" },
-    { minQuantity: 360, perPieceByColors: [3.30, 3.63, 3.96, 4.29, 4.62, 4.95, 5.28], garmentRow: "144" },
-    { minQuantity: 840, perPieceByColors: [2.81, 2.97, 3.14, 3.30, 3.47, 3.63, 3.80], garmentRow: "144" },
-    { minQuantity: 2496, perPieceByColors: [2.48, 2.57, 2.64, 2.73, 2.81, 2.90, 2.97], garmentRow: "2496" },
-    { minQuantity: 5001, perPieceByColors: [1.65, 1.74, 1.82, 1.91, 1.98, 2.07, 2.15], garmentRow: "2496" },
+    {
+      minQuantity: 1,
+      perPieceByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0],
+      teeFrontByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0],
+      teeBackByColors: [21.0, 41.0, 61.0, 71.0, 80.0, 91.0, 101.0],
+      garmentRow: "1",
+    },
+    {
+      minQuantity: 12,
+      perPieceByColors: [9.90, 10.73, 11.55, 12.38, 13.20, 14.03, 14.85],
+      teeFrontByColors: [6.60, 7.35, 8.65, 9.95, 11.25, 12.50, 13.80],
+      teeBackByColors: [6.60, 7.15, 7.70, 8.50, 9.80, 11.10, 12.35],
+      garmentRow: "1",
+    },
+    {
+      minQuantity: 24,
+      perPieceByColors: [7.85, 8.58, 9.24, 9.90, 10.56, 11.22, 11.88],
+      teeFrontByColors: [5.23, 5.95, 6.90, 7.80, 8.75, 9.65, 10.60],
+      teeBackByColors: [5.23, 5.72, 6.16, 6.60, 7.04, 7.48, 8.40],
+      garmentRow: "1",
+    },
+    {
+      minQuantity: 48,
+      perPieceByColors: [6.77, 7.10, 7.43, 7.92, 8.25, 8.67, 8.91],
+      teeFrontByColors: [4.51, 4.80, 5.40, 6.05, 6.70, 7.35, 8.00],
+      teeBackByColors: [4.51, 4.73, 4.95, 5.28, 5.50, 5.78, 6.05],
+      garmentRow: "1",
+    },
+    {
+      minQuantity: 72,
+      perPieceByColors: [6.44, 6.77, 7.10, 7.35, 7.59, 7.85, 8.10],
+      teeFrontByColors: [4.29, 4.51, 4.73, 4.90, 5.06, 5.45, 5.95],
+      teeBackByColors: [4.29, 4.51, 4.73, 4.90, 5.06, 5.23, 5.40],
+      garmentRow: "1",
+    },
+    {
+      minQuantity: 144,
+      perPieceByColors: [3.96, 4.29, 4.62, 4.95, 5.28, 5.61, 5.94],
+      teeFrontByColors: [2.64, 2.86, 3.15, 3.50, 3.85, 4.20, 4.50],
+      teeBackByColors: [2.64, 2.86, 3.08, 3.30, 3.52, 3.74, 3.96],
+      garmentRow: "144",
+    },
+    {
+      minQuantity: 360,
+      perPieceByColors: [3.30, 3.63, 3.96, 4.29, 4.62, 4.95, 5.28],
+      teeFrontByColors: [2.45, 2.80, 3.15, 3.50, 3.85, 4.20, 4.50],
+      teeBackByColors: [2.20, 2.42, 2.64, 2.86, 3.08, 3.30, 3.52],
+      garmentRow: "144",
+    },
+    {
+      minQuantity: 840,
+      perPieceByColors: [2.81, 2.97, 3.14, 3.30, 3.47, 3.63, 3.80],
+      teeFrontByColors: [2.45, 2.80, 3.14, 3.30, 3.47, 3.63, 3.80],
+      teeBackByColors: [1.87, 1.98, 2.09, 2.20, 2.50, 2.85, 3.20],
+      garmentRow: "144",
+    },
+    {
+      minQuantity: 2496,
+      perPieceByColors: [2.48, 2.57, 2.64, 2.73, 2.81, 2.90, 2.97],
+      teeFrontByColors: [2.45, 2.57, 2.64, 2.73, 2.81, 2.90, 2.97],
+      teeBackByColors: [1.65, 1.71, 1.80, 2.15, 2.50, 2.85, 2.97],
+      garmentRow: "2496",
+    },
+    {
+      minQuantity: 5001,
+      perPieceByColors: [1.65, 1.74, 1.82, 1.91, 1.98, 2.07, 2.15],
+      teeFrontByColors: [1.65, 1.74, 1.82, 1.91, 1.98, 2.07, 2.15],
+      teeBackByColors: [1.10, 1.45, 1.80, 1.91, 1.98, 2.07, 2.15],
+      garmentRow: "2496",
+    },
   ] as ApparelMatrixTier[],
 
   /** The matrix's widest column. More colours than this quote by hand. */
@@ -102,6 +178,8 @@ export const apparelPricingConfig: typeof engineApparelConfig = {
   tiers: engineApparelConfig.tiers.map((tier) => ({
     ...tier,
     perPieceByColors: tier.perPieceByColors.map(retail2),
+    teeFrontByColors: tier.teeFrontByColors.map(retail2),
+    teeBackByColors: tier.teeBackByColors.map(retail2),
   })),
   setupFeePerColorPerLocation: retail2(engineApparelConfig.setupFeePerColorPerLocation),
 };

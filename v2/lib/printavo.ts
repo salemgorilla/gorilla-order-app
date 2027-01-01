@@ -107,6 +107,30 @@ function num(value: unknown, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/** "24 x $6.39": how the printing row's price was reached. */
+function apparelPrintBasis(pricing: AnyRecord, quantity: number): string {
+  const each = (value: unknown) => `$${num(value).toFixed(2)}`;
+  const charged = num(pricing.printTierQuantity);
+  const split = pricing.printSplit as
+    | Record<"tees" | "others", AnyRecord | undefined>
+    | undefined;
+
+  // Tees beside other garments: two print prices (lib/apparel-pricing.ts).
+  if (split?.tees && split.others) {
+    const parts = `${num(split.tees.quantity)} tees x ${each(split.tees.unitPrice)}, ${num(
+      split.others.quantity
+    )} other garments x ${each(split.others.unitPrice)}`;
+    return charged > quantity ? `${parts}, at the ${charged}-piece rate and minimum` : parts;
+  }
+
+  // Just under a price break the print is charged at the next tier's minimum
+  // (never-pay-more, lib/apparel-pricing.ts), and "23 x $6.00" would not
+  // multiply to the line's price.
+  return charged > quantity
+    ? `${quantity} pcs at the ${charged}-piece rate, ${each(pricing.printUnitPrice)} each`
+    : `${quantity} x ${each(pricing.printUnitPrice)}`;
+}
+
 /**
  * A cash amount, to the cent.
  *
@@ -2563,14 +2587,7 @@ export function buildPrintavoQuotePlan(input: {
                   ? (product.printLocations as string[]).length
                   : 1
               } location(s), ${str(product.inkColors, "ink TBD")}) - ${
-                // Just under a price break the print is charged at the next
-                // tier's minimum (never-pay-more, lib/apparel-pricing.ts),
-                // and "23 x $6.00" would not multiply to the line's price.
-                num(pricing.printTierQuantity) > quantity
-                  ? `${quantity} pcs at the ${num(
-                      pricing.printTierQuantity
-                    )}-piece rate, $${num(pricing.printUnitPrice).toFixed(2)} each`
-                  : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`
+                apparelPrintBasis(pricing, quantity)
               }`,
               itemNumber: SKU.APPAREL_PRINT,
               price: money(pricing.printTotal),

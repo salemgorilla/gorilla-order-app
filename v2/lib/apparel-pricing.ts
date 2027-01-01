@@ -3,6 +3,7 @@ import {
   type ApparelMatrixTier,
   type GarmentRow,
 } from "./apparel-pricing-config";
+import { getPrintPlacement } from "./print-placements";
 
 /**
  * The apparel engine — the Printavo matrix (lib/apparel-pricing-config.ts)
@@ -33,6 +34,8 @@ export type ApparelPricingInput = {
   inkColorsByLocation?: Record<string, string>;
   /** A white underbase on a dark garment — one more colour. */
   hasUnderbase: boolean;
+  /** The garment is a tee (hasTeePrintPrices): front and back price apart. */
+  tee?: boolean;
 };
 
 export type ApparelPricingResult = {
@@ -161,10 +164,75 @@ export function tierFor(quantity: number): ApparelMatrixTier {
 }
 
 /** The matrix cell: print per piece, one location, at this colour count. */
-export function printPerPieceOneLocation(tier: ApparelMatrixTier, colors: number): number {
+export function printPerPieceOneLocation(
+  tier: ApparelMatrixTier,
+  colors: number,
+  rate: PrintRate = "standard"
+): number {
   const index = Math.min(Math.max(1, colors), apparelPricingConfig.maxColorsPerLocation) - 1;
 
-  return tier.perPieceByColors[index];
+  return tier[RATE_CELLS[rate]][index];
+}
+
+/** A mixed run's print: pieces and price per piece, tees and the rest. */
+export type PrintSplit = {
+  tees: { quantity: number; unitPrice: number };
+  others: { quantity: number; unitPrice: number };
+};
+
+/** Which of a tier's print prices one placement is charged at. */
+export type PrintRate = "teeFront" | "teeBack" | "standard";
+
+/**
+ * ONE TEE'S PRINTS, EACH WITH ITS PRICE: the front price for the side with the
+ * most colours, the back price for the other side, the standard price for a
+ * sleeve or any third print. One side printed is always the front price, a
+ * back-only order included.
+ *
+ * A collar print is the back of the shirt when nothing else is printed there,
+ * and a third print when something is.
+ */
+export function teePrintRates(
+  printLocations: string[],
+  colorsByLocation: number[]
+): PrintRate[] {
+  if (printLocations.length === 0) return ["teeFront"];
+
+  const sideOf = (area: "front" | "back") =>
+    printLocations.findIndex((id) => getPrintPlacement(id)?.area === area);
+  const front = sideOf("front");
+  const fullBack = sideOf("back");
+  const back = fullBack >= 0 ? fullBack : printLocations.indexOf("Collar Back");
+
+  const backLeads =
+    back >= 0 && (front < 0 || colorsByLocation[back] > colorsByLocation[front]);
+  const main = backLeads ? back : front;
+  const other = backLeads ? front : back;
+
+  return printLocations.map((_, index) =>
+    index === main ? "teeFront" : index === other ? "teeBack" : "standard"
+  );
+}
+
+const RATE_CELLS = {
+  standard: "perPieceByColors",
+  teeFront: "teeFrontByColors",
+  teeBack: "teeBackByColors",
+} as const;
+
+/** Print per piece across every placement: each is its own pass, summed. */
+function printPerPiece(
+  tier: ApparelMatrixTier,
+  colorsByLocation: number[],
+  rates: PrintRate[] | null
+): number {
+  return round2(
+    colorsByLocation.reduce(
+      (sum, colors, index) =>
+        sum + printPerPieceOneLocation(tier, colors, rates?.[index] ?? "standard"),
+      0
+    )
+  );
 }
 
 /**
@@ -182,6 +250,11 @@ export function printPerPieceOneLocation(tier: ApparelMatrixTier, colors: number
  * your own tier. Without this the matrix has a cliff on the near side of
  * every step — 23 shirts printed for more than 24 — the defect class the
  * invariant tests exist for.
+ *
+ * TEES BESIDE OTHER GARMENTS. One run, one tier read from the combined count,
+ * and each garment's pieces at their own print price. Short of a bigger tier,
+ * the pieces missing are charged at the cheaper of the two: that is the least
+ * the customer could pay to reach it.
  */
 export function priceApparelRun(input: {
   quantity: number;
@@ -192,11 +265,15 @@ export function priceApparelRun(input: {
    */
   colorsByLocation: number[];
   garmentTotalAt: (row: GarmentRow) => number;
+  /** How many of the pieces are tees, and the price each print takes on one. */
+  tees?: { quantity: number; rates: PrintRate[] };
 }): {
   tier: ApparelMatrixTier;
   printUnitPrice: number;
   printTierQuantity: number;
   printTotal: number;
+  /** Set only when tees and other garments share the run. */
+  printSplit: PrintSplit | null;
   garmentTotal: number;
   setupTotal: number;
 } {
@@ -206,6 +283,7 @@ export function priceApparelRun(input: {
   const colorsByLocation = input.colorsByLocation.length
     ? input.colorsByLocation
     : [1];
+  const teeQuantity = Math.min(quantity, Math.max(0, input.tees?.quantity ?? 0));
   const own = tierFor(quantity);
 
   const candidates = [own, ...tiersAscending().filter((t) => t.minQuantity > quantity)];
@@ -219,14 +297,29 @@ export function priceApparelRun(input: {
      * differ. With every location on the same count the two are identical to
      * the cent, and the price sheet proves it.
      */
-    const printUnitPrice = round2(
-      colorsByLocation.reduce(
-        (sum, colors) => sum + printPerPieceOneLocation(tier, colors),
-        0
-      )
-    );
     const printTierQuantity = Math.max(quantity, tier.minQuantity);
-    const printTotal = round2(printUnitPrice * printTierQuantity);
+    const teeUnit = printPerPiece(tier, colorsByLocation, input.tees?.rates ?? null);
+    const otherUnit = printPerPiece(tier, colorsByLocation, null);
+    const printSplit: PrintSplit | null =
+      teeQuantity > 0 && teeQuantity < quantity
+        ? {
+            tees: { quantity: teeQuantity, unitPrice: teeUnit },
+            others: { quantity: quantity - teeQuantity, unitPrice: otherUnit },
+          }
+        : null;
+    const printTotal = printSplit
+      ? round2(
+          teeUnit * teeQuantity +
+            otherUnit * (quantity - teeQuantity) +
+            Math.min(teeUnit, otherUnit) * (printTierQuantity - quantity)
+        )
+      : round2((teeQuantity > 0 ? teeUnit : otherUnit) * printTierQuantity);
+    // On a mixed run this is the average; printSplit has the two real prices.
+    const printUnitPrice = printSplit
+      ? round2(printTotal / printTierQuantity)
+      : teeQuantity > 0
+        ? teeUnit
+        : otherUnit;
     const garmentTotal = round2(input.garmentTotalAt(tier.garmentRow));
     // A screen per colour per location — so it is the colours across the
     // whole job, not one location's count multiplied up.
@@ -234,7 +327,15 @@ export function priceApparelRun(input: {
       colorsByLocation.reduce((sum, colors) => sum + colors, 0) *
         apparelPricingConfig.setupFeePerColorPerLocation
     );
-    const candidate = { tier, printUnitPrice, printTierQuantity, printTotal, garmentTotal, setupTotal };
+    const candidate = {
+      tier,
+      printUnitPrice,
+      printTierQuantity,
+      printTotal,
+      printSplit,
+      garmentTotal,
+      setupTotal,
+    };
 
     if (best === null || printTotal + garmentTotal < best.printTotal + best.garmentTotal) {
       best = candidate;
@@ -252,6 +353,7 @@ export function calculateApparelPricing({
   inkColors,
   inkColorsByLocation,
   hasUnderbase,
+  tee = false,
 }: ApparelPricingInput): ApparelPricingResult {
   const safeQuantity = Math.max(1, quantity);
   const locationCount = Math.max(1, printLocations.length);
@@ -271,6 +373,9 @@ export function calculateApparelPricing({
     quantity: safeQuantity,
     colorsByLocation,
     garmentTotalAt: (row) => unitAt(row) * safeQuantity,
+    tees: tee
+      ? { quantity: safeQuantity, rates: teePrintRates(printLocations, colorsByLocation) }
+      : undefined,
   });
 
   const resolvedUnit = unitAt(run.tier.garmentRow);

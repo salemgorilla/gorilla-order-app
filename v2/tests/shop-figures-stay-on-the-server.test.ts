@@ -138,7 +138,14 @@ describe("the page's script holds no shop figures", () => {
 
   test("the print matrix says which blank price applies, not how it was made", () => {
     for (const tier of apparelPricingConfig.tiers) {
-      assert.deepEqual(Object.keys(tier).sort(), ["garmentRow", "minQuantity", "perPieceByColors"]);
+      // The tee front and back columns are finished prices, like the rest.
+      assert.deepEqual(Object.keys(tier).sort(), [
+        "garmentRow",
+        "minQuantity",
+        "perPieceByColors",
+        "teeBackByColors",
+        "teeFrontByColors",
+      ]);
     }
     assert.equal("shopCosts" in paperPricingConfig, false);
   });

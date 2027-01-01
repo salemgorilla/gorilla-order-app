@@ -376,7 +376,7 @@ export default function ApparelPreview({
 
             <div className="bg-[var(--paper)] p-3">
               <p className="text-spec font-medium text-[var(--ink-muted)]">
-                Colour
+                Color
               </p>
               <p className="mt-1 flex items-center justify-center gap-2 text-fine font-bold text-[var(--ink-black)]">
                 {/* Hairline framed, or a white blank vanishes into the cell.

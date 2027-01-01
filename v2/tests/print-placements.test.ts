@@ -38,18 +38,24 @@ describe("the chart", () => {
   test("a hoodie loses the oversize front (pocket) and the collar back (hood)", () => {
     const ids = placementsFor("hoodie").map((placement) => placement.id);
     assert.ok(!ids.includes("Oversize Front"));
-    assert.ok(!ids.includes("Oversize Back"));
     assert.ok(!ids.includes("Collar Back"));
+    assert.ok(ids.includes("Oversize Back"));
     assert.ok(ids.includes("Front") && ids.includes("Back") && ids.includes("Left Chest"));
   });
 
   // Gabe, 2027-01-01: an oversize back starts "Over 12 inches", like the front.
   test("where there is an oversize back, a full back stops at 12 inches", () => {
-    for (const family of ["tee", "longSleeve", "crewneck"] as const) {
-      assert.equal(getPrintPlacement("Back")?.sizes[family], 'Full back, 10–12" wide');
-      assert.match(getPrintPlacement("Oversize Back")?.sizes[family] ?? "", /^Over 12" wide/);
+    // Then "Yes, add it" for hoodies, zips and polos.
+    for (const family of ["tee", "longSleeve", "crewneck", "hoodie", "zipHoodie", "polo"] as const) {
+      assert.match(getPrintPlacement("Back")?.sizes[family] ?? "", /^Full back, 10–12" wide/, family);
+      assert.match(getPrintPlacement("Oversize Back")?.sizes[family] ?? "", /^Over 12" wide/, family);
     }
-    assert.match(getPrintPlacement("Back")?.sizes.hoodie ?? "", /10–14" wide/);
+  });
+
+  test("an upper back is short wherever it is offered", () => {
+    const sizes = Object.values(getPrintPlacement("Upper Back")!.sizes);
+    assert.equal(sizes.length, 6);
+    for (const size of sizes) assert.match(size, /1–6" tall/);
   });
 
   test("a plain back never lands on the oversize screens", () => {
@@ -110,9 +116,10 @@ describe("switching garments", () => {
     assert.deepEqual(keepOfferedPlacements(["Oversize Front", "Back"], "hoodie"), ["Front", "Back"]);
   });
 
-  test("an oversize back becomes a full back on a hoodie, polo or youth shirt", () => {
-    assert.deepEqual(keepOfferedPlacements(["Oversize Back"], "hoodie"), ["Back"]);
-    assert.deepEqual(keepOfferedPlacements(["Oversize Front", "Oversize Back"], "polo"), ["Left Chest", "Back"]);
+  test("an oversize back stays on a hoodie, zip or polo and becomes a full back on a youth shirt", () => {
+    assert.deepEqual(keepOfferedPlacements(["Oversize Back"], "hoodie"), ["Oversize Back"]);
+    assert.deepEqual(keepOfferedPlacements(["Left Chest", "Oversize Back"], "zipHoodie"), ["Left Chest", "Oversize Back"]);
+    assert.deepEqual(keepOfferedPlacements(["Oversize Front", "Oversize Back"], "polo"), ["Left Chest", "Oversize Back"]);
     assert.deepEqual(keepOfferedPlacements(["Front", "Oversize Back"], "youthTee"), ["Front", "Back"]);
   });
 

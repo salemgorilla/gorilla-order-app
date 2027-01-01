@@ -5,9 +5,9 @@
  * Gabe, 2026-11-21, sharing a placement chart: "Use this for tee printing"
  * and "adapt similar solutions for other garments". The names and size
  * ranges are that chart's (left chest 2.5-5" wide, full front 10-12", full
- * back 10-14" …). One change since: on the garments with an oversize back, the
- * full back stops at 12" (Gabe, 2027-01-01, on where an oversize back starts:
- * "Over 12 inches"). Where each one SITS on the garment follows the Stahls'
+ * back 10-14" …). One change since: a full back stops at 12", where the
+ * oversize back starts (Gabe, 2027-01-01: "Over 12 inches", then "Yes, add it"
+ * for hoodies, zips and polos). The 50 Hoodie Special keeps the chart's back. Where each one SITS on the garment follows the Stahls'
  * design-placement guide he sent with it: front 3-3.5" below the collar,
  * left chest 4-6" off centre, hoodie back clear of the hood.
  *
@@ -128,8 +128,9 @@ export const printPlacements: PrintPlacement[] = [
     area: "back",
     sizes: {
       ...TEE_AND_CREW('10–14" wide, 1–6" tall'),
-      hoodie: '10–14" wide, below the hood',
-      zipHoodie: '10–14" wide, below the hood',
+      // The chart's height, said here too now that a full oversize back exists.
+      hoodie: '10–14" wide, 1–6" tall, below the hood',
+      zipHoodie: '10–14" wide, 1–6" tall, below the hood',
       polo: '10–14" wide, 1–6" tall',
     },
   },
@@ -140,9 +141,9 @@ export const printPlacements: PrintPlacement[] = [
     sizes: {
       // Stops where the oversize back starts, as the full front does.
       ...TEE_AND_CREW('Full back, 10–12" wide'),
-      hoodie: 'Full back, 10–14" wide, below the hood',
-      zipHoodie: 'Full back, 10–14" wide, below the hood',
-      polo: 'Full back, 10–14" wide',
+      hoodie: 'Full back, 10–12" wide, below the hood',
+      zipHoodie: 'Full back, 10–12" wide, below the hood',
+      polo: 'Full back, 10–12" wide',
       youthTee: SIZED_TO_SHIRT,
     },
   },
@@ -150,9 +151,15 @@ export const printPlacements: PrintPlacement[] = [
     id: "Oversize Back",
     side: "back",
     area: "back",
-    // Offered where an oversize front is, and starts at the same width (Gabe,
-    // 2027-01-01: "Yes, $50 for backs too", then "Over 12 inches").
-    sizes: TEE_AND_CREW('Over 12" wide, up to 16" tall'),
+    // Starts at the oversize front's width (Gabe, 2027-01-01: "Yes, $50 for
+    // backs too", then "Over 12 inches"). On every adult shirt: a back has no
+    // pocket, zip or placket in the way, as the front does.
+    sizes: {
+      ...TEE_AND_CREW('Over 12" wide, up to 16" tall'),
+      hoodie: 'Over 12" wide, below the hood',
+      zipHoodie: 'Over 12" wide, below the hood',
+      polo: 'Over 12" wide, up to 16" tall',
+    },
   },
   { id: "Left Sleeve", side: "front", area: null, sizes: SLEEVE("left") },
   { id: "Right Sleeve", side: "front", area: null, sizes: SLEEVE("right") },

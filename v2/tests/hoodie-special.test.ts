@@ -169,6 +169,17 @@ describe("the special's rules", () => {
         inkColorsByLocation: { Front: "1 color", "Left Sleeve": "1 color" },
       }).printLocations
     );
+    // Regular hoodies take a $50 oversize back (Gabe, 2027-01-01); the special
+    // has none, and its one price still covers a back up to 14" wide.
+    assert.ok(
+      hoodieSpecialFieldErrors({
+        ...base,
+        printLocations: ["Front", "Oversize Back"],
+        inkColorsByLocation: { Front: "1 color", "Oversize Back": "1 color" },
+      }).printLocations
+    );
+    assert.deepEqual(HOODIE_SPECIAL.backPlacements, ["Back", "Upper Back"]);
+    assert.match(HOODIE_SPECIAL.placementSizes.Back, /10–14" wide/);
   });
 
   test("art that reads busier than 2 needs the customer's own tick", () => {

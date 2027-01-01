@@ -209,7 +209,7 @@ export function HoodieSpecialBuilder({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {ids.map((id) => {
           const isSelected = selected === id;
-          const size = getPrintPlacement(id)?.sizes.hoodie;
+          const size = HOODIE_SPECIAL.placementSizes[id] ?? getPrintPlacement(id)?.sizes.hoodie;
 
           return (
             <button

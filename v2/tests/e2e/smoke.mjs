@@ -927,6 +927,10 @@ try {
     await page.click('[data-testid="hoodie-special-color-Black"]');
     const medium = page.locator('input[aria-label="Hoodie M quantity"]');
     await medium.fill("50");
+    check(
+      "hoodie special: no oversize back",
+      (await page.getByText(/^Oversize Back/).count()) === 0
+    );
     await page.waitForTimeout(200);
     check(
       "hoodie special: nothing about the regular price at 50",
@@ -956,6 +960,15 @@ try {
       "hoodie special: and is lower than the special",
       each > 0 && each < 21,
       `$${each} each`
+    );
+    // Gabe, 2027-01-01: "Yes, add it". The special itself has no oversize back.
+    const wideBack = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Back/ })
+      .first();
+    check(
+      "hoodie: a regular hoodie takes a $50 oversize back",
+      /Over 12" wide[\s\S]*\$50\.00 a screen/.test(await wideBack.innerText())
     );
     await page.close();
   }

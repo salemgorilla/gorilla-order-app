@@ -143,6 +143,15 @@ export const HOODIE_SPECIAL = {
    */
   frontPlacements: ["Front", "Center Chest", "Left Chest"],
   backPlacements: ["Back", "Upper Back"],
+  /**
+   * The special's own size words, where they are not the regular form's. Its
+   * one price covers a back up to 14" wide, as it always has: there is no
+   * oversize back to hand over to (Gabe, 2027-01-01, kept the special as it is).
+   */
+  placementSizes: {
+    Back: 'Full back, 10–14" wide, below the hood',
+    "Upper Back": '10–14" wide, below the hood',
+  } as Record<string, string>,
 };
 
 /** True for a catalogue style that is bought direct, not from S&S. */

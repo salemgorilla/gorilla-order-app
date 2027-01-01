@@ -116,12 +116,14 @@ discount for fees".
   sooner (`regularIsLowerFrom`), and the tee deals' crossed-out prices drop by the
   cents that were on their screens.
 - **Oversize Back**, same day ("Yes, $50 for backs too"): a new placement, $50
-  screens in place of $25, on the garments that offer an Oversize Front. It starts
-  over 12" wide, like the front (Gabe: "Over 12 inches"), so the full back on
-  those garments now reads 10-12" instead of the chart's 10-14". Nothing measures
+  screens in place of $25, on tees, long sleeves and crewnecks, then on hoodies, zips
+  and polos too ("Yes, add it"). Youth shirts have none. It starts over 12" wide,
+  like the front (Gabe: "Over 12 inches"), so the full back on those garments now
+  reads 10-12" instead of the chart's 10-14". Nothing measures
   the art: the price follows the placement picked, and a plain "Back" is always
-  $25 a screen. Hoodies, zips and polos have no oversize back, so theirs still
-  reads 10-14" at $25, as does the short, wide "Upper Back". Its spot on
+  $25 a screen. The short, wide "Upper Back" still reads 10-14" at $25. The 50
+  Hoodie Special is as it was: no oversize back, and its back still reads 10-14"
+  (`placementSizes` in `lib/hoodie-special.ts`). The oversize back's spot on
   the photos is not measured, so the preview stays side by side for it.
 
 ## The Gorilla look (2027-01-01), live

@@ -25,7 +25,7 @@ import DropoffStation from "../../components/dropoff/DropoffStation";
  * customer stranded in the marketing site with no address bar to escape it.
  */
 export const metadata: Metadata = {
-  title: "Drop off your artwork — Gorilla Salem",
+  title: "Drop off your artwork | Gorilla Printing",
   // A counter appliance has no business in a search index.
   robots: { index: false, follow: false },
 };

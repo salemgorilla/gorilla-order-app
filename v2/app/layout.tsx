@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Archivo, Sansita } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -16,24 +16,25 @@ const THEME_CURSORS: Record<string, string> = Object.fromEntries(
   THEME_CALENDAR.flatMap((t) => (t.on && t.decor?.cursor ? [[t.id, t.decor.cursor]] : []))
 );
 
-// Order Desk type system: Space Grotesk for display + UI, JetBrains Mono for
-// spec furniture only (ticket numbers, timestamps, statuses, size grids).
-const spaceGrotesk = Space_Grotesk({
+// The brand sheet's two fonts: Sansita for headings (it is the headline font
+// on gorillasalem.com), Archivo for everything else.
+const sansita = Sansita({
   variable: "--font-display",
+  weight: ["800", "900"],
   subsets: ["latin"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-spec",
+const archivo = Archivo({
+  variable: "--font-text",
   subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Gorilla Labs — Custom Print Quotes | Gorilla Salem",
+  title: "Order custom printing | Gorilla Printing, Salem MA",
   description:
-    "Design your custom stickers or apparel and get a quote from Gorilla Salem — hand-printed locally in Salem, MA.",
+    "Price stickers, shirts, signs and banners as you build them. Gorilla Printing, on Canal Street in Salem, MA.",
 };
 
 export default function RootLayout({
@@ -44,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${sansita.variable} ${archivo.variable} h-full antialiased`}
       // The season script below sets data-theme on <html> before React
       // hydrates, so the server's markup and the browser's differ by that
       // one attribute on purpose.

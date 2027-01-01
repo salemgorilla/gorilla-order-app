@@ -105,8 +105,8 @@ export default function ApparelMoney({
     <div
       className={
         compact
-          ? "border-t-2 border-[var(--gorilla-green)] pt-4"
-          : "border-2 border-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4"
+          ? "border-t-2 border-[var(--ink-black)] pt-4"
+          : "border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4"
       }
     >
       {/* A CONTAINER query, not a viewport one. This block sits in a
@@ -126,7 +126,7 @@ export default function ApparelMoney({
           }`}
         >
           <div>
-            <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="text-spec font-bold text-[var(--ink-muted)]">
               Estimated each
             </p>
 
@@ -140,7 +140,7 @@ export default function ApparelMoney({
               <ul className="mt-1 space-y-2">
                 {lines.map((line) => (
                   <li key={line.id}>
-                    <p className="text-lede font-bold tracking-display text-[var(--gorilla-green-dark)]">
+                    <p className="text-lede font-bold tracking-display text-[var(--ink-black)]">
                       {money(line.unitPrice)}
                     </p>
                     <p className="text-fine font-medium text-[var(--ink-muted)]">
@@ -157,14 +157,14 @@ export default function ApparelMoney({
               /* The figure Gabe asked to see. text-head is 1.75rem — the
                  same step as the total beside it, and 2.3x the muted
                  caption this replaced. */
-              <p className="mt-1 text-head font-bold tracking-display text-[var(--gorilla-green-dark)]">
+              <p className="mt-1 text-head font-bold tracking-display text-[var(--ink-black)]">
                 {money(unitPrice)}
               </p>
             )}
           </div>
 
           <div className="@sm:text-right">
-            <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="text-spec font-bold text-[var(--ink-muted)]">
               {/* The divisor, said out loud. An "each" with no count beside
                   it is a figure the reader has to take on trust. */}
               {quantity.toLocaleString()} {quantity === 1 ? "piece" : "pieces"} · total

@@ -49,12 +49,12 @@ export function EmbroideryOptions({
           />
         ))}
       </div>
-      <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 border-t border-[var(--rule-faint)] pt-4">
+      <label className="mt-5 flex min-h-[48px] cursor-pointer items-start gap-3 border-t border-[var(--hair)] pt-4">
         <input
           type="checkbox"
           checked={repeatDesign}
           onChange={(event) => onSetRepeatDesign(event.target.checked)}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
         />
         <span>
           <span className="block text-fine font-bold text-[var(--ink-black)]">

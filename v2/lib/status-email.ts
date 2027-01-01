@@ -89,7 +89,7 @@ export function buildStatusEmail(input: {
     `Check it any time: ${trackUrl}`,
     "",
     "Thanks,",
-    "Gorilla Salem",
+    "Gorilla Printing",
   ].join("\n");
 
   const html = [
@@ -98,7 +98,7 @@ export function buildStatusEmail(input: {
     `<p>${escapeEmailHtml(status.detail)}</p>`,
     `<p style="margin-top:20px">Order number: <strong>${escapeEmailHtml(quoteNumber)}</strong><br>`,
     `<a href="${escapeEmailHtml(trackUrl)}">Check it any time</a></p>`,
-    `<p style="margin-top:20px">Thanks,<br>Gorilla Salem</p>`,
+    `<p style="margin-top:20px">Thanks,<br>Gorilla Printing</p>`,
   ].join("\n");
 
   return { send: true, subject, text, html };

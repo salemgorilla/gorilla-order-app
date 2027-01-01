@@ -451,7 +451,8 @@ describe("the screens, which the order page, kiosk and Pro Desk all render", () 
       assert.ok(summary.replace(/<[^>]+>/g, "").includes(`Digitizing${row}`));
       assert.doesNotMatch(summary, /Not included/);
       assert.match(summary, /at 48 pieces the embroidery rate drops/);
-      assert.doesNotMatch(summary, /Screens|Printing|shirts|Enter your sizes|Size Breakdown/);
+      // The shop's own name is the one "Printing" an embroidery order shows.
+      assert.doesNotMatch(summary.replaceAll("Gorilla Printing", ""), /Screens|Printing|shirts|Enter your sizes|Size breakdown/);
     }
   });
 });

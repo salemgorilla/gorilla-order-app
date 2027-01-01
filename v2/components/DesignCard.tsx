@@ -28,10 +28,10 @@ export default function DesignCard({
   return (
     <section
       aria-label={`Design ${index + 1} of ${total}`}
-      className="border border-[var(--rule)] bg-[var(--paper)] p-4 sm:p-5"
+      className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4 sm:p-5"
     >
-      <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
-        <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--hair)] pb-3">
+        <p className="spec text-spec text-[var(--ink-muted)]">
           Design {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </p>
 
@@ -41,13 +41,7 @@ export default function DesignCard({
         <button
           type="button"
           onClick={onRemove}
-          className={[
-            "min-h-[44px] cursor-pointer border border-[var(--rule)] px-4 py-2",
-            "text-fine font-bold text-[var(--rush-red)]",
-            "transition-colors duration-[120ms] ease-linear",
-            "hover:border-[var(--rush-red)] hover:bg-[var(--surface-rush)]",
-            "active:translate-x-[2px] active:translate-y-[2px]",
-          ].join(" ")}
+          className="btn btn-del text-fine"
         >
           Remove
         </button>

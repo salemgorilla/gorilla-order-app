@@ -62,7 +62,7 @@ fs.mkdirSync(S, { recursive: true });
 
 const QUOTE_RESPONSE = {
   success: true,
-  message: "Quote received by Gorilla Salem.",
+  message: "Quote received by Gorilla Printing.",
   quoteNumber: "GS-AUDIT",
   receivedAt: new Date().toISOString(),
   quote: {},
@@ -108,7 +108,7 @@ async function openPage(state, viewport = { width: 1300, height: 1800 }) {
 async function summaryText(page) {
   return page.evaluate(() => {
     const heading = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Apparel Summary"
+      (p) => p.textContent === "Apparel summary"
     );
     return heading ? heading.parentElement.innerText : "";
   });
@@ -120,7 +120,7 @@ async function estimatedTotalOnSummary(page) {
 }
 async function clickColor(page, name) {
   await page.evaluate((colorName) => {
-    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Garment Color");
+    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Garment color");
     const btn = [...h.parentElement.querySelectorAll("button")].find((b) => {
       const span = b.querySelector("span.text-fine, span[class*='text-fine']");
       return span && span.textContent.trim() === colorName;
@@ -178,7 +178,7 @@ try {
   await page.click('button:has-text("Basic Tee")');
   await page.waitForTimeout(300);
   const colorButtons = await page.evaluate(() => {
-    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Garment Color");
+    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Garment color");
     return h ? h.parentElement.querySelectorAll("button").length : 0;
   });
   check("all 60 Basic Tee colors render", colorButtons === 60, String(colorButtons));
@@ -190,7 +190,7 @@ try {
   await page.waitForTimeout(200);
   const sizeRow = await page.evaluate(() => {
     const h = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Garment Prices by Size"
+      (p) => p.textContent === "Garment prices by size"
     );
     return h ? h.parentElement.innerText : "";
   });
@@ -199,7 +199,7 @@ try {
 
   await page.evaluate(() => {
     const h = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Garment Prices by Size"
+      (p) => p.textContent === "Garment prices by size"
     );
     const btn = [...h.parentElement.querySelectorAll("button")].find(
       (b) => b.textContent.trim().startsWith("M")
@@ -306,7 +306,7 @@ try {
   await clickColor(page, "Heather Marmalade");
   await page.waitForTimeout(300);
   const gridSizes = await page.evaluate(() => {
-    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Size Breakdown");
+    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Size breakdown");
     const card = h.closest("div[class*='shirt-blank']") || h.parentElement.parentElement.parentElement;
     return [...card.querySelectorAll("input[aria-label$='quantity']")].map((i) =>
       i.getAttribute("aria-label")
@@ -314,7 +314,7 @@ try {
   });
   const badge2 = await page.textContent("text=/\\d+ shirts?/");
   const breakdown2 = await page.evaluate(() => {
-    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Current Breakdown");
+    const h = [...document.querySelectorAll("p")].find((p) => p.textContent === "Current breakdown");
     return h ? h.parentElement.innerText : "";
   });
   console.log(`      probe: grid now offers [${gridSizes.join(", ")}], badge "${badge2?.trim()}", breakdown "${breakdown2.split("\n")[1] ?? ""}"`);
@@ -332,7 +332,7 @@ try {
   await page.waitForTimeout(200);
   await page.evaluate(() => {
     const h = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Garment Prices by Size"
+      (p) => p.textContent === "Garment prices by size"
     );
     const btn = [...h.parentElement.querySelectorAll("button")].find(
       (b) => b.textContent.trim().startsWith("M")
@@ -368,7 +368,7 @@ try {
   await page.waitForTimeout(400);
   const review = await page.evaluate(() => {
     const heading = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Review Your Quote"
+      (p) => p.textContent === "Review your quote"
     );
     let el = heading;
     for (let i = 0; i < 5 && el; i += 1) {
@@ -550,7 +550,7 @@ try {
      * $869.40 order — a test that fails for a reason that is not the bug.
      */
     const eachBlock = (() => {
-      const start = cReview.indexOf("ESTIMATED EACH");
+      const start = cReview.indexOf("Estimated each");
       if (start < 0) return "";
       const end = cReview.indexOf("PIECES · TOTAL", start);
       return cReview.slice(start, end < 0 ? start + 400 : end);

@@ -40,7 +40,7 @@ export default function AddOnsCard({
   const selectedIds = new Set(addOns.map((a) => a.id));
 
   return (
-    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+    <div className="on-ash bg-[var(--ash)] p-6">
       <p className="eyebrow">
         Add to this quote
       </p>
@@ -59,17 +59,15 @@ export default function AddOnsCard({
           return (
             <label
               key={offer.id}
-              className={`flex cursor-pointer items-start gap-3 border bg-[var(--paper)] p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] ${
-                isLead
-                  ? "border-[var(--gorilla-green)] border-t-4"
-                  : "border-[var(--rule)]"
+              className={`pick flex items-start gap-3 p-4 ${
+                checked ? "pick-on" : ""
               }`}
             >
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onToggle(offer, event.target.checked)}
-                className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+                className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
               />
               <span className="flex-1">
                 <span className="flex items-baseline justify-between gap-3">
@@ -83,7 +81,7 @@ export default function AddOnsCard({
                       We&apos;ll price this
                     </span>
                   ) : (
-                    <span className="spec shrink-0 text-right text-fine font-bold text-[var(--gorilla-green)]">
+                    <span className="spec shrink-0 text-right text-fine font-bold text-[var(--ink-black)]">
                       {money(amount)}
                       {regular !== null && regular > amount && (
                         <span className="block font-medium text-[var(--ink-muted)]">
@@ -118,12 +116,12 @@ export default function AddOnsCard({
           value={note}
           onChange={(event) => onNoteChange(event.target.value)}
           placeholder="Hoodies, flyers, koozies..."
-          className="mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear placeholder:text-[var(--ink-muted)]/60 hover:border-[var(--ink-black)]"
+          className="mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear placeholder:text-[var(--ink-muted)]/60"
         />
       </div>
 
       {(addOns.length > 0 || note.trim()) && (
-        <p className="spec mt-4 border-t border-[var(--rule)] pt-3 text-spec font-bold text-[var(--ink-black)]">
+        <p className="spec mt-4 border-t border-[var(--hair)] pt-3 text-spec font-bold text-[var(--ink-black)]">
           {/**
            * THE LOUDEST THING ON THE CARD HAS TO BE TRUE.
            *
@@ -159,7 +157,7 @@ export default function AddOnsCard({
        */}
       <p className="mt-3 text-fine font-medium leading-5 text-[var(--ink-black)]">
         Your estimate above does not change and nothing here is charged now.
-        Gorilla Salem confirms the details and prices these on the quote they
+        Gorilla Printing confirms the details and prices these on the quote they
         send back.
       </p>
     </div>

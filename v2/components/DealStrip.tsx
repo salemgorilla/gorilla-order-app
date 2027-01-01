@@ -45,7 +45,7 @@ export default function DealStrip({
         <div>
           <h2
             id="deal-strip-heading"
-            className="text-lede font-bold tracking-display text-[var(--ink-black)]"
+            className="text-section tracking-display text-[var(--ink-black)]"
           >
             Set-price deals
           </h2>
@@ -56,7 +56,7 @@ export default function DealStrip({
         {showAllLink && (
           <a
             href="/deals"
-            className="inline-flex min-h-[44px] items-center text-fine font-bold text-[var(--ink-black)] underline decoration-1 underline-offset-4 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+            className="link inline-flex min-h-[48px] items-center text-fine"
           >
             What each deal includes
           </a>
@@ -70,7 +70,7 @@ export default function DealStrip({
               type="button"
               data-testid={`deal-strip-${deal.id}`}
               onClick={() => deal.start && onStart(deal.start)}
-              className="group flex w-full cursor-pointer flex-col border border-[var(--rule)] border-t-4 border-t-[var(--gorilla-green)] bg-[var(--paper)] p-4 text-left transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] active:translate-x-[2px] active:translate-y-[2px]"
+              className="pick flex w-full flex-col p-4"
             >
               <span className="text-fine font-bold leading-5 text-[var(--ink-black)]">
                 {deal.title}
@@ -81,7 +81,7 @@ export default function DealStrip({
                 </span>
               )}
               <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
-                <span className="text-head font-bold tracking-display text-[var(--gorilla-green)]">
+                <span className="spec text-head font-extrabold text-[var(--ink-black)]">
                   {money(deal.price)}
                 </span>
                 <span className="text-fine font-medium text-[var(--ink-muted)]">

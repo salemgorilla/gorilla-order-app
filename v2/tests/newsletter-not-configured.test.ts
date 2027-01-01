@@ -101,7 +101,7 @@ describe("the shop email tells the truth about the list", () => {
       "utf8"
     );
 
-    assert.match(form, /Email me occasional Gorilla Salem news and offers/);
+    assert.match(form, /Email me occasional Gorilla Printing news and offers/);
     assert.doesNotMatch(form, /newsletterConfigured|newsletterHook/);
   });
 

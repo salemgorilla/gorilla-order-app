@@ -48,8 +48,8 @@ export const UNPRICED_GARMENT_COPY = {
   customer: {
     title: "We'll confirm your price",
     detail: "garment price not available online right now",
-    body: "The price of this garment isn't available online right now, so we're not showing a total that leaves it out. Send your order in and Gorilla Salem will reply with your full price before anything is agreed. Questions? Call (978) 745-7755.",
-    short: "Gorilla Salem will reply with your full price",
+    body: "The price of this garment isn't available online right now, so we're not showing a total that leaves it out. Send your order in and Gorilla Printing will reply with your full price before anything is agreed. Questions? Call (978) 745-7755.",
+    short: "Gorilla Printing will reply with your full price",
   },
   staff: {
     title: "Garment cost missing",

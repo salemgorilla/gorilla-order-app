@@ -82,7 +82,6 @@ export default function DropoffSendPage({
 
   return (
     <Shell>
-      <p className="eyebrow">Gorilla Salem</p>
       <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
         Send your artwork
       </h1>
@@ -91,8 +90,8 @@ export default function DropoffSendPage({
       </p>
 
       {sent.length > 0 && (
-        <div className="mt-6 border border-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4">
-          <p className="text-fine font-bold text-[var(--gorilla-green)]">
+        <div className="on-ash mt-6 bg-[var(--ash)] p-4">
+          <p className="text-fine font-bold text-[var(--ink-black)]">
             {sent.length} file{sent.length === 1 ? "" : "s"} sent — look up at
             the shop&rsquo;s screen.
           </p>
@@ -113,7 +112,7 @@ export default function DropoffSendPage({
           multiple
           disabled={state === "sending"}
           onChange={(event) => void send(event.target.files)}
-          className="block w-full text-fine file:mr-4 file:min-h-[56px] file:border-0 file:bg-[var(--gorilla-green)] file:px-6 file:text-lede file:font-bold file:text-white"
+          className="block w-full text-fine file:mr-4 file:min-h-[56px] file:cursor-pointer file:rounded-full file:border-0 file:bg-[var(--ink-black)] file:px-6 file:text-lede file:font-bold file:text-[var(--eye-yellow)]"
         />
       </label>
 

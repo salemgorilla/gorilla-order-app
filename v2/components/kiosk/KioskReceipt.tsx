@@ -115,7 +115,7 @@ export default function KioskReceipt({
 
   if (!paid) {
     return (
-      <div data-kiosk-receipt className="mt-6 border-t border-[var(--rule)] pt-4">
+      <div data-kiosk-receipt className="mt-6 border-t border-[var(--hair)] pt-4">
         <p className="text-fine font-bold text-[var(--ink-black)]">
           {watching ? "Waiting for the payment to go through…" : "Paid already?"}
         </p>
@@ -131,7 +131,7 @@ export default function KioskReceipt({
               startedAt.current = Date.now();
               setWatching(true);
             }}
-            className="mt-3 min-h-[48px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-5 text-body font-bold text-[var(--ink-black)]"
+            className="btn mt-3 text-body"
           >
             Check again
           </button>
@@ -141,7 +141,7 @@ export default function KioskReceipt({
   }
 
   return (
-    <div data-kiosk-receipt className="mt-6 border-t border-[var(--rule)] pt-4">
+    <div data-kiosk-receipt className="mt-6 border-t border-[var(--hair)] pt-4">
       <p className="text-lede font-bold text-[var(--ink-black)]">
         {status?.paidInFull ? "Paid. Thank you!" : `Deposit paid: ${money(status?.amountPaid)}`}
       </p>
@@ -156,7 +156,7 @@ export default function KioskReceipt({
                 type="button"
                 disabled={busy}
                 onClick={emailIt}
-                className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-5 text-body font-bold text-[var(--paper)] disabled:opacity-60"
+                className="btn btn-main min-h-[56px] text-body"
               >
                 Email it to {status.emailHint}
               </button>
@@ -165,7 +165,7 @@ export default function KioskReceipt({
               type="button"
               disabled={busy}
               onClick={printIt}
-              className="min-h-[56px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-5 text-body font-bold text-[var(--ink-black)] disabled:opacity-60"
+              className="btn min-h-[56px] text-body"
             >
               Print a receipt
             </button>
@@ -176,7 +176,7 @@ export default function KioskReceipt({
                 setChoice("none");
                 setMessage(staff ? "No receipt. All done." : "No receipt. You're all set!");
               }}
-              className="min-h-[56px] cursor-pointer border-2 border-[var(--rule)] bg-[var(--paper)] px-5 text-body font-bold text-[var(--ink-muted)] disabled:opacity-60"
+              className="btn min-h-[56px] text-body"
             >
               No receipt
             </button>

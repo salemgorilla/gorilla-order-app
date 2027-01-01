@@ -138,7 +138,7 @@ export default function KioskPickupCard({
               they need an update.
             </p>
           ) : email ? (
-            <p className="mt-4 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
+            <p className="mt-4 border-l-2 border-[var(--ink-black)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
               They will need this order number and{" "}
               <span className="spec font-bold text-[var(--ink-black)]">
                 {email}
@@ -158,7 +158,7 @@ export default function KioskPickupCard({
 
         {showTracker && qrSvg && (
           <div
-            className="w-40 shrink-0 border border-[var(--rule)] bg-white p-3 sm:w-44"
+            className="w-40 shrink-0 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 sm:w-44"
             aria-label="Scan to track this order"
             // A complete, self-contained SVG built by the library from a URL
             // this component just constructed. No customer input reaches it.
@@ -169,7 +169,7 @@ export default function KioskPickupCard({
 
       {/* For the member of staff, not the customer. Kept last and plainly
           marked, because the block above is the one being read aloud. */}
-      <div className="mt-6 border-t border-[var(--rule)] pt-4">
+      <div className="mt-6 border-t border-[var(--hair)] pt-4">
         <p className="text-fine font-bold text-[var(--ink-black)]">
           STAFF: take payment now on the register above — no payment link was emailed.
         </p>
@@ -183,7 +183,7 @@ export default function KioskPickupCard({
             className={`mt-3 border-l-2 pl-3 text-fine leading-5 ${
               record.attention
                 ? "border-[var(--rush-red)] text-[var(--rush-red)]"
-                : "border-[var(--rule)] text-[var(--ink-muted)]"
+                : "border-[var(--ink-black)] text-[var(--ink-muted)]"
             }`}
           >
             <span className="spec font-bold">{record.label}.</span>{" "}

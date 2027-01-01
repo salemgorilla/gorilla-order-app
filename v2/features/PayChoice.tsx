@@ -61,7 +61,7 @@ export default function PayChoice({ onlineTotal, inPerson, value, onChange }: Pr
   ];
 
   return (
-    <fieldset data-pay-choice className="border border-[var(--rule)] bg-white p-6">
+    <fieldset data-pay-choice className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <legend className="sr-only">How would you like to pay?</legend>
       <p className="eyebrow" aria-hidden="true">
         How would you like to pay?
@@ -75,11 +75,9 @@ export default function PayChoice({ onlineTotal, inPerson, value, onChange }: Pr
             <label
               key={option.method}
               className={[
-                "flex min-h-[44px] cursor-pointer items-start gap-3 bg-[var(--paper)] p-4",
+                "pick flex min-h-[48px] items-start gap-3 p-4",
                 // Weight as well as colour, so the choice survives greyscale.
-                selected
-                  ? "border-2 border-[var(--gorilla-green)]"
-                  : "border border-[var(--rule)] hover:border-[var(--ink-black)]",
+                selected ? "pick-on" : "",
               ].join(" ")}
             >
               <input
@@ -88,7 +86,7 @@ export default function PayChoice({ onlineTotal, inPerson, value, onChange }: Pr
                 value={option.method}
                 checked={selected}
                 onChange={() => onChange(option.method)}
-                className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+                className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
               />
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-4">

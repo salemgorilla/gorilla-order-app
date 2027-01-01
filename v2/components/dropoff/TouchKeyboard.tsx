@@ -79,7 +79,7 @@ export default function TouchKeyboard({
               // On a 600px-tall screen it drops to exactly 48 — the floor,
               // never under it, because the alternative is an exit button
               // the customer cannot reach.
-              className="min-h-[56px] min-w-[56px] flex-1 border border-[var(--rule)] bg-[var(--shirt-blank)] px-2 text-lede font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear active:bg-[var(--ink-black)] active:text-[var(--paper)] [@media(max-height:700px)]:min-h-[48px] [@media(max-height:700px)]:min-w-[48px]"
+              className="btn min-h-[56px] min-w-[56px] flex-1 px-2 text-lede [@media(max-height:700px)]:min-h-[48px] [@media(max-height:700px)]:min-w-[48px]"
               onClick={() => onKey(key)}
             >
               {key}
@@ -92,7 +92,7 @@ export default function TouchKeyboard({
         <button
           type="button"
           onClick={onBackspace}
-          className="min-h-[56px] flex-1 border border-[var(--rule)] bg-[var(--shirt-blank)] px-4 text-lede font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear active:bg-[var(--ink-black)] active:text-[var(--paper)] [@media(max-height:700px)]:min-h-[48px]"
+          className="btn min-h-[56px] flex-1 px-4 text-lede [@media(max-height:700px)]:min-h-[48px]"
         >
           ← Delete
         </button>
@@ -101,7 +101,7 @@ export default function TouchKeyboard({
           type="button"
           onClick={onEnter}
           disabled={!enterEnabled}
-          className="min-h-[56px] flex-[2] border border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-4 text-lede font-bold text-white transition-colors duration-[120ms] ease-linear disabled:cursor-not-allowed disabled:border-[var(--rule)] disabled:bg-[var(--shirt-blank)] disabled:text-[var(--ink-muted)] [@media(max-height:700px)]:min-h-[48px]"
+          className="btn btn-main min-h-[56px] flex-[2] px-4 text-lede [@media(max-height:700px)]:min-h-[48px]"
         >
           {enterLabel}
         </button>

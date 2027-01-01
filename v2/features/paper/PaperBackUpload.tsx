@@ -27,7 +27,7 @@ export default function PaperBackUpload({
 
   return (
     <div className="space-y-2" data-testid="paper-back-upload">
-      <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <p className="text-spec font-bold text-[var(--ink-muted)]">
         {BACK_UPLOAD_COPY.heading}
       </p>
       <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">{BACK_UPLOAD_COPY.body}</p>
@@ -44,7 +44,7 @@ export default function PaperBackUpload({
         <button
           type="button"
           onClick={() => proof.setBackFile(null)}
-          className="min-h-[44px] cursor-pointer text-fine font-bold underline underline-offset-2"
+          className="link min-h-[48px] text-fine"
         >
           {BACK_UPLOAD_COPY.remove}
         </button>

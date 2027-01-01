@@ -46,7 +46,7 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | _(none yet)_ | | signs | #206 | **owed** — flagged by `npm run reconcile:debt` (2026-10-23). #206 touched `lib/signs-cart.ts`. One ordinary banner or yard sign, total unchanged to the cent |
 | _(none yet)_ | | all flows | #206 #207 #209 #210 #212 #213 | **owed** — flagged by `npm run reconcile:debt` (2026-10-23). These touched `lib/printavo.ts` and `app/api/quote/route.ts` for the press line, the newsletter store and the shop email, not for any rate. **Expected to be a no-op: one ordinary sticker order must still bill EXACTLY what it billed before** |
 | _(none yet)_ | | all flows | **the 3% retail uplift (2026-11-11)** | **owed — and the most important one on this table.** Every price moved +3% (stickers, signs, banners, apparel, shipping, fees). **The order to place:** one sticker order (100 x 3" gloss circle, pickup is **$87.55** pre-tax, **$92.06** with tax (tax on the $72.10 of stickers only)) — read the Printavo invoice and confirm (a) lines + tax match the screen to the cent, (b) the customer note carries `Pay by bank transfer (ACH) and save $2.55`, (c) the shop email has the `If paid by bank transfer` row. Then one over-the-ceiling order: the 50% deposit is judged on the RETAIL charge. Not yet reconciled — the Printavo token was expired until 2026-11-11. |
-| _(none yet)_ | | all flows | **flat fees, the 10 day rush rule, oversize front, ink changes, and the 3% back on everything but fees (2027-01-01)** | **owed** — one sticker order (100 x 3" gloss circle, pickup: **$87.10** pre-tax, $2.10 back by bank transfer), one yard sign order, and one shirt quote with an Oversize Front and one ink change: its two fee rows and its total on the Printavo quote match the page |
+| _(none yet)_ | | all flows | **flat fees, the 10 day rush rule, oversize front, ink changes, and the 3% back on everything but fees (2027-01-01)** | **owed** — one sticker order (100 x 3" gloss circle, pickup: **$87.10** pre-tax, $2.10 back by bank transfer), one yard sign order, and one shirt quote with an Oversize Front, an Oversize Back and one ink change: its two fee rows and its total on the Printavo quote match the page |
 
 **The three rows above were computed, not remembered** — 2026-09-25. The
 independent audit found this table's newest row covering #158 while `main`
@@ -104,6 +104,27 @@ discount for fees".
 - **Moved with it:** the hoodie special hands over to the regular price a little
   sooner (`regularIsLowerFrom`), and the tee deals' crossed-out prices drop by the
   cents that were on their screens.
+- **Oversize Back**, same day ("Yes, $50 for backs too"): a new placement, $50
+  screens in place of $25, on the garments that offer an Oversize Front. It starts
+  over 14" because the placement chart's full back runs to 14" wide. Its spot on
+  the photos is not measured, so the preview stays side by side for it.
+
+## The Gorilla look (2027-01-01), draft
+
+Brand sheet v1 applied to the order app, kiosk, Pro Desk, tracking and the two
+start pages. **Look only**: no price, tax, payment, order step or Printavo
+call changed. Full rules in `DESIGN-SYSTEM.md`.
+
+- One lockup and one name (`components/BrandLockup.tsx`, `lib/shop.ts`).
+- Seasons may set only `loud` and `shirt-blank` (`lib/theme-calendar.ts`).
+- The shop's phone is in the header, the footer, tracking and the start pages.
+- **Left alone on purpose:** `lib/printavo.ts` and everything it sends (its
+  payment emails still say Gorilla Salem), `lib/email.ts` (the shop's own
+  inbox), the proof picture's "GORILLA LABS" strip (`lib/sticker-proof.ts`),
+  and the subscriber ledger's lines. Changing those changes what is sent or
+  stored, which is a separate decision.
+- **Open for Gabe:** the footer shows NAICS 323111, from his paperwork
+  (2026-09-07). 323113 has come up since. Nothing was changed.
 
 ## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
 

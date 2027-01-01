@@ -38,7 +38,7 @@ describe("where the pay button sits", () => {
   it("the second one comes after the backup actions' explainer", () => {
     // i.e. it is at the END of the page, not a duplicate stacked under the
     // first one where it would add nothing.
-    const explainer = confirmation.indexOf("Use Copy Quote Details as a backup");
+    const explainer = confirmation.indexOf("Use Copy quote details as a backup");
     const lastPay = confirmation.lastIndexOf("{payUrl && (");
 
     assert.ok(explainer > 0 && lastPay > explainer, "the second pay button is not at the end");
@@ -46,7 +46,7 @@ describe("where the pay button sits", () => {
 
   it("and BEFORE the white button, which is what he was seeing", () => {
     const lastPay = confirmation.lastIndexOf("{payUrl && (");
-    const copyButton = confirmation.indexOf("Copy Quote Details", lastPay);
+    const copyButton = confirmation.indexOf("Copy quote details", lastPay);
 
     assert.ok(copyButton > lastPay, "the white backup button still ends the page");
   });

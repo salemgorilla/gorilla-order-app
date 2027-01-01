@@ -569,6 +569,13 @@ body {
   clip-path: inset(0 -100vmax);
 }
 
+/* The footer: black to both edges of the window and down to the end of it. */
+.black-field {
+  background: var(--ink-black);
+  box-shadow: 0 0 0 100vmax var(--ink-black);
+  clip-path: inset(0 -100vmax -100vmax);
+}
+
 /* Backstop against horizontal scroll. `clip`, NEVER `hidden`: overflow
    hidden establishes a scrollport, which would silently kill the sticky
    estimate bar with no error anywhere.

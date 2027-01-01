@@ -38,9 +38,17 @@ export default function Header() {
 
           {/* The shop's line, from lib/shop.ts. Never anyone's cell. */}
           <div className="relative">
-            <a href={SHOP_TEL} className="btn whitespace-nowrap px-4 text-fine sm:px-6">
-              <span className="hidden sm:inline">Call </span>
-              {SHOP.phone}
+            {/* On a phone the number is one tap away and would push the bar to
+                two rows, so the button says what it does; the number itself
+                is in the footer and on tracking. */}
+            <a
+              href={SHOP_TEL}
+              aria-label={`Call ${SHOP.phone}`}
+              className="btn whitespace-nowrap !px-4 text-fine sm:!px-6"
+            >
+              <span>
+                Call<span className="hidden sm:inline"> {SHOP.phone}</span>
+              </span>
             </a>
             {/* Theme decor (SeasonDecor): Christmas holly and the like. */}
             <DecorCorner className="absolute -right-6 -top-5 h-10 w-14 rotate-12" />

@@ -317,7 +317,7 @@ describe("the builder, which the order page, kiosk and Pro Desk all render", () 
     assert.match(html, /data-testid="dtf-sizes"/);
     assert.match(html, /Priced as up to 16 sq in/);
     assert.match(html, /Priced as 101 to 154 sq in/);
-    assert.doesNotMatch(html, /Ink Colors/);
+    assert.doesNotMatch(html, /Ink colors/);
   });
 
   test("two placements ask how many different images, one placement or a repeat does not", () => {
@@ -331,7 +331,7 @@ describe("the builder, which the order page, kiosk and Pro Desk all render", () 
 
   test("screen printing keeps its ink question and shows no sizes", () => {
     const html = render({ ...defaultApparelQuote });
-    assert.match(html, /Ink Colors/);
+    assert.match(html, /Ink colors/);
     assert.doesNotMatch(html, /data-testid="dtf-sizes"/);
   });
 });

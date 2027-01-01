@@ -18,7 +18,7 @@ function guard(w){if(!w||w.__guard)return;try{w.__guard=1;}catch{return}
  w.navigator.sendBeacon=()=>true;
  const open=w.XMLHttpRequest.prototype.open;w.XMLHttpRequest.prototype.open=function(m,u,...r){if(!/^(get|head)$/i.test(m))u='data:application/json,{}',m='GET';return open.call(this,m,u,...r)};}
 const t=setInterval(()=>guard(f.contentWindow),5);
-window.go=u=>new Promise(r=>{f.onload=()=>{guard(f.contentWindow);setTimeout(r,1500)};f.src=u});
+window.go=u=>new Promise(r=>{f.onload=()=>{guard(f.contentWindow);const c=f.contentDocument.createElement('style');c.textContent='vercel-live-feedback{display:none!important}html{scrollbar-width:none}';f.contentDocument.head.append(c);setTimeout(r,+(q.get('wait')||900))};f.src=u});if(q.get('quiet'))out.style.display='none';
 window.sleep=ms=>new Promise(r=>setTimeout(r,ms));window.doc=()=>f.contentDocument;
 window.byText=(t,sel='button,a,label,summary')=>[...doc().querySelectorAll(sel)].find(e=>(typeof t=='string'?e.textContent.replace(/\s+/g,' ').trim().startsWith(t):t.test(e.textContent))&&e.offsetParent);
 window.press=async(t,sel)=>{const e=byText(t,sel);if(!e){log('NOT FOUND',String(t));return false}e.scrollIntoView({block:'center'});e.click();await sleep(450);return true};
@@ -26,4 +26,4 @@ window.type=async(sel,v)=>{const e=doc().querySelector(sel);if(!e){log('NO FIELD
 window.log=log;
 (async()=>{try{await go(q.get('u')||'/');const h=location.hash.slice(1);if(h){const F=Object.getPrototypeOf(async()=>{}).constructor;await new F(decodeURIComponent(h))()}log('READY')}catch(e){log('ERR',String(e&&e.stack||e))}})();
 addEventListener('hashchange',()=>location.reload());
-</script></body></html>
+</script><script src="/look-check/suite.js"></script></body></html>

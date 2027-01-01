@@ -32,7 +32,7 @@ export default function OrderSummary({ order }: Props) {
   const { estimatedTax, estimatedTotal } = getStickerTotals(order.pricing);
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-8">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-8">
       <p className="eyebrow">
         Review
       </p>
@@ -109,7 +109,7 @@ export default function OrderSummary({ order }: Props) {
         * one is removed.
         */}
       {designs > 1 && (
-        <div className="mt-6 border-t border-[var(--rule)] pt-6">
+        <div className="mt-6 border-t border-[var(--hair)] pt-6">
           <p className="text-fine font-bold text-[var(--ink-muted)]">
             Designs in this order
           </p>
@@ -149,7 +149,7 @@ export default function OrderSummary({ order }: Props) {
         </div>
       )}
 
-      <div className="my-8 border-t border-[var(--rule)]" />
+      <div className="my-8 border-t border-[var(--hair)]" />
 
       <div className="space-y-3">
         {/* The goods at LIST, then the code as a real subtraction — the
@@ -208,7 +208,7 @@ export default function OrderSummary({ order }: Props) {
         )}
       </div>
 
-      <div className="my-6 border-t border-[var(--rule)] " />
+      <div className="my-6 border-t border-[var(--hair)] " />
 
       {/* Tax-inclusive, because showing the tax as a row and then a total that
           excludes it is how the customer meets the real number on the payment

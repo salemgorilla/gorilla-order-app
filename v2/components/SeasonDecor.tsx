@@ -100,7 +100,7 @@ export function DecorDrift() {
  */
 export function ThanksgivingBanner() {
   return (
-    <p className="fall-banner spec text-spec font-bold uppercase tracking-eyebrow">
+    <p className="fall-banner spec text-spec font-bold">
       <span>Happy Thanksgiving from Gorilla</span>
     </p>
   );

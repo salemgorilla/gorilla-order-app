@@ -71,15 +71,15 @@ export default function ArtworkGuidance({
   ];
 
   return (
-    <section className="mt-6 border border-[var(--rule)] bg-[var(--paper)]">
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--rule)] px-5 py-3">
+    <section className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)]">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hair)] px-5 py-3">
         <h4 className="eyebrow text-[var(--ink-black)]">Artwork Spec</h4>
         <span className="spec text-[var(--ink-muted)]">
           MAX {ceilingLabel.replace(" ", "")}
         </span>
       </header>
 
-      <p className="border-b border-[var(--rule)] px-5 py-3 text-fine text-[var(--ink-muted)]">
+      <p className="border-b border-[var(--hair)] px-5 py-3 text-fine text-[var(--ink-muted)]">
         Files up to {ceilingLabel} upload here.
         {directUploadEnabled
           ? " Larger than that, send the quote and email us the file."
@@ -89,7 +89,7 @@ export default function ArtworkGuidance({
 
       {/* Faint: these rules separate rows INSIDE a bordered panel, so the
           container edge is already carrying the structure. */}
-      <dl className="divide-y divide-[var(--rule-faint)]">
+      <dl className="divide-y divide-[var(--hair)]">
         {specs.map((spec) => (
           // Two columns only once there is room for a readable measure. At
           // 375px the label column left the text about 20 characters wide, so

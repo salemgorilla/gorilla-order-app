@@ -30,18 +30,12 @@ export default function StepFooter({ currentStepId, onNavigate }: Props) {
   }
 
   return (
-    <div className="mt-8 flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row-reverse sm:items-center sm:justify-between">
+    <div className="mt-8 flex flex-col gap-3 border-t border-[var(--hair)] pt-6 sm:flex-row-reverse sm:items-center sm:justify-between">
       {next && (
         <button
           type="button"
           onClick={() => onNavigate(next.id)}
-          className={[
-            "min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)]",
-            "bg-[var(--gorilla-green)] px-6 py-4 text-lede font-bold text-white",
-            "transition-colors duration-[120ms] ease-linear",
-            "hover:border-[var(--gorilla-green-dark)] hover:bg-[var(--gorilla-green-dark)]",
-            "active:translate-x-[2px] active:translate-y-[2px] sm:w-auto",
-          ].join(" ")}
+          className="btn btn-main w-full px-6 py-4 text-lede sm:w-auto"
         >
           Continue to {next.label.toLowerCase()}
         </button>
@@ -51,14 +45,7 @@ export default function StepFooter({ currentStepId, onNavigate }: Props) {
         <button
           type="button"
           onClick={() => onNavigate(previous.id)}
-          className={[
-            "min-h-[44px] w-full cursor-pointer border border-[var(--rule)]",
-            "bg-[var(--paper)] px-6 py-4 font-bold text-[var(--ink-black)]",
-            "transition-colors duration-[120ms] ease-linear",
-            // Ink inversion, same as every other secondary control.
-            "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
-            "active:translate-x-[2px] active:translate-y-[2px] sm:w-auto",
-          ].join(" ")}
+          className="btn w-full sm:w-auto"
         >
           Back to {previous.label.toLowerCase()}
         </button>

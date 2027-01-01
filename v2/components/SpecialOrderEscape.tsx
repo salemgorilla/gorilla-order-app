@@ -70,8 +70,8 @@ export default function SpecialOrderEscape({
     <div
       className={`border p-4 transition ${
         checked
-          ? "border-[var(--rush-red)] bg-[var(--surface-rush)]"
-          : "border-[var(--rule)] bg-[var(--shirt-blank)]"
+          ? "border-[var(--rush-red)] bg-[var(--paper)]"
+          : "on-ash bg-[var(--ash)]"
       }`}
     >
       <label className="flex cursor-pointer items-start gap-3">
@@ -109,7 +109,7 @@ export default function SpecialOrderEscape({
               className={`mt-2 w-full bg-white px-4 py-3 font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--rush-red)] ${
                 error
                   ? "border-2 border-[var(--rush-red)]"
-                  : "border border-[var(--rule)]"
+                  : "border-2 border-[var(--ink-black)]"
               }`}
             />
           </label>
@@ -123,7 +123,7 @@ export default function SpecialOrderEscape({
             </p>
           )}
 
-          <p className="mt-3 bg-white p-3 text-spec font-bold leading-5 text-[var(--ink-muted)]">
+          <p className="mt-3 bg-[var(--paper)] p-3 text-spec font-bold leading-5 text-[var(--ink-muted)]">
             {consequence}
           </p>
         </div>

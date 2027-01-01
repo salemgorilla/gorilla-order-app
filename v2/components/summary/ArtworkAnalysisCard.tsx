@@ -7,7 +7,7 @@ type Props = {
 export default function ArtworkAnalysisCard({ analysis }: Props) {
   if (!analysis) {
     return (
-      <div className=" border border-[var(--rule)] bg-white p-6">
+      <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
         <p className="eyebrow">
           Artwork Check
         </p>
@@ -21,7 +21,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
   }
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-6">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">
         Artwork Check
       </p>
@@ -61,7 +61,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
 
       {analysis.palette.length > 0 && (
         <div className="mt-5">
-          <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <p className="text-spec font-bold text-[var(--ink-muted)]">
             Detected Palette
           </p>
 
@@ -79,8 +79,8 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
       )}
 
       {analysis.notes.length > 0 && (
-        <div className="mt-5 bg-[var(--shirt-blank)] p-4">
-          <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+        <div className="on-ash bg-[var(--ash)] mt-5 p-4">
+          <p className="text-spec font-bold text-[var(--ink-muted)]">
             Notes
           </p>
 

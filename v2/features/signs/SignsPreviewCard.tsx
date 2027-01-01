@@ -22,7 +22,7 @@ export default function SignsPreviewCard({
   const aspect = isBanner ? "aspect-[3/1]" : "aspect-[4/3]";
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-5 sm:p-8">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8">
       <div className="flex items-center justify-between">
         <div>
           <p className="eyebrow">
@@ -38,8 +38,8 @@ export default function SignsPreviewCard({
         </div>
       </div>
 
-      <div className="mt-8 bg-[var(--shirt-blank)] p-5">
-        <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] mt-8 p-5">
+        <div className=" on-ash bg-[var(--ash)] p-5">
           <p className="eyebrow">
             {product.label} Proof
           </p>
@@ -62,7 +62,7 @@ export default function SignsPreviewCard({
                   <div className="grid h-full w-full place-items-center bg-[var(--gorilla-green)] text-center text-white">
                     <div>
                       <p className="text-display font-bold tracking-display">GS</p>
-                      <p className="mt-2 text-spec font-bold uppercase tracking-eyebrow">
+                      <p className="mt-2 text-spec font-bold">
                         Upload Art
                       </p>
                     </div>
@@ -71,7 +71,7 @@ export default function SignsPreviewCard({
               </div>
 
               {design.finishing === "With H-Stakes" && (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-[var(--rule)]" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-[var(--hair)]" />
               )}
             </div>
           </div>
@@ -82,8 +82,8 @@ export default function SignsPreviewCard({
               ["Finishing", design.finishing],
               ["Sides", design.doubleSided ? "Double" : "Single"],
             ].map(([label, value]) => (
-              <div key={label} className=" bg-white p-3">
-                <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              <div key={label} className=" bg-[var(--paper)] p-3">
+                <p className="text-spec font-medium text-[var(--ink-muted)]">
                   {label}
                 </p>
                 <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">{value}</p>

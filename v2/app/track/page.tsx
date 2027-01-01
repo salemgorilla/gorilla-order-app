@@ -102,7 +102,7 @@ function TrackForm() {
 
         <form
           onSubmit={check}
-          className="mt-8 border border-[var(--rule)] bg-[var(--paper)] p-6"
+          className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
         >
           <label
             htmlFor="track-number"
@@ -119,7 +119,7 @@ function TrackForm() {
             // Uppercase on the way in: the number is printed uppercase on the
             // confirmation, and nobody should fail a lookup over shift key.
             onBlur={(event) => setQuoteNumber(event.target.value.toUpperCase())}
-            className="spec mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="spec mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
           />
 
           <label
@@ -135,13 +135,13 @@ function TrackForm() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
             autoComplete="email"
-            className="mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
           />
 
           <button
             type="submit"
             disabled={busy}
-            className="mt-5 min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-3 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60"
+            className="btn btn-main mt-5 w-full text-body"
           >
             {busy ? "Checking…" : "Check my order"}
           </button>
@@ -149,7 +149,7 @@ function TrackForm() {
           {error && (
             <p
               role="alert"
-              className="mt-4 bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-warn)]"
+              className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
             >
               {error}
             </p>
@@ -177,11 +177,11 @@ function StatusCard({ status }: { status: Status }) {
       aria-live="polite"
       className={`mt-6 border bg-[var(--paper)] p-6 ${
         onHold
-          ? "border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)]"
-          : "border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)]"
+          ? "bg-[var(--ash)]"
+          : "bg-[var(--ash)]"
       }`}
     >
-      <p className="spec text-fine uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <p className="spec text-fine text-[var(--ink-muted)]">
         {status.quoteNumber}
       </p>
 
@@ -206,7 +206,7 @@ function StatusCard({ status }: { status: Status }) {
               <li key={label} className="min-w-0">
                 <div
                   className={`h-2 ${
-                    done ? "bg-[var(--gorilla-green)]" : "bg-[var(--rule)]"
+                    done ? "bg-[var(--gorilla-green)]" : "bg-[var(--hair)]"
                   }`}
                 />
                 {/* The tick is not decoration — colour alone must never be
@@ -228,7 +228,7 @@ function StatusCard({ status }: { status: Status }) {
       )}
 
       {status.complete && (
-        <p className="mt-6 border-t border-[var(--rule)] pt-4 text-fine font-bold text-[var(--gorilla-green-dark)]">
+        <p className="mt-6 border-t border-[var(--hair)] pt-4 text-fine font-bold text-[var(--ink-black)]">
           This order is finished. Need the same again? Start a new quote and
           mention the order number — we keep your artwork on file.
         </p>

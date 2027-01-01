@@ -67,9 +67,9 @@ function getMaterialClasses(material: string) {
     // Opaque, despite the name. The shop only prints opaque stock â€” white,
     // chrome and holographic â€” so this legacy material must not render
     // see-through either. Kept only for quotes placed before it was retired.
-    return "bg-white";
+    return "bg-[var(--paper)]";
   }
-  return "bg-white";
+  return "bg-[var(--paper)]";
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -138,7 +138,7 @@ function Placeholder({ rounded }: { rounded: string }) {
     >
       <div>
         <p className="text-5xl font-bold tracking-[-0.08em]">GS</p>
-        <p className="mt-2 text-[10px] font-bold uppercase tracking-eyebrow">
+        <p className="mt-2 text-[10px] font-bold">
           Upload Art
         </p>
       </div>

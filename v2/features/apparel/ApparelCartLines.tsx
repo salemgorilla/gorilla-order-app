@@ -73,16 +73,16 @@ export default function ApparelCartLines({
 }: Props) {
   const selectClass = (invalid: boolean) =>
     [
-      "min-h-[44px] w-full bg-[var(--paper)] px-3 py-2 font-bold text-[var(--ink-black)]",
+      "min-h-[48px] w-full bg-[var(--paper)] px-3 py-2 font-bold text-[var(--ink-black)]",
       "transition-colors duration-[120ms] ease-linear",
       invalid
         ? "border-2 border-[var(--rush-red)]"
-        : "border border-[var(--rule)] hover:border-[var(--ink-black)]",
+        : "border-2 border-[var(--ink-black)]",
     ].join(" ");
 
   return (
     <div
-      className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+      className="on-ash bg-[var(--ash)] p-5"
       data-invalid={fieldErrors?.garmentLines ? "true" : undefined}
     >
       <div className="mb-4">
@@ -129,10 +129,10 @@ export default function ApparelCartLines({
               <section
                 key={line.id}
                 aria-label={`Added garment ${index + 1}`}
-                className="border border-[var(--rule)] bg-[var(--paper)] p-4"
+                className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4"
               >
-                <div className="mb-3 flex items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
-                  <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                <div className="mb-3 flex items-center justify-between gap-3 border-b border-[var(--hair)] pb-3">
+                  <p className="spec text-spec text-[var(--ink-muted)]">
                     Garment {String(index + 2).padStart(2, "0")}
                   </p>
 
@@ -141,13 +141,7 @@ export default function ApparelCartLines({
                   <button
                     type="button"
                     onClick={() => onRemove(line.id)}
-                    className={[
-                      "min-h-[44px] cursor-pointer border border-[var(--rule)] px-4 py-2",
-                      "text-fine font-bold text-[var(--rush-red)]",
-                      "transition-colors duration-[120ms] ease-linear",
-                      "hover:border-[var(--rush-red)] hover:bg-[var(--surface-rush)]",
-                      "active:translate-x-[2px] active:translate-y-[2px]",
-                    ].join(" ")}
+                    className="btn btn-del text-fine"
                   >
                     Remove
                   </button>
@@ -263,7 +257,7 @@ export default function ApparelCartLines({
                     It needs a colour first: the rows ARE that colour's size
                     run, and S&S does not stock every style in every size. */}
                 {color && !isOneSize(color) && (
-                  <div className="mt-4 border-t border-[var(--rule)] pt-4">
+                  <div className="mt-4 border-t border-[var(--hair)] pt-4">
                     <p className="eyebrow">Size Breakdown</p>
                     <p className="mb-3 mt-1 text-fine font-medium text-[var(--ink-muted)]">
                       Optional — enter sizes for this garment and its price
@@ -330,10 +324,10 @@ export default function ApparelCartLines({
         type="button"
         onClick={onAdd}
         className={[
-          "mt-4 min-h-[44px] w-full cursor-pointer border border-dashed border-[var(--rule)]",
+          "mt-4 min-h-[48px] w-full cursor-pointer border-2 border-dashed border-[var(--ink-black)]",
           "bg-[var(--paper)] px-4 py-3 text-fine font-bold text-[var(--ink-black)]",
           "transition-colors duration-[120ms] ease-linear",
-          "hover:border-[var(--ink-black)] hover:bg-white",
+          "hover:border-[var(--ink-black)] hover:bg-[var(--paper)]",
           "active:translate-x-[2px] active:translate-y-[2px]",
         ].join(" ")}
       >

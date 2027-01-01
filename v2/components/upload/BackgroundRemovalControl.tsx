@@ -34,8 +34,8 @@ export default function BackgroundRemovalControl({
   onToggle,
 }: Props) {
   return (
-    <div className="mt-3 border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-4">
-      <p className="text-fine font-bold leading-5 text-[var(--ink-warn)]">
+    <div className="mt-3 bg-[var(--ash)] p-4">
+      <p className="text-fine font-bold leading-5 text-[var(--ink-black)]">
         This file has a solid background, so a die cut would follow the edge of
         the image — a rectangle, not the shape of your design.
       </p>
@@ -46,7 +46,7 @@ export default function BackgroundRemovalControl({
           checked={active}
           disabled={busy}
           onChange={(event) => onToggle(event.target.checked)}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
         />
         <span>
           <span className="block text-fine font-bold text-[var(--ink-black)]">
@@ -70,7 +70,7 @@ export default function BackgroundRemovalControl({
           with nothing to do; "your background isn't one flat colour" tells
           them their photo was never going to work here. */}
       {error && (
-        <p className="mt-3 bg-[var(--paper)] p-3 text-fine font-bold leading-5 text-[var(--ink-warn)]">
+        <p className="mt-3 bg-[var(--paper)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
           {error}
         </p>
       )}
@@ -102,11 +102,11 @@ function Swatch({
 }) {
   return (
     <figure>
-      <figcaption className="mb-1 text-fine font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <figcaption className="mb-1 text-fine font-bold text-[var(--ink-muted)]">
         {label}
       </figcaption>
       <div
-        className="flex h-32 items-center justify-center border border-[var(--rule)] bg-[var(--paper)] p-2"
+        className="flex h-32 items-center justify-center border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2"
         // A chequerboard is the one convention every customer already reads as
         // "nothing here", and it is the only way a transparent PNG can be told
         // apart from a white one on a pale page.

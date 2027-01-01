@@ -69,11 +69,11 @@ export default function TemplateDesigner({
           onClick={() => onSelectTemplate(null)}
           aria-pressed={templateId === null}
           className={[
-            "min-h-[44px] cursor-pointer border p-4 text-left",
+            "min-h-[48px] cursor-pointer border p-4 text-left",
             "transition-colors duration-[120ms] ease-linear",
             "active:translate-x-[2px] active:translate-y-[2px]",
             templateId === null
-              ? "border-2 border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
+              ? "border-2 border-[var(--gorilla-green)] bg-[var(--ash)]"
               : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)]",
           ].join(" ")}
         >
@@ -87,7 +87,7 @@ export default function TemplateDesigner({
       </div>
 
       {selected && (
-        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+        <div className="on-ash bg-[var(--ash)] p-5">
           <TemplatePreview template={selected} values={values} showCaption />
 
           <div className="mt-5 space-y-4">
@@ -133,7 +133,7 @@ export default function TemplateDesigner({
                     className={`mt-1 w-full bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear ${
                       error
                         ? "border-2 border-[var(--rush-red)]"
-                        : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+                        : "border-2 border-[var(--ink-black)]"
                     }`}
                   />
 
@@ -182,11 +182,11 @@ function TemplateChoice({
       onClick={onSelect}
       aria-pressed={selected}
       className={[
-        "min-h-[44px] cursor-pointer border p-4 text-left",
+        "min-h-[48px] cursor-pointer border p-4 text-left",
         "transition-colors duration-[120ms] ease-linear",
         "active:translate-x-[2px] active:translate-y-[2px]",
         selected
-          ? "border-2 border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
+          ? "border-2 border-[var(--gorilla-green)] bg-[var(--ash)]"
           : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)]",
       ].join(" ")}
     >

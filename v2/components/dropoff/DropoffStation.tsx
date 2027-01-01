@@ -254,7 +254,7 @@ export default function DropoffStation() {
       {warning !== null && session.phase !== "done" && (
         <div
           role="status"
-          className="mb-6 border-2 border-[var(--rush-red)] bg-[var(--surface-rush)] p-4 text-center text-lede font-bold text-[var(--rush-red)]"
+          className="mb-6 border-2 border-[var(--rush-red)] bg-[var(--paper)] p-4 text-center text-lede font-bold text-[var(--rush-red)]"
         >
           Still there? Clearing this screen in {warning}s — touch anywhere to stay.
         </div>
@@ -276,7 +276,7 @@ export default function DropoffStation() {
           <button
             type="button"
             onClick={() => setSession({ ...FRESH, phase: "number" })}
-            className="mt-10 min-h-[80px] w-full max-w-xl border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-10 text-hero font-bold text-white transition-colors duration-[120ms] ease-linear active:bg-[var(--ink-black)]"
+            className="btn btn-main mt-10 min-h-[80px] w-full max-w-xl px-10 text-hero"
           >
             Start
           </button>
@@ -335,7 +335,7 @@ export default function DropoffStation() {
           {session.error && (
             <p
               role="alert"
-              className="mt-4 border-2 border-[var(--rush-red)] bg-[var(--surface-rush)] p-4 text-fine font-bold text-[var(--rush-red)]"
+              className="mt-4 border-2 border-[var(--rush-red)] bg-[var(--paper)] p-4 text-fine font-bold text-[var(--rush-red)]"
             >
               {session.error}
             </p>
@@ -367,7 +367,7 @@ export default function DropoffStation() {
 
       {session.phase === "ready" && (
         <div className="mx-auto w-full max-w-5xl">
-          <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+          <div className="on-ash bg-[var(--ash)] p-6">
             <p className="eyebrow">Sending to</p>
             <p className="spec mt-1 text-hero font-bold text-[var(--ink-black)]">
               {session.quoteNumber}
@@ -415,7 +415,7 @@ export default function DropoffStation() {
 
               {qrSvg ? (
                 <div
-                  className="mt-4 mx-auto h-56 w-56 bg-white p-2"
+                  className="mt-4 mx-auto h-56 w-56 bg-[var(--paper)] p-2"
                   // The SVG is generated in this component by the qrcode
                   // library from a URL we built — no user input reaches it.
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
@@ -428,7 +428,7 @@ export default function DropoffStation() {
             </Panel>
           </div>
 
-          <div className="mt-6 border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+          <div className="on-ash bg-[var(--ash)] mt-6 p-6">
             <p className="eyebrow">
               Received ({files.length})
             </p>
@@ -442,12 +442,12 @@ export default function DropoffStation() {
                 {files.map((file) => (
                   <li
                     key={file.pathname}
-                    className="flex items-center justify-between gap-4 border-b border-[var(--rule-faint)] pb-2"
+                    className="flex items-center justify-between gap-4 border-b border-[var(--hair)] pb-2"
                   >
                     <span className="spec text-fine text-[var(--ink-black)]">
                       {file.filename}
                     </span>
-                    <span className="spec text-fine text-[var(--gorilla-green)]">
+                    <span className="spec text-fine text-[var(--ink-black)]">
                       ✓ {Math.round(file.size / 1024)} KB
                     </span>
                   </li>
@@ -466,7 +466,7 @@ export default function DropoffStation() {
             // the counter is the loudest thing on screen saying nothing.
             className={`mt-6 min-h-[80px] w-full border-2 px-10 font-bold transition-colors duration-[120ms] ease-linear ${
               files.length === 0
-                ? "cursor-not-allowed border-[var(--rule)] bg-[var(--shirt-blank)] text-lede text-[var(--ink-muted)]"
+                ? "on-ash bg-[var(--ash)] cursor-not-allowed text-lede text-[var(--ink-muted)]"
                 : "border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-hero text-white active:bg-[var(--ink-black)]"
             }`}
           >
@@ -548,7 +548,7 @@ function Field({ value, nowrap = false }: { value: string; nowrap?: boolean }) {
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+    <div className="on-ash bg-[var(--ash)] p-6">
       <h2 className="text-lede font-bold text-[var(--ink-black)]">{title}</h2>
       <div className="mt-2">{children}</div>
     </div>
@@ -567,7 +567,7 @@ function Cancel({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="mx-auto mt-4 min-h-[56px] px-6 text-lede font-bold text-[var(--ink-muted)] underline underline-offset-4 transition-colors duration-[120ms] ease-linear active:text-[var(--ink-black)]"
+      className="link mx-auto mt-4 min-h-[56px] px-6 text-lede"
     >
       Start over
     </button>

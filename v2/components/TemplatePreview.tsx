@@ -46,7 +46,7 @@ export default function TemplatePreview({
     <div className={className}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="block w-full border border-[var(--rule)]"
+        className="block w-full border-2 border-[var(--ink-black)]"
         role="img"
         aria-label={
           filled.length

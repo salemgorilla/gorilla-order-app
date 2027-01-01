@@ -247,7 +247,7 @@ export default function ApparelPreview({
   ].filter((face) => face.url && (showBothSides || face.name === "front"));
 
   return (
-    <div className="border border-[var(--rule)] bg-white p-5 sm:p-8">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="eyebrow">Apparel Proof</p>
@@ -261,8 +261,8 @@ export default function ApparelPreview({
         </div>
       </div>
 
-      <div className="mt-8 bg-[var(--shirt-blank)] p-5">
-        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] mt-8 p-5">
+        <div className="on-ash bg-[var(--ash)] p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="eyebrow">Garment &amp; Artwork</p>
@@ -276,7 +276,7 @@ export default function ApparelPreview({
               </p>
             </div>
 
-            <p className="spec shrink-0 border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-spec text-[var(--ink-muted)]">
+            <p className="spec shrink-0 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-3 py-2 text-spec text-[var(--ink-muted)]">
               {quantity} pcs
             </p>
           </div>
@@ -289,7 +289,7 @@ export default function ApparelPreview({
               {faces.map((face) => (
                 <figure
                   key={face.name}
-                  className="border border-[var(--rule)] bg-[var(--paper)] p-3"
+                  className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3"
                 >
                   <img
                     src={face.url as string}
@@ -300,7 +300,7 @@ export default function ApparelPreview({
                     }
                     className="mx-auto max-h-80 w-full object-contain"
                   />
-                  <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                  <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
                     {face.label} placement — approximate. Gorilla Salem
                     confirms the real proof before printing.
                   </figcaption>
@@ -309,7 +309,7 @@ export default function ApparelPreview({
             </div>
           ) : (
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <figure className="border border-[var(--rule)] bg-[var(--paper)] p-3">
+            <figure className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3">
               {garmentImage ? (
                 <img
                   src={garmentImage}
@@ -320,9 +320,9 @@ export default function ApparelPreview({
                 // Designed, not blank. Hats and any style without catalog
                 // photography land here, and the old component simply drew a
                 // hat instead — which was the same fiction in a different hat.
-                <div className="grid h-40 place-items-center border border-dashed border-[var(--rule)] bg-[var(--shirt-blank)] p-3 text-center">
+                <div className="on-ash bg-[var(--ash)] grid h-40 place-items-center border-dashed p-3 text-center">
                   <div>
-                    <p className="spec text-spec font-medium uppercase text-[var(--ink-muted)]">
+                    <p className="spec text-spec font-medium text-[var(--ink-muted)]">
                       No photo
                     </p>
                     <p className="mt-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -332,12 +332,12 @@ export default function ApparelPreview({
                 </div>
               )}
 
-              <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
                 The garment
               </figcaption>
             </figure>
 
-            <figure className="border border-[var(--rule)] bg-[var(--paper)] p-3">
+            <figure className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3">
               {artworkPreview ? (
                 <img
                   src={artworkPreview}
@@ -345,9 +345,9 @@ export default function ApparelPreview({
                   className="mx-auto h-40 w-full object-contain"
                 />
               ) : (
-                <div className="grid h-40 place-items-center border border-dashed border-[var(--rule)] bg-[var(--shirt-blank)] p-3 text-center">
+                <div className="on-ash bg-[var(--ash)] grid h-40 place-items-center border-dashed p-3 text-center">
                   <div>
-                    <p className="spec text-spec font-medium uppercase text-[var(--ink-muted)]">
+                    <p className="spec text-spec font-medium text-[var(--ink-muted)]">
                       No artwork
                     </p>
                     <p className="mt-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -357,7 +357,7 @@ export default function ApparelPreview({
                 </div>
               )}
 
-              <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
                 Your artwork
               </figcaption>
             </figure>
@@ -365,8 +365,8 @@ export default function ApparelPreview({
           )}
 
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-            <div className="bg-white p-3">
-              <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className="bg-[var(--paper)] p-3">
+              <p className="text-spec font-medium text-[var(--ink-muted)]">
                 Garment
               </p>
               <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
@@ -374,8 +374,8 @@ export default function ApparelPreview({
               </p>
             </div>
 
-            <div className="bg-white p-3">
-              <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className="bg-[var(--paper)] p-3">
+              <p className="text-spec font-medium text-[var(--ink-muted)]">
                 Colour
               </p>
               <p className="mt-1 flex items-center justify-center gap-2 text-fine font-bold text-[var(--ink-black)]">
@@ -383,15 +383,15 @@ export default function ApparelPreview({
                     The name carries the meaning; the swatch confirms it. */}
                 <span
                   aria-hidden
-                  className="inline-block size-3 shrink-0 border border-[var(--rule)]"
+                  className="inline-block size-3 shrink-0 border-2 border-[var(--ink-black)]"
                   style={{ backgroundColor: swatch }}
                 />
                 {garmentColor}
               </p>
             </div>
 
-            <div className="bg-white p-3">
-              <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className="bg-[var(--paper)] p-3">
+              <p className="text-spec font-medium text-[var(--ink-muted)]">
                 {embroidered ? "Method" : "Ink"}
               </p>
               <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
@@ -402,8 +402,8 @@ export default function ApparelPreview({
 
           {/* The locations are the thing the composite would have shown. Said
               as text, they are accurate; drawn on a photo, they were not. */}
-          <div className="mt-3 bg-white p-3 text-center">
-            <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <div className="mt-3 bg-[var(--paper)] p-3 text-center">
+            <p className="text-spec font-medium text-[var(--ink-muted)]">
               {embroidered ? "Location" : "Print Locations"}
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">

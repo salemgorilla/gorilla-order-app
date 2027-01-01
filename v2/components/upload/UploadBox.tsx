@@ -135,12 +135,12 @@ export default function UploadBox({
       data-invalid={error ? "true" : undefined}
       className={`cursor-pointer border-2 border-dashed p-8 transition ${
         isDragging
-          ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
+          ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
           : error
           ? // Dragging still wins: mid-drop the box must confirm the drop, not
             // keep complaining about the file that has not landed yet.
-            "border-[var(--rush-red)] bg-[var(--paper)] hover:bg-[var(--shirt-blank)]"
-          : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--gorilla-green)] hover:bg-[var(--shirt-blank)]"
+            "border-[var(--rush-red)] bg-[var(--paper)] hover:bg-[var(--ash)]"
+          : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--gorilla-green)] hover:bg-[var(--ash)]"
       }`}
     >
       <div className="flex flex-col items-center justify-center text-center">
@@ -202,7 +202,7 @@ export default function UploadBox({
           </p>
         )}
 
-        <div className="mt-6 bg-white px-6 py-3 text-fine font-bold">
+        <div className="mt-6 bg-[var(--paper)] px-6 py-3 text-fine font-bold">
           AI • EPS • PDF • SVG • PNG • JPG
         </div>
 
@@ -217,7 +217,7 @@ export default function UploadBox({
           // Described by the error too, because this — not the sr-only file
           // input — is where a failed submit puts focus.
           aria-describedby={error ? "artwork-error" : undefined}
-          className="mt-8 min-h-[44px] border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-8 py-4 font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--gorilla-green)]"
+          className="btn btn-main mt-8"
         >
           {fileName ? "Choose a different file" : "Browse Files"}
         </button>

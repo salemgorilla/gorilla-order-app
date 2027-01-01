@@ -4973,7 +4973,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     ) : (
     // No proof frame for this size: the print file is checked by hand. Show
     // what was chosen and the file they sent, nothing drawn on their behalf.
-    <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">Your request</p>
 
       <h3 className="mt-2 text-head font-bold tracking-display">
@@ -4988,10 +4988,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         <img
           src={artworkPreview}
           alt="Your uploaded artwork"
-          className="mt-5 max-h-64 w-full border border-[var(--rule)] bg-[var(--shirt-blank)] object-contain p-4"
+          className="on-ash bg-[var(--ash)] mt-5 max-h-64 w-full object-contain p-4"
         />
       ) : (
-        <p className="mt-5 border border-[var(--rule)] border-l-4 border-l-[var(--rule)] bg-[var(--shirt-blank)] p-4 text-fine font-medium text-[var(--ink-muted)]">
+        <p className="on-ash bg-[var(--ash)] mt-5 p-4 text-fine font-medium text-[var(--ink-muted)]">
           No artwork yet — that is fine. Send the request and we will sort the
           file out together.
         </p>
@@ -5019,7 +5019,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
     // ApparelPreview draws a garment mock from the S&S colour and image. On a
     // hand-quote request none of that has been chosen, so it would be drawing
     // a shirt nobody specified. Show the file they actually sent instead.
-    <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">Your request</p>
 
       <h3 className="mt-2 text-head font-bold tracking-display">
@@ -5032,10 +5032,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         <img
           src={artworkPreview}
           alt="Your uploaded artwork"
-          className="mt-5 max-h-64 w-full border border-[var(--rule)] bg-[var(--shirt-blank)] object-contain p-4"
+          className="on-ash bg-[var(--ash)] mt-5 max-h-64 w-full object-contain p-4"
         />
       ) : (
-        <p className="mt-5 border border-[var(--rule)] border-l-4 border-l-[var(--rule)] bg-[var(--shirt-blank)] p-4 text-fine font-medium text-[var(--ink-muted)]">
+        <p className="on-ash bg-[var(--ash)] mt-5 p-4 text-fine font-medium text-[var(--ink-muted)]">
           No artwork yet — that is fine for apparel. Send the request and we
           will sort the file out together.
         </p>
@@ -5087,7 +5087,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       {order.items.map((item, index) => (
         <div key={item.id}>
           {order.items.length > 1 && (
-            <p className="spec mb-2 text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="spec mb-2 text-spec text-[var(--ink-muted)]">
               Design {String(index + 1).padStart(2, "0")} /{" "}
               {String(order.items.length).padStart(2, "0")}
             </p>
@@ -5106,7 +5106,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   );
 
   const summaryCard = isPaperSelected ? (
-    <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">What we&rsquo;ll quote</p>
 
       <dl className="mt-4 space-y-3 text-fine">
@@ -5116,7 +5116,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           return (
             <div
               key={entry}
-              className="flex justify-between gap-4 border-b border-[var(--rule)] pb-3"
+              className="flex justify-between gap-4 border-b border-[var(--hair)] pb-3"
             >
               <dt className="font-medium text-[var(--ink-muted)]">
                 {entry.slice(0, at)}
@@ -5182,18 +5182,18 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
   ) : isApparelRequest ? (
     // ApparelSummaryCard is a price breakdown. There is no price here, and a
     // breakdown of zeros reads as a bug rather than as "we'll tell you".
-    <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">What we&rsquo;ll quote</p>
 
       <dl className="mt-4 space-y-3 text-fine">
-        <div className="flex justify-between gap-4 border-b border-[var(--rule)] pb-3">
+        <div className="flex justify-between gap-4 border-b border-[var(--hair)] pb-3">
           <dt className="font-medium text-[var(--ink-muted)]">Garment</dt>
           <dd className="font-bold text-[var(--ink-black)]">
             {apparelQuote.garmentType}
           </dd>
         </div>
 
-        <div className="flex justify-between gap-4 border-b border-[var(--rule)] pb-3">
+        <div className="flex justify-between gap-4 border-b border-[var(--hair)] pb-3">
           <dt className="font-medium text-[var(--ink-muted)]">Roughly</dt>
           <dd className="spec font-bold text-[var(--ink-black)]">
             {apparelQuote.quantity > 0 ? apparelQuote.quantity : "—"}
@@ -5207,7 +5207,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       </dl>
 
       {apparelQuote.specialOrderNotes.trim() && (
-        <p className="mt-4 whitespace-pre-wrap border-t border-[var(--rule)] pt-4 text-fine text-[var(--ink-muted)]">
+        <p className="mt-4 whitespace-pre-wrap border-t border-[var(--hair)] pt-4 text-fine text-[var(--ink-muted)]">
           {apparelQuote.specialOrderNotes}
         </p>
       )}
@@ -5402,7 +5402,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
       </div>
 
       {currentStepId !== "product" && (
-        <div className="spec shrink-0 border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 text-spec text-[var(--ink-muted)]">
+        <div className="spec shrink-0 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2 text-spec text-[var(--ink-muted)]">
           {flowLabel}
         </div>
       )}
@@ -5488,10 +5488,10 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     type="button"
                     onClick={addSignsDesign}
                     className={[
-                      "min-h-[44px] w-full cursor-pointer border border-dashed border-[var(--rule)]",
-                      "bg-[var(--shirt-blank)] px-4 py-3 text-fine font-bold text-[var(--ink-black)]",
+                      "min-h-[48px] w-full cursor-pointer border-2 border-dashed border-[var(--ink-black)]",
+                      "on-ash bg-[var(--ash)] px-4 py-3 text-fine font-bold text-[var(--ink-black)]",
                       "transition-colors duration-[120ms] ease-linear",
-                      "hover:border-[var(--ink-black)] hover:bg-white",
+                      "hover:border-[var(--ink-black)] hover:bg-[var(--paper)]",
                       "active:translate-x-[2px] active:translate-y-[2px]",
                     ].join(" ")}
                   >
@@ -5592,7 +5592,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     role="status"
                     data-testid="shirt-color-note"
                     data-invalid={fieldErrors.garmentColor ? "true" : undefined}
-                    className="border border-[var(--ink-warn)] bg-[var(--surface-warn)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-warn)]"
+                    className="border border-[var(--ink-black)] bg-[var(--ash)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-black)]"
                   >
                     {shirtColorNote.text}
                   </p>
@@ -5862,8 +5862,8 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     type="button"
                     onClick={addDesign}
                     className={[
-                      "flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-3",
-                      "border-2 border-dashed border-[var(--rule)] bg-[var(--paper)] p-4",
+                      "flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3",
+                      "border-2 border-dashed border-[var(--ink-black)] bg-[var(--paper)] p-4",
                       "text-fine font-bold text-[var(--ink-black)]",
                       "transition-colors duration-[120ms] ease-linear",
                       "hover:border-solid hover:border-[var(--ink-black)]",
@@ -5938,14 +5938,14 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                         // A template already IS the artwork, so this design has
                         // nothing to ask for. Saying so beats leaving an upload
                         // box that looks required on a step already satisfied.
-                        <div className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-5">
+                        <div className="bg-[var(--ash)] p-5">
                           <p className="eyebrow">Artwork</p>
-                          <h3 className="mt-2 text-lede font-bold text-[var(--gorilla-green-dark)]">
+                          <h3 className="mt-2 text-lede font-bold text-[var(--ink-black)]">
                             Covered — you&rsquo;re using our{" "}
                             {getTemplate(design.templateId)?.name.toLowerCase()}{" "}
                             template
                           </h3>
-                          <p className="mt-2 text-fine font-bold text-[var(--gorilla-green-dark)]">
+                          <p className="mt-2 text-fine font-bold text-[var(--ink-black)]">
                             Nothing to upload. We set your wording into the
                             artwork and send a proof before printing. Changed
                             your mind? Go back to details and choose
@@ -6011,7 +6011,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                       with one file the same art prints front and back. */}
                   {sendsBackArtwork && (
                     <div className="space-y-2" data-testid="hoodie-special-back-upload">
-                      <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                      <p className="text-spec font-bold text-[var(--ink-muted)]">
                         Back artwork (optional)
                       </p>
                       <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
@@ -6031,7 +6031,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                         <button
                           type="button"
                           onClick={removeBackArtwork}
-                          className="min-h-[44px] cursor-pointer text-fine font-bold underline underline-offset-2"
+                          className="link min-h-[48px] text-fine"
                         >
                           Remove back file (print the front file on both sides)
                         </button>
@@ -6296,13 +6296,13 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             )}
 
             {isApparelSelected || isSignsSelected || isPaperSelected ? (
-              <div className=" border border-[var(--rule)] bg-white p-6">
+              <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
                 <p className="eyebrow">
                   Required Info
                 </p>
 
                 {currentValidationErrors.length === 0 ? (
-                  <p className="mt-4 bg-[var(--surface-ok)] p-4 text-fine font-bold text-[var(--gorilla-green)]">
+                  <p className="mt-4 bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
                     {isSignsSelected
                       ? "Signs quote is ready to submit."
                       : isPaperSelected
@@ -6327,7 +6327,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   // Announced, not just seen — the field marks are up the page
                   // and a screen-reader user is standing at the button.
                   role="alert"
-                  className="mb-3 bg-[var(--surface-rush)] p-4 text-fine font-bold leading-6 text-[var(--rush-red)]"
+                  className="mb-3 bg-[var(--paper)] p-4 text-fine font-bold leading-6 text-[var(--rush-red)]"
                 >
                   {submitError}
                 </p>
@@ -6352,7 +6352,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 <button
                   type="button"
                   onClick={submitOrder}
-                  className="w-full cursor-pointer border-2 border-[var(--rush-red)] bg-[var(--paper)] py-5 text-lede font-bold text-[var(--rush-red)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--surface-rush)] active:translate-x-[2px] active:translate-y-[2px]"
+                  className="btn btn-del w-full py-5 text-lede"
                 >
                   Show what&rsquo;s missing
                 </button>
@@ -6374,7 +6374,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
    * every panel mounted, the marks are always on screen to scroll to.
    */
   if (kiosk.enabled && kiosk.layout === "pro") {
-    const proCard = "border border-[var(--rule)] bg-white p-4";
+    const proCard = "border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4";
 
     return (
       <main data-pro-desk className="min-h-screen bg-[var(--shirt-blank)]">
@@ -6383,9 +6383,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             id="order-steps"
             role="group"
             aria-label="Product"
-            className="mb-3 flex flex-wrap items-center gap-2 border border-[var(--rule)] bg-white p-2"
+            className="mb-3 flex flex-wrap items-center gap-2 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2"
           >
-            <span className="spec px-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <span className="spec px-2 text-spec font-bold text-[var(--ink-muted)]">
               Product
             </span>
             {productCategories
@@ -6408,7 +6408,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                   </button>
                 );
               })}
-            <span className="spec ml-auto border border-[var(--rule)] px-3 py-1 text-spec text-[var(--ink-muted)]">
+            <span className="spec ml-auto border-2 border-[var(--ink-black)] px-3 py-1 text-spec text-[var(--ink-muted)]">
               {flowLabel}
             </span>
           </div>
@@ -6480,9 +6480,9 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         {reorderPrefilled && currentStepId === "product" && (
           <div
             role="status"
-            className="mb-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4"
+            className="mb-6 bg-[var(--ash)] p-4"
           >
-            <p className="text-fine font-bold text-[var(--gorilla-green-dark)]">
+            <p className="text-fine font-bold text-[var(--ink-black)]">
               We&rsquo;ve set this up from your last order.
             </p>
             <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
@@ -6550,16 +6550,16 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               carries the customer's OWN number, and two prices on one screen
               is how a customer reads the wrong one. */}
           {currentStepId === "product" && (
-            <div className="mt-6 border border-[var(--rule)] bg-white px-5 py-4 sm:inline-block">
+            <div className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-5 py-4 sm:inline-block">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <p className="text-fine font-semibold text-[var(--ink-black)]">
                   {REFERENCE_STICKER.label}
                 </p>
                 <p className="flex items-baseline gap-2">
-                  <span className="spec text-spec uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                  <span className="spec text-spec tracking-[0.14em] text-[var(--ink-muted)]">
                     from
                   </span>
-                  <span className="text-price font-bold leading-[0.85] text-[var(--gorilla-green)]">
+                  <span className="text-price font-bold leading-[0.85] text-[var(--ink-black)]">
                     ${getReferenceStickerPrice().toFixed(2)}
                   </span>
                 </p>
@@ -6598,7 +6598,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             ].map((term) => (
               <span
                 key={term}
-                className="spec border border-[var(--rule)] bg-white px-4 py-2 text-spec font-medium text-[var(--ink-muted)]"
+                className="spec border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2 text-spec font-medium text-[var(--ink-muted)]"
               >
                 {term}
               </span>
@@ -6614,7 +6614,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               three stickers is worse than a shop saying nothing. */}
           {pressLine && (
             <p className="spec mt-6 text-spec text-[var(--ink-muted)]">
-              <span className="font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+              <span className="font-bold text-[var(--ink-black)]">
                 On the press this week
               </span>
               {" · "}
@@ -6660,7 +6660,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         )}
 
         {currentStepId === "product" && (
-        <section className="border border-[var(--rule)] bg-white p-5 sm:p-8">
+        <section className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8">
           {stepHeading}
 
           {/* All three options in one group, so the semantic set survives the
@@ -6694,12 +6694,12 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 products — banners and signs are separate pipelines — and one
                 label heads the segment, not each card. */}
             <div className="mt-8 flex items-center gap-4">
-              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              <p className="spec text-spec font-bold text-[var(--ink-muted)]">
                 Large format
               </p>
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-[var(--rule)]"
+                className="h-px flex-1 bg-[var(--hair)]"
               />
             </div>
 
@@ -6731,12 +6731,12 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 paper printing"), on their own card with the instant price
                 they had under Signs. */}
             <div className="mt-8 flex items-center gap-4">
-              <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+              <p className="spec text-spec font-bold text-[var(--ink-muted)]">
                 Paper printing
               </p>
               <span
                 aria-hidden="true"
-                className="h-px flex-1 bg-[var(--rule)]"
+                className="h-px flex-1 bg-[var(--hair)]"
               />
             </div>
 
@@ -6760,7 +6760,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               configurator the customer has already committed to. Splitting the
               form into steps took the aside off this screen entirely, so
               without this the product step lost it altogether. */}
-          <p className="mt-6 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4 text-fine font-bold text-[var(--gorilla-green-dark)]">
+          <p className="mt-6 bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
             Not sure which one you need? Pick the closest and send it anyway.
             Gorilla Salem will confirm the best setup before anything prints.
           </p>
@@ -6771,7 +6771,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
         {currentStepId !== "product" && currentStepId !== "review" && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <section className=" border border-[var(--rule)] bg-white p-5 sm:p-8 lg:col-span-7">
+          <section className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8 lg:col-span-7">
             {stepHeading}
 
             <div className="space-y-8">
@@ -6788,7 +6788,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
           <aside className="space-y-6 lg:col-span-5">
             {previewCard}
 
-            <div className=" border border-[var(--rule)] bg-white p-5 text-fine font-medium leading-6 text-[var(--ink-muted)] sm:p-6">
+            <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 text-fine font-medium leading-6 text-[var(--ink-muted)] sm:p-6">
               Not sure what to choose? Send the quote anyway. Gorilla Salem will
               review the artwork and help confirm the best setup before anything
               goes to print.
@@ -6830,7 +6830,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
         {reviews.length > 0 && (
           <section
             aria-labelledby="reviews-heading"
-            className="mt-12 border border-[var(--rule)] bg-white p-6 sm:p-8"
+            className="mt-12 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6 sm:p-8"
           >
             <p className="eyebrow">What our customers say</p>
 
@@ -6857,7 +6857,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               {reviews.map((review) => (
                 <li
                   key={`${review.author}-${review.quote.slice(0, 24)}`}
-                  className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+                  className="on-ash bg-[var(--ash)] p-5"
                 >
                   {review.rating !== undefined && (
                     <p className="mb-3 flex items-baseline gap-2">
@@ -6889,13 +6889,13 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                     &ldquo;{review.quote}&rdquo;
                   </blockquote>
 
-                  <figcaption className="mt-4 border-t border-[var(--rule)] pt-3">
+                  <figcaption className="mt-4 border-t border-[var(--hair)] pt-3">
                     <span className="block text-fine font-bold text-[var(--ink-black)]">
                       {review.author}
                     </span>
                     {/* Named, because an unsourced quote is marketing and a
                         sourced one is evidence. */}
-                    <span className="spec mt-1 block text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                    <span className="spec mt-1 block text-spec text-[var(--ink-muted)]">
                       via {review.source}
                     </span>
                   </figcaption>
@@ -6909,7 +6909,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             (it was the one centred block on the page), with the institution
             on the left and the one thing a returning customer wants on the
             right: the tracker. */}
-        <footer className="mt-12 border border-[var(--rule)] bg-white p-6">
+        <footer className="mt-12 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
             <div>
               <p className="eyebrow">
@@ -6927,7 +6927,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 {SHOP.street} · {SHOP.city}, {SHOP.state} · NAICS {SHOP.naics}{" "}
                 ·{" "}
                 <a
-                  className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+                  className="link"
                   href={`mailto:${SHOP.email}`}
                 >
                   {SHOP.email}
@@ -6941,7 +6941,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
             {!kiosk.enabled && (
               <a
                 href="/deals"
-                className="inline-flex min-h-[44px] items-center border border-[var(--rule)] bg-[var(--paper)] px-4 py-2 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)] active:translate-x-[2px] active:translate-y-[2px]"
+                className="btn text-fine"
               >
                 See the deals
               </a>
@@ -6951,14 +6951,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
                 bordered, ink inversion on hover, 44px tall. */}
             <a
               href={getTrackUrl()}
-              className={[
-                "inline-flex min-h-[44px] items-center gap-2",
-                "border border-[var(--rule)] bg-[var(--paper)] px-4 py-2",
-                "text-fine font-bold text-[var(--ink-black)]",
-                "transition-colors duration-[120ms] ease-linear",
-                "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
-                "active:translate-x-[2px] active:translate-y-[2px]",
-              ].join(" ")}
+              className="btn gap-2 text-fine"
             >
               Track an order
               <span className="spec text-spec font-medium">GS-</span>
@@ -6968,7 +6961,7 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
 
           {/* The terms, stated once, on every step. Every figure is read
               from the same modules that price the order. */}
-          <p className="spec mt-5 border-t border-[var(--rule-faint)] pt-4 text-spec text-[var(--ink-muted)]">
+          <p className="spec mt-5 border-t border-[var(--hair)] pt-4 text-spec text-[var(--ink-muted)]">
             Estimates are worked out by the engine that writes the invoice.{" "}
             {SHOP.stateCode} sales tax {SALES_TAX.ratePercent}% applies to
             stickers, signs and paper; setup and rush are never taxed. A person
@@ -6986,14 +6979,14 @@ This is an estimate, not a final invoice. Gorilla Salem will confirm pricing, ti
               For staff use only:{" "}
               <a
                 href="/kiosk"
-                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+                className="link"
               >
                 Counter kiosk
               </a>
               {" · "}
               <a
                 href="/kiosk/pro"
-                className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+                className="link"
               >
                 Pro Desk
               </a>

@@ -43,7 +43,7 @@ export default function OrderOffers({
   }
 
   const list = (items: OfferRow[]) => (
-    <ul className="divide-y divide-[var(--rule-faint)] border-t border-[var(--rule-faint)]">
+    <ul className="divide-y divide-[var(--hair)] border-t border-[var(--hair)]">
       {items.map((row) => (
         <li
           key={row.id}
@@ -66,7 +66,7 @@ export default function OrderOffers({
             <button
               type="button"
               onClick={() => take(row)}
-              className="col-span-2 min-h-[44px] w-full cursor-pointer border border-[var(--ink-black)] bg-[var(--paper)] px-3 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--ink-black)] hover:text-[var(--paper)] active:translate-x-[2px] active:translate-y-[2px] sm:col-span-1"
+              className="btn col-span-2 w-full text-fine sm:col-span-1"
             >
               {row.action}
             </button>
@@ -80,7 +80,7 @@ export default function OrderOffers({
     <section
       aria-label="Ways to change this order"
       data-testid="order-offers"
-      className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+      className="on-ash bg-[var(--ash)] p-5"
     >
       {/* Announced, and always in the document so that it is. */}
       <p role="status" className="sr-only">
@@ -94,7 +94,7 @@ export default function OrderOffers({
             <button
               type="button"
               onClick={() => setHidden(true)}
-              className="min-h-[44px] shrink-0 cursor-pointer text-fine font-medium text-[var(--ink-muted)] underline underline-offset-4 transition-colors duration-[120ms] ease-linear hover:text-[var(--ink-black)]"
+              className="link min-h-[48px] shrink-0 text-fine"
             >
               No thanks
             </button>
@@ -104,8 +104,8 @@ export default function OrderOffers({
       )}
 
       {less.length > 0 && (
-        <details className={more.length > 0 && !hidden ? "border-t border-[var(--rule)]" : ""}>
-          <summary className="flex min-h-[44px] cursor-pointer items-center py-3 text-fine font-bold text-[var(--ink-black)] underline decoration-1 underline-offset-4 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]">
+        <details className={more.length > 0 && !hidden ? "border-t border-[var(--hair)]" : ""}>
+          <summary className="link flex min-h-[48px] items-center py-3 text-fine">
             Over budget? {less.length === 1 ? "One way" : `${less.length} ways`} to spend less
           </summary>
           {list(less)}

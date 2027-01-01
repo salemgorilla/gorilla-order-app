@@ -26,7 +26,7 @@ export default function DealsPage() {
           Printed on Canal Street, for less than our regular price.
         </p>
         {/* Gabe, 2026-11-23: say up top that these are all fixed. */}
-        <p className="mt-4 max-w-2xl border-l-4 border-[var(--gorilla-green)] pl-4 text-body font-bold text-[var(--ink-black)]">
+        <p className="mt-4 max-w-2xl text-body font-bold text-[var(--ink-black)]">
           Every deal is a set quantity at a set price. Just add your art and sizes.{" "}
           {DEAL_PAYMENT_TERMS}
         </p>

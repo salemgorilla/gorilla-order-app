@@ -59,17 +59,17 @@ type Props = {
 
 /** Level to treatment. The words carry the meaning; the rule and tint repeat it. */
 const LEVEL_STYLE: Record<ProofLevel, string> = {
-  pass: "border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] text-[var(--gorilla-green-dark)]",
-  warn: "border-l-[var(--ink-warn)] bg-[var(--surface-warn)] text-[var(--ink-warn)]",
-  fail: "border-l-[var(--rush-red)] bg-[var(--surface-rush)] text-[var(--rush-red)]",
-  note: "border-l-[var(--rule)] bg-[var(--shirt-blank)] text-[var(--ink-muted)]",
+  pass: "bg-[var(--ash)] text-[var(--ink-black)]",
+  warn: "bg-[var(--ash)] text-[var(--ink-black)]",
+  fail: "border-l-[var(--rush-red)] bg-[var(--paper)] text-[var(--rush-red)]",
+  note: "on-ash bg-[var(--ash)] text-[var(--ink-muted)]",
 };
 
 const notice =
-  "border border-[var(--rule)] border-l-4 border-l-[var(--rule)] bg-[var(--shirt-blank)] p-4 text-fine font-medium text-[var(--ink-muted)]";
+  "on-ash bg-[var(--ash)] p-4 text-fine font-medium text-[var(--ink-muted)]";
 
 const secondaryButton = [
-  "min-h-[44px] cursor-pointer border border-[var(--rule)] bg-[var(--paper)] px-4 py-2",
+  "min-h-[48px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2",
   "text-fine font-bold text-[var(--ink-black)]",
   "transition-colors duration-[120ms] ease-linear",
   "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
@@ -84,7 +84,7 @@ function WithShopEmail({ text }: { text: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <a className="underline decoration-1 underline-offset-2" href={`mailto:${SHOP.email}`}>
+      <a className="link" href={`mailto:${SHOP.email}`}>
         {SHOP.email}
       </a>
       {text.slice(at + SHOP.email.length)}
@@ -171,7 +171,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
     <section
       data-testid={testId}
       aria-labelledby={`${ids}-heading`}
-      className="border border-[var(--rule)] bg-[var(--paper)] p-4 sm:p-6"
+      className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4 sm:p-6"
     >
       <p className="eyebrow">{PROOF_EYEBROW}</p>
 
@@ -230,7 +230,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
       <div className="mt-5 space-y-3">
         {result?.kind === "received" && active?.fileName && (
           <p
-            className="spec break-all border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-3 text-spec font-bold text-[var(--ink-black)]"
+            className="spec break-all bg-[var(--ash)] p-3 text-spec font-bold text-[var(--ink-black)]"
             data-testid="paper-proof-received"
           >
             {receivedStripCopy(active.fileName)}
@@ -296,7 +296,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
           {blocks.map(({ entry, side, word, delivery, said, asks }) => (
             <div key={side} className="mt-3" data-side={side}>
               {model.printsBack && (
-                <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                <p className="spec text-spec font-bold text-[var(--ink-muted)]">
                   {side === "front" ? "Front" : "Back"}
                 </p>
               )}
@@ -356,14 +356,14 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
       )}
 
       {compact ? (
-        <details className="mt-5 border-t border-[var(--rule-faint)] pt-2" data-testid="paper-proof-key">
-          <summary className="flex min-h-[44px] cursor-pointer items-center text-fine font-bold text-[var(--ink-black)]">
+        <details className="mt-5 border-t border-[var(--hair)] pt-2" data-testid="paper-proof-key">
+          <summary className="flex min-h-[48px] cursor-pointer items-center text-fine font-bold text-[var(--ink-black)]">
             What the three lines mean
           </summary>
           {legend}
         </details>
       ) : (
-        <div className="mt-5 border-t border-[var(--rule-faint)] pt-4" data-testid="paper-proof-key">
+        <div className="mt-5 border-t border-[var(--hair)] pt-4" data-testid="paper-proof-key">
           {legend}
         </div>
       )}

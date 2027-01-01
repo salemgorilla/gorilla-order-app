@@ -72,7 +72,7 @@ export function DtfSizeFields({
   return (
     <div
       data-testid="dtf-sizes"
-      className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+      className="on-ash bg-[var(--ash)] p-5"
     >
       <p className="eyebrow">DTF Print Sizes</p>
       <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
@@ -88,7 +88,7 @@ export function DtfSizeFields({
         const id = `dtf-${location.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
         return (
-          <div key={location} className="mt-4 border-t border-[var(--rule-faint)] pt-4">
+          <div key={location} className="mt-4 border-t border-[var(--hair)] pt-4">
             <p className="text-fine font-bold text-[var(--ink-black)]">{location}</p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <NumberField
@@ -128,7 +128,7 @@ export function DtfSizeFields({
       })}
 
       {dtfPricingConfig.setupFeePerImage > 0 && printLocations.length > 1 && !repeatDesign && (
-        <div className="mt-5 border-t border-[var(--rule-faint)] pt-4" data-testid="dtf-images">
+        <div className="mt-5 border-t border-[var(--hair)] pt-4" data-testid="dtf-images">
           <p className="text-fine font-bold text-[var(--ink-black)]">
             How many different images are we printing?
           </p>
@@ -151,12 +151,12 @@ export function DtfSizeFields({
       )}
 
       {dtfPricingConfig.setupFeePerImage > 0 && (
-        <label className="mt-5 flex min-h-[44px] cursor-pointer items-start gap-3 border-t border-[var(--rule-faint)] pt-4">
+        <label className="mt-5 flex min-h-[48px] cursor-pointer items-start gap-3 border-t border-[var(--hair)] pt-4">
           <input
             type="checkbox"
             checked={repeatDesign}
             onChange={(event) => onSetRepeatDesign(event.target.checked)}
-            className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+            className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
           />
           <span>
             <span className="block text-fine font-bold text-[var(--ink-black)]">

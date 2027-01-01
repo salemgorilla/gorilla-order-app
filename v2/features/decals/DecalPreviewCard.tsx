@@ -71,7 +71,7 @@ export default function DecalPreviewCard({
     : `Fills the sticker at ${bleedThreshold}%.`;
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-5 sm:p-8">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8">
       <div className="flex items-center justify-between">
         <div>
           <p className="eyebrow">
@@ -102,8 +102,8 @@ export default function DecalPreviewCard({
         heightInches={product.heightInches}
       />
 
-      <div className="mt-4 bg-[var(--shirt-blank)] p-4">
-        <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <div className="on-ash bg-[var(--ash)] mt-4 p-4">
+        <p className="text-spec font-bold text-[var(--ink-muted)]">
           Adjust Art Placement
         </p>
 
@@ -111,7 +111,7 @@ export default function DecalPreviewCard({
           <span className="flex items-center justify-between text-fine font-semibold text-[var(--ink-black)]">
             <span>Art Size</span>
             {/* Inches, not percent — "80%" means nothing on a 3" sticker. */}
-            <span className="spec font-bold text-[var(--gorilla-green)]">
+            <span className="spec font-bold text-[var(--ink-black)]">
               {geometry.artInches > 0
                 ? inchLabel(geometry.artInches)
                 : `${product.artScale}%`}
@@ -139,7 +139,7 @@ export default function DecalPreviewCard({
             onChange={(event) =>
               onUpdateProduct({ artScale: Number(event.target.value) })
             }
-            className="mt-1 w-full accent-[var(--gorilla-green)]"
+            className="mt-1 w-full accent-[var(--fur-purple)]"
           />
           <span className="mt-1 block text-fine leading-5 text-[var(--ink-muted)]">
             {/* The old copy said "past 100% the art bleeds", which was true on
@@ -151,7 +151,7 @@ export default function DecalPreviewCard({
         </label>
 
         {!isDieCut && (
-          <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3">
+          <label className="mt-3 flex min-h-[48px] cursor-pointer items-start gap-3">
             <input
               type="checkbox"
               checked={product.artBleed}
@@ -170,7 +170,7 @@ export default function DecalPreviewCard({
                   ),
                 });
               }}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
             />
             <span className="text-fine leading-5 text-[var(--ink-black)]">
               <span className="font-bold">Let the art run past the cut edge</span>
@@ -185,7 +185,7 @@ export default function DecalPreviewCard({
         <label className="mt-3 block">
           <span className="flex items-center justify-between text-fine font-semibold text-[var(--ink-black)]">
             <span>{isDieCut ? "Cut Border" : "Margin"}</span>
-            <span className="spec font-bold text-[var(--gorilla-green)]">
+            <span className="spec font-bold text-[var(--ink-black)]">
               {inchLabel(geometry.borderInches)}
             </span>
           </span>
@@ -198,7 +198,7 @@ export default function DecalPreviewCard({
             onChange={(event) =>
               onUpdateProduct({ artMargin: Number(event.target.value) })
             }
-            className="mt-1 w-full accent-[var(--gorilla-green)]"
+            className="mt-1 w-full accent-[var(--fur-purple)]"
           />
         </label>
 
@@ -210,30 +210,30 @@ export default function DecalPreviewCard({
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 text-center sm:grid-cols-3">
-        <div className=" bg-[var(--shirt-blank)] p-4">
-          <p className="text-spec font-medium uppercase text-[var(--ink-muted)]">
+        <div className=" on-ash bg-[var(--ash)] p-4">
+          <p className="text-spec font-medium text-[var(--ink-muted)]">
             Size
           </p>
           <p className="mt-1 font-bold">{product.size}</p>
         </div>
 
-        <div className=" bg-[var(--shirt-blank)] p-4">
-          <p className="text-spec font-medium uppercase text-[var(--ink-muted)]">
+        <div className=" on-ash bg-[var(--ash)] p-4">
+          <p className="text-spec font-medium text-[var(--ink-muted)]">
             Shape
           </p>
           <p className="mt-1 font-bold">{product.shape}</p>
         </div>
 
-        <div className=" bg-[var(--shirt-blank)] p-4">
-          <p className="text-spec font-medium uppercase text-[var(--ink-muted)]">
+        <div className=" on-ash bg-[var(--ash)] p-4">
+          <p className="text-spec font-medium text-[var(--ink-muted)]">
             Each
           </p>
           <p className="mt-1 font-bold">${unitPrice.toFixed(2)}</p>
         </div>
       </div>
 
-      <div className="mt-3 bg-[var(--shirt-blank)] p-4 text-center">
-        <p className="text-spec font-medium uppercase text-[var(--ink-muted)]">
+      <div className="on-ash bg-[var(--ash)] mt-3 p-4 text-center">
+        <p className="text-spec font-medium text-[var(--ink-muted)]">
           Needed In Hand
         </p>
 

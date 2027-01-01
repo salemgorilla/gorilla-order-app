@@ -88,7 +88,7 @@ export default function SizeBreakdownGrid({
   return (
     <div
       className={
-        compact ? "" : "border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+        compact ? "" : "on-ash bg-[var(--ash)] p-5"
       }
     >
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -114,7 +114,7 @@ export default function SizeBreakdownGrid({
           className={`shrink-0 whitespace-nowrap px-4 py-2 text-center text-fine font-bold ${
             total > 0
               ? "bg-[var(--gorilla-green)] text-white"
-              : "border border-[var(--rule)] bg-white text-[var(--ink-muted)]"
+              : "border-2 border-[var(--ink-black)] bg-[var(--paper)] text-[var(--ink-muted)]"
           }`}
         >
           {total} {total === 1 ? "shirt" : "shirts"}
@@ -144,7 +144,7 @@ export default function SizeBreakdownGrid({
                     {sizeName}
                   </p>
 
-                  <p className="mt-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                  <p className="mt-1 text-spec font-bold text-[var(--ink-muted)]">
                     {isAvailable ? "Available" : "Out of stock"}
                   </p>
                 </div>
@@ -155,7 +155,7 @@ export default function SizeBreakdownGrid({
                     onClick={() => onStep(sizeName, -1)}
                     disabled={quantity === 0}
                     aria-label={`Remove one ${sizeName}`}
-                    className="grid h-10 w-10 place-items-center bg-[var(--shirt-blank)] text-lede font-bold text-[var(--gorilla-green)] transition hover:bg-[var(--surface-ok)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="on-ash bg-[var(--ash)] grid h-10 w-10 place-items-center text-lede font-bold text-[var(--ink-black)] transition hover:bg-[var(--ash)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     −
                   </button>
@@ -168,7 +168,7 @@ export default function SizeBreakdownGrid({
                     onFocus={(event) => event.target.select()}
                     onChange={(event) => onSet(sizeName, Number(event.target.value))}
                     aria-label={label(sizeName)}
-                    className="h-10 w-16 bg-[var(--shirt-blank)] px-2 text-center text-value font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--gorilla-green)]"
+                    className="on-ash bg-[var(--ash)] h-10 w-16 px-2 text-center text-value font-bold text-[var(--ink-black)]"
                   />
 
                   <button
@@ -192,7 +192,7 @@ export default function SizeBreakdownGrid({
       </div>
 
       <div className={`bg-white p-4 ${compact ? "mt-3" : "mt-4"}`}>
-        <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+        <p className="text-spec font-bold text-[var(--ink-muted)]">
           Current Breakdown
         </p>
 
@@ -201,7 +201,7 @@ export default function SizeBreakdownGrid({
         </p>
 
         {total > 0 && (
-          <p className="mt-2 text-fine font-bold leading-6 text-[var(--gorilla-green)]">
+          <p className="mt-2 text-fine font-bold leading-6 text-[var(--ink-black)]">
             Priced from your sizes.
           </p>
         )}
@@ -210,7 +210,7 @@ export default function SizeBreakdownGrid({
           <button
             type="button"
             onClick={onReset}
-            className="mt-3 bg-[var(--shirt-blank)] px-4 py-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)] transition hover:bg-[var(--shirt-blank)]"
+            className="on-ash bg-[var(--ash)] mt-3 px-4 py-2 text-spec font-bold text-[var(--ink-muted)] transition hover:bg-[var(--ash)]"
           >
             Reset Sizes
           </button>

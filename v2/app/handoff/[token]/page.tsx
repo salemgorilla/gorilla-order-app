@@ -88,7 +88,7 @@ export default function HandoffPage({
 
         {/* Somebody who sent the wrong photo needs a way back without
             rescanning, and it is the first thing they will look for. */}
-        <label className="mt-8 inline-block min-h-[56px] cursor-pointer border border-[var(--rule)] px-6 py-4 text-body font-bold text-[var(--ink-black)]">
+        <label className="btn mt-8 min-h-[56px] text-body">
           Send a different file
           <input
             type="file"
@@ -128,7 +128,7 @@ export default function HandoffPage({
       {state === "error" && (
         <p
           role="alert"
-          className="mt-4 bg-[var(--surface-warn)] p-4 text-fine font-bold leading-5 text-[var(--ink-warn)]"
+          className="mt-4 bg-[var(--ash)] p-4 text-fine font-bold leading-5 text-[var(--ink-black)]"
         >
           {error} Try again, or hand your phone to the person serving you and
           we&rsquo;ll sort it out.

@@ -113,7 +113,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
             </p>
             {qrSvg && (
               <div
-                className="mt-4 w-52 border border-[var(--rule)] bg-white p-3"
+                className="mt-4 w-52 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3"
                 aria-label="Scan to pay for this order"
                 // A self-contained SVG the library built from the server's
                 // invoice address. No customer input reaches it.
@@ -135,7 +135,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
               href={payUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-[56px] items-center border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+              className="btn btn-main mt-4 min-h-[56px] text-body"
             >
               Open the payment page
             </a>
@@ -230,7 +230,7 @@ function InvoiceApproval({
         <p
           role="alert"
           data-garment-cost-missing
-          className="mt-3 border-l-4 border-[var(--rush-red)] bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+          className="border-4 border-[var(--rush-red)] bg-[var(--paper)] mt-3 p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
         >
           Garment cost missing. The garment price didn&rsquo;t load, so this
           quote is not priced. Add the garment, printing and screens in
@@ -252,12 +252,12 @@ function InvoiceApproval({
         autoComplete="off"
         value={pin}
         onChange={(event) => setPin(event.target.value)}
-        className="mt-1 w-full max-w-xs border border-[var(--rule)] bg-white px-3 py-3 text-body"
+        className="mt-1 w-full max-w-xs border-2 border-[var(--ink-black)] bg-[var(--paper)] px-3 py-3 text-body"
       />
 
       {quote && (
         <div className="mt-4 border border-[var(--ink-black)] bg-[var(--paper)] p-4">
-          <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <p className="spec text-spec text-[var(--ink-muted)]">
             Printavo{quote.visualId ? ` #${quote.visualId}` : ""}
             {quote.status ? ` · ${quote.status}` : ""}
           </p>
@@ -279,7 +279,7 @@ function InvoiceApproval({
       {error && (
         <p
           role="alert"
-          className="mt-3 bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]"
+          className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
         >
           {error}
         </p>
@@ -290,7 +290,7 @@ function InvoiceApproval({
           type="button"
           disabled={busy || !pin || !quoteId}
           onClick={() => call("read")}
-          className="min-h-[56px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-5 text-body font-bold text-[var(--ink-black)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn min-h-[56px] text-body"
         >
           {quote ? "Check again" : "Check Printavo's total"}
         </button>
@@ -299,7 +299,7 @@ function InvoiceApproval({
             type="button"
             disabled={busy || !pin || nothingPriced}
             onClick={() => call("approve")}
-            className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-main min-h-[56px] text-body"
           >
             Approve ${(due ?? 0).toFixed(2)} and make it an invoice
           </button>

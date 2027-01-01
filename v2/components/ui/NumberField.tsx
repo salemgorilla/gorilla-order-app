@@ -121,7 +121,7 @@ export default function NumberField({
           className={`spec min-h-[44px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear ${
             error
               ? "border-2 border-[var(--rush-red)]"
-              : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+              : "border-2 border-[var(--ink-black)]"
           } ${unit ? "pr-10" : ""} disabled:cursor-not-allowed disabled:opacity-50`}
         />
 

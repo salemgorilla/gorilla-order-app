@@ -118,7 +118,7 @@ export default function DecalBuilder({
         * stopping somebody ordering because they did not feel like naming a
         * sticker.
         */}
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <label
           htmlFor={designNameId}
           className="block text-fine font-bold text-[var(--ink-black)]"
@@ -139,7 +139,7 @@ export default function DecalBuilder({
           onChange={(event) =>
             onUpdate({ designName: event.target.value } as unknown as Partial<Product>)
           }
-          className="spec mt-3 min-h-[44px] w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="spec mt-3 min-h-[48px] w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
         />
       </div>
 
@@ -147,7 +147,7 @@ export default function DecalBuilder({
           (width x height x $0.032) + ($25 / quantity), so every value is
           computed exactly — presets were only ever shortcuts, and they forced
           a customer who wanted 2x6 or 137 to fight the form. */}
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <h3 className="text-lede font-bold">Size and quantity</h3>
         <p className="mt-1 text-fine text-[var(--ink-muted)]">
           {deal ? (
@@ -263,7 +263,7 @@ export default function DecalBuilder({
         onSelect={(material) => onSelectMaterial(material)}
       />
 
-      <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-4">
+      <div className=" on-ash bg-[var(--ash)] p-4">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
@@ -302,7 +302,7 @@ export default function DecalBuilder({
         {hasArtwork &&
           product.shape === "Die Cut" &&
           hasTransparentEdges === false && (
-            <p className="mt-3 bg-[var(--surface-warn)] p-3 text-spec font-bold leading-5 text-[var(--ink-warn)]">
+            <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
               Your file has a solid background, so a die cut would follow the
               edge of the image — a rectangle, not the shape of your design.
               Send a PNG with a transparent background for a contour cut, or
@@ -312,14 +312,14 @@ export default function DecalBuilder({
           )}
 
         {hasArtwork && magentaDetected && (
-          <p className="mt-3 bg-[var(--surface-ok)] p-3 text-spec font-bold leading-5 text-[var(--gorilla-green)]">
+          <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
             ✓ We spotted a magenta cut line in your file and checked the box for
             you.
           </p>
         )}
 
         {hasArtwork && product.magentaCutLine && !magentaDetected && (
-          <p className="mt-3 bg-[var(--surface-warn)] p-3 text-spec font-bold leading-5 text-[var(--ink-warn)]">
+          <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
             We couldn&apos;t spot a magenta line in your file. Make sure it&apos;s
             a <span className="font-bold text-[var(--cut-line)]">100% magenta</span> (255,
             0, 255) stroke — otherwise Gorilla Salem will confirm the cut with
@@ -328,7 +328,7 @@ export default function DecalBuilder({
         )}
 
         {product.magentaCutLine && (
-          <p className="mt-3 bg-white p-3 text-spec font-medium leading-5 text-[var(--ink-muted)]">
+          <p className="mt-3 bg-[var(--paper)] p-3 text-spec font-medium leading-5 text-[var(--ink-muted)]">
             Put the magenta line on its own layer as a thin stroke (no fill). It
             marks the cut only —{" "}
             <span className="font-bold">it won&apos;t be printed</span>. Vector
@@ -361,8 +361,8 @@ export default function DecalBuilder({
                 onClick={() => onSelectDeliveryMethod(option.value)}
                 className={` border p-4 text-left transition ${
                   isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                    : "border-[var(--rule)] bg-[var(--shirt-blank)] hover:bg-white"
+                    ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
+                    : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -372,7 +372,7 @@ export default function DecalBuilder({
                     className={` px-3 py-1 text-spec font-bold ${
                       isSelected
                         ? "bg-[var(--gorilla-green)] text-white"
-                        : "bg-white text-[var(--gorilla-green)]"
+                        : "bg-[var(--paper)] text-[var(--ink-black)]"
                     }`}
                   >
                     {option.price}
@@ -413,7 +413,7 @@ export default function DecalBuilder({
               className={`spec mt-1 min-h-[44px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear sm:max-w-[12rem] ${
                 shipZipError
                   ? "border-2 border-[var(--rush-red)]"
-                  : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+                  : "border-2 border-[var(--ink-black)]"
               }`}
             />
             {shipZipError ? (

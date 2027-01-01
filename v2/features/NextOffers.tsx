@@ -23,7 +23,7 @@ export default function NextOffers({
     <section
       aria-labelledby="next-offers-heading"
       data-testid="next-offers"
-      className="mt-10 border-t border-[var(--rule)] pt-6"
+      className="mt-10 border-t border-[var(--hair)] pt-6"
     >
       <h2
         id="next-offers-heading"
@@ -41,14 +41,14 @@ export default function NextOffers({
               href={offer.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full flex-col border border-[var(--rule)] bg-[var(--shirt-blank)] p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] hover:bg-[var(--paper)]"
+              className="on-ash bg-[var(--ash)] flex w-full flex-col p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] hover:bg-[var(--paper)]"
             >
               <span className="text-body font-bold text-[var(--ink-black)]">{offer.title}</span>
               <span className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
                 {offer.detail}
               </span>
               <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
-                <span className="text-value font-bold text-[var(--gorilla-green)]">
+                <span className="text-value font-bold text-[var(--ink-black)]">
                   {money(offer.price)}
                 </span>
                 {offer.regularPrice !== null && (

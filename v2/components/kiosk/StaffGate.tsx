@@ -72,7 +72,7 @@ export default function StaffGate({
     >
       <form
         onSubmit={submit}
-        className="w-full max-w-md border border-[var(--rule)] bg-[var(--paper)] p-6"
+        className="w-full max-w-md border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
       >
         <p className="eyebrow">Staff</p>
         <h2
@@ -98,7 +98,7 @@ export default function StaffGate({
           value={name}
           autoComplete="off"
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
         />
 
         <label
@@ -116,13 +116,13 @@ export default function StaffGate({
           autoComplete="off"
           value={pin}
           onChange={(event) => setPin(event.target.value)}
-          className="spec mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-lg tracking-[0.3em] text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="spec mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-lg tracking-[0.3em] text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
         />
 
         {error && (
           <p
             role="alert"
-            className="mt-3 bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]"
+            className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
           >
             {error}
           </p>
@@ -132,14 +132,14 @@ export default function StaffGate({
           <button
             type="submit"
             disabled={busy}
-            className="min-h-[56px] flex-1 cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] disabled:opacity-60"
+            className="btn btn-main min-h-[56px] flex-1 text-body"
           >
             {busy ? "Checking…" : "Start writing up"}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[56px] cursor-pointer border border-[var(--rule)] px-5 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Cancel
           </button>

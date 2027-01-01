@@ -46,7 +46,7 @@ const FIELD_BASE =
   "transition-colors duration-[120ms] ease-linear " +
   "placeholder:text-[var(--ink-muted)]/60";
 
-const FIELD_RULE = "border border-[var(--rule)] hover:border-[var(--ink-black)]";
+const FIELD_RULE = "border-2 border-[var(--ink-black)]";
 
 const FIELD_INVALID = "border-2 border-[var(--rush-red)]";
 
@@ -86,7 +86,7 @@ export default function CustomerForm({
   }
 
   return (
-    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+    <div className="on-ash bg-[var(--ash)] p-6">
       <h3 className="text-lede font-bold">Customer Information</h3>
 
       <p className="spec mt-1 text-spec text-[var(--ink-muted)]">
@@ -102,7 +102,7 @@ export default function CustomerForm({
           <button
             type="button"
             onClick={onClearRemembered}
-            className="font-bold text-[var(--ink-black)] underline underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)]"
+            className="link"
           >
             Not you? Clear it.
           </button>
@@ -190,7 +190,7 @@ export default function CustomerForm({
                 <label
                   key={option}
                   className={[
-                    "flex min-h-[44px] cursor-pointer items-center gap-3",
+                    "flex min-h-[48px] cursor-pointer items-center gap-3",
                     "border bg-[var(--paper)] px-4 py-2 text-fine font-bold",
                     "transition-colors duration-[120ms] ease-linear",
                     // Selected carries a heavier border as well as the tick,
@@ -206,7 +206,7 @@ export default function CustomerForm({
                     onChange={(event) =>
                       toggleHeardAbout(option, event.target.checked)
                     }
-                    className="size-4 shrink-0 accent-[var(--gorilla-green)]"
+                    className="size-4 shrink-0 accent-[var(--fur-purple)]"
                   />
                   {option}
                 </label>
@@ -219,7 +219,7 @@ export default function CustomerForm({
             order, so it is seen, not tucked under the submit button. */}
         <label
           className={[
-            "flex min-h-[44px] cursor-pointer items-start gap-3 sm:col-span-2",
+            "flex min-h-[48px] cursor-pointer items-start gap-3 sm:col-span-2",
             "border bg-[var(--paper)] p-4",
             "transition-colors duration-[120ms] ease-linear",
             newsletterOptIn
@@ -233,7 +233,7 @@ export default function CustomerForm({
             onChange={(event) =>
               onChange({ newsletterOptIn: event.target.checked })
             }
-            className="mt-0.5 size-4 shrink-0 accent-[var(--gorilla-green)]"
+            className="mt-0.5 size-4 shrink-0 accent-[var(--fur-purple)]"
           />
 
           <span>

@@ -42,7 +42,7 @@ export default function KioskChrome({
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-3">
         <div className="mr-auto">
-          <p className="spec text-fine uppercase tracking-eyebrow opacity-70">
+          <p className="spec text-fine opacity-70">
             Gorilla Salem — order desk
           </p>
           <p className="text-fine font-bold">
@@ -59,7 +59,7 @@ export default function KioskChrome({
         <button
           type="button"
           onClick={onStartNew}
-          className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] active:translate-x-[2px] active:translate-y-[2px]"
+          className="btn btn-main min-h-[56px] text-body"
         >
           Start a new quote
         </button>
@@ -69,7 +69,7 @@ export default function KioskChrome({
           // engine — one screen instead of five steps (app/kiosk/pro).
           <a
             href="/kiosk/pro"
-            className="inline-flex min-h-[56px] items-center border border-current px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Pro desk
           </a>
@@ -79,7 +79,7 @@ export default function KioskChrome({
           <button
             type="button"
             onClick={onSignOutStaff}
-            className="min-h-[56px] cursor-pointer border border-current px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Hand back to customers
           </button>
@@ -87,7 +87,7 @@ export default function KioskChrome({
           <button
             type="button"
             onClick={onOpenStaffGate}
-            className="min-h-[56px] cursor-pointer border border-[var(--rule)] px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Staff
           </button>

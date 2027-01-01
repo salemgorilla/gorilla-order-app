@@ -86,21 +86,14 @@ export default function StepNav({
           <button
             type="button"
             onClick={() => onSelect(ORDER_STEPS[0].id)}
-            className={[
-              "inline-flex min-h-[44px] cursor-pointer items-center",
-              "border border-[var(--rule)] bg-[var(--paper)] px-4 py-2",
-              "text-fine font-bold text-[var(--ink-black)]",
-              "transition-colors duration-[120ms] ease-linear",
-              "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
-              "active:translate-x-[2px] active:translate-y-[2px]",
-            ].join(" ")}
+            className="btn text-fine"
           >
             ← Back to the beginning
           </button>
         )}
       </div>
 
-      <ol className="grid grid-cols-5 border border-[var(--rule)] bg-[var(--paper)]">
+      <ol className="grid grid-cols-5 border-2 border-[var(--ink-black)] bg-[var(--paper)]">
         {ORDER_STEPS.map((step, index) => {
           const isCurrent = step.id === currentStepId;
           const state = getState(step.id, step.terminal);
@@ -138,14 +131,14 @@ export default function StepNav({
           return (
             <li
               key={step.id}
-              className="border-l border-[var(--rule)] first:border-l-0"
+              className="border-l border-[var(--hair)] first:border-l-0"
             >
               <button
                 type="button"
                 onClick={() => onSelect(step.id)}
                 aria-current={isCurrent ? "step" : undefined}
                 className={[
-                  "group flex h-full min-h-[44px] w-full cursor-pointer flex-col",
+                  "group flex h-full min-h-[48px] w-full cursor-pointer flex-col",
                   "justify-center gap-1 px-2 py-3 text-left",
                   "transition-colors duration-[120ms] ease-linear",
                   "active:translate-x-[2px] active:translate-y-[2px]",
@@ -159,7 +152,7 @@ export default function StepNav({
                   isCurrent
                     ? "border-t-2 border-t-[var(--ink-black)] bg-[var(--paper)]"
                     : [
-                        "border-t-2 border-t-transparent bg-[var(--shirt-blank)]",
+                        "on-ash bg-[var(--ash)] border-t-2 border-t-transparent",
                         // Ink inversion — the house hover move. The current
                         // step is left alone; inverting where you already are
                         // reads as a control that goes somewhere.
@@ -186,7 +179,7 @@ export default function StepNav({
                       // GREEN BRIGHT is the ink-on-black lift; GORILLA GREEN
                       // does not hold up on the inverted fill.
                       showDone
-                        ? "text-[var(--gorilla-green)] group-hover:text-[var(--green-bright)]"
+                        ? "text-[var(--ink-black)] group-hover:text-[var(--green-bright)]"
                         : "",
                       state === "problem"
                         ? "text-[var(--rush-red)] group-hover:text-[var(--paper)]"

@@ -41,11 +41,11 @@ export default function EstimateBar({
   return (
     <div
       data-estimate-bar
-      className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--surface-ok)] px-4 py-2 sm:-mx-8 sm:px-8 lg:top-4"
+      className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--ash)] px-4 py-2 sm:-mx-8 sm:px-8 lg:top-4"
     >
       {priceable ? (
         <p
-          className="spec flex items-baseline gap-1 tracking-display text-[var(--gorilla-green-dark)]"
+          className="spec flex items-baseline gap-1 tracking-display text-[var(--ink-black)]"
           aria-live="polite"
           aria-atomic="true"
         >

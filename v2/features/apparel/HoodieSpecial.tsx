@@ -71,10 +71,10 @@ export function HoodieSpecialEntry({
     return (
       <div
         data-testid="hoodie-special-active"
-        className="flex flex-col gap-3 border-2 border-[var(--gorilla-green)] bg-[var(--surface-ok)] p-5 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 border-2 border-[var(--gorilla-green)] bg-[var(--ash)] p-5 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <p className="eyebrow text-[var(--gorilla-green)]">
+          <p className="eyebrow text-[var(--ink-black)]">
             {HOODIE_SPECIAL.name}
           </p>
           <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-black)]">
@@ -86,7 +86,7 @@ export function HoodieSpecialEntry({
           type="button"
           data-testid="hoodie-special-leave"
           onClick={onLeave}
-          className="min-h-[44px] shrink-0 cursor-pointer border border-[var(--rule)] bg-white px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="btn shrink-0 text-fine"
         >
           Switch to a regular quote
         </button>
@@ -117,7 +117,7 @@ export function HoodieSpecialEntry({
         type="button"
         data-testid="hoodie-special-start"
         onClick={onStart}
-        className="min-h-[44px] shrink-0 cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-5 text-fine font-bold text-white transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] active:translate-x-[2px] active:translate-y-[2px]"
+        className="btn btn-main shrink-0 text-fine"
       >
         Order the hoodie special
       </button>
@@ -220,7 +220,7 @@ export function HoodieSpecialBuilder({
               className={`min-h-[44px] border px-4 py-3 text-left text-fine font-bold transition ${
                 isSelected
                   ? "border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-white"
-                  : "border-[var(--rule)] bg-[var(--shirt-blank)] text-[var(--ink-black)] hover:bg-white"
+                  : "on-ash bg-[var(--ash)] text-[var(--ink-black)] hover:bg-[var(--paper)]"
               }`}
             >
               <span className="block">{id === "Front" ? "Full front" : id === "Back" ? "Full back" : id}</span>
@@ -246,13 +246,13 @@ export function HoodieSpecialBuilder({
           orders, and the swatches are the special's own eight. */}
       <p
         data-testid="hoodie-special-turnaround"
-        className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-black)] bg-[var(--paper)] p-4 text-fine font-bold leading-6 text-[var(--ink-black)]"
+        className="bg-[var(--paper)] p-4 text-fine font-bold leading-6 text-[var(--ink-black)]"
       >
         {hoodieSpecialTurnaroundNote()} We send a proof before anything goes
         to print.
       </p>
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <p className="eyebrow">Hoodie color</p>
         <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
           The special is printed on one hoodie only: the Clique{" "}
@@ -273,8 +273,8 @@ export function HoodieSpecialBuilder({
                 onClick={() => onSelectColor(color.name)}
                 className={`min-h-[44px] cursor-pointer border p-3 text-left transition ${
                   isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                    : "border-[var(--rule)] bg-white/70 hover:bg-white"
+                    ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
+                    : "border-[var(--rule)] bg-[var(--paper)] hover:bg-[var(--paper)]"
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -293,7 +293,7 @@ export function HoodieSpecialBuilder({
                 </span>
                 <span
                   aria-hidden
-                  className="spec mt-1 block h-4 text-spec font-bold text-[var(--gorilla-green)]"
+                  className="spec mt-1 block h-4 text-spec font-bold text-[var(--ink-black)]"
                 >
                   {isSelected ? "SELECTED" : ""}
                 </span>
@@ -354,7 +354,7 @@ export function HoodieSpecialBuilder({
       </div>
 
       <div className="space-y-3">
-        <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+        <p className="text-spec font-bold text-[var(--ink-muted)]">
           Where on the front
         </p>
         {placementChips("front", frontLocation)}
@@ -370,7 +370,7 @@ export function HoodieSpecialBuilder({
       {backLocation && (
         <>
           <div className="space-y-3">
-            <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="text-spec font-bold text-[var(--ink-muted)]">
               Where on the back
             </p>
             {placementChips("back", backLocation)}
@@ -397,7 +397,7 @@ export function HoodieSpecialBuilder({
         <button
           type="button"
           onClick={onLeave}
-          className="cursor-pointer font-bold text-[var(--ink-black)] underline underline-offset-2"
+          className="link"
         >
           Use a regular quote
         </button>{" "}
@@ -437,7 +437,7 @@ export function HoodieSpecialBuilder({
           <div
             role="status"
             data-testid="hoodie-special-regular-lower"
-            className="mt-3 border border-[var(--rule)] border-l-4 border-l-[var(--ink-black)] bg-white p-4"
+            className="mt-3 bg-[var(--paper)] p-4"
           >
             <p className="text-fine font-bold leading-6 text-[var(--ink-black)]">
               {regularIsLowerMessage(sizeTotal)}
@@ -447,7 +447,7 @@ export function HoodieSpecialBuilder({
               data-testid="hoodie-special-take-regular"
               onClick={onTakeRegularPrice}
               disabled={regularPriceLoading}
-              className="mt-3 min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-3 font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-white hover:text-[var(--gorilla-green)] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+              className="btn btn-main mt-3 w-full sm:w-auto"
             >
               See the regular price
             </button>
@@ -508,7 +508,7 @@ export function DealsBurst({ label }: { label: string }) {
         className="absolute inset-0 bg-[var(--ink-black)] transition-colors duration-[120ms] ease-linear group-hover:bg-[var(--gorilla-green)]"
         style={{ clipPath: STARBURST_CLIP }}
       />
-      <span className="relative flex h-full flex-col items-center justify-center px-5 text-center text-spec font-bold uppercase leading-tight tracking-eyebrow text-[var(--paper)]">
+      <span className="relative flex h-full flex-col items-center justify-center px-5 text-center text-spec font-bold leading-tight text-[var(--paper)]">
         {label}
       </span>
     </a>
@@ -657,7 +657,7 @@ export function HoodieSpecialArtConfirm({
     <div
       role="status"
       data-testid={`hoodie-special-art-warning${testIdSuffix}`}
-      className="border border-[var(--rule)] border-l-4 border-l-[var(--rush-red)] bg-[var(--surface-warn)] p-4 text-fine font-medium leading-6 text-[var(--ink-black)]"
+      className="border-4 border-[var(--rush-red)] bg-[var(--paper)] p-4 text-fine font-medium leading-6 text-[var(--ink-black)]"
     >
       <p>
         Your artwork looks like it has about {artworkColorCount} colors.
@@ -665,7 +665,7 @@ export function HoodieSpecialArtConfirm({
         at most, with no exceptions. If your art needs more, use a regular
         quote.
       </p>
-      <label className="mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 font-bold">
+      <label className="mt-3 flex min-h-[48px] cursor-pointer items-center gap-3 font-bold">
         <input
           type="checkbox"
           data-testid={`hoodie-special-art-confirm${testIdSuffix}`}

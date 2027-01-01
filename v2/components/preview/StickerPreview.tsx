@@ -37,7 +37,7 @@ export default function StickerPreview({
   // the remaining padding steps down on mobile. No die-cut geometry is touched.
   return (
     <div className="mt-8">
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-3 sm:p-5">
+      <div className="on-ash bg-[var(--ash)] p-3 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
             <p className="eyebrow">
@@ -48,12 +48,12 @@ export default function StickerPreview({
             </p>
           </div>
 
-          <div className=" bg-white px-3 py-2 text-spec font-bold text-[var(--gorilla-green)]">
+          <div className=" bg-[var(--paper)] px-3 py-2 text-spec font-bold text-[var(--ink-black)]">
             {size}
           </div>
         </div>
 
-        <div className="grid min-h-80 place-items-center border border-[var(--rule)] bg-[var(--paper)] p-1 sm:p-6">
+        <div className="grid min-h-80 place-items-center border-2 border-[var(--ink-black)] bg-[var(--paper)] p-1 sm:p-6">
           <StickerShape
             shape={shape}
             material={material}
@@ -69,7 +69,7 @@ export default function StickerPreview({
         </div>
 
         {magentaCutLine && (
-          <div className="mt-4 flex items-center justify-center gap-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <div className="mt-4 flex items-center justify-center gap-2 text-spec font-bold text-[var(--ink-muted)]">
             <span
               className="inline-block h-3 w-3"
               style={{ backgroundColor: "var(--cut-line)" }}
@@ -79,22 +79,22 @@ export default function StickerPreview({
         )}
 
         <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-          <div className=" bg-white p-3">
-            <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <div className=" bg-[var(--paper)] p-3">
+            <p className="text-spec font-medium text-[var(--ink-muted)]">
               Shape
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">{shape}</p>
           </div>
 
-          <div className=" bg-white p-3">
-            <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <div className=" bg-[var(--paper)] p-3">
+            <p className="text-spec font-medium text-[var(--ink-muted)]">
               Material
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">{material}</p>
           </div>
 
-          <div className=" bg-white p-3">
-            <p className="text-spec font-medium uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <div className=" bg-[var(--paper)] p-3">
+            <p className="text-spec font-medium text-[var(--ink-muted)]">
               Finish
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">{finish}</p>

@@ -87,14 +87,14 @@ export default function SignsBuilder({
                 onClick={() => onSelectProduct(item.id)}
                 className={` border p-4 text-left transition ${
                   isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                    : "border-[var(--rule)] bg-[var(--shirt-blank)] hover:bg-white"
+                    ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
+                    : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-bold text-[var(--ink-black)]">{item.label}</p>
                   {item.pricingMethod === null && (
-                    <span className="shrink-0 bg-white px-2 py-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                    <span className="shrink-0 bg-[var(--paper)] px-2 py-1 text-spec font-bold text-[var(--ink-muted)]">
                       Quote
                     </span>
                   )}
@@ -114,7 +114,7 @@ export default function SignsBuilder({
           quantity table keyed on the size string, so the size is frozen at
           18" x 24" rather than opened up. Free entry there would push every
           yard sign into hand-pricing. */}
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <h3 className="text-lede font-bold">Size and quantity</h3>
         <p className="mt-1 text-fine text-[var(--ink-muted)]">
           {isYardSign
@@ -128,7 +128,7 @@ export default function SignsBuilder({
               <span className="block text-fine font-semibold text-[var(--ink-black)]">
                 Size
               </span>
-              <p className="spec mt-1 flex min-h-[44px] items-center border border-[var(--rule)] bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)]">
+              <p className="spec mt-1 flex min-h-[48px] items-center border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)]">
                 {YARD_SIGN_WIDTH_INCHES}&quot; &times; {YARD_SIGN_HEIGHT_INCHES}&quot;
               </p>
             </div>
@@ -238,7 +238,7 @@ export default function SignsBuilder({
               return (
                 <label
                   key={addOn.key}
-                  className="flex cursor-pointer items-start gap-3 border border-[var(--rule)] bg-[var(--shirt-blank)] p-4"
+                  className="on-ash bg-[var(--ash)] flex cursor-pointer items-start gap-3 p-4"
                 >
                   <input
                     type="checkbox"
@@ -249,7 +249,7 @@ export default function SignsBuilder({
                         : design.signAddOns.filter((k) => k !== addOn.key);
                       onUpdate({ signAddOns: next });
                     }}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
                   />
                   <span>
                     <span className="block text-fine font-semibold text-[var(--ink-black)]">
@@ -292,7 +292,7 @@ export default function SignsBuilder({
               return (
                 <label
                   key={addOn.key}
-                  className="flex cursor-pointer items-start gap-3 border border-[var(--rule)] bg-[var(--shirt-blank)] p-4"
+                  className="on-ash bg-[var(--ash)] flex cursor-pointer items-start gap-3 p-4"
                 >
                   <input
                     type="checkbox"
@@ -305,7 +305,7 @@ export default function SignsBuilder({
                           );
                       onUpdate({ bannerAddOns: next });
                     }}
-                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+                    className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
                   />
                   <span>
                     <span className="block text-fine font-semibold text-[var(--ink-black)]">
@@ -315,7 +315,7 @@ export default function SignsBuilder({
                       {addOn.detail}
                     </span>
                     {checked && conflicts && (
-                      <span className="mt-2 block text-spec font-bold leading-5 text-[var(--ink-warn)]">
+                      <span className="mt-2 block text-spec font-bold leading-5 text-[var(--ink-black)]">
                         Pole pockets and grommets can&apos;t share an edge — we&apos;ll
                         confirm the layout with you.
                       </span>
@@ -355,7 +355,7 @@ export default function SignsBuilder({
       )}
 
       {allowsDoubleSided(product, design.material) && (
-        <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-4">
+        <div className=" on-ash bg-[var(--ash)] p-4">
           <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
@@ -363,7 +363,7 @@ export default function SignsBuilder({
               onChange={(event) =>
                 onUpdate({ doubleSided: event.target.checked })
               }
-              className="mt-1 h-5 w-5 shrink-0 accent-[var(--gorilla-green)]"
+              className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
             />
             <span>
               <span className="block text-fine font-semibold text-[var(--ink-black)]">

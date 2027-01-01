@@ -58,12 +58,12 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
       aria-pressed={isSelected}
       className={`flex min-h-[44px] flex-col border p-5 text-left transition-colors duration-[120ms] ease-linear ${
         isSelected
-          ? "cursor-pointer border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
+          ? "cursor-pointer border-[var(--gorilla-green)] bg-[var(--ash)]"
           : isActive
           ? // The border stepping to ink is the house hover move, and unlike a
             // 1px→2px border it cannot shift the layout.
-            "cursor-pointer border-[var(--rule)] bg-white hover:border-[var(--ink-black)] active:translate-x-[2px] active:translate-y-[2px]"
-          : "cursor-not-allowed border-[var(--rule)] bg-[var(--shirt-blank)] opacity-70"
+            "cursor-pointer border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)] active:translate-x-[2px] active:translate-y-[2px]"
+          : "on-ash bg-[var(--ash)] cursor-not-allowed opacity-70"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -90,7 +90,7 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
       {dealLine && (
         <p
           data-testid={`product-deal-${product.id}`}
-          className="mt-3 border-l-4 border-[var(--gorilla-green)] pl-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+          className="mt-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
         >
           {dealLine}
         </p>
@@ -115,7 +115,7 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
         <p
           className={`mt-2 text-spec font-bold uppercase tracking-eyebrow ${
             takesPayment
-              ? "text-[var(--gorilla-green)]"
+              ? "text-[var(--ink-black)]"
               : "text-[var(--ink-muted)]"
           }`}
         >

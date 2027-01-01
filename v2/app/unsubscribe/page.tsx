@@ -84,7 +84,7 @@ function UnsubscribeForm() {
             {/* The one thing they might now worry about. Somebody with an
                 order in the shop needs to know they have not just switched
                 off the emails about it. */}
-            <p className="mt-6 border border-[var(--rule)] bg-[var(--paper)] p-4 text-fine leading-6 text-[var(--ink-muted)]">
+            <p className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4 text-fine leading-6 text-[var(--ink-muted)]">
               You&rsquo;ll still get emails about any order you place with us —
               your quote, your proof and your receipt. Those aren&rsquo;t
               marketing, and this doesn&rsquo;t turn them off.
@@ -118,7 +118,7 @@ function UnsubscribeForm() {
               type="button"
               onClick={unsubscribe}
               disabled={busy}
-              className="mt-8 min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-3 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60"
+              className="btn btn-main mt-8 w-full text-body"
             >
               {busy ? "Taking you off…" : "Unsubscribe me"}
             </button>
@@ -131,7 +131,7 @@ function UnsubscribeForm() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-warn)]"
+                className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
               >
                 {error}
               </p>

@@ -60,8 +60,8 @@ export default function SignsDelivery({
               onClick={() => onSelect(option.value)}
               className={` border p-4 text-left transition ${
                 isSelected
-                  ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                  : "border-[var(--rule)] bg-[var(--shirt-blank)] hover:bg-white"
+                  ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
+                  : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -70,7 +70,7 @@ export default function SignsDelivery({
                   className={` px-3 py-1 text-spec font-bold ${
                     isSelected
                       ? "bg-[var(--gorilla-green)] text-white"
-                      : "bg-white text-[var(--gorilla-green)]"
+                      : "bg-[var(--paper)] text-[var(--ink-black)]"
                   }`}
                 >
                   {option.price}

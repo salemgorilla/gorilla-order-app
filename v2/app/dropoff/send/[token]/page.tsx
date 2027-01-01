@@ -91,8 +91,8 @@ export default function DropoffSendPage({
       </p>
 
       {sent.length > 0 && (
-        <div className="mt-6 border border-[var(--gorilla-green)] bg-[var(--surface-ok)] p-4">
-          <p className="text-fine font-bold text-[var(--gorilla-green)]">
+        <div className="mt-6 border border-[var(--gorilla-green)] bg-[var(--ash)] p-4">
+          <p className="text-fine font-bold text-[var(--ink-black)]">
             {sent.length} file{sent.length === 1 ? "" : "s"} sent — look up at
             the shop&rsquo;s screen.
           </p>

@@ -150,7 +150,7 @@ export default function QuoteReviewCard({
       : null;
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-6">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="eyebrow">
@@ -167,7 +167,7 @@ export default function QuoteReviewCard({
             prefix every line below shares on the invoice, and in ink rather
             than green: green means SELECTED or CONFIRMED everywhere else on
             this screen, and a chip is neither. */}
-        <span className="spec border border-[var(--rule)] bg-[var(--shirt-blank)] px-4 py-2 text-spec font-bold text-[var(--ink-black)]">
+        <span className="on-ash bg-[var(--ash)] spec px-4 py-2 text-spec font-bold text-[var(--ink-black)]">
           <span className="sr-only">Files under </span>
           {isPaperSelected
             ? SKU_FAMILY.paper
@@ -208,7 +208,7 @@ export default function QuoteReviewCard({
 
             <div className="flex justify-between gap-4">
               <span>Estimate</span>
-              <span className="text-right font-bold text-[var(--gorilla-green)]">
+              <span className="text-right font-bold text-[var(--ink-black)]">
                 {paperListed === null ? "Quoted by hand" : formatPaperPrice(paperListed)}
               </span>
             </div>
@@ -221,11 +221,11 @@ export default function QuoteReviewCard({
                 className={
                   index === 0
                     ? "space-y-3"
-                    : "space-y-3 border-t border-[var(--rule-faint)] pt-3"
+                    : "space-y-3 border-t border-[var(--hair)] pt-3"
                 }
               >
                 {signsQuote.designs.length > 1 && (
-                  <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+                  <p className="spec text-spec font-bold text-[var(--ink-black)]">
                     Design {String(index + 1).padStart(2, "0")}
                   </p>
                 )}
@@ -276,7 +276,7 @@ export default function QuoteReviewCard({
                   ? "Estimated total"
                   : "Estimate"}
               </span>
-              <span className="text-right font-bold text-[var(--gorilla-green)]">
+              <span className="text-right font-bold text-[var(--ink-black)]">
                 {signsTotals !== null
                   ? `$${signsTotals.estimatedTotal.toFixed(2)}`
                   : "Quoted by hand"}
@@ -316,7 +316,7 @@ export default function QuoteReviewCard({
 
             <div className="flex justify-between gap-4">
               <span>Estimate</span>
-              <span className="text-right font-bold text-[var(--gorilla-green)]">
+              <span className="text-right font-bold text-[var(--ink-black)]">
                 Quoted by hand
               </span>
             </div>
@@ -418,7 +418,7 @@ export default function QuoteReviewCard({
             {apparelQuote.specialOrder ? (
               <div className="flex justify-between gap-4">
                 <span>Estimate</span>
-                <span className="text-right font-bold text-[var(--gorilla-green)]">
+                <span className="text-right font-bold text-[var(--ink-black)]">
                   Quoted by hand
                 </span>
               </div>
@@ -472,11 +472,11 @@ export default function QuoteReviewCard({
                 className={
                   index === 0
                     ? "space-y-3"
-                    : "space-y-3 border-t border-[var(--rule-faint)] pt-3"
+                    : "space-y-3 border-t border-[var(--hair)] pt-3"
                 }
               >
                 {order.items.length > 1 && (
-                  <p className="spec text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+                  <p className="spec text-spec font-bold text-[var(--ink-black)]">
                     Design {String(index + 1).padStart(2, "0")}
                   </p>
                 )}
@@ -507,7 +507,7 @@ export default function QuoteReviewCard({
                 surfaces, two numbers, on the screen before a payable link. */}
             <div className="flex justify-between gap-4">
               <span>{stickerTotals.estimatedTax > 0 ? "Estimated total" : "Estimate"}</span>
-              <span className="text-right font-bold text-[var(--gorilla-green)]">
+              <span className="text-right font-bold text-[var(--ink-black)]">
                 ${stickerTotals.estimatedTotal.toFixed(2)}
               </span>
             </div>
@@ -515,7 +515,7 @@ export default function QuoteReviewCard({
           </>
         )}
 
-        <div className="border-t border-[var(--rule)] pt-3">
+        <div className="border-t border-[var(--hair)] pt-3">
           {/* Apparel only. This row reads order.artwork — the order-level
               slot, which sticker uploads never write (so every sticker cart
               reviewed as "Artwork: Not uploaded" with its files attached)
@@ -570,11 +570,11 @@ export default function QuoteReviewCard({
       </div>
 
       {isReady ? (
-        <p className="mt-5 bg-[var(--surface-ok)] p-4 text-fine font-bold text-[var(--gorilla-green)]">
+        <p className="mt-5 bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           Everything required is complete. This quote is ready to submit.
         </p>
       ) : (
-        <p className="mt-5 bg-[var(--surface-warn)] p-4 text-fine font-bold leading-6 text-[var(--ink-muted)]">
+        <p className="mt-5 bg-[var(--ash)] p-4 text-fine font-bold leading-6 text-[var(--ink-muted)]">
           Complete the required info below before submitting.
         </p>
       )}

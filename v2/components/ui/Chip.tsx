@@ -27,14 +27,14 @@ export default function Chip({ label, selected, onSelect, spec }: ChipProps) {
       onClick={onSelect}
       aria-pressed={selected}
       className={[
-        "min-h-[44px] w-full cursor-pointer p-4 text-left font-semibold",
+        "min-h-[48px] w-full cursor-pointer p-4 text-left font-semibold",
         "transition-colors duration-[120ms] ease-linear",
         "active:translate-x-[2px] active:translate-y-[2px]",
         spec ? "spec text-lg" : "",
         selected
           ? "border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-white"
           : [
-              "border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink-black)]",
+              "border-2 border-[var(--ink-black)] bg-[var(--paper)] text-[var(--ink-black)]",
               // Ink inversion — the house hover move. Not a tint.
               "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
             ].join(" "),

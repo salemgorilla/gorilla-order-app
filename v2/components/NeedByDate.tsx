@@ -51,7 +51,7 @@ export default function NeedByDate({
   arrivalCheck,
 }: Props) {
   return (
-    <div className="border border-[var(--rule)] bg-[var(--paper)] p-6">
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <h3 className="text-lede font-bold">When do you need these in hand?</h3>
 
       <p className="mt-2 text-fine text-[var(--ink-muted)]">
@@ -81,7 +81,7 @@ export default function NeedByDate({
           className={`spec mt-1 w-full bg-[var(--paper)] px-4 py-3 font-bold transition-colors duration-[120ms] ease-linear ${
             error
               ? "border-2 border-[var(--rush-red)]"
-              : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+              : "border-2 border-[var(--ink-black)]"
           }`}
         />
 
@@ -97,7 +97,7 @@ export default function NeedByDate({
             date IS picked the offer gives way to the fee, stated here
             rather than discovered on the estimate. */}
         {rushChosen ? (
-          <p className="mt-2 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-3 text-fine font-bold leading-5 text-[var(--gorilla-green-dark)]">
+          <p className="mt-2 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
             {rushChosen}
           </p>
         ) : (
@@ -113,8 +113,8 @@ export default function NeedByDate({
             role="status"
             className={`mt-2 border border-[var(--rule)] border-l-4 p-3 text-fine font-bold leading-5 ${
               arrivalCheck.ok
-                ? "border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] text-[var(--gorilla-green-dark)]"
-                : "border-l-[var(--rush-red)] bg-[var(--surface-warn)] text-[var(--rush-red)]"
+                ? "bg-[var(--ash)] text-[var(--ink-black)]"
+                : "border-l-[var(--rush-red)] bg-[var(--ash)] text-[var(--rush-red)]"
             }`}
           >
             {arrivalCheck.text}
@@ -170,20 +170,20 @@ export default function NeedByDate({
           error say the same sentence, and printing both makes the customer
           read the same instruction twice to find out it was one problem. */}
       {!needBy && !error && (
-        <p className="mt-4 border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]">
+        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Required before submitting: enter the date you need this in hand.
         </p>
       )}
 
       {needBy && deadlineType === "Firm" && (
-        <p className="mt-4 border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]">
+        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Firm deadline noted. We&rsquo;ll review production availability before
           final approval.
         </p>
       )}
 
       {needBy && deadlineType === "Flexible" && (
-        <p className="mt-4 border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-3 text-fine font-bold text-[var(--gorilla-green-dark)]">
+        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Flexible timing noted. This gives us more room to schedule production.
         </p>
       )}

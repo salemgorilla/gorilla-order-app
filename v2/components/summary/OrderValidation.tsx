@@ -17,8 +17,8 @@ export default function OrderValidation({ order }: Props) {
 
   if (errors.length === 0) {
     return (
-      <div className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-5">
-        <p className="font-bold text-[var(--gorilla-green-dark)]">
+      <div className="bg-[var(--ash)] p-5">
+        <p className="font-bold text-[var(--ink-black)]">
           Ready to submit
         </p>
 
@@ -30,12 +30,12 @@ export default function OrderValidation({ order }: Props) {
   }
 
   return (
-    <div className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-5">
-      <p className="font-bold text-[var(--ink-warn)]">
+    <div className="bg-[var(--ash)] p-5">
+      <p className="font-bold text-[var(--ink-black)]">
         Missing information
       </p>
 
-      <p className="spec mt-1 text-spec text-[var(--ink-warn)]">
+      <p className="spec mt-1 text-spec text-[var(--ink-black)]">
         {errors.length} item{errors.length === 1 ? "" : "s"} left
       </p>
 

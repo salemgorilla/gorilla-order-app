@@ -201,6 +201,15 @@ export function hasOversizeScreens(printLocations: readonly string[]): boolean {
   );
 }
 
+/** "oversize screens: front and back", for the shop's setup row. */
+export function oversizeScreensLabel(printLocations: readonly string[]): string {
+  const sides = apparelPricingConfig.oversizeLocations
+    .filter((location) => printLocations.includes(location))
+    .map((location) => location.replace(/^Oversize /, "").toLowerCase());
+
+  return `oversize screens: ${sides.join(" and ")}`;
+}
+
 /**
  * THE CORE — choose the tier and price the run. Shared by the single-garment
  * engine and the cart, so a one-line cart prices exactly as a single garment.

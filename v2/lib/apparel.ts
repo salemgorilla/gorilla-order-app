@@ -29,6 +29,7 @@ export const apparelCatalog = {
     "Collar Back",
     "Upper Back",
     "Back",
+    "Oversize Back",
   ],
   inkColors: [
     "1 color",

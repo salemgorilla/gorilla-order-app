@@ -60,7 +60,7 @@ describe("the fees as Gabe states them", () => {
   });
 });
 
-describe("oversize front", () => {
+describe("oversize prints", () => {
   const print = (printLocations: string[], inkColors = "1 color", hasUnderbase = false) =>
     quoteApparelCart(shirts(24), { printLocations, inkColors, hasUnderbase });
 
@@ -76,6 +76,17 @@ describe("oversize front", () => {
 
   test("a screen per color, the underbase counted", () => {
     assert.equal(print(["Oversize Front"], "2 colors", true).setupTotal, 150);
+  });
+
+  test("an oversize back is the same $50 a screen, at the regular print price", () => {
+    const back = print(["Back"]);
+    const oversize = print(["Oversize Back"]);
+
+    assert.equal(oversize.setupTotal, 50);
+    assert.equal(oversize.printTotal, back.printTotal);
+    assert.equal(print(["Oversize Back"], "1 color", true).setupTotal, 100);
+    assert.equal(print(["Front", "Oversize Back"]).setupTotal, 75);
+    assert.equal(print(["Oversize Front", "Oversize Back"]).setupTotal, 100);
   });
 
   test("the other placements on the order stay at 25", () => {
@@ -128,7 +139,7 @@ describe("ink changes", () => {
 });
 
 describe("the shop's copies agree with the screen", () => {
-  for (const printLocations of [["Front"], ["Oversize Front"], ["Oversize Front", "Back"]]) {
+  for (const printLocations of [["Front"], ["Oversize Front"], ["Oversize Front", "Back"], ["Front", "Oversize Back"], ["Oversize Front", "Oversize Back"]]) {
     for (const inkChanges of [0, 1, 3]) {
       for (const needBy of [NINE_DAYS, TEN_DAYS]) {
         test(`${printLocations.join(" + ")}, ${inkChanges} ink changes, ${needBy}`, () => {
@@ -159,6 +170,17 @@ describe("the shop's copies agree with the screen", () => {
             (row) => row.itemNumber === "GORILLA-APPAREL-INK-CHANGE"
           );
           assert.equal(change?.price, inkChanges ? inkChanges * 30 : undefined);
+
+          const setup = plan.feeLineItems.find((row) => /Screens \/ setup/.test(row.description));
+          const sides = printLocations
+            .filter((location) => location.startsWith("Oversize"))
+            .map((location) => location.slice(9).toLowerCase());
+          assert.equal(
+            setup?.description,
+            sides.length
+              ? `Screens / setup (oversize screens: ${sides.join(" and ")})`
+              : "Screens / setup"
+          );
 
           const saving = payLessSaving(order);
           assert.equal(saving, apparelBankSaving(pricing));

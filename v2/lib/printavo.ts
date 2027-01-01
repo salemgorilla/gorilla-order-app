@@ -1,4 +1,4 @@
-import { hasOversizeScreens } from "./apparel-pricing";
+import { hasOversizeScreens, oversizeScreensLabel } from "./apparel-pricing";
 import { apparelPricingConfig } from "./apparel-pricing-config";
 import {
   getSignsTotals,
@@ -2594,7 +2594,7 @@ export function buildPrintavoQuotePlan(input: {
                   ? "Digitizing (one time, new design)"
                   : Array.isArray(product.printLocations) &&
                     hasOversizeScreens(product.printLocations.map(String))
-                  ? "Screens / setup (oversize screens on the front)"
+                  ? `Screens / setup (${oversizeScreensLabel(product.printLocations.map(String))})`
                   : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),

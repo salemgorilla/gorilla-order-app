@@ -33,7 +33,8 @@
  *   underbase       a white underbase on a dark garment is ONE MORE COLOUR,
  *                   nothing else — it is a screen and a pass like any other
  *   screens         $25 per colour per location, on top (published adder)
- *   oversize        a screen for the Oversize Front is $50 in place of $25
+ *   oversize        a screen for the Oversize Front or Oversize Back is $50
+ *                   in place of $25
  *   ink changes     $30 for each ink colour swapped part way through the run
  *   the blank       a finished price per run size, worked out on the server
  *                   (lib/garment-markup.ts) and served by the catalogue. This
@@ -94,11 +95,12 @@ export const engineApparelConfig = {
   /**
    * A screen for an oversize print, IN PLACE OF the $25. The shop's website
    * lists it beside the ordinary screen: "$50 Oversize Screens (larger than
-   * 15" x 12")". Gabe confirmed the $50 on 2026-12-30.
+   * 15" x 12")". Gabe, 2027-01-01: "$50 per screen", then "Yes, $50 for backs
+   * too".
    */
   setupFeePerOversizeColor: 50,
   /** Which print spots need one (lib/print-placements.ts). */
-  oversizeLocations: ["Oversize Front"],
+  oversizeLocations: ["Oversize Front", "Oversize Back"],
 
   /**
    * Each ink colour swapped for another part way through the run, so the same

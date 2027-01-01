@@ -326,7 +326,7 @@ export default function ApparelSummaryCard({
           </div>
           {!isEmbroidery && !isDtf && hasOversizeScreens(apparelQuote.printLocations) && (
             <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
-              The oversize front uses oversize screens, $
+              Oversize prints use oversize screens, $
               {apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} each.
             </p>
           )}

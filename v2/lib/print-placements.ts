@@ -128,6 +128,14 @@ export const printPlacements: PrintPlacement[] = [
     },
   },
   {
+    id: "Oversize Back",
+    side: "back",
+    area: "back",
+    // The chart's full back runs to 14" wide, so this starts past it. Offered
+    // where an oversize front is (Gabe, 2027-01-01: "Yes, $50 for backs too").
+    sizes: TEE_AND_CREW('Over 14" wide, up to 16" tall'),
+  },
+  {
     id: "Sleeve",
     side: "front",
     area: null,
@@ -252,10 +260,16 @@ export function keepOfferedPlacements(
   );
   const hasFront = kept.some((id) => getPrintPlacement(id)?.area === "front");
 
-  if (!lostFront || hasFront) return kept;
+  // The same for an oversize back. Every garment that loses it has a full back.
+  const withBack =
+    current.includes("Oversize Back") && !kept.includes("Oversize Back")
+      ? [...kept, "Back"]
+      : kept;
+
+  if (!lostFront || hasFront) return withBack;
   // A zip hoodie or a polo has no full front: its front print is a chest one.
   const front = placementsFor(family).some((placement) => placement.id === "Front")
     ? "Front"
     : "Left Chest";
-  return [front, ...kept];
+  return [front, ...withBack];
 }

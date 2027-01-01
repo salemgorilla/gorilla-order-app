@@ -151,6 +151,9 @@ describe("the seeded table is coherent", () => {
     for (const item of measuredItems) {
       const offered = placementsFor(garmentFamily({ catalogStyle: item.style }))
         .map((placement) => placement.id)
+        // Not measured on the photos yet, so its preview is the side-by-side
+        // one. Measure it and this line goes.
+        .filter((id) => id !== "Oversize Back")
         .sort();
       assert.deepEqual(Object.keys(garmentZones[item.style]).sort(), offered, item.label);
       for (const id of offered) {

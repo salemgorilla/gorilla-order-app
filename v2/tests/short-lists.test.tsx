@@ -162,6 +162,7 @@ describe("where the new garments print", () => {
     for (const style of ["G5000B", "G2000B", "G5100P"]) {
       const family = garmentFamily({ catalogStyle: style });
       assert.ok(!offered(style).includes("Oversize Front"));
+      assert.ok(!offered(style).includes("Oversize Back"));
       for (const placement of placementsFor(family)) {
         assert.doesNotMatch(placement.sizes[family]!, /\d/, `${style} ${placement.id}`);
       }

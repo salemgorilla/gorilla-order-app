@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Look check (scratch)</title>
+<style>body{margin:0;background:#888}#f{border:0;display:block;margin:0 auto;background:#fff}#out{white-space:pre-wrap;font:12px/1.4 monospace;background:#fff;color:#000;padding:8px;margin:0}</style></head><body>
+<iframe id="f" title="app"></iframe><pre id="out" role="log"></pre>
+<script>
+// Scratch page for checking the look at phone size. Never merged.
+// ?w= ?h= ?u= frame size and path. Every POST inside the frame is answered here, so nothing is ever sent.
+const q=new URLSearchParams(location.search),f=document.getElementById('f'),out=document.getElementById('out');
+f.style.width=(q.get('w')||1280)+'px';f.style.height=(q.get('h')||900)+'px';
+const log=(...a)=>{out.textContent+=a.map(x=>typeof x=='string'?x:JSON.stringify(x,null,1)).join(' ')+'\n'};
+const sent=window.sent=[];let reply=null;window.setReply=r=>{reply=r};
+function guard(w){if(!w||w.__guard)return;try{w.__guard=1;}catch{return}
+ const real=w.fetch.bind(w);
+ w.fetch=async(i,o)=>{const u=String(i&&i.url||i),m=((o&&o.method)||(i&&i.method)||'GET').toUpperCase();
+  if(m==='GET'||m==='HEAD')return real(i,o);
+  let body=o&&o.body;if(body instanceof w.FormData)body=Object.fromEntries([...body.entries()].map(([k,v])=>[k,typeof v=='string'?v:'[file]']));
+  sent.push({u,m,body});const r=reply&&reply(u,body);
+  return new w.Response(JSON.stringify(r||{success:false,ok:false,error:'blocked by look check'}),{status:r?200:503,headers:{'content-type':'application/json'}})};
+ w.navigator.sendBeacon=()=>true;
+ const open=w.XMLHttpRequest.prototype.open;w.XMLHttpRequest.prototype.open=function(m,u,...r){if(!/^(get|head)$/i.test(m))u='data:application/json,{}',m='GET';return open.call(this,m,u,...r)};}
+const t=setInterval(()=>guard(f.contentWindow),5);
+window.go=u=>new Promise(r=>{f.onload=()=>{guard(f.contentWindow);setTimeout(r,1500)};f.src=u});
+window.sleep=ms=>new Promise(r=>setTimeout(r,ms));window.doc=()=>f.contentDocument;
+window.byText=(t,sel='button,a,label,summary')=>[...doc().querySelectorAll(sel)].find(e=>(typeof t=='string'?e.textContent.replace(/\s+/g,' ').trim().startsWith(t):t.test(e.textContent))&&e.offsetParent);
+window.press=async(t,sel)=>{const e=byText(t,sel);if(!e){log('NOT FOUND',String(t));return false}e.scrollIntoView({block:'center'});e.click();await sleep(450);return true};
+window.type=async(sel,v)=>{const e=doc().querySelector(sel);if(!e){log('NO FIELD',sel);return}const W=f.contentWindow,p=e.tagName=='TEXTAREA'?W.HTMLTextAreaElement:e.tagName=='SELECT'?W.HTMLSelectElement:W.HTMLInputElement;Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(e,v);e.dispatchEvent(new W.Event('input',{bubbles:true}));e.dispatchEvent(new W.Event('change',{bubbles:true}));e.dispatchEvent(new W.FocusEvent('focusout',{bubbles:true}));await sleep(250)};
+window.log=log;
+(async()=>{try{await go(q.get('u')||'/');const h=location.hash.slice(1);if(h){const F=Object.getPrototypeOf(async()=>{}).constructor;await new F(decodeURIComponent(h))()}log('READY')}catch(e){log('ERR',String(e&&e.stack||e))}})();
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>

@@ -58,7 +58,8 @@ export const rushRules = {
    * Added to the goods on the quote — garments, printing and screens for
    * apparel; product and setup for signs. A share rather than a flat fee
    * because the cost of rearranging a schedule scales with the job.
-   * Gabe's figure, 2026-09-03.
+   * Gabe's figure, 2026-09-03. Of the price BEFORE the 3%, and a flat fee, so
+   * it is the same by card and by bank (Gabe, 2027-01-01: "Keep rush flat").
    */
   rate: 0.25,
 

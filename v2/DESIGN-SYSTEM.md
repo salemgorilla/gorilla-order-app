@@ -36,7 +36,7 @@ copy of the same inks; `tests/brand-look.test.ts` holds them to the list.
 | `--go-green` | `#2e7d32` | Paid and done marks only, always with a word |
 | `--rush-red` | `#b23a2e` | Rush, late, error, delete. Never decorative |
 | `--shirt-blank` | `#ffffff` | The page ground. A season may tint it |
-| `--loud`, `--loud-ink` | pink, black | The one loud field. A season may change it |
+| `--loud`, `--loud-ink` | pink, black | The one loud field, all year |
 
 `--gorilla-green`, `--rule`, `--surface-*` and friends are still defined, as
 aliases to brand inks, only so branches written before this look do not lose
@@ -81,10 +81,10 @@ are fully round. No soft shadows, no gradients, no tints.
 ### Seasons
 
 `lib/theme-calendar.ts` is the calendar and the only file to edit. A theme may
-set **two colours**, `loud` and `shirt-blank`, plus the stripe along the
-header, the drawings and the holiday cursor. Logo, fonts, black buttons, text
-and status colours stay put all year (`tests/season.test.ts`). Words on a
-season's loud field are white, so `loud` has to clear 4.5:1 with white. On a
+set **one colour**, the page ground (`shirt-blank`), plus the stripe along the
+header, the drawings and the holiday cursor. The loud field is pink with black
+words every day (Gabe, 2027-01-01: "Pink all year"). Logo, fonts, black
+buttons, text and status colours stay put too (`tests/season.test.ts`). On a
 tinted ground a link's words go black and its underline stays purple.
 
 An inline script in `<head>` sets `html[data-theme]` before first paint, on

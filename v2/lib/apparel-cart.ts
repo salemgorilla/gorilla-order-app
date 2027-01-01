@@ -3,6 +3,7 @@ import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config"
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
+import { apparelBankSaving } from "./bank-saving";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -331,7 +332,8 @@ export function withApparelRush(
   when: { needBy: string; lane: TurnaroundLane; today?: string }
 ): ApparelCartQuote {
   const rush = applyRush({
-    goodsSubtotal: quote.total,
+    // The price before the 3%: rush is a flat fee (lib/bank-saving.ts).
+    goodsSubtotal: round2(quote.total - apparelBankSaving(quote)),
     needBy: when.needBy,
     lane: when.lane,
     today: when.today,

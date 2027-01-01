@@ -32,6 +32,7 @@ import {
   quoteStickerCart,
 } from "../lib/pricing";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
+import { rushFeeFor } from "../lib/rush";
 import { defaultSignsDesign, type SignsDesign } from "../lib/signs";
 import { quoteSignsCart, withSignsRush } from "../lib/signs-cart";
 import { signsPricingConfig } from "../lib/signs-pricing-config";
@@ -212,10 +213,23 @@ describe("bank, cash or check lands on the price before the 3%", () => {
     assert.equal(bankSaving({ total: 0, flatFees: 0 }), 0);
   });
 
-  test("rush is 25% of the price before the 3%", () => {
-    // Card: 1105 + 276.25. Bank: 1075 + 268.75.
-    assert.equal(bankSaving({ total: 1381.25, flatFees: 75, rushFee: 276.25 }), 37.5);
-    assert.equal(1381.25 - 37.5, 1075 * 1.25);
+  test("a rushed shirt order: one rush figure, by card and by bank", () => {
+    const quote = quoteApparelCart(shirts(24), toPrintSpec(defaultApparelQuote));
+    const rushed = withApparelRush(quote, { needBy: NINE_DAYS, lane: "slow", today: MONDAY });
+    const beforeThe3 = cents((quote.total - quote.setupTotal) / 1.03) + quote.setupTotal;
+
+    assert.equal(rushed.rushFee, cents(beforeThe3 * 0.25));
+    assert.equal(rushed.total, cents(quote.total + cents(beforeThe3 * 0.25)));
+    assert.equal(apparelBankSaving(rushed), apparelBankSaving(quote));
+  });
+
+  // Gabe, 2027-01-01: "Keep rush flat".
+  test("rush is a flat fee: nothing comes off it", () => {
+    // $1,000 of work is $1,030 by card, and its rush is $250 either way.
+    assert.equal(bankSaving({ total: 1280, flatFees: 0, rushFee: 250 }), 30);
+    // With $75 of screens: 25% of $1,075 either way.
+    assert.equal(bankSaving({ total: 1373.75, flatFees: 75, rushFee: 268.75 }), 30);
+    assert.equal(1373.75 - 30, 1075 * 1.25);
   });
 
   const YARD: SignsDesign = {
@@ -252,6 +266,8 @@ describe("bank, cash or check lands on the price before the 3%", () => {
 
     const rushed = withSignsRush(quote, { needBy: NINE_DAYS, lane: "slow", today: MONDAY });
     assert.ok(rushed.total > quote.total);
+    assert.equal(signsBankSaving(rushed), signsBankSaving(quote), "nothing comes off rush");
+    assert.equal(rushed.rushFee, rushFeeFor(cents(quote.total - signsBankSaving(quote))));
     const before = (goods / 1.03 + 15) * 1.25;
     assert.ok(Math.abs(rushed.total - signsBankSaving(rushed) - before) < 0.011);
   });

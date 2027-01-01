@@ -23,12 +23,12 @@
  *
  * FEES DO NOT CARRY THE 3%. Gabe, 2027-01-01: "for the entire order, add 3% to
  * everything but the fees", and the same day "No discount for fees". Setup
- * (screens, DTF, signs, stickers), digitizing, the oversize screen and an ink
- * change are the flat figure he names, whichever way the customer pays, so
- * none of them goes through `retail2`.
+ * (screens, DTF, signs, stickers), digitizing, the oversize screen, an ink
+ * change and rush are the same figure whichever way the customer pays, so none
+ * of them goes through `retail2`.
  *
- * PERCENTAGES need nothing: a rush fee of 25% of retail goods is 25% of the
- * right number, and a discount code takes its percent off retail.
+ * PERCENTAGES: rush is 25% of the price before the 3% ("Keep rush flat",
+ * lib/bank-saving.ts). A discount code takes its percent off retail.
  *
  * THRESHOLDS are the one thing that must NOT inflate. A shipping tier that
  * changes at $75 of goods means $75 of the old price book; with every figure

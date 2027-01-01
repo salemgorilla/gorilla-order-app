@@ -92,6 +92,8 @@ discount for fees".
   (`lib/pricing.ts` measures the order with the 3% on setup, as before).
 - **Rush is 25% under 10 business days**, not under 14. A date 10 to 13 days out
   is taken at the ordinary price. The hoodie special still charges no rush.
+  **The fee is flat** (Gabe, same day: "Keep rush flat"): 25% of the price before
+  the 3%, the same dollars by card, bank, cash or check, with nothing off it.
 - **Oversize Front** burns $50 screens in place of $25, on that placement only.
   Read as per screen because the shop's own list says "$50 Oversize Screens"
   beside "$25 per additional screen". Not on transfers or the flat-price offers.
@@ -99,7 +101,7 @@ discount for fees".
   InkChanges.tsx`), $30 for each colour swapped, its own row in Printavo.
 - **The bank, cash or check price is one file**, `lib/bank-saving.ts`, read by
   every screen, the email and Printavo. It takes the fees out, then removes the
-  3%. Rush gives back its share, so the customer lands on 1.25 x the price before
+  3%. Rush holds none of it, so a bank customer lands on 1.25 x the price before
   the 3%. An order lifted to a minimum gives back the whole 3% ($61.80 is $60).
 - **Moved with it:** the hoodie special hands over to the regular price a little
   sooner (`regularIsLowerFrom`), and the tee deals' crossed-out prices drop by the
@@ -113,14 +115,15 @@ discount for fees".
   reads 10-14" at $25, as does the short, wide "Upper Back". Its spot on
   the photos is not measured, so the preview stays side by side for it.
 
-## The Gorilla look (2027-01-01), draft
+## The Gorilla look (2027-01-01), live
 
 Brand sheet v1 applied to the order app, kiosk, Pro Desk, tracking and the two
 start pages. **Look only**: no price, tax, payment, order step or Printavo
 call changed. Full rules in `DESIGN-SYSTEM.md`.
 
 - One lockup and one name (`components/BrandLockup.tsx`, `lib/shop.ts`).
-- Seasons may set only `loud` and `shirt-blank` (`lib/theme-calendar.ts`).
+- Pink all year (Gabe, same day). Seasons may set only the page ground and
+  the decorations (`lib/theme-calendar.ts`).
 - The shop's phone is in the header, the footer, tracking and the start pages.
 - **Left alone on purpose:** `lib/printavo.ts` and everything it sends (its
   payment emails still say Gorilla Salem), `lib/email.ts` (the shop's own

@@ -6497,7 +6497,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
 
         {currentStepId === "product" && (
         // The page's one loud field (.loud-field runs it the full width of the
-        // window): pink every day, the season's colour on a holiday.
+        // window): pink every day of the year.
         <div
           className={`loud-field relative mb-10 pb-10 pt-8 sm:pt-12 ${
             reorderPrefilled ? "" : "-mt-8 sm:-mt-10"
@@ -6522,7 +6522,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
               empty space right of the headline at xl, under the headline
               below that. Gone after the special's last day. */}
           {showHoodieSpecialAd && (
-            <div className={`relative ${HOODIE_AD_PLACEMENT}`}>
+            <div className={`deals-ad relative ${HOODIE_AD_PLACEMENT}`}>
               <HoodieSpecialAd onStart={startHoodieSpecialFromAd} placed />
               {/* Thanksgiving only: the small black Black Friday burst on
                   its bottom right, which opens the deals page. */}

@@ -196,7 +196,7 @@ describe("the top-up is goods: taxed, and it rides on both Printavo paths", () =
       today: "2026-09-04",
     });
 
-    assert.equal(quote.rushFee, 15.45, "25% of $61.80 ($15 of $60 old book)");
-    assert.equal(quote.total, 77.25);
+    assert.equal(quote.rushFee, 15, "25% of $60, the minimum before the 3%");
+    assert.equal(quote.total, 76.8);
   });
 });

@@ -15,13 +15,14 @@ import type { SignsPricingLine } from "./signs-pricing";
  *
  * ── WHAT COUNTS AS A FEE HERE ─────────────────────────────────────────────
  *   flat, no 3%, no saving   screens, oversize screens, ink changes, DTF, sign
- *                            and sticker setup, digitizing
+ *                            and sticker setup, digitizing, rush
  *   carries the 3%           everything else, as it did before: goods,
  *                            printing, sign add-ons, shipping, the minimums
  *
- * RUSH is a quarter of the order, so it holds a quarter of the order's 3%. The
- * same share of it comes back off: a bank customer pays 25% of the price
- * before the 3%.
+ * RUSH is a flat fee too (Gabe, 2027-01-01: "Keep rush flat"): 25% of the price
+ * before the 3%, the same dollars however the customer pays. The carts work
+ * that price out with this file, as the total less this saving
+ * (lib/apparel-cart.ts, lib/signs-cart.ts).
  *
  * AT THE MINIMUM the whole figure is the minimum, and the 3% was added to all
  * of it ($60 reads $61.80 by card), so all of it comes back off.
@@ -44,9 +45,8 @@ export function bankSaving(order: {
   if (!(beforeRush > 0)) return 0;
 
   const flatFees = order.atMinimum ? 0 : Math.max(0, Number(order.flatFees) || 0);
-  const saving = achRefund(cents(beforeRush - flatFees));
 
-  return cents(saving * (1 + rushFee / beforeRush));
+  return achRefund(cents(beforeRush - flatFees));
 }
 
 /** Signs, banners and posters, from the priced quote or its payload. */

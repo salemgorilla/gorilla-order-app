@@ -22,6 +22,8 @@
  *   ash        Ash (also "Ash Grey" on styles that name it so)
  *   sand       Sand, Heather Sand Dune
  * plus the off-whites whose names say neither: Heather French Vanilla, Bone.
+ * And less the one color whose name says cream and isn't: the Next Level
+ * 3600's Banana Cream is yellow, so it prints on an underbase.
  */
 const LIGHT_WORDS = /\b(white|off[- ]?white|ivory|cream|natural|ash|sand)\b/;
 
@@ -32,6 +34,9 @@ const normalize = (name: string) => (name || "").trim().toLowerCase().replace(/\
 
 const OFF_WHITE = new Set(OFF_WHITE_NAMES.map(normalize));
 
+/** Named like an off-white, and not one. */
+const NOT_LIGHT = new Set(["banana cream"]);
+
 /**
  * Does this garment colour print without a white underbase? Read by the
  * body colour of a two-tone name ("White/Black" is light, "Black/White"
@@ -39,6 +44,6 @@ const OFF_WHITE = new Set(OFF_WHITE_NAMES.map(normalize));
  */
 export function isLightGarment(colorName: string): boolean {
   const body = normalize((colorName || "").split("/")[0]);
-  if (!body) return false;
+  if (!body || NOT_LIGHT.has(body)) return false;
   return LIGHT_WORDS.test(body) || OFF_WHITE.has(body);
 }

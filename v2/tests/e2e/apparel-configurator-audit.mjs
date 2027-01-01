@@ -49,6 +49,13 @@ const CATALOG = JSON.parse(
     "utf8"
   )
 );
+// The capture's second tee was the 3001CVC. The builder lists the Next Level
+// 3600 in its place (2027-01-01), so it stands in for that one here.
+for (const product of CATALOG.products) {
+  if (product.catalogStyle !== "7584") continue;
+  product.catalogStyle = "NL3600";
+  product.customerLabel = "Soft Cotton Tee";
+}
 // Screenshots for the eye test land here (override with AUDIT_SHOTS_DIR).
 const S = process.env.AUDIT_SHOTS_DIR || "/tmp";
 fs.mkdirSync(S, { recursive: true });
@@ -291,10 +298,10 @@ try {
   await page.screenshot({ path: S + "/audit-builder.png", fullPage: false });
 
   // ── PHANTOM SIZES PROBE ───────────────────────────────────────────────
-  // Switch to Premium Soft Tee, then to Heather Marmalade (XS/3XL/4XL only).
+  // Switch to Soft Cotton Tee, then to Heather Marmalade (XS/3XL/4XL only).
   // The M=12 / L=12 already entered should either survive visibly or be
   // cleared — never silently kept while hidden.
-  await page.click('button:has-text("Premium Soft Tee")');
+  await page.click('button:has-text("Soft Cotton Tee")');
   await page.waitForTimeout(300);
   await clickColor(page, "Heather Marmalade");
   await page.waitForTimeout(300);

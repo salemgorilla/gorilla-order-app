@@ -353,7 +353,7 @@ describe("the card", () => {
 
     const folded = renderToStaticMarkup(<PaperProofCard model={model()} compact />);
     assert.match(folded, /<details[^>]*data-testid="paper-proof-key"/);
-    assert.match(folded, /<summary[^>]*min-h-\[44px\][^>]*>What the three lines mean</);
+    assert.match(folded, /<summary[^>]*min-h-\[48px\][^>]*>What the three lines mean</);
 
     // Folded, not removed: every line is still explained, and the caption stays.
     for (const text of ["Bleed edge", "Cut line", "Safe area", "Layout preview only."]) {
@@ -461,7 +461,7 @@ describe("the card", () => {
       assert.doesNotMatch(out, /data-check="no-back"/);
       assert.match(out, /data-delivery="email"/);
       assert.match(out, /You&#x27;ll email it\./);
-      assert.match(out, new RegExp(`<a class="underline decoration-1 underline-offset-2" href="mailto:${SHOP.email}">${SHOP.email}</a>`));
+      assert.match(out, new RegExp(`<a class="link" href="mailto:${SHOP.email}">${SHOP.email}</a>`));
       assert.match(out, /put your quote number in the message\. You get the number when you send this request\./);
       assert.match(out, /Send your back art or a link to/);
       // The verdict line follows: nothing is left that is worth a look.
@@ -485,8 +485,8 @@ describe("the card", () => {
       const out = html(model({ said: { front: "email" } }));
       const line = out.match(/<li data-delivery="email"[^>]*>/)?.[0] ?? "";
 
-      assert.match(line, /border-l-\[var\(--rule\)\]/);
-      assert.doesNotMatch(line, /surface-ok|surface-warn|surface-rush/);
+      assert.match(line, /bg-\[var\(--ash\)\]/);
+      assert.doesNotMatch(line, /go-green|rush-red/);
     });
 
     it("choosing upload restores the checks: the warning is back and the confirmation is gone", () => {
@@ -514,12 +514,12 @@ describe("the card", () => {
       }
     });
 
-    it("every choice is a 44px target", () => {
+    it("every choice is a round button, which is a 48px target", () => {
       const out = html(model());
       const buttons = [...out.matchAll(/<button[^>]*aria-pressed[^>]*>(Upload it here|I&#x27;ll [^<]+|I have a different[^<]+)</g)];
 
       assert.equal(buttons.length, 4);
-      for (const button of buttons) assert.match(button[0], /min-h-\[44px\]/);
+      for (const button of buttons) assert.match(button[0], /class="btn chip /);
     });
 
     it("names no maker, no price and no approval", () => {
@@ -583,7 +583,7 @@ describe("the optional back box", () => {
     assert.match(out, /data-testid="paper-back-upload"/);
     assert.match(out, /Back artwork \(optional\)/);
     assert.match(out, /Your back is printed\./);
-    assert.match(out, /Upload Your Artwork/);
+    assert.match(out, /Upload your artwork/);
     assert.doesNotMatch(out, /Remove back file/);
   });
 
@@ -591,7 +591,7 @@ describe("the optional back box", () => {
     assert.equal(renderToStaticMarkup(<PaperBackUpload proof={baseModel({ printsBack: false })} directUploadEnabled={false} />), "");
   });
 
-  it("names the file once there is one, and offers to take it back, as a 44px target", () => {
+  it("names the file once there is one, and offers to take it back, as a 48px target", () => {
     const out = renderToStaticMarkup(
       <PaperBackUpload
         proof={baseModel({ backFile: new File(["x"], "back-side.png", { type: "image/png" }) })}
@@ -601,7 +601,7 @@ describe("the optional back box", () => {
 
     assert.match(out, /back-side\.png/);
     assert.match(out, /Artwork received/);
-    assert.match(out, /min-h-\[44px\][^>]*>Remove back file</);
+    assert.match(out, /min-h-\[48px\][^>]*>Remove back file</);
   });
 });
 
@@ -634,9 +634,11 @@ describe("house rules, read from the source", () => {
     });
   }
 
-  it("the card's buttons are 44px targets", () => {
+  it("the card's buttons are 48px targets", () => {
     const source = readFileSync(new URL("../features/paper/PaperProofCard.tsx", import.meta.url), "utf8");
-    assert.match(source, /min-h-\[44px\]/);
+    const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+    assert.match(source, /min-h-\[48px\]/);
+    assert.match(css, /\.btn \{[^}]*min-height: 48px;/);
   });
 
   it("the two guide inks are tokens, drawn by name", () => {

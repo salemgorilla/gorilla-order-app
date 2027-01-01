@@ -45,6 +45,8 @@ export type ApparelPricingResult = {
   printUnitPrice: number;
   printTotal: number;
   setupTotal: number;
+  /** Set by the cart (lib/apparel-cart.ts) when the run has ink changes. */
+  inkChangeTotal?: number;
   total: number;
   unitPrice: number;
   locationCount: number;
@@ -168,6 +170,38 @@ export function printPerPieceOneLocation(tier: ApparelMatrixTier, colors: number
 }
 
 /**
+ * THE SCREENS: one per colour per placement, at the placement's own rate. An
+ * oversize print burns oversize screens, so its colours are $50 each in place
+ * of $25; the other placements on the same order stay at $25.
+ */
+export function screenSetupTotal(
+  colorsByLocation: number[],
+  printLocations: string[] = []
+): number {
+  const { setupFeePerColorPerLocation, setupFeePerOversizeColor, oversizeLocations } =
+    apparelPricingConfig;
+
+  return round2(
+    colorsByLocation.reduce(
+      (sum, colors, index) =>
+        sum +
+        colors *
+          (oversizeLocations.includes(printLocations[index])
+            ? setupFeePerOversizeColor
+            : setupFeePerColorPerLocation),
+      0
+    )
+  );
+}
+
+/** Does this order burn oversize screens? For the words beside the figure. */
+export function hasOversizeScreens(printLocations: readonly string[]): boolean {
+  return printLocations.some((location) =>
+    apparelPricingConfig.oversizeLocations.includes(location)
+  );
+}
+
+/**
  * THE CORE — choose the tier and price the run. Shared by the single-garment
  * engine and the cart, so a one-line cart prices exactly as a single garment.
  *
@@ -192,6 +226,8 @@ export function priceApparelRun(input: {
    */
   colorsByLocation: number[];
   garmentTotalAt: (row: GarmentRow) => number;
+  /** The same placements by name, in the same order, for their screen rate. */
+  printLocations?: string[];
 }): {
   tier: ApparelMatrixTier;
   printUnitPrice: number;
@@ -230,10 +266,7 @@ export function priceApparelRun(input: {
     const garmentTotal = round2(input.garmentTotalAt(tier.garmentRow));
     // A screen per colour per location — so it is the colours across the
     // whole job, not one location's count multiplied up.
-    const setupTotal = round2(
-      colorsByLocation.reduce((sum, colors) => sum + colors, 0) *
-        apparelPricingConfig.setupFeePerColorPerLocation
-    );
+    const setupTotal = screenSetupTotal(colorsByLocation, input.printLocations);
     const candidate = { tier, printUnitPrice, printTierQuantity, printTotal, garmentTotal, setupTotal };
 
     if (best === null || printTotal + garmentTotal < best.printTotal + best.garmentTotal) {
@@ -271,6 +304,7 @@ export function calculateApparelPricing({
     quantity: safeQuantity,
     colorsByLocation,
     garmentTotalAt: (row) => unitAt(row) * safeQuantity,
+    printLocations,
   });
 
   const resolvedUnit = unitAt(run.tier.garmentRow);

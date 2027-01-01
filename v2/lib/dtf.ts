@@ -1,6 +1,7 @@
 import { describeInkColors } from "./apparel-pricing";
 import { dtfPricingConfig, dtfSizeBands, type DtfTier } from "./dtf-pricing-config";
 import { describeEmbroidery, isEmbroideryQuote } from "./embroidery";
+import { inkChangeCount, inkChangeLabel } from "./ink-changes";
 
 /**
  * DTF (direct-to-film transfers) on the apparel flow.
@@ -139,10 +140,16 @@ export function describePrint(
     inkColors: string;
     inkColorsByLocation?: Record<string, string>;
     embroideryStitches?: number;
+    inkChanges?: number;
   }
 ): string {
   if (isEmbroideryQuote(quote)) return describeEmbroidery(quote);
-  return isDtfQuote(quote) ? describeDtfPrints(quote) : describeInkColors(quote);
+  if (isDtfQuote(quote)) return describeDtfPrints(quote);
+
+  // With the ink count, so every screen, the email and the Printavo rows that
+  // name the ink name the swap too.
+  const changes = inkChangeLabel(inkChangeCount(quote));
+  return changes ? `${describeInkColors(quote)}, ${changes}` : describeInkColors(quote);
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;

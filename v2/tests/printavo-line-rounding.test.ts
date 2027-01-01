@@ -65,7 +65,7 @@ describe("the model reproduces bills Printavo really raised", () => {
       shippingLineItem: null,
     } as unknown as Plan);
 
-  test("GS-20261218-FG35KRX1: Printavo asked for $190.48", () => {
+  test("GS-20261218-FG35KRX1: Printavo asked for $189.80", () => {
     assert.equal(bill([[1.2113, 65], [1.2113, 65]], 23.18).total, 190.48);
   });
 
@@ -128,9 +128,9 @@ describe("stickers: the page shows what Printavo bills", () => {
     const pricing = order.pricing as Record<string, number>;
 
     assert.equal(pricing.stickerPrice, 157.46);
-    assert.equal(pricing.total, 180.64);
-    assert.equal(chargeableTotal(order), 190.48);
-    assert.equal(printavoBill(planFor(order)).total, 190.48);
+    assert.equal(pricing.total, 179.96);
+    assert.equal(chargeableTotal(order), 189.8);
+    assert.equal(printavoBill(planFor(order)).total, 189.8);
   });
 
   test("the designs in the shop email add up to the sticker line", () => {

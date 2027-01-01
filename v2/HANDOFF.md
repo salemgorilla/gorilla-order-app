@@ -46,6 +46,7 @@ PRINTAVO_TOKEN set. It reads only. Never pay a test quote; void it after.
 | _(none yet)_ | | signs | #206 | **owed** — flagged by `npm run reconcile:debt` (2026-10-23). #206 touched `lib/signs-cart.ts`. One ordinary banner or yard sign, total unchanged to the cent |
 | _(none yet)_ | | all flows | #206 #207 #209 #210 #212 #213 | **owed** — flagged by `npm run reconcile:debt` (2026-10-23). These touched `lib/printavo.ts` and `app/api/quote/route.ts` for the press line, the newsletter store and the shop email, not for any rate. **Expected to be a no-op: one ordinary sticker order must still bill EXACTLY what it billed before** |
 | _(none yet)_ | | all flows | **the 3% retail uplift (2026-11-11)** | **owed — and the most important one on this table.** Every price moved +3% (stickers, signs, banners, apparel, shipping, fees). **The order to place:** one sticker order (100 x 3" gloss circle, pickup is **$87.55** pre-tax, **$92.06** with tax (tax on the $72.10 of stickers only)) — read the Printavo invoice and confirm (a) lines + tax match the screen to the cent, (b) the customer note carries `Pay by bank transfer (ACH) and save $2.55`, (c) the shop email has the `If paid by bank transfer` row. Then one over-the-ceiling order: the 50% deposit is judged on the RETAIL charge. Not yet reconciled — the Printavo token was expired until 2026-11-11. |
+| _(none yet)_ | | all flows | **flat fees, the 10 day rush rule, oversize front, ink changes, and the 3% back on everything but fees (2027-01-01)** | **owed** — one sticker order (100 x 3" gloss circle, pickup: **$87.10** pre-tax, $2.10 back by bank transfer), one yard sign order, and one shirt quote with an Oversize Front and one ink change: its two fee rows and its total on the Printavo quote match the page |
 
 **The three rows above were computed, not remembered** — 2026-09-25. The
 independent audit found this table's newest row covering #158 while `main`
@@ -79,6 +80,30 @@ the payload, the per-line `taxed` flags and Printavo's arithmetic all agree,
 to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
+
+## Flat fees and the 3%, 2027-01-01 — draft PR, not live
+
+Gabe: "Draft the price fixes", then "for the entire order, add 3% to everything
+but the fees", bank, cash or check "get the 3% that was added removed", and "No
+discount for fees".
+
+- **Setup is flat**: $25 a screen, $20 a DTF image, $15 a sign design, $15 and
+  $7.50 on stickers. Shipping tiers still break where they did
+  (`lib/pricing.ts` measures the order with the 3% on setup, as before).
+- **Rush is 25% under 10 business days**, not under 14. A date 10 to 13 days out
+  is taken at the ordinary price. The hoodie special still charges no rush.
+- **Oversize Front** burns $50 screens in place of $25, on that placement only.
+  Read as per screen because the shop's own list says "$50 Oversize Screens"
+  beside "$25 per additional screen". Not on transfers or the flat-price offers.
+- **Ink changes** are a new question on screen printing (`features/apparel/
+  InkChanges.tsx`), $30 for each colour swapped, its own row in Printavo.
+- **The bank, cash or check price is one file**, `lib/bank-saving.ts`, read by
+  every screen, the email and Printavo. It takes the fees out, then removes the
+  3%. Rush gives back its share, so the customer lands on 1.25 x the price before
+  the 3%. An order lifted to a minimum gives back the whole 3% ($61.80 is $60).
+- **Moved with it:** the hoodie special hands over to the regular price a little
+  sooner (`regularIsLowerFrom`), and the tee deals' crossed-out prices drop by the
+  cents that were on their screens.
 
 ## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
 

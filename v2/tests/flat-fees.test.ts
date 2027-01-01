@@ -1,0 +1,246 @@
+/**
+ * FEES ARE FLAT, AND THE 3% COMES OFF EXACTLY WHERE IT WENT ON.
+ *
+ * Gabe, 2027-01-01: "for the entire order, add 3% to everything but the fees.
+ * And then if the person pays with bank or cash or check ... they get the 3%
+ * that was added removed." And: "No discount for fees."
+ *
+ * So for every kind of order the bank price has to be the price before the 3%,
+ * worked out here from plain figures and not from lib/bank-saving.ts.
+ */
+import { strict as assert } from "node:assert";
+import { describe, test } from "node:test";
+
+import { defaultApparelQuote, type ApparelQuote } from "../lib/apparel";
+import { quoteApparelCart, withApparelRush } from "../lib/apparel-cart";
+import { apparelPrintSpec } from "../lib/apparel-cart-lines";
+import { apparelPricingConfig } from "../lib/apparel-pricing-config";
+import {
+  apparelBankSaving,
+  bankSaving,
+  signsBankSaving,
+  stickerBankSaving,
+} from "../lib/bank-saving";
+import { describePrint } from "../lib/dtf";
+import { dtfPricingConfig } from "../lib/dtf-pricing-config";
+import { buildQuoteEmail } from "../lib/email";
+import { MAX_INK_CHANGES, inkChangeCount } from "../lib/ink-changes";
+import { payLessSaving } from "../lib/pay-in-person";
+import {
+  STICKER_SETUP_FEE,
+  STICKER_SETUP_FEE_ADDITIONAL,
+  quoteStickerCart,
+} from "../lib/pricing";
+import { buildPrintavoQuotePlan } from "../lib/printavo";
+import { defaultSignsDesign, type SignsDesign } from "../lib/signs";
+import { quoteSignsCart, withSignsRush } from "../lib/signs-cart";
+import { signsPricingConfig } from "../lib/signs-pricing-config";
+import { printavoBill } from "./helpers/printavo-bill";
+
+const cents = (n: number) => Math.round(n * 100 + 1e-7) / 100;
+const toPrintSpec = (quote: ApparelQuote) =>
+  apparelPrintSpec({ ...quote, garmentColor: "White" }, []);
+const MONDAY = "2026-08-31";
+const NINE_DAYS = "2026-09-11";
+const TEN_DAYS = "2026-09-14";
+
+const shirts = (quantity: number, blank = 8) => [
+  { id: "a", garmentLabel: "Tee", colorName: "White", garmentUnitPrice: blank, quantity },
+];
+
+describe("the fees as Gabe states them", () => {
+  test("25 a screen, 20 DTF, 15 signs and stickers, 50 oversize, 30 ink change", () => {
+    assert.equal(apparelPricingConfig.setupFeePerColorPerLocation, 25);
+    assert.equal(dtfPricingConfig.setupFeePerImage, 20);
+    assert.equal(signsPricingConfig.setupFee, 15);
+    assert.equal(STICKER_SETUP_FEE, 15);
+    assert.equal(STICKER_SETUP_FEE_ADDITIONAL, 7.5);
+    assert.equal(apparelPricingConfig.setupFeePerOversizeColor, 50);
+    assert.equal(apparelPricingConfig.inkChangeFee, 30);
+  });
+});
+
+describe("oversize front", () => {
+  const print = (printLocations: string[], inkColors = "1 color", hasUnderbase = false) =>
+    quoteApparelCart(shirts(24), { printLocations, inkColors, hasUnderbase });
+
+  test("its screens are 50 in place of 25, and nothing else moves", () => {
+    const front = print(["Front"]);
+    const oversize = print(["Oversize Front"]);
+
+    assert.equal(front.setupTotal, 25);
+    assert.equal(oversize.setupTotal, 50);
+    assert.equal(cents(oversize.total - front.total), 25);
+    assert.equal(oversize.printTotal, front.printTotal);
+  });
+
+  test("a screen per color, the underbase counted", () => {
+    assert.equal(print(["Oversize Front"], "2 colors", true).setupTotal, 150);
+  });
+
+  test("the other placements on the order stay at 25", () => {
+    assert.equal(print(["Oversize Front", "Back"]).setupTotal, 75);
+    assert.equal(print(["Front", "Back"]).setupTotal, 50);
+  });
+
+  test("DTF has no screens, so an oversize transfer pays the image fee only", () => {
+    const quote: ApparelQuote = {
+      ...defaultApparelQuote,
+      printMethod: "dtf",
+      printLocations: ["Oversize Front"],
+      dtfSizes: { "Oversize Front": { width: 15, height: 18 } },
+    };
+    assert.equal(quoteApparelCart(shirts(24), toPrintSpec(quote)).setupTotal, 20);
+  });
+});
+
+describe("ink changes", () => {
+  const at = (inkChanges: number, extra: Partial<ApparelQuote> = {}) => ({
+    ...defaultApparelQuote,
+    inkChanges,
+    ...extra,
+  });
+
+  test("30 each, on top, and none unless it is chosen", () => {
+    const none = quoteApparelCart(shirts(24), toPrintSpec(at(0)));
+    const two = quoteApparelCart(shirts(24), toPrintSpec(at(2)));
+
+    assert.equal(none.inkChangeTotal, undefined);
+    assert.equal(two.inkChangeTotal, 60);
+    assert.equal(cents(two.total - none.total), 60);
+    assert.equal(two.setupTotal, none.setupTotal, "an ink change is not a screen");
+  });
+
+  test("never on transfers or a flat-price offer, and capped", () => {
+    assert.equal(inkChangeCount(at(2, { printMethod: "dtf" })), 0);
+    assert.equal(inkChangeCount({ inkChanges: 2, promo: "hoodie-special" }), 0);
+    assert.equal(inkChangeCount(at(99)), MAX_INK_CHANGES);
+    for (const bad of [-1, Number.NaN, "x", null]) {
+      assert.equal(inkChangeCount(at(bad as never)), 0);
+    }
+  });
+
+  test("the words every surface reads say so", () => {
+    assert.match(describePrint(at(1)), /, 1 ink change$/);
+    assert.match(describePrint(at(2)), /, 2 ink changes$/);
+    assert.doesNotMatch(describePrint(at(0)), /ink change/);
+  });
+});
+
+describe("the shop's copies agree with the screen", () => {
+  for (const printLocations of [["Front"], ["Oversize Front"], ["Oversize Front", "Back"]]) {
+    for (const inkChanges of [0, 1, 3]) {
+      for (const needBy of [NINE_DAYS, TEN_DAYS]) {
+        test(`${printLocations.join(" + ")}, ${inkChanges} ink changes, ${needBy}`, () => {
+          const quote = { ...defaultApparelQuote, printLocations, inkChanges, quantity: 31 };
+          const pricing = withApparelRush(
+            quoteApparelCart(shirts(31, 6.37), toPrintSpec(quote)),
+            { needBy, lane: "slow", today: MONDAY }
+          );
+          assert.equal((pricing.rushFee ?? 0) > 0, needBy === NINE_DAYS);
+
+          const order = {
+            customer: { customerName: "Sweep", email: "sweep@example.com" },
+            production: { needBy, deliveryMethod: "Pickup" },
+            product: {
+              type: "T-Shirts & Apparel",
+              garmentType: "T-Shirts",
+              quantity: 31,
+              printLocations,
+              inkColors: describePrint(quote),
+            },
+            pricing,
+          };
+          const input = { quoteNumber: "GS-T", order, artworkAnalysis: null };
+          const plan = buildPrintavoQuotePlan(input as never);
+          assert.equal(printavoBill(plan).preTax, pricing.total);
+
+          const change = plan.feeLineItems.find(
+            (row) => row.itemNumber === "GORILLA-APPAREL-INK-CHANGE"
+          );
+          assert.equal(change?.price, inkChanges ? inkChanges * 30 : undefined);
+
+          const saving = payLessSaving(order);
+          assert.equal(saving, apparelBankSaving(pricing));
+
+          const { text } = buildQuoteEmail({
+            ...input,
+            receivedAt: "2026-08-31T12:00:00Z",
+          } as never);
+          assert.ok(text.includes(saving.toFixed(2)), "the email names another refund");
+          assert.ok(
+            plan.customerNote.includes(saving.toFixed(2)),
+            "Printavo names another refund"
+          );
+          assert.equal(text.includes("Ink changes: "), inkChanges > 0);
+        });
+      }
+    }
+  }
+});
+
+describe("bank, cash or check lands on the price before the 3%", () => {
+  test("goods give their 3% back and fees give nothing", () => {
+    // 1,000 of goods and 75 of screens is 1,030 + 75 by card.
+    assert.equal(bankSaving({ total: 1105, flatFees: 75 }), 30);
+  });
+
+  test("a fee-only order saves nothing", () => {
+    assert.equal(bankSaving({ total: 75, flatFees: 75 }), 0);
+    assert.equal(bankSaving({ total: 0, flatFees: 0 }), 0);
+  });
+
+  test("rush is 25% of the price before the 3%", () => {
+    // Card: 1105 + 276.25. Bank: 1075 + 268.75.
+    assert.equal(bankSaving({ total: 1381.25, flatFees: 75, rushFee: 276.25 }), 37.5);
+    assert.equal(1381.25 - 37.5, 1075 * 1.25);
+  });
+
+  const YARD: SignsDesign = {
+    ...defaultSignsDesign,
+    productId: "yard-sign",
+    quantity: 1,
+    size: '18" x 24"',
+  };
+
+  test("a minimum is all goods: 61.80 is 60 and 46.35 is 45", () => {
+    const banner: SignsDesign = {
+      ...defaultSignsDesign,
+      productId: "vinyl-banner",
+      quantity: 1,
+      size: "Custom",
+      customSize: "custom",
+      customWidthInches: 12,
+      customHeightInches: 24,
+    };
+    for (const [design, card, bank] of [
+      [YARD, 61.8, 60],
+      [banner, 46.35, 45],
+    ] as const) {
+      const quote = quoteSignsCart([design]);
+      assert.equal(quote.total, card);
+      assert.equal(cents(quote.total - signsBankSaving(quote)), bank);
+    }
+  });
+
+  test("signs, rushed and not: the setup holds no 3%", () => {
+    const quote = quoteSignsCart([{ ...YARD, quantity: 10 }]);
+    const goods = cents(quote.total - 15);
+    assert.equal(signsBankSaving(quote), cents(goods - goods / 1.03));
+
+    const rushed = withSignsRush(quote, { needBy: NINE_DAYS, lane: "slow", today: MONDAY });
+    assert.ok(rushed.total > quote.total);
+    const before = (goods / 1.03 + 15) * 1.25;
+    assert.ok(Math.abs(rushed.total - signsBankSaving(rushed) - before) < 0.011);
+  });
+
+  test("stickers: the setup holds no 3%, and the minimum is all goods", () => {
+    const pickup = quoteStickerCart({ materialPrices: [72.1], deliveryMethod: "Pickup" });
+    assert.equal(pickup.total, 87.1);
+    assert.equal(cents(pickup.total - stickerBankSaving(pickup)), 85);
+
+    const small = quoteStickerCart({ materialPrices: [15.45], deliveryMethod: "Pickup" });
+    assert.equal(small.total, 46.35);
+    assert.equal(cents(small.total - stickerBankSaving(small)), 45);
+  });
+});

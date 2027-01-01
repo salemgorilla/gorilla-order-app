@@ -79,7 +79,7 @@ describe("the DTF table", () => {
       assert.deepEqual(tier.perPieceByBand, TABLE[row][1].map(retail2))
     );
     assert.equal(engineDtfConfig.setupFeePerImage, 20);
-    assert.equal(dtfPricingConfig.setupFeePerImage, 20.6);
+    assert.equal(dtfPricingConfig.setupFeePerImage, 20);
   });
 
   test("a bigger run is never dearer per piece, a bigger print never cheaper", () => {
@@ -142,11 +142,11 @@ describe("pricing a run", () => {
   test("setup per image, whatever the garments, and none on a repeat design", () => {
     const both = dtf({ printLocations: ["Left Chest", "Back"] });
     // Gabe: "$20 per image". Different art front and back is two.
-    assert.equal(cart(both, 24).setupTotal, 41.2);
-    assert.equal(cart(dtf(), 24).setupTotal, 20.6);
+    assert.equal(cart(both, 24).setupTotal, 40);
+    assert.equal(cart(dtf(), 24).setupTotal, 20);
     // The same art in both spots is one, and a stale answer cannot exceed the spots.
-    assert.equal(cart({ ...both, dtfImages: 1 }, 24).setupTotal, 20.6);
-    assert.equal(cart(dtf({ dtfImages: 3 }), 24).setupTotal, 20.6);
+    assert.equal(cart({ ...both, dtfImages: 1 }, 24).setupTotal, 20);
+    assert.equal(cart(dtf({ dtfImages: 3 }), 24).setupTotal, 20);
     assert.equal(cart({ ...both, dtfRepeatDesign: true }, 24).setupTotal, 0);
     const twoGarments = quoteApparelCart(
       [
@@ -155,7 +155,7 @@ describe("pricing a run", () => {
       ],
       apparelPrintSpec(both, [])
     );
-    assert.equal(twoGarments.setupTotal, 41.2);
+    assert.equal(twoGarments.setupTotal, 40);
     // One run of 24, not two of 12.
     assert.equal(twoGarments.printUnitPrice, CHEST_AND_BACK_AT_24);
   });
@@ -197,7 +197,7 @@ describe("screen printing is untouched", () => {
       24
     );
     assert.deepEqual(leftovers, plain);
-    assert.equal(plain.setupTotal, 25.75);
+    assert.equal(plain.setupTotal, 25);
   });
 
   test("a flat-rate offer is never DTF", () => {
@@ -324,7 +324,7 @@ describe("the builder, which the order page, kiosk and Pro Desk all render", () 
     const two = { printLocations: ["Left Chest", "Back"] };
     const html = render(dtf(two));
     assert.match(html, /How many different images/);
-    assert.match(html, /\$20\.60 setup per image/);
+    assert.match(html, /\$20\.00 setup per image/);
     assert.doesNotMatch(render(dtf()), /How many different images/);
     assert.doesNotMatch(render(dtf({ ...two, dtfRepeatDesign: true })), /How many different images/);
   });

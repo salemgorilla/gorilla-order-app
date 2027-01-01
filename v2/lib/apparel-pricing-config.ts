@@ -33,6 +33,8 @@
  *   underbase       a white underbase on a dark garment is ONE MORE COLOUR,
  *                   nothing else — it is a screen and a pass like any other
  *   screens         $25 per colour per location, on top (published adder)
+ *   oversize        a screen for the Oversize Front is $50 in place of $25
+ *   ink changes     $30 for each ink colour swapped part way through the run
  *   the blank       a finished price per run size, worked out on the server
  *                   (lib/garment-markup.ts) and served by the catalogue. This
  *                   file is in the script every visitor downloads, so it says
@@ -66,7 +68,7 @@ export type ApparelMatrixTier = {
 /**
  * THE SHOP'S OLD PRICE BOOK. Edit numbers HERE. Exported for tests/retail-uplift.test.ts ONLY — never price from it: the app prices
  * from `apparelPricingConfig` below, which is this plus 3% on every dollar
- * figure (Gabe's retail price, 2026-11-11, lib/retail.ts). The blank's 3% goes
+ * figure but the flat fees (Gabe's retail price, 2026-11-11, lib/retail.ts). The blank's 3% goes
  * on its finished price (lib/ss-activewear.ts getMarkedUpPrice).
  */
 export const engineApparelConfig = {
@@ -90,18 +92,36 @@ export const engineApparelConfig = {
   setupFeePerColorPerLocation: 25,
 
   /**
+   * A screen for an oversize print, IN PLACE OF the $25. The shop's website
+   * lists it beside the ordinary screen: "$50 Oversize Screens (larger than
+   * 15" x 12")". Gabe confirmed the $50 on 2026-12-30.
+   */
+  setupFeePerOversizeColor: 50,
+  /** Which print spots need one (lib/print-placements.ts). */
+  oversizeLocations: ["Oversize Front"],
+
+  /**
+   * Each ink colour swapped for another part way through the run, so the same
+   * design prints in different inks on different shirts. The website's "$30
+   * Custom Ink Change Fee", confirmed by Gabe on 2026-12-30.
+   */
+  inkChangeFee: 30,
+
+  /**
    * The blank price the size grid shows before a run size exists: the
    * smallest run's. The estimate then uses the charged tier's own.
    */
   baseGarmentRow: "1" as GarmentRow,
 };
 
-/** The same book at retail: print cells and the screen fee plus 3%, to the cent. */
+/**
+ * The same book at retail: print cells plus 3%, to the cent. Screens, oversize
+ * screens and ink changes are flat fees and take none (Gabe, 2027-01-01).
+ */
 export const apparelPricingConfig: typeof engineApparelConfig = {
   ...engineApparelConfig,
   tiers: engineApparelConfig.tiers.map((tier) => ({
     ...tier,
     perPieceByColors: tier.perPieceByColors.map(retail2),
   })),
-  setupFeePerColorPerLocation: retail2(engineApparelConfig.setupFeePerColorPerLocation),
 };

@@ -104,6 +104,7 @@ function render(overrides: RenderOverrides): string {
       signsQuote={{ designs: [] } as never}
       signsTotal={null}
       signsFeeTotal={0}
+      signsSaving={0}
       apparelQuote={defaultApparelQuote}
       selectedGarmentLabel="Basic Tee"
       selectedSsColor={null}

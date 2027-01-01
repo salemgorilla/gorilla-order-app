@@ -55,6 +55,7 @@ function confirmation(extra: {
       signsQuote={{ designs: [] } as never}
       signsTotal={null}
       signsFeeTotal={0}
+      signsSaving={0}
       apparelQuote={{ ...defaultApparelQuote, promo: "hoodie-50", quantity: 50 }}
       selectedGarmentLabel="Hoodie"
       selectedSsColor={null}

@@ -66,6 +66,11 @@ export const defaultApparelQuote = {
    */
   printMethod: "screen" as PrintMethod,
   dtfSizes: {} as Record<string, DtfSize>,
+  /**
+   * Ink colours swapped part way through the run, so some shirts print in a
+   * different ink. Screen printing only; $30 each (apparelPricingConfig).
+   */
+  inkChanges: 0,
   /** Different pieces of art across the placements; null is one each. */
   dtfImages: null as number | null,
   /** The shop has printed this design as DTF before: no setup. */

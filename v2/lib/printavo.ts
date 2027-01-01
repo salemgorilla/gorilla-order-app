@@ -1,3 +1,5 @@
+import { hasOversizeScreens } from "./apparel-pricing";
+import { apparelPricingConfig } from "./apparel-pricing-config";
 import {
   getSignsTotals,
   getStickerTotals,
@@ -1873,6 +1875,9 @@ export function buildPrintavoQuotePlan(input: {
                 : [`DTF setup counts ${dtfImagesLabel(product)}: check against the art`]),
             ]
           : []),
+        ...(num(pricing.inkChangeTotal) > 0
+          ? ["Ink changes on this run: check with the customer which shirts get which ink."]
+          : []),
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]
@@ -2587,9 +2592,25 @@ export function buildPrintavoQuotePlan(input: {
                   ? `DTF setup (first run, ${dtfImagesLabel(product)})`
                   : str(product.printMethod) === "EMBROIDERY"
                   ? "Digitizing (one time, new design)"
+                  : Array.isArray(product.printLocations) &&
+                    hasOversizeScreens(product.printLocations.map(String))
+                  ? "Screens / setup (oversize screens on the front)"
                   : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),
+              taxed: false,
+            },
+          ]
+        : []),
+      // Its own row, so the shop can drop it if the job turns out not to need it.
+      ...(apparel && !isSpecialOrder && num(pricing.inkChangeTotal) > 0
+        ? [
+            {
+              description: `Ink changes (${Math.round(
+                num(pricing.inkChangeTotal) / apparelPricingConfig.inkChangeFee
+              )} x $${apparelPricingConfig.inkChangeFee.toFixed(2)})`,
+              itemNumber: SKU.APPAREL_INK_CHANGE,
+              price: money(pricing.inkChangeTotal),
               taxed: false,
             },
           ]

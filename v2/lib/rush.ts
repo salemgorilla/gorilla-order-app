@@ -47,6 +47,14 @@ export const rushRules = {
   minBusinessDays: 5,
 
   /**
+   * The fee is for a date UNDER this many business days out. Gabe,
+   * 2027-01-01: "under 10 business days, 25% extra". It used to run right up
+   * to the 14-day standard, so a date 10 to 13 days out carried the fee; now
+   * that date is taken at the ordinary price.
+   */
+  feeUnderBusinessDays: 10,
+
+  /**
    * Added to the goods on the quote — garments, printing and screens for
    * apparel; product and setup for signs. A share rather than a flat fee
    * because the cost of rearranging a schedule scales with the job.
@@ -77,9 +85,19 @@ export function earliestRushNeedBy(
   return addBusinessDays(today, rushRules.minBusinessDays);
 }
 
+/** The first date that carries no rush fee. */
+export function firstDateWithoutRushFee(
+  lane: TurnaroundLane,
+  today: string = todayIso()
+): string {
+  if (!laneOffersRush(lane)) return earliestNeedBy(lane, today);
+
+  return addBusinessDays(today, rushRules.feeUnderBusinessDays);
+}
+
 /**
- * True when the chosen date is inside the rush window: sooner than the
- * standard floor, but not sooner than the rush floor.
+ * True when the chosen date is inside the rush window: under ten business
+ * days out, but not sooner than the rush floor.
  *
  * DERIVED FROM THE DATE, never from a flag the browser sends. A checkbox
  * saying "rush" is a second copy of a fact the date already states, and
@@ -96,7 +114,7 @@ export function isRushNeedBy(
   if (!trimmed || !laneOffersRush(lane)) return false;
 
   return (
-    trimmed < earliestNeedBy(lane, today) &&
+    trimmed < firstDateWithoutRushFee(lane, today) &&
     trimmed >= earliestRushNeedBy(lane, today)
   );
 }
@@ -123,7 +141,6 @@ export function rushOffer(
 ): string | null {
   if (!laneOffersRush(lane)) return null;
 
-  const standard = formatNeedByDate(earliestNeedBy(lane, today));
   const rush = formatNeedByDate(earliestRushNeedBy(lane, today));
   const percent = Math.round(rushRules.rate * 100);
   const priced = options.priced ?? true;
@@ -132,6 +149,7 @@ export function rushOffer(
   // no rush fee: quoteHoodieSpecial() always returns rushFee 0. Naming the
   // 25% here told a customer about a charge the quote never adds.
   if (options.flatPrice) {
+    const standard = formatNeedByDate(earliestNeedBy(lane, today));
     return `Need it sooner than ${standard}? We can go as early as ${rush}, and the flat price stays the same. We confirm the date with you.`;
   }
 
@@ -139,7 +157,9 @@ export function rushOffer(
     ? "pick the date and the estimate updates"
     : "pick the date and we'll include it in your quote";
 
-  return `Need it sooner than ${standard}? We can go as early as ${rush} with a ${percent}% rush fee — ${tail}.`;
+  const feeEnds = formatNeedByDate(firstDateWithoutRushFee(lane, today));
+
+  return `Need it sooner than ${feeEnds}? We can go as early as ${rush} with a ${percent}% rush fee — ${tail}.`;
 }
 
 /** The confirmation, shown once a rush date IS chosen. Names the fee. */

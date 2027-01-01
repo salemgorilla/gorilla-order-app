@@ -11,6 +11,7 @@ import { describe, test } from "node:test";
 import {
   applyRush,
   earliestRushNeedBy,
+  firstDateWithoutRushFee,
   isNeedByRefused,
   isRushNeedBy,
   laneOffersRush,
@@ -29,8 +30,9 @@ import { isStickerOrder } from "../lib/sticker-repricing";
 const MONDAY = "2026-08-31";
 
 describe("the rush spec is Gabe's, as literal figures", () => {
-  test("5 business days, 25%, slow lane only — set 2026-09-03", () => {
+  test("5 business days at the earliest, 25% under 10, slow lane only", () => {
     assert.equal(rushRules.minBusinessDays, 5);
+    assert.equal(rushRules.feeUnderBusinessDays, 10); // 2027-01-01; was the 14-day standard
     assert.equal(rushRules.rate, 0.25);
     assert.deepEqual(rushRules.lanes, ["slow"]);
   });
@@ -57,10 +59,18 @@ describe("which flows can buy their way forward", () => {
 });
 
 describe("the rush window", () => {
-  test("sooner than standard but not sooner than rush", () => {
-    // Standard slow floor is 2026-09-18; rush floor 2026-09-07.
-    assert.equal(isRushNeedBy("2026-09-17", "slow", MONDAY), true);
+  test("under 10 business days out but not sooner than rush can go", () => {
+    // Ten business days from the Monday is 2026-09-14; rush floor 2026-09-07.
+    assert.equal(firstDateWithoutRushFee("slow", MONDAY), "2026-09-14");
+    assert.equal(isRushNeedBy("2026-09-11", "slow", MONDAY), true); // 9 days
     assert.equal(isRushNeedBy("2026-09-07", "slow", MONDAY), true);
+  });
+
+  test("10 to 13 business days out is accepted, at no extra charge", () => {
+    for (const date of ["2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17"]) {
+      assert.equal(isRushNeedBy(date, "slow", MONDAY), false, date);
+      assert.equal(isNeedByRefused(date, "slow", MONDAY), false, date);
+    }
   });
 
   test("a standard date is not a rush date", () => {
@@ -102,7 +112,7 @@ describe("the fee", () => {
     );
 
     assert.deepEqual(
-      applyRush({ goodsSubtotal: 252.76, needBy: "2026-09-17", lane: "slow", today: MONDAY }),
+      applyRush({ goodsSubtotal: 252.76, needBy: "2026-09-11", lane: "slow", today: MONDAY }),
       { isRush: true, fee: 63.19 }
     );
   });
@@ -128,14 +138,14 @@ describe("the fee", () => {
     });
     const rush = applyRush({
       goodsSubtotal: goods.total,
-      needBy: "2026-09-17",
+      needBy: "2026-09-11",
       lane: "slow",
       today: MONDAY,
     });
 
-    assert.equal(goods.total.toFixed(2), "303.67");
-    assert.equal(rush.fee.toFixed(2), "75.92");
-    assert.equal((goods.total + rush.fee).toFixed(2), "379.59");
+    assert.equal(goods.total.toFixed(2), "302.92");
+    assert.equal(rush.fee.toFixed(2), "75.73");
+    assert.equal((goods.total + rush.fee).toFixed(2), "378.65");
   });
 });
 
@@ -143,7 +153,7 @@ describe("what the customer is told", () => {
   test("the offer names both dates and the rate, and asks for nothing", () => {
     const offer = rushOffer("slow", MONDAY) ?? "";
 
-    assert.match(offer, /Fri, Sep 18/);
+    assert.match(offer, /Mon, Sep 14/);
     assert.match(offer, /Mon, Sep 7/);
     assert.match(offer, /25%/);
   });

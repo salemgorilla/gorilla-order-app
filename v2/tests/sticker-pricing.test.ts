@@ -150,8 +150,8 @@ describe("setup is per design, once per cart", () => {
   test("each design after the first is half", () => {
     // Retail: $15.45 first design, $7.73 each after (old $15 / $7.50 + 3%,
     // each rounded to the cent). Two designs were $22.50, three $30.00.
-    assert.equal(getCartSetupFee(2), 23.18);
-    assert.equal(getCartSetupFee(3), 30.91);
+    assert.equal(getCartSetupFee(2), 22.5);
+    assert.equal(getCartSetupFee(3), 30);
     assert.equal(
       getCartSetupFee(4),
       STICKER_SETUP_FEE + STICKER_SETUP_FEE_ADDITIONAL * 3
@@ -179,7 +179,7 @@ describe("setup is per design, once per cart", () => {
 
     const total = material * 3 + getCartSetupFee(3) + DECAL_SHIPPING_PRICE;
 
-    assert.equal(Math.round(total * 100) / 100, 259.57);
+    assert.equal(Math.round(total * 100) / 100, 258.66);
   });
 });
 
@@ -294,7 +294,7 @@ describe("nothing auto-bills at a price nobody set", () => {
     // 500 x (0.34 x 0.85 + 9 x 0.04 x 0.47) = $229.10 on the two curves in
     // the old book; retail (+3%, unit held to four decimals) = $235.95.
     // $235.95 + $15.45 setup = $251.40.
-    assert.equal(priced.serverTotal, 251.4);
+    assert.equal(priced.serverTotal, 250.95);
   });
 
   test("a design with no dimensions is flagged, not billed", () => {

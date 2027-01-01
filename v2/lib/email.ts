@@ -689,7 +689,7 @@ export function buildQuoteEmail(input: {
     estimateLines.push(
       line(
         "If paid by bank transfer",
-        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price. Card payers pay retail; there is no card fee. Check or cash at the shop saves the same ${money(bankRefund)}.`
+        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price, which setup and other flat fees don't carry. Card payers pay retail; there is no card fee. Check or cash at the shop saves the same ${money(bankRefund)}.`
       )
     );
   }
@@ -783,6 +783,9 @@ export function buildQuoteEmail(input: {
               str(product.printMethod) === "DTF" ? "DTF Setup" : "Setup / Screens",
               money(pricing.setupTotal)
             ),
+            ...((Number(pricing.inkChangeTotal) || 0) > 0
+              ? [line("Ink changes", money(pricing.inkChangeTotal))]
+              : []),
           ])
     );
 

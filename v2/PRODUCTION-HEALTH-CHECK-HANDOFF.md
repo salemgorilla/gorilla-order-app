@@ -147,11 +147,12 @@ when it applies, and 6.25% tax **on goods but not on fees**.
 
 **Every price is RETAIL since 2026-11-11 (Gabe: "we will increase our retail
 price by 3% and discount those who pay via ACH").** The old price plus 3%, in
-every rate, fee and floor — so the minimum is $46.35 (was $45), setup is
-$15.45 / $7.73 (was $15 / $7.50), shipping tiers are $8.24 / $12.36 / $18.54
-/ $25.75, and a percent code takes its percent off the retail figure (a
-minimum-floored order with FAMFRE is $27.81, was $27.00 — deliberate, not
-drift). **There is NO card fee, surcharge or checkout add-on, ever** — if you
+every rate and floor — so the minimum is $46.35 (was $45) and the shipping tiers
+are $8.24 / $12.36 / $18.54 / $25.75. **The flat fees carry no 3% since
+2027-01-01 ("add 3% to everything but the fees")**: setup is $15 / $7.50, not
+the $15.45 / $7.73 it read before. A percent code takes its percent off the
+retail figure (a minimum-floored order with FAMFRE is $27.81, was $27.00 —
+deliberate, not drift). **There is NO card fee, surcharge or checkout add-on, ever** — if you
 see one on any screen, invoice or email, that is a P0 (Massachusetts bans card
 surcharges). Sales tax is on the retail price. The 50% deposit is judged on
 the retail amount CHARGED (incl. tax).
@@ -162,8 +163,11 @@ that it is on all three surfaces and that they agree to the cent:
 the confirmation screen ("Pay by bank transfer (ACH) and we refund $X once it
 clears"), the shop email (an `If paid by bank transfer` row under the estimate)
 and the Printavo customer note (`Pay by bank transfer (ACH) and save $X: refund
-the 3% after payment clears.`). X is the PRE-TAX retail total minus that total
-divided by 1.03, to the cent (retail $327.13 → $9.53); tax is never part of it.
+the 3% after payment clears.`). X is the 3% inside the PRE-TAX total and nothing
+else: take the setup off, then that figure minus itself divided by 1.03, to the
+cent ($102.97 of stickers plus $15 setup → $3.00). On an order lifted to the
+minimum the setup stays in ($46.35 → $1.35). Setup and tax are never part of it
+(Gabe, 2027-01-01: "No discount for fees").
 Never pay a test quote, so you cannot exercise the refund — only read it.
 
 **Check or cash saves the same amount (Gabe, 2026-12-29).** The review step
@@ -176,15 +180,15 @@ front print: $1,050.00, or $1,018.50). An order that chose "Pay at the shop"
 raises NO payment link, is named PAY AT SHOP in Printavo and holds the cash
 price there; a pay link on one of those is a P0. See lib/pay-in-person.ts.
 
-**Anchors (Local Pickup, no discount code), as of the 3% retail uplift,
-2026-11-11:**
+**Anchors (Local Pickup, no discount code), as of the flat setup fee,
+2027-01-01:**
 
 | Order | Goods | Setup | Minimum | Pre-tax | **With tax** |
 |---|---|---|---|---|---|
-| 100 × 3" Gloss White Vinyl, die cut | $86.52 | $15.45 | — | $101.97 | **$107.38** |
-| 100 × 3" Matte White Vinyl, circle | $75.71 | $15.45 | — | $91.16 | **$95.89** |
-| 25 × 2" Gloss, die cut | $15.45 | $15.45 | **$15.45** | $46.35 | **$47.32** |
-| 150 × 4" + 50 × 2" Gloss (2 designs) | $195.93 | $23.18 | — | $219.11 | **$231.36** |
+| 100 × 3" Gloss White Vinyl, die cut | $86.52 | $15.00 | — | $101.52 | **$106.93** |
+| 100 × 3" Matte White Vinyl, circle | $75.71 | $15.00 | — | $90.71 | **$95.44** |
+| 25 × 2" Gloss, die cut | $15.45 | $15.00 | **$15.90** | $46.35 | **$47.32** |
+| 150 × 4" + 50 × 2" Gloss (2 designs) | $195.93 | $22.50 | — | $218.43 | **$230.68** |
 
 **The rules behind them:**
 
@@ -193,7 +197,7 @@ unit    = ($0.34/piece × pieceKeep + areaSqIn × $0.04 × areaKeep)
           × shapeMultiplier × materialMultiplier
 retail  = round(round(unit, 4dp) × 1.03, 4dp)          # the 3%, 2026-11-11
 line    = round(retail × quantity, 2dp), half a cent up # each ROW to the cent, then sum (2026-12-28)
-setup   = $15.45 first design + $7.73 each additional design
+setup   = $15 first design + $7.50 each additional design   # flat, no 3%
 minimum = tops the ORDER up to $46.35 of goods+setup, as its own line
 tax     = 6.25% on goods only — never on setup, minimum, rush or add-ons
 ```

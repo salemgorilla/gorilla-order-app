@@ -101,6 +101,8 @@ export type ApparelCartPrintSpec = {
    * print is then priced by square inches and the ink fields are not read.
    */
   dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
+  /** Ink colours swapped part way through the run. Screen printing only. */
+  inkChanges?: number;
   /** Present on a hat quote (lib/embroidery.ts): priced by stitches. */
   embroidery?: { stitches: number; repeatDesign?: boolean };
 };
@@ -123,6 +125,8 @@ export type ApparelCartQuote = {
   printUnitPrice: number;
   printTotal: number;
   setupTotal: number;
+  /** Ink changes, at the flat fee each. Not a screen, so not in setupTotal. */
+  inkChangeTotal?: number;
   total: number;
   /** Across the whole quote. Meaningless per garment; useful as a headline. */
   unitPrice: number;
@@ -234,7 +238,12 @@ export function quoteApparelCart(
         garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
       }
     : (() => {
-        const priced = priceApparelRun({ quantity, colorsByLocation, garmentTotalAt });
+        const priced = priceApparelRun({
+          quantity,
+          colorsByLocation,
+          garmentTotalAt,
+          printLocations: print.printLocations,
+        });
         return { ...priced, garmentRow: priced.tier.garmentRow };
       })();
 
@@ -247,7 +256,12 @@ export function quoteApparelCart(
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));
 
-  const total = round2(run.garmentTotal + run.printTotal + setupTotal);
+  const inkChangeTotal =
+    print.dtf || print.embroidery
+      ? 0
+      : round2(Math.max(0, print.inkChanges ?? 0) * apparelPricingConfig.inkChangeFee);
+
+  const total = round2(run.garmentTotal + run.printTotal + setupTotal + inkChangeTotal);
 
   return {
     lines: usable.map((line) => ({
@@ -263,6 +277,7 @@ export function quoteApparelCart(
     printUnitPrice: run.printUnitPrice,
     printTotal: run.printTotal,
     setupTotal: round2(setupTotal),
+    ...(inkChangeTotal > 0 ? { inkChangeTotal } : {}),
     total,
     unitPrice: quantity > 0 ? round2(total / quantity) : 0,
     inkColorCount: colorsByLocation.length ? Math.max(...colorsByLocation) : 0,

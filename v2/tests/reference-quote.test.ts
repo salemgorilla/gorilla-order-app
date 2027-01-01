@@ -67,7 +67,7 @@ describe("the figure is the engine's, to the cent", () => {
     // The same 100-pack has been publicly quoted on signs and apparel
     // quotes since add-ons shipped. Two public prices for one pack would be
     // the entry screen contradicting the review step.
-    assert.equal(getReferenceStickerPrice(), 101.97);
+    assert.equal(getReferenceStickerPrice(), 101.52);
     // ^ ONE literal, here only, and it is the check that a repricing shows
     // up as a readable diff in this file — the price-sheet discipline.
     //

@@ -85,8 +85,8 @@ export const HOODIE_SPECIAL = {
    * with the new counts. Null lets the special run at any size again.
    */
   regularIsLowerFrom: {
-    front: { 1: 86, 2: 97, 3: 107 },
-    frontAndBack: { 2: 87, 3: 92, 4: 98, 5: 103, 6: 108 },
+    front: { 1: 86, 2: 96, 3: 107 },
+    frontAndBack: { 2: 87, 3: 92, 4: 97, 5: 103, 6: 108 },
   } as Record<"front" | "frontAndBack", Record<number, number>> | null,
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,

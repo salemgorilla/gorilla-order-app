@@ -237,8 +237,10 @@ export function stickerVolumeKeep(quantity: number): { piece: number; area: numb
  * at Gabe's request — with the difference moved into the square-inch rate
  * so the reference order still comes to $85. See the header for what that
  * trade costs at the small and large ends.
+ *
+ * A flat fee: no 3% on it (Gabe, 2027-01-01, lib/retail.ts).
  */
-export const STICKER_SETUP_FEE = retail2(15);
+export const STICKER_SETUP_FEE = 15;
 
 /**
  * Setup for each design after the first.
@@ -247,7 +249,7 @@ export const STICKER_SETUP_FEE = retail2(15);
  * to reward bigger carts, and kept at half the first-design fee through the
  * 2026-09-11 re-rate so the cut is the same proportion it always was.
  */
-export const STICKER_SETUP_FEE_ADDITIONAL = retail2(7.5);
+export const STICKER_SETUP_FEE_ADDITIONAL = 7.5;
 
 /**
  * Setup for a whole cart. $15 + $7.50 per extra design.
@@ -685,7 +687,10 @@ export function quoteStickerCart(input: {
   // parcel is the same parcel.
   const shipping = quoteStickerShipping({
     deliveryMethod: input.deliveryMethod,
-    goodsSubtotal: listGoods,
+    // The tiers are compared in the old price book, by taking the 3% out of
+    // the whole figure (lib/shipping.ts). Setup has none in it, so it goes in
+    // as if it had, or an order just over a tier would slip under it.
+    goodsSubtotal: cents(listGoods - setupListPrice + retail2(setupListPrice)),
     items: input.items,
     destZip: input.destZip,
   });

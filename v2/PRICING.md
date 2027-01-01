@@ -208,7 +208,7 @@ minimumOrder`; `tests/signs-minimum.test.ts`.
 
 | | |
 |---|---|
-| Setup | **$15 per design** (replaced a $16.50 order fee + $22 custom-size fee, Gabe 2026-08-22). Charged once per design in a cart. |
+| Setup | **$15 per design**, flat, no 3% since 2027-01-01 (replaced a $16.50 order fee + $22 custom-size fee, Gabe 2026-08-22). Charged once per design in a cart. |
 | Custom size | **no charge** — a custom size costs the same as a standard one on every sign type |
 | Banner, per sqft | 13 oz $9.00 · 18 oz $12.50 · mesh $9.00 — hems and standard grommets included |
 | No-hem credit | 18 oz only: −$2.50 per linear ft of perimeter |
@@ -294,7 +294,10 @@ matrix's own basis implies rather than a number invented here:
 | Never pay more | kept from 4 Sep: a bigger row's minimum never costs more than your count at your row; the blank markup follows the charged row |
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
-| Screens | $25 per colour per location, on top (the published adder) |
+| Screens | $25 per colour per location, on top (the published adder), flat: no 3% on any fee (Gabe, 2027-01-01) |
+| Oversize screens | $50 per colour **in place of** the $25, on the Oversize Front placement only (`setupFeePerOversizeColor`, `oversizeLocations`). A full back up to 14" wide stays at $25. Not on DTF, the tee deals or the hoodie special |
+| Ink changes | $30 for each ink colour swapped part way through a run, chosen by the customer or staff, none by default (`inkChangeFee`, `lib/ink-changes.ts`). Screen printing only |
+| Rush | 25% on a date under 10 business days out (`rushRules.feeUnderBusinessDays`, 2027-01-01; it ran to the 14-day standard before). Earliest is still 5 |
 | The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByRow`, keyed by the run size it starts at), computed server-side (`lib/garment-markup.ts`), so the browser gets finished prices. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
@@ -387,7 +390,7 @@ matrix of 22 Aug (D4) is not used here.
 |---|---|
 | Prints | each placement is its own size and its own cell; a left chest plus a full back is two cells added |
 | Tier lookup, never pay more | as screen printing (§4a) |
-| Setup | $20 per image, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
+| Setup | $20 per image, flat, no 3% since 2027-01-01, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
 | The blank | the smallest run's price at every quantity (Gabe, 2026-12-29). `garmentRow` |
 | Colours, underbase, garment colour | change nothing |
 | Minimum | none stated; the table prices from one piece, and the ink-colour minimums do not apply |

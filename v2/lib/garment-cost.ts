@@ -98,7 +98,7 @@ export function unpricedGarmentPricing(pricing: AnyRecord) {
     note: UNPRICED_GARMENT_NOTE,
     workedOut: {
       printing: amount(pricing.printTotal),
-      setup: amount(pricing.setupTotal),
+      setup: amount(pricing.setupTotal) + amount(pricing.inkChangeTotal),
       rush: amount(pricing.rushFee) > 0,
     },
   };

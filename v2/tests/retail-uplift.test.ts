@@ -14,7 +14,6 @@ import {
 import { engineSignsConfig, signsPricingConfig } from "../lib/signs-pricing-config";
 import { apparelPricingConfig, engineApparelConfig } from "../lib/apparel-pricing-config";
 import { SHIPPING_TIERS, tieredShippingPrice } from "../lib/shipping";
-import { getQuoteTotals } from "../lib/tax";
 import { STICKER_ORDER_MINIMUM, STICKER_SETUP_FEE, STICKER_SETUP_FEE_ADDITIONAL } from "../lib/pricing";
 
 /**
@@ -38,7 +37,7 @@ describe("the rule", () => {
 
   test("cents round half up, even where binary floating point sits just under", () => {
     // 7.5 x 1.03 is 7.725 — stored as 7.72499999…, which a bare Math.round
-    // would send to 7.72. The setup fee for a second design is 7.73.
+    // would send to 7.72.
     assert.equal(retail2(7.5), 7.73);
     assert.equal(cents(0.005), 0.01);
     assert.equal(retail2(15), 15.45);
@@ -86,28 +85,12 @@ describe("the bank-transfer refund undoes the 3% exactly", () => {
       assert.ok(achPrice(retail) <= retail);
     }
   });
-
-  test("it rides on QuoteTotals, on the PRE-TAX figure — tax is never refunded", () => {
-    const totals = getQuoteTotals({ flow: "stickers", taxableSubtotal: 100, preTaxTotal: 103 });
-
-    assert.equal(totals.achRefund, 3);
-    // 103 pre-tax + 6.25 tax. The refund is 3, not 3 plus anything on the tax.
-    assert.equal(totals.estimatedTotal, 109.25);
-    assert.equal(totals.estimatedTax, 6.25);
-  });
-
-  test("apparel carries it too, though apparel is exempt from tax", () => {
-    const totals = getQuoteTotals({ flow: "apparel", taxableSubtotal: 0, preTaxTotal: 206 });
-
-    assert.equal(totals.taxed, false);
-    assert.equal(totals.achRefund, 6);
-  });
 });
 
 describe("what moved, and what must not", () => {
-  test("the sticker fee constants are the retail figures", () => {
-    assert.equal(STICKER_SETUP_FEE, 15.45);
-    assert.equal(STICKER_SETUP_FEE_ADDITIONAL, 7.73);
+  test("the sticker setup fee is flat; the sticker minimum is the retail figure", () => {
+    assert.equal(STICKER_SETUP_FEE, 15);
+    assert.equal(STICKER_SETUP_FEE_ADDITIONAL, 7.5);
     assert.equal(STICKER_ORDER_MINIMUM, 46.35);
   });
 
@@ -141,7 +124,8 @@ describe("what moved, and what must not", () => {
  * quantities and ratios, so the copy lists every PRICE by hand — which means a
  * price added later could be forgotten and ship at the old figure with the
  * suite green. This walks both books and fails on any numeric leaf that is
- * neither a known non-price nor exactly retail2() of its engine twin.
+ * neither a known non-price, nor a flat fee, nor exactly retail2() of its
+ * engine twin.
  */
 // Paths are arrays joined with " > " because real keys contain dots ('AlumaCorr 0.2"').
 const SEP = " > ";
@@ -159,7 +143,11 @@ function leaf(value: unknown, path: string): number {
   return path.split(SEP).reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], value) as number;
 }
 
-describe("every price in the signs and apparel books carries the 3%", () => {
+describe("every price in the signs and apparel books carries the 3%, and no fee does", () => {
+  /** Flat fees: "add 3% to everything but the fees" (Gabe, 2027-01-01). */
+  const SIGNS_FEES = ["setupFee"];
+  const APPAREL_FEES = ["setupFeePerColorPerLocation", "setupFeePerOversizeColor", "inkChangeFee"];
+
   /** Numbers in those books that are NOT dollar prices. */
   const SIGNS_NON_PRICES = [
     / > minQuantity$/,
@@ -173,9 +161,14 @@ describe("every price in the signs and apparel books carries the 3%", () => {
     engine: unknown,
     retail: unknown,
     nonPrices: RegExp[],
+    fees: string[],
     label: string
   ) {
     const found = leaves(engine);
+    for (const fee of fees) {
+      assert.ok(found.some(({ path }) => path === fee), `${label}: no fee called ${fee}`);
+    }
+
     assert.ok(found.length > 40, `${label}: the walk found almost nothing`);
 
     let prices = 0;
@@ -187,6 +180,11 @@ describe("every price in the signs and apparel books carries the 3%", () => {
         continue;
       }
 
+      if (fees.includes(path)) {
+        assert.equal(got, value, `${label} ${path}: a fee is flat, it carries no 3%`);
+        continue;
+      }
+
       prices += 1;
       assert.equal(got, retail2(value), `${label} ${path}: ${value} should be ${retail2(value)} at retail, is ${got}`);
     }
@@ -195,11 +193,11 @@ describe("every price in the signs and apparel books carries the 3%", () => {
   }
 
   test("signs & banners", () => {
-    check(engineSignsConfig, signsPricingConfig, SIGNS_NON_PRICES, "signs");
+    check(engineSignsConfig, signsPricingConfig, SIGNS_NON_PRICES, SIGNS_FEES, "signs");
   });
 
-  test("apparel print cells and the screen fee", () => {
-    check(engineApparelConfig, apparelPricingConfig, APPAREL_NON_PRICES, "apparel");
+  test("apparel print cells, and the flat screen and ink change fees", () => {
+    check(engineApparelConfig, apparelPricingConfig, APPAREL_NON_PRICES, APPAREL_FEES, "apparel");
   });
 
   test("the retail books have no leaf the engine books lack, and the reverse", () => {

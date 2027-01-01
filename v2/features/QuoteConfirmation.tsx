@@ -1,5 +1,6 @@
 "use client";
 
+import { stickerBankSaving } from "../lib/bank-saving";
 import { describePrint } from "../lib/dtf";
 import Header from "../components/Header";
 import KioskPickupCard from "../components/kiosk/KioskPickupCard";
@@ -61,6 +62,8 @@ type Props = {
   signsMinimumApplied?: number;
   /** Setup, add-ons and rush — fees, so untaxed. See QuoteReviewCard. */
   signsFeeTotal: number;
+  /** What bank transfer, check or cash saves on it (lib/bank-saving.ts). */
+  signsSaving: number;
   apparelQuote: ApparelQuote;
   selectedGarmentLabel: string;
   selectedSsColor: SsCatalogColor | null;
@@ -111,6 +114,7 @@ export default function QuoteConfirmationScreen({
   signsMinimumApplied,
   signsTotal,
   signsFeeTotal,
+  signsSaving,
   apparelQuote,
   selectedGarmentLabel,
   selectedSsColor,
@@ -150,13 +154,13 @@ export default function QuoteConfirmationScreen({
   // One derivation, shared with the review card, the Order Summary and the
   // sticky estimate bar. See getQuoteTotals in lib/tax — four surfaces showed
   // this figure and only one of them had tax.
-  const stickerTotals = getStickerTotals(
-    billedPricing as unknown as {
-      stickerPrice: number;
-      setupPrice: number;
-      total: number;
-    }
-  );
+  const stickersBilled = billedPricing as unknown as {
+    stickerPrice: number;
+    setupPrice: number;
+    minimumPrice?: number;
+    total: number;
+  };
+  const stickerTotals = getStickerTotals(stickersBilled);
 
   /**
    * Did the price move between what they saw and what they are charged?
@@ -714,7 +718,7 @@ export default function QuoteConfirmationScreen({
                       </p>
                     )}
                     {!payInPerson && (
-                      <BankTransferNote refund={signsTotals.achRefund} />
+                      <BankTransferNote refund={signsSaving} />
                     )}
                     {/* The order minimum, where the money is. The summary
                         card explains it while they are building; this screen
@@ -836,7 +840,7 @@ export default function QuoteConfirmationScreen({
                     </p>
                   )}
                   {!payInPerson && (
-                    <BankTransferNote refund={order.deal ? 0 : stickerTotals.achRefund} />
+                    <BankTransferNote refund={order.deal ? 0 : stickerBankSaving(stickersBilled)} />
                   )}
                   {/**
                    * SAID OUT LOUD, ONCE.

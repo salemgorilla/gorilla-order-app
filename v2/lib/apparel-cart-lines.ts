@@ -42,6 +42,7 @@
  * engine already refuses. An empty line prices nothing, and the validator
  * refuses to submit with one still blank.
  */
+import { inkChangeCount } from "./ink-changes";
 import type { SsCatalogColor, SsCatalogProduct } from "../features/types";
 import { blendedGarmentUnitPrice, garmentPriceByRow } from "./apparel-blend";
 import type { ApparelCartLine, ApparelCartPrintSpec } from "./apparel-cart";
@@ -424,6 +425,7 @@ export function apparelPrintSpec(
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
     embroideryRepeatDesign?: boolean;
+    inkChanges?: number;
     promo?: string;
   },
   extraLines: ExtraGarmentLine[]
@@ -463,6 +465,7 @@ export function apparelPrintSpec(
     inkColors: quote.inkColors,
     inkColorsByLocation: quote.inkColorsByLocation,
     hasUnderbase: anyGarmentNeedsUnderbase(quote.garmentColor, extraLines),
+    inkChanges: inkChangeCount(quote),
   };
 }
 

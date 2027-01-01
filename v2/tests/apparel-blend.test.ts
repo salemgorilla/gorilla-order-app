@@ -184,8 +184,8 @@ describe("the estimate composes through the real engine", () => {
     assert.equal(pricing.inkColorCount, 4, "the underbase is a colour");
     assert.equal(pricing.printTierQuantity, 24);
     assert.equal(pricing.printTotal.toFixed(2), "244.80");
-    assert.equal(pricing.setupTotal.toFixed(2), "103.00");
-    assert.equal(pricing.total.toFixed(2), "429.80");
+    assert.equal(pricing.setupTotal.toFixed(2), "100.00");
+    assert.equal(pricing.total.toFixed(2), "426.80");
   });
 });
 

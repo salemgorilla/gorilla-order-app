@@ -21,6 +21,12 @@
  * reads retail without a single change, and the invoice lines always sum to
  * the figure on the screen because they are the same numbers.
  *
+ * FEES DO NOT CARRY THE 3%. Gabe, 2027-01-01: "for the entire order, add 3% to
+ * everything but the fees", and the same day "No discount for fees". Setup
+ * (screens, DTF, signs, stickers), digitizing, the oversize screen and an ink
+ * change are the flat figure he names, whichever way the customer pays, so
+ * none of them goes through `retail2`.
+ *
  * PERCENTAGES need nothing: a rush fee of 25% of retail goods is 25% of the
  * right number, and a discount code takes its percent off retail.
  *
@@ -38,9 +44,10 @@
  *
  * ── THE ACH REFUND ────────────────────────────────────────────────────────
  * "Undo the 3% exactly": retail $1,030.00 -> refund $30.00; retail $327.13 ->
- * refund $9.53 (the shop's own old price, $317.60). It is 3/103 of the
- * pre-tax retail price, rounded to the cent, and it is written onto the quote
- * so the person issuing the refund never works it out by hand.
+ * refund $9.53 (the shop's own old price, $317.60). It is 3/103 of the part
+ * of the pre-tax price that carries the 3%, rounded to the cent, and it is
+ * written onto the quote so the person issuing the refund never works it out
+ * by hand. The flat fees are left out of it: lib/bank-saving.ts.
  */
 
 /** The uplift. One number, one place. */
@@ -76,8 +83,8 @@ export function engineTerms(retail: number): number {
 }
 
 /**
- * What a bank-transfer (ACH) customer is refunded: the 3% inside the retail
- * pre-tax price. Zero for anything that is not a positive amount.
+ * The 3% inside an amount that carries it. For a whole order use
+ * lib/bank-saving.ts, which leaves the flat fees out first. Zero for anything that is not a positive amount.
  */
 export function achRefund(retailPreTax: number): number {
   const retail = Number(retailPreTax);
@@ -86,7 +93,7 @@ export function achRefund(retailPreTax: number): number {
   return cents(retail - retail / RETAIL_MULTIPLIER);
 }
 
-/** The price an ACH customer ends up paying, before tax: retail less the refund. */
+/** An amount with its 3% taken back out. */
 export function achPrice(retailPreTax: number): number {
   return cents(Number(retailPreTax) - achRefund(retailPreTax));
 }

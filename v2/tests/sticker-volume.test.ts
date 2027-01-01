@@ -68,8 +68,8 @@ describe("the shape is the old site's — every size of it", () => {
     }
   });
 
-  test("100 x 3\" is still exactly the anchor — $85 old book, $87.55 retail — and the first tier is (1, 1)", () => {
-    assert.equal(total(100), 87.55);
+  test("100 x 3\" is still exactly the anchor — $85 old book, $87.10 retail — and the first tier is (1, 1)", () => {
+    assert.equal(total(100), 87.1);
     assert.deepEqual(stickerVolumeKeep(100), { piece: 1, area: 1 });
   });
 
@@ -78,7 +78,7 @@ describe("the shape is the old site's — every size of it", () => {
     // and 5x5 5% over, which is the shape Gabe approved when he chose the
     // per-sticker term. The curves start at 250. 2x2 at 100 was $65.00 in the
     // old book; retail is $66.95.
-    assert.equal(total(100, { widthInches: 2, heightInches: 2 }), 66.95);
+    assert.equal(total(100, { widthInches: 2, heightInches: 2 }), 66.5);
   });
 
   test("below 100 nothing changes — the setup fee already discounts harder than v1 did there", () => {

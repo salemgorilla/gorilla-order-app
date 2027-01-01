@@ -28,6 +28,7 @@
  *   GORILLA-APPAREL-<STYLE>      a garment line, by S&S style when known
  *   GORILLA-APPAREL-PRINT        the print run
  *   GORILLA-APPAREL-SETUP        screens
+ *   GORILLA-APPAREL-INK-CHANGE   ink colours swapped part way through a run
  *   GORILLA-RUSH                 rush scheduling, both hand-quoted flows
  *   GORILLA-SHIPPING             shipping
  *   GORILLA-ADDON-REQUEST        a ticked cross-sell, always $0 (a request)
@@ -42,6 +43,7 @@ export const SKU = {
   DECAL_MINIMUM: "GORILLA-DECAL-MINIMUM",
   APPAREL_PRINT: "GORILLA-APPAREL-PRINT",
   APPAREL_SETUP: "GORILLA-APPAREL-SETUP",
+  APPAREL_INK_CHANGE: "GORILLA-APPAREL-INK-CHANGE",
   RUSH: "GORILLA-RUSH",
   SHIPPING: "GORILLA-SHIPPING",
   /**

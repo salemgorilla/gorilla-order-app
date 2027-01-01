@@ -53,7 +53,7 @@ describe("the arithmetic is right; the meaning is what was wrong", () => {
     // Retail (+3%, 2026-11-11): the old book was $162 / $288 / $240 each.
     assert.equal(cart.designs[0].pricing.subtotal, 166.86);
     assert.equal(cart.designs[1].pricing.subtotal, 296.64);
-    assert.equal(cart.unitPrice, 247.2);
+    assert.equal(cart.unitPrice, 246.75);
 
     // 247.20 is not what either sign costs, and that is the point.
     assert.notEqual(cart.unitPrice, 166.86);
@@ -126,8 +126,8 @@ describe("removing a design leaves the rest coherent", () => {
       cart.lines.find((line) => line.kind === "setup")?.amount;
 
     // $15.45 a design at retail (+3%, 2026-11-11); $45 / $30 in the old book.
-    assert.equal(setupOf(three), 46.35);
-    assert.equal(setupOf(two), 30.9);
+    assert.equal(setupOf(three), 45);
+    assert.equal(setupOf(two), 30);
   });
 
   test("the total falls by exactly the design that left", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { stickerBankSaving } from "../lib/bank-saving";
 import { describePrint, isDtfQuote } from "../lib/dtf";
 import { digitizingNote, isEmbroideryQuote } from "../lib/embroidery";
 import type { Order } from "../types/order";
@@ -57,6 +58,8 @@ type Props = {
    * surfaces, two numbers" failure getQuoteTotals exists to prevent.
    */
   signsFeeTotal: number;
+  /** What bank transfer, check or cash saves on it (lib/bank-saving.ts). */
+  signsSaving: number;
   selectedGarmentLabel: string;
   selectedSsColor: SsCatalogColor | null;
   /** Every garment in the apparel quote; see ApparelSummaryCard. */
@@ -115,6 +118,7 @@ export default function QuoteReviewCard({
   signsQuote,
   signsTotal,
   signsFeeTotal,
+  signsSaving,
   selectedGarmentLabel,
   selectedSsColor,
   apparelEach = [],
@@ -282,7 +286,7 @@ export default function QuoteReviewCard({
                   : "Quoted by hand"}
               </span>
             </div>
-            {signsTotals !== null && <BankTransferNote refund={signsTotals.achRefund} />}
+            {signsTotals !== null && <BankTransferNote refund={signsSaving} />}
           </>
         ) : isApparelRequest ? (
           <>
@@ -511,7 +515,7 @@ export default function QuoteReviewCard({
                 ${stickerTotals.estimatedTotal.toFixed(2)}
               </span>
             </div>
-            <BankTransferNote refund={order.deal ? 0 : stickerTotals.achRefund} />
+            <BankTransferNote refund={order.deal ? 0 : stickerBankSaving(order.pricing)} />
           </>
         )}
 

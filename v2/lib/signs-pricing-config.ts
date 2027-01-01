@@ -31,7 +31,8 @@ export type YardSignSizePricing = {
  * Exported for tests/retail-uplift.test.ts ONLY — never price from it. What
  * the app prices from is `signsPricingConfig` at the
  * bottom of this file: every PRICE below plus 3% (Gabe's retail price, 2026-11-11 — see
- * lib/retail.ts), and nothing else changed. Ratios (the two-thirds second side),
+ * lib/retail.ts) except setup, a flat fee with no 3% on it (2027-01-01), and
+ * nothing else changed. Ratios (the two-thirds second side),
  * quantities, footage and labels are not prices and are left alone.
  */
 export const engineSignsConfig = {
@@ -303,7 +304,8 @@ export const engineSignsConfig = {
 };
 
 /**
- * The same book at retail: every dollar figure plus 3%, to the cent.
+ * The same book at retail: every dollar figure plus 3%, to the cent, but not
+ * `setupFee`, which is flat.
  *
  * Written out field by field rather than by walking the object, on purpose: a
  * walker would also multiply minQuantity, footage and the 2/3 ratio, and the
@@ -313,7 +315,6 @@ export const engineSignsConfig = {
  */
 export const signsPricingConfig: typeof engineSignsConfig = {
   ...engineSignsConfig,
-  setupFee: retail2(engineSignsConfig.setupFee),
   minimumOrder: {
     signs: retail2(engineSignsConfig.minimumOrder.signs),
     banners: retail2(engineSignsConfig.minimumOrder.banners),

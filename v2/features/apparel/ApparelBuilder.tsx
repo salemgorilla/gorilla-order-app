@@ -7,6 +7,10 @@ import { GarmentRequestEntry } from "./GarmentRequest";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { EmbroideryOptions } from "./EmbroideryOptions";
+import InkChanges from "./InkChanges";
+import { hasOversizeScreens } from "../../lib/apparel-pricing";
+import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
+import { inkChangeCount } from "../../lib/ink-changes";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
 import { isEmbroideryQuote } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -66,6 +70,7 @@ type Props = {
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
     embroideryRepeatDesign?: boolean;
+    inkChanges?: number;
   }) => void;
   /**
    * Open the quote-first path (features/apparel/GarmentRequest.tsx): empty,
@@ -861,6 +866,9 @@ export default function ApparelBuilder({
                     }`}
                   >
                     {size}
+                    {/* A deal's price covers its screens; a transfer has none. */}
+                    {!isDtf && !fixedDeal && hasOversizeScreens([location]) &&
+                      `. $${apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} a screen`}
                   </span>
                 )}
               </button>
@@ -936,6 +944,13 @@ export default function ApparelBuilder({
         <p className="-mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]">
           {minimumNotice}
         </p>
+      )}
+
+      {!isEmbroidery && !isDtf && !fixedDeal && (
+        <InkChanges
+          count={inkChangeCount(apparelQuote)}
+          onSelect={(inkChanges) => onUpdatePrintMethod({ inkChanges })}
+        />
       )}
 
       {/* The same garment with something this step cannot price. It carries

@@ -66,22 +66,14 @@ export const apparelCatalogItems: ApparelCatalogItem[] = [
     photo: 16813,
   },
   {
+    // In place of the Bella+Canvas 3001 and 3001CVC (Gabe, 2027-01-01).
     label: "Soft Cotton Tee",
     category: "T-Shirts",
-    style: "BC3001",
-    brand: "BELLA + CANVAS",
-    styleName: "3001",
-    notes: "Bella+Canvas 3001 — soft ring-spun cotton tee.",
-    photo: 30671,
-  },
-  {
-    label: "Premium Soft Tee",
-    category: "T-Shirts",
-    style: "7584",
-    brand: "BELLA + CANVAS",
-    styleName: "3001CVC",
-    notes: "Bella+Canvas 3001CVC — softer retail-style tee.",
-    photo: 79566,
+    style: "NL3600",
+    brand: "Next Level",
+    styleName: "3600",
+    notes: "Next Level 3600 — soft combed cotton, retail-style tee.",
+    photo: 41010,
   },
   {
     label: "Garment-Dyed Heavy Tee",

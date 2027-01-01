@@ -288,7 +288,7 @@ function garment(style: string, label: string, base: number, colors: string[]): 
 
 const PRODUCTS = [
   garment("39", "Basic Tee", 5, ["White", "Black", "Sand"]),
-  garment("7584", "Premium Soft Tee", 8, ["White", "Black"]),
+  garment("NL3600", "Soft Cotton Tee", 8, ["White", "Black"]),
   garment(HOODIE_SPECIAL.catalogStyle, "Classic Hoodie", 14, ["Black", "White"]),
 ];
 
@@ -372,14 +372,14 @@ describe("apparel offers", () => {
   const two = { inkColors: "2 colors" };
   const orders: Record<string, ApparelOrderState> = {
     "12 white tees": apparel("39", "White", 12),
-    "20 white soft tees": apparel("7584", "White", 20),
+    "20 white soft tees": apparel("NL3600", "White", 20),
     "24 black tees": apparel("39", "Black", 24),
     "24 white tees, sizes in": apparel("39", "White", 24, {}, { M: 12, L: 8, "2XL": 4 }),
     "48 black tees, 3 colors front, 1 back": apparel("39", "Black", 48, {
       printLocations: ["Front", "Back"],
       inkColorsByLocation: { Front: "3 colors", Back: "1 color" },
     }),
-    "72 soft tees, 5+ colors": apparel("7584", "Black", 72, { inkColors: "5+ colors / Full color / Not sure" }),
+    "72 soft tees, 5+ colors": apparel("NL3600", "Black", 72, { inkColors: "5+ colors / Full color / Not sure" }),
     "8 black tees, under the minimum": apparel("39", "Black", 8),
     "10 DTF tees": apparel("39", "Black", 10, { printMethod: "dtf" }),
     "24 DTF tees, front and back": apparel("39", "Black", 24, { printMethod: "dtf", printLocations: ["Front", "Back"] }),
@@ -448,7 +448,7 @@ describe("apparel offers", () => {
     assert.equal(next(apparel("39", "White", 12)), false);
     assert.equal(next(apparel("39", "Black", 12)), false);
     // A softer shirt, or a run past the deals, is not what the deal sells.
-    assert.equal(next(apparel("7584", "White", 12)), true);
+    assert.equal(next(apparel("NL3600", "White", 12)), true);
     assert.equal(next(apparel("39", "White", 24)), true);
   });
 
@@ -476,7 +476,7 @@ describe("apparel offers", () => {
     };
     assert.deepEqual(change(apparel("39", "Black", 24)), ["tees-24-2c", "Front", "1 color"]);
     assert.deepEqual(change(apparel("39", "White", 24, two)), ["tees-24-2c", "Front", "2 colors"]);
-    assert.deepEqual(change(apparel("7584", "Black", 12, { printLocations: ["Left Chest"] })), [
+    assert.deepEqual(change(apparel("NL3600", "Black", 12, { printLocations: ["Left Chest"] })), [
       "tees-12-1c",
       "Left Chest",
       "1 color",

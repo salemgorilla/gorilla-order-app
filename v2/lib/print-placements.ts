@@ -166,6 +166,7 @@ const STYLE_FAMILY: Record<string, GarmentFamily> = {
   // Cutter & Buck's Clique Stockholm Pullover Hoodie: the 50 Hoodie
   // Special's only blank (lib/hoodie-special.ts). Not an S&S style.
   MQK00107: "hoodie",
+  NL3600: "tee",
   BC3001: "tee",
   CC1717: "tee",
   PRM4500: "hoodie",

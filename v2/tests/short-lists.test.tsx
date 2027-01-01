@@ -9,10 +9,14 @@ import { defaultApparelQuote } from "../lib/apparel";
 import {
   APPAREL_CATEGORIES,
   apparelCatalogItems,
+  apparelCatalogStyles,
   byShortListOrder,
   quoteFirstCards,
 } from "../lib/apparel-catalog";
 import { isFixedPriceDealOrder, isSpecialOrder } from "../lib/auto-bill";
+import { listedProduct } from "../lib/garment-catalog";
+import { garmentOrderLines, listedStyle } from "../lib/garment-price-list";
+import { isLightGarment } from "../lib/light-garments";
 import { classifyOrderFlow } from "../lib/order-flow";
 import {
   garmentRequestLabel,
@@ -56,7 +60,7 @@ describe("the short lists", () => {
       ])
     );
     assert.deepEqual(byKind, {
-      "T-Shirts": ["2000", "5000", "3001", "3001CVC", "1717"],
+      "T-Shirts": ["2000", "5000", "3600", "1717"],
       "Pullover Hoodies": ["18500", "PRM4500", "SS4500", "S101", "Clique Stockholm"],
       "Zip Hoodies": ["18600", "SS4500Z"],
       Crewnecks: ["18000", "9007"],
@@ -70,10 +74,10 @@ describe("the short lists", () => {
   });
 
   test("open on the Basic Tee, whatever order the catalogue answers in", () => {
-    const answered = [{ catalogStyle: "7584" }, { catalogStyle: "S101" }, { catalogStyle: "39" }, { catalogStyle: "x" }];
+    const answered = [{ catalogStyle: "NL3600" }, { catalogStyle: "S101" }, { catalogStyle: "39" }, { catalogStyle: "x" }];
     assert.deepEqual(
       answered.sort(byShortListOrder).map((product) => product.catalogStyle),
-      ["39", "7584", "S101", "x"]
+      ["39", "NL3600", "S101", "x"]
     );
   });
 
@@ -83,6 +87,60 @@ describe("the short lists", () => {
     everything.delete("S101");
     everything.delete("SP12");
     assert.deepEqual(quoteFirstCards(everything).map((card) => card.style), ["S101", "SP12"]);
+  });
+});
+
+// Gabe, 2027-01-01: "Let's use next level 3600 instead of Bella canvas 3001",
+// then "Swap the 3001CVC too".
+describe("the Next Level 3600 in place of both Bella+Canvas tees", () => {
+  const costs = {
+    readOn: "2026-01-01",
+    styles: { NL3600: { sanmar: { color: [4, 5, 6, 7, 8] }, ss: { color: [10, 11, 12, 13, 14] } } },
+  };
+  const tee = listedStyle("NL3600")!;
+
+  test("neither old tee is offered, and a search still finds both, to be quoted first", () => {
+    for (const style of ["7584", "BC3001"]) assert.ok(!apparelCatalogStyles.includes(style), style);
+    const found = styles("3001");
+    assert.ok(found.includes("BELLA + CANVAS 3001") && found.includes("BELLA + CANVAS 3001CVC"));
+    assert.equal(styles("next level")[0], "Next Level 3600");
+    // Someone who came for one of the heathers it does not have.
+    assert.equal(styles("heather tee")[0], "BELLA + CANVAS 3001CVC");
+  });
+
+  test("every color is priced, from SanMar first, up to its own biggest size", () => {
+    const { colors } = listedProduct(tee, costs);
+    assert.equal(colors.length, 46);
+    const biggest = (name: string) => colors.find((c) => c.colorName === name)!.sizes.at(-1)!.sizeName;
+    assert.deepEqual(["Black", "Cardinal", "Gold"].map(biggest), ["5XL", "4XL", "3XL"]);
+    for (const color of colors) {
+      assert.ok(color.frontImage && color.swatchImage, color.colorName);
+      // 4 x 1.5 x 1.03.
+      assert.equal(color.sizes[0].markedUpPrice, 6.18, color.colorName);
+    }
+    assert.match(
+      garmentOrderLines("NL3600", "Heather Grey", "M-12, 5XL-1", costs)!.join(),
+      /order from SanMar, style NL3600, color Heather Gray \(HthrGray\): M-12, 5XL-1/
+    );
+  });
+
+  test("Gabe's three colors lead it, and the popular ones follow", () => {
+    assert.deepEqual(
+      listedProduct(tee, costs).colors.slice(0, 6).map((c) => c.colorName),
+      ["Black", "Midnight Navy", "Heather Grey", "White", "Heavy Metal", "Red"]
+    );
+  });
+
+  test("only its off-whites print without an underbase: Banana Cream is yellow", () => {
+    assert.deepEqual(
+      tee.colors.map((c) => c.name).filter(isLightGarment).sort(),
+      ["Bone", "Cream", "Natural", "Sand", "White"]
+    );
+  });
+
+  test("an order from a page left open before the swap still tells the shop what to buy", () => {
+    assert.match(garmentOrderLines("7584", "Heather Navy", "M-12", costs)!.join(), /BC3001CVC.*Heather Navy/);
+    assert.match(garmentOrderLines("BC3001", "Black", "M-12", costs)!.join(), /BC3001.*Black/);
   });
 });
 

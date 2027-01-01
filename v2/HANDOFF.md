@@ -121,6 +121,13 @@ discount for fees".
   (`perSqftByMaterial`), and so does mesh. The approved totals are literals in
   `tests/banner-size-prices.test.ts`. An unhemmed 18 oz now undercuts a hemmed
   13 oz at more sizes (PRICING.md, D10).
+- **Stickers from 200 up**, same day: new factors in `STICKER_VOLUME_TIERS`, and
+  nothing else in the formula. 3" die cut, one design: 200 $147.50, 500 $231.30,
+  1,000 $379.40, 2,500 $732.00, 5,000 $1,211.50; 100 stays $101.52. The approved
+  totals are literals in `tests/sticker-volume.test.ts`, which no longer holds the
+  curve above the old site's table. Nothing up to 7" square goes up. Over about
+  51 sq in some counts between 260 and 2,300 do (8" x 1,000 $1,585.65 to
+  $1,630.20). The scheduled health check has the old factors in its own prompt.
 - **Oversize Back**, same day ("Yes, $50 for backs too"): a new placement, $50
   screens in place of $25, on tees, long sleeves and crewnecks, then on hoodies, zips
   and polos too ("Yes, add it"). Youth shirts have none. It starts over 12" wide,

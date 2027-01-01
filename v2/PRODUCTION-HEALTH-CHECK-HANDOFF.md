@@ -188,7 +188,7 @@ price there; a pay link on one of those is a P0. See lib/pay-in-person.ts.
 | 100 × 3" Gloss White Vinyl, die cut | $86.52 | $15.00 | — | $101.52 | **$106.93** |
 | 100 × 3" Matte White Vinyl, circle | $75.71 | $15.00 | — | $90.71 | **$95.44** |
 | 25 × 2" Gloss, die cut | $15.45 | $15.00 | **$15.90** | $46.35 | **$47.32** |
-| 150 × 4" + 50 × 2" Gloss (2 designs) | $195.93 | $22.50 | — | $218.43 | **$230.68** |
+| 150 × 4" + 50 × 2" Gloss (2 designs) | $190.47 | $22.50 | — | $212.97 | **$224.87** |
 
 **The rules behind them:**
 
@@ -207,11 +207,11 @@ Volume keep factors, interpolated between tiers and flat past the last:
 | qty | piece | area |
 |---|---|---|
 | 100 | 1.00 | 1.00 |
-| 250 | 0.96 | 0.60 |
-| 500 | 0.85 | 0.47 |
-| 1000 | 0.80 | 0.39 |
-| 2500 | 0.69 | 0.39 |
-| 5000 | 0.62 | 0.36 |
+| 250 | 0.70 | 0.60 |
+| 500 | 0.50 | 0.50 |
+| 1000 | 0.38 | 0.46 |
+| 2500 | 0.28 | 0.38 |
+| 5000 | 0.22 | 0.33 |
 
 Multipliers: die cut ×1.2, oval ×1.05, matte ×1.05, chrome ×1.3,
 holographic ×1.35, clear vinyl ×1.15. Anything else ×1.0.

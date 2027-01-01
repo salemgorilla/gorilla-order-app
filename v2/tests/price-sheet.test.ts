@@ -68,6 +68,10 @@ import { repriceStickers } from "../lib/sticker-repricing";
  * now $87.55 (was $85.00). Hand check: 85.00 x 1.03 = 87.55. The shipping tier
  * is still picked on the OLD-book goods figure, so no order moves tier.
  *
+ * ── THE ROWS ABOVE 100, 2027-01-01 ────────────────────────────────────────
+ * New volume factors (STICKER_VOLUME_TIERS). Every row above 100 stickers was
+ * worked out again by a separate script, not by the engine.
+ *
  * ── WHAT IS NOT COVERED HERE ──────────────────────────────────────────────
  * Tax. The payload deliberately stays PRE-TAX so Printavo computes what is
  * actually charged from the per-line `taxed` flags — see lib/tax.ts. These
@@ -82,195 +86,195 @@ const PRICE_SHEET = `
 1     1x1           Gloss White Vinyl  pickup   46.35
 25    1x1           Gloss White Vinyl  pickup   46.35
 100   1x1           Gloss White Vinyl  pickup   54.14
-500   1x1           Gloss White Vinyl  pickup   173.50
-1000  1x1           Gloss White Vinyl  pickup   311.20
-5000  1x1           Gloss White Vinyl  pickup   1175.00
+500   1x1           Gloss White Vinyl  pickup   112.85
+1000  1x1           Gloss White Vinyl  pickup   167.00
+5000  1x1           Gloss White Vinyl  pickup    468.00
 1     2x2           Gloss White Vinyl  pickup   46.35
 25    2x2           Gloss White Vinyl  pickup   46.35
 100   2x2           Gloss White Vinyl  pickup   66.50
-500   2x2           Gloss White Vinyl  pickup   202.55
-1000  2x2           Gloss White Vinyl  pickup   359.40
-5000  2x2           Gloss White Vinyl  pickup   1397.50
+500   2x2           Gloss White Vinyl  pickup   143.75
+1000  2x2           Gloss White Vinyl  pickup   223.90
+5000  2x2           Gloss White Vinyl  pickup    672.00
 1     3x3           Gloss White Vinyl  pickup   46.35
 25    3x3           Gloss White Vinyl  pickup   46.35
 100   3x3           Gloss White Vinyl  pickup   87.10
-500   3x3           Gloss White Vinyl  pickup   250.95
-1000  3x3           Gloss White Vinyl  pickup   439.80
-5000  3x3           Gloss White Vinyl  pickup   1768.00
+500   3x3           Gloss White Vinyl  pickup   195.25
+1000  3x3           Gloss White Vinyl  pickup   318.60
+5000  3x3           Gloss White Vinyl  pickup   1012.00
 1     4x4           Gloss White Vinyl  pickup   46.35
 25    4x4           Gloss White Vinyl  pickup   46.35
 100   4x4           Gloss White Vinyl  pickup   115.94
-500   4x4           Gloss White Vinyl  pickup   318.75
-1000  4x4           Gloss White Vinyl  pickup   552.20
-5000  4x4           Gloss White Vinyl  pickup   2287.00
+500   4x4           Gloss White Vinyl  pickup   267.35
+1000  4x4           Gloss White Vinyl  pickup   451.30
+5000  4x4           Gloss White Vinyl  pickup   1488.00
 1     2x6           Gloss White Vinyl  pickup   46.35
 25    2x6           Gloss White Vinyl  pickup   46.35
 100   2x6           Gloss White Vinyl  pickup   99.46
-500   2x6           Gloss White Vinyl  pickup   280.00
-1000  2x6           Gloss White Vinyl  pickup   488.00
-5000  2x6           Gloss White Vinyl  pickup   1990.50
+500   2x6           Gloss White Vinyl  pickup   226.15
+1000  2x6           Gloss White Vinyl  pickup   375.50
+5000  2x6           Gloss White Vinyl  pickup   1216.00
 1     6x2           Gloss White Vinyl  pickup   46.35
 25    6x2           Gloss White Vinyl  pickup   46.35
 100   6x2           Gloss White Vinyl  pickup   99.46
-500   6x2           Gloss White Vinyl  pickup   280.00
-1000  6x2           Gloss White Vinyl  pickup   488.00
-5000  6x2           Gloss White Vinyl  pickup   1990.50
+500   6x2           Gloss White Vinyl  pickup   226.15
+1000  6x2           Gloss White Vinyl  pickup   375.50
+5000  6x2           Gloss White Vinyl  pickup   1216.00
 1     3.375x3.375   Gloss White Vinyl  pickup   46.35
 25    3.375x3.375   Gloss White Vinyl  pickup   46.35
 100   3.375x3.375   Gloss White Vinyl  pickup   96.95
-500   3.375x3.375   Gloss White Vinyl  pickup   274.10
-1000  3.375x3.375   Gloss White Vinyl  pickup   478.20
-5000  3.375x3.375   Gloss White Vinyl  pickup   1945.00
+500   3.375x3.375   Gloss White Vinyl  pickup   219.85
+1000  3.375x3.375   Gloss White Vinyl  pickup   364.00
+5000  3.375x3.375   Gloss White Vinyl  pickup   1175.00
 1     0.5x0.5       Gloss White Vinyl  pickup   46.35
 25    0.5x0.5       Gloss White Vinyl  pickup   46.35
 100   0.5x0.5       Gloss White Vinyl  pickup   51.05
-500   0.5x0.5       Gloss White Vinyl  pickup   166.25
-1000  0.5x0.5       Gloss White Vinyl  pickup   299.20
-5000  0.5x0.5       Gloss White Vinyl  pickup   1119.00
+500   0.5x0.5       Gloss White Vinyl  pickup   105.15
+1000  0.5x0.5       Gloss White Vinyl  pickup   152.80
+5000  0.5x0.5       Gloss White Vinyl  pickup    417.00
 1     1x1           Matte White Vinyl  pickup   46.35
 25    1x1           Matte White Vinyl  pickup   46.35
 100   1x1           Matte White Vinyl  pickup   56.10
-500   1x1           Matte White Vinyl  pickup   181.45
-1000  1x1           Matte White Vinyl  pickup   326.10
-5000  1x1           Matte White Vinyl  pickup   1233.00
+500   1x1           Matte White Vinyl  pickup   117.75
+1000  1x1           Matte White Vinyl  pickup   174.70
+5000  1x1           Matte White Vinyl  pickup    491.00
 1     2x2           Matte White Vinyl  pickup   46.35
 25    2x2           Matte White Vinyl  pickup   46.35
 100   2x2           Matte White Vinyl  pickup   69.08
-500   2x2           Matte White Vinyl  pickup   211.95
-1000  2x2           Matte White Vinyl  pickup   376.60
-5000  2x2           Matte White Vinyl  pickup   1466.50
+500   2x2           Matte White Vinyl  pickup   150.20
+1000  2x2           Matte White Vinyl  pickup   234.30
+5000  2x2           Matte White Vinyl  pickup    705.00
 1     3x3           Matte White Vinyl  pickup   46.35
 25    3x3           Matte White Vinyl  pickup   46.35
 100   3x3           Matte White Vinyl  pickup   90.71
-500   3x3           Matte White Vinyl  pickup   262.75
-1000  3x3           Matte White Vinyl  pickup   461.00
-5000  3x3           Matte White Vinyl  pickup   1855.50
+500   3x3           Matte White Vinyl  pickup   204.25
+1000  3x3           Matte White Vinyl  pickup   333.80
+5000  3x3           Matte White Vinyl  pickup   1062.00
 1     4x4           Matte White Vinyl  pickup   46.35
 25    4x4           Matte White Vinyl  pickup   46.35
 100   4x4           Matte White Vinyl  pickup   120.99
-500   4x4           Matte White Vinyl  pickup   333.95
-1000  4x4           Matte White Vinyl  pickup   579.10
-5000  4x4           Matte White Vinyl  pickup   2401.00
+500   4x4           Matte White Vinyl  pickup   279.95
+1000  4x4           Matte White Vinyl  pickup   473.10
+5000  4x4           Matte White Vinyl  pickup   1561.50
 1     2x6           Matte White Vinyl  pickup   46.35
 25    2x6           Matte White Vinyl  pickup   46.35
 100   2x6           Matte White Vinyl  pickup   103.68
-500   2x6           Matte White Vinyl  pickup   293.25
-1000  2x6           Matte White Vinyl  pickup   511.70
-5000  2x6           Matte White Vinyl  pickup   2089.50
+500   2x6           Matte White Vinyl  pickup   236.70
+1000  2x6           Matte White Vinyl  pickup   393.50
+5000  2x6           Matte White Vinyl  pickup   1276.00
 1     6x2           Matte White Vinyl  pickup   46.35
 25    6x2           Matte White Vinyl  pickup   46.35
 100   6x2           Matte White Vinyl  pickup   103.68
-500   6x2           Matte White Vinyl  pickup   293.25
-1000  6x2           Matte White Vinyl  pickup   511.70
-5000  6x2           Matte White Vinyl  pickup   2089.50
+500   6x2           Matte White Vinyl  pickup   236.70
+1000  6x2           Matte White Vinyl  pickup   393.50
+5000  6x2           Matte White Vinyl  pickup   1276.00
 1     3.375x3.375   Matte White Vinyl  pickup   46.35
 25    3.375x3.375   Matte White Vinyl  pickup   46.35
 100   3.375x3.375   Matte White Vinyl  pickup   101.05
-500   3.375x3.375   Matte White Vinyl  pickup   287.05
-1000  3.375x3.375   Matte White Vinyl  pickup   501.40
-5000  3.375x3.375   Matte White Vinyl  pickup   2042.00
+500   3.375x3.375   Matte White Vinyl  pickup   230.10
+1000  3.375x3.375   Matte White Vinyl  pickup   381.40
+5000  3.375x3.375   Matte White Vinyl  pickup   1232.50
 1     0.5x0.5       Matte White Vinyl  pickup   46.35
 25    0.5x0.5       Matte White Vinyl  pickup   46.35
 100   0.5x0.5       Matte White Vinyl  pickup   52.85
-500   0.5x0.5       Matte White Vinyl  pickup   173.85
-1000  0.5x0.5       Matte White Vinyl  pickup   313.40
-5000  0.5x0.5       Matte White Vinyl  pickup   1174.50
+500   0.5x0.5       Matte White Vinyl  pickup   109.65
+1000  0.5x0.5       Matte White Vinyl  pickup   159.70
+5000  0.5x0.5       Matte White Vinyl  pickup    437.50
 1     1x1           Chrome             pickup   46.35
 25    1x1           Chrome             pickup   46.35
 100   1x1           Chrome             pickup   65.88
-500   1x1           Chrome             pickup   221.05
-1000  1x1           Chrome             pickup   400.10
-5000  1x1           Chrome             pickup   1523.00
+500   1x1           Chrome             pickup   142.20
+1000  1x1           Chrome             pickup   212.70
+5000  1x1           Chrome             pickup    604.00
 1     2x2           Chrome             pickup   46.35
 25    2x2           Chrome             pickup   46.35
 100   2x2           Chrome             pickup   81.95
-500   2x2           Chrome             pickup   258.85
-1000  2x2           Chrome             pickup   462.70
-5000  2x2           Chrome             pickup   1812.00
+500   2x2           Chrome             pickup   182.40
+1000  2x2           Chrome             pickup   286.50
+5000  2x2           Chrome             pickup    869.50
 1     3x3           Chrome             pickup   46.35
 25    3x3           Chrome             pickup   46.35
 100   3x3           Chrome             pickup   108.73
-500   3x3           Chrome             pickup   321.80
-1000  3x3           Chrome             pickup   567.20
-5000  3x3           Chrome             pickup   2294.00
+500   3x3           Chrome             pickup   249.35
+1000  3x3           Chrome             pickup   409.70
+5000  3x3           Chrome             pickup   1311.50
 1     4x4           Chrome             pickup   46.35
 25    4x4           Chrome             pickup   47.81
 100   4x4           Chrome             pickup   146.22
-500   4x4           Chrome             pickup   409.85
-1000  4x4           Chrome             pickup   713.40
-5000  4x4           Chrome             pickup   2969.00
+500   4x4           Chrome             pickup   343.05
+1000  4x4           Chrome             pickup   582.20
+5000  4x4           Chrome             pickup   1930.00
 1     2x6           Chrome             pickup   46.35
 25    2x6           Chrome             pickup   46.35
 100   2x6           Chrome             pickup   124.80
-500   2x6           Chrome             pickup   359.55
-1000  2x6           Chrome             pickup   629.90
-5000  2x6           Chrome             pickup   2583.50
+500   2x6           Chrome             pickup   289.50
+1000  2x6           Chrome             pickup   483.70
+5000  2x6           Chrome             pickup   1576.50
 1     6x2           Chrome             pickup   46.35
 25    6x2           Chrome             pickup   46.35
 100   6x2           Chrome             pickup   124.80
-500   6x2           Chrome             pickup   359.55
-1000  6x2           Chrome             pickup   629.90
-5000  6x2           Chrome             pickup   2583.50
+500   6x2           Chrome             pickup   289.50
+1000  6x2           Chrome             pickup   483.70
+5000  6x2           Chrome             pickup   1576.50
 1     3.375x3.375   Chrome             pickup   46.35
 25    3.375x3.375   Chrome             pickup   46.35
 100   3.375x3.375   Chrome             pickup   121.53
-500   3.375x3.375   Chrome             pickup   351.85
-1000  3.375x3.375   Chrome             pickup   617.10
-5000  3.375x3.375   Chrome             pickup   2524.50
+500   3.375x3.375   Chrome             pickup   281.35
+1000  3.375x3.375   Chrome             pickup   468.60
+5000  3.375x3.375   Chrome             pickup   1522.50
 1     0.5x0.5       Chrome             pickup   46.35
 25    0.5x0.5       Chrome             pickup   46.35
 100   0.5x0.5       Chrome             pickup   61.87
-500   0.5x0.5       Chrome             pickup   211.65
-1000  0.5x0.5       Chrome             pickup   384.50
-5000  0.5x0.5       Chrome             pickup   1450.50
+500   0.5x0.5       Chrome             pickup   132.15
+1000  0.5x0.5       Chrome             pickup   194.10
+5000  0.5x0.5       Chrome             pickup    537.50
 1     1x1           Holographic        pickup   46.35
 25    1x1           Holographic        pickup   46.35
 100   1x1           Holographic        pickup   67.84
-500   1x1           Holographic        pickup   229.00
-1000  1x1           Holographic        pickup   414.90
-5000  1x1           Holographic        pickup   1580.50
+500   1x1           Holographic        pickup   147.10
+1000  1x1           Holographic        pickup   220.30
+5000  1x1           Holographic        pickup    627.00
 1     2x2           Holographic        pickup   46.35
 25    2x2           Holographic        pickup   46.35
 100   2x2           Holographic        pickup   84.53
-500   2x2           Holographic        pickup   268.25
-1000  2x2           Holographic        pickup   479.90
-5000  2x2           Holographic        pickup   1881.00
+500   2x2           Holographic        pickup   188.80
+1000  2x2           Holographic        pickup   297.00
+5000  2x2           Holographic        pickup    902.50
 1     3x3           Holographic        pickup   46.35
 25    3x3           Holographic        pickup   46.35
 100   3x3           Holographic        pickup   112.34
-500   3x3           Holographic        pickup   333.60
-1000  3x3           Holographic        pickup   588.40
-5000  3x3           Holographic        pickup   2381.50
+500   3x3           Holographic        pickup   258.35
+1000  3x3           Holographic        pickup   424.90
+5000  3x3           Holographic        pickup   1361.00
 1     4x4           Holographic        pickup   46.35
 25    4x4           Holographic        pickup   49.07
 100   4x4           Holographic        pickup   151.27
-500   4x4           Holographic        pickup   425.05
-1000  4x4           Holographic        pickup   740.30
-5000  4x4           Holographic        pickup   3082.50
+500   4x4           Holographic        pickup   355.65
+1000  4x4           Holographic        pickup   604.10
+5000  4x4           Holographic        pickup   2003.50
 1     2x6           Holographic        pickup   46.35
 25    2x6           Holographic        pickup   46.35
 100   2x6           Holographic        pickup   129.02
-500   2x6           Holographic        pickup   372.75
-1000  2x6           Holographic        pickup   653.50
-5000  2x6           Holographic        pickup   2682.00
+500   2x6           Holographic        pickup   300.05
+1000  2x6           Holographic        pickup   501.70
+5000  2x6           Holographic        pickup   1636.00
 1     6x2           Holographic        pickup   46.35
 25    6x2           Holographic        pickup   46.35
 100   6x2           Holographic        pickup   129.02
-500   6x2           Holographic        pickup   372.75
-1000  6x2           Holographic        pickup   653.50
-5000  6x2           Holographic        pickup   2682.00
+500   6x2           Holographic        pickup   300.05
+1000  6x2           Holographic        pickup   501.70
+5000  6x2           Holographic        pickup   1636.00
 1     3.375x3.375   Holographic        pickup   46.35
 25    3.375x3.375   Holographic        pickup   46.35
 100   3.375x3.375   Holographic        pickup   125.63
-500   3.375x3.375   Holographic        pickup   364.80
-1000  3.375x3.375   Holographic        pickup   640.30
-5000  3.375x3.375   Holographic        pickup   2621.00
+500   3.375x3.375   Holographic        pickup   291.55
+1000  3.375x3.375   Holographic        pickup   486.10
+5000  3.375x3.375   Holographic        pickup   1580.50
 1     0.5x0.5       Holographic        pickup   46.35
 25    0.5x0.5       Holographic        pickup   46.35
 100   0.5x0.5       Holographic        pickup   63.67
-500   0.5x0.5       Holographic        pickup   219.20
-1000  0.5x0.5       Holographic        pickup   398.70
-5000  0.5x0.5       Holographic        pickup   1505.50
+500   0.5x0.5       Holographic        pickup   136.70
+1000  0.5x0.5       Holographic        pickup   201.00
+5000  0.5x0.5       Holographic        pickup    558.00
 100   3x3           Gloss White Vinyl  pickup   166.70   x2 designs
 100   3x3           Gloss White Vinyl  ship     179.06   x2 designs
 100   3x3           Gloss White Vinyl  pickup   246.30   x3 designs
@@ -481,7 +485,9 @@ describe("the anchors", () => {
     // (STICKER_VOLUME_TIERS, two curves): at 5,000 a sticker keeps 62% of
     // its handling and 36% of its area rate, and on a tiny sticker the
     // handling is most of the price.
-    assert.equal(find(5000, 1, 1, "pickup")?.total, 1175);
-    assert.equal(find(5000, 0.5, 0.5, "pickup")?.total, 1119);
+    // Down on 2027-01-01, when Gabe lowered the long runs: 22% of the handling
+    // and 33% of the area rate at 5,000. These were $1,175 and $1,119.
+    assert.equal(find(5000, 1, 1, "pickup")?.total, 468);
+    assert.equal(find(5000, 0.5, 0.5, "pickup")?.total, 417);
   });
 });

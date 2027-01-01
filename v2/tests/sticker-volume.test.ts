@@ -36,34 +36,44 @@ const VINYL = "Gloss White Vinyl";
 const THREE = { widthInches: 3, heightInches: 3 };
 const total = (q: number, dims = THREE) => getStickerPrice(q, VINYL, "gloss", "", dims);
 
-describe("the shape is the old site's — every size of it", () => {
+describe("the curve Gabe approved on 2027-01-01", () => {
   /**
-   * data/sticker-pricing.js, the v1 site, re-anchored so 3x3 at 100 is $85
-   * (a factor of 85/41), then x 1.03 for the retail book (2026-11-11), so 3x3
-   * at 100 is $87.55 (87.55/41). Four sizes, six quantities. The rule is "at or
-   * above, with the least overshoot" — Gabe, 2026-09-12: margins "where
-   * they need to be or higher". A single-curve discount could only hold one
-   * size; this holds all four.
+   * Die cut, gloss, one design, setup in, by card, before tax. He approved the
+   * 3 inch totals; the other sizes are the same factors. Literals on purpose.
+   *
+   * Until that day the curve held every size at or above the old site's table
+   * (data/sticker-pricing.js). It no longer does, on purpose: the prices from
+   * 200 up came down.
    */
-  const V1: Record<number, Record<number, number>> = {
-    4: { 100: 34, 250: 58, 500: 95, 1000: 168, 2500: 365, 5000: 650 },
-    9: { 100: 41, 250: 72, 500: 116, 1000: 198, 2500: 445, 5000: 795 },
-    16: { 100: 54, 250: 92, 500: 148, 1000: 255, 2500: 585, 5000: 1040 },
-    25: { 100: 69, 250: 118, 500: 190, 1000: 325, 2500: 760, 5000: 1375 },
-  };
-  const F = (85 / 41) * 1.03;
-  const side: Record<number, number> = { 4: 2, 9: 3, 16: 4, 25: 5 };
+  const LIST: Array<[inches: number, totals: number[]]> = [
+    [2, [111.24, 169.5, 265.7, 497, 803.5]],
+    [3, [147.5, 231.3, 379.4, 732, 1211.5]],
+    [4, [198.26, 317.8, 538.5, 1060.75, 1782.5]],
+    [5, [263.52, 429.05, 743.2, 1483.25, 2517]],
+  ];
 
-  test("at every tier from 250 up, every v1 size prices at or above the old table", () => {
-    for (const q of [250, 500, 1000, 2500, 5000]) {
-      for (const area of [4, 9, 16, 25]) {
-        const w = side[area];
-        const ours = total(q, { widthInches: w, heightInches: w });
-        const theirs = V1[area][q] * F;
-        const ratio = ours / theirs;
+  for (const [inches, totals] of LIST) {
+    test(`${inches} inch at 200, 500, 1,000, 2,500 and 5,000`, () => {
+      const dims = { widthInches: inches, heightInches: inches };
+      assert.deepEqual(
+        [200, 500, 1000, 2500, 5000].map((q) =>
+          getStickerPrice(q, VINYL, "gloss", "", dims, "Die Cut")
+        ),
+        totals
+      );
+    });
+  }
 
-        assert.ok(ratio >= 0.995, `${w}x${w} x ${q}: $${ours.toFixed(0)} is under the old table's $${theirs.toFixed(0)}`);
-        assert.ok(ratio <= 1.06, `${w}x${w} x ${q}: $${ours.toFixed(0)} overshoots the old table's $${theirs.toFixed(0)} by more than 6%`);
+  test("from 1 to 6 inches, no count costs more than a dime over the next listed count", () => {
+    // A 6 inch sticker is a few cents dearer at 244 to 249 than at 250, where the
+    // curve bends. Nothing in this range is ever off by more than a dime.
+    for (let inches = 1; inches <= 6; inches += 0.5) {
+      const dims = { widthInches: inches, heightInches: inches };
+      const at = (q: number) => getStickerPrice(q, VINYL, "gloss", "", dims, "Die Cut");
+      for (const [from, to] of [[100, 250], [250, 500], [500, 1000], [1000, 2500], [2500, 5000]]) {
+        for (let q = from; q < to; q += 1) {
+          assert.ok(at(q) <= at(to) + 0.1, `${inches} in x ${q}: ${at(q)} against ${at(to)} for ${to}`);
+        }
       }
     }
   });
@@ -192,11 +202,10 @@ describe("no cliffs, at any quantity", () => {
 
 describe("what it applies to, and what it leaves alone", () => {
   test("material only — setup is labour and does not get cheaper by the roll", () => {
-    // 1,000 x 3": (0.34 x 0.80 + 9 x 0.04 x 0.39) x 1000 = $412.40 old book,
-    // setup untouched. Retail: unit 0.4124 x 1.03 -> 0.4248, so $424.80
-    // (412.40 x 1.03 = 424.77; the unit is rounded to four decimals first).
-    assert.equal(getStickerMaterialPrice(1000, VINYL, "", THREE), 424.8);
-    assert.equal(total(1000), 424.8 + STICKER_SETUP_FEE);
+    // 1,000 x 3": (0.34 x 0.38 + 9 x 0.04 x 0.46) x 1000 = $294.80 before the
+    // 3%, setup untouched. The unit is 0.2948 x 1.03 -> 0.3036, so $303.60.
+    assert.equal(getStickerMaterialPrice(1000, VINYL, "", THREE), 303.6);
+    assert.equal(total(1000), 303.6 + STICKER_SETUP_FEE);
   });
 
   test("premium material is discounted on the same curve, then marked up", () => {

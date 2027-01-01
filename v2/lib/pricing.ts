@@ -164,6 +164,20 @@ const STICKER_PER_PIECE = 0.34;
  * designs discounts each design on its own count, which is what actually
  * comes off the roll.
  */
+/**
+ * ── LOWER FROM 200 UP, 2027-01-01 ─────────────────────────────────────────
+ * Gabe lowered the long runs: 1,000 x 3" die cut went from $525.15 to $379.40
+ * by card, and 5,000 from $2,119.45 to $1,211.50. Only these factors changed.
+ * The derivations above and below explain the figures they replaced.
+ *
+ * The per-piece part now falls much further than it did and the area part a
+ * little less at 500 and 1,000. So everything up to 7" square costs less at
+ * every quantity, and a sticker of more than about 51 sq in (7.1" square)
+ * costs MORE than it did somewhere between 260 and 2,300 pieces.
+ *
+ * The curve bends at 250, so a few counts just under it can come out above the
+ * 250 total: at most $0.06 at 6", $0.45 at 8", $1.93 at 12". Left uncapped.
+ */
 export const STICKER_VOLUME_TIERS: ReadonlyArray<{
   at: number;
   /** What fraction of the per-sticker term this quantity pays. */
@@ -172,11 +186,11 @@ export const STICKER_VOLUME_TIERS: ReadonlyArray<{
   area: number;
 }> = [
   { at: 100, piece: 1, area: 1 },
-  { at: 250, piece: 0.96, area: 0.6 },
-  { at: 500, piece: 0.85, area: 0.47 },
-  { at: 1000, piece: 0.8, area: 0.39 },
-  { at: 2500, piece: 0.69, area: 0.39 },
-  { at: 5000, piece: 0.62, area: 0.36 },
+  { at: 250, piece: 0.7, area: 0.6 },
+  { at: 500, piece: 0.5, area: 0.5 },
+  { at: 1000, piece: 0.38, area: 0.46 },
+  { at: 2500, piece: 0.28, area: 0.38 },
+  { at: 5000, piece: 0.22, area: 0.33 },
 ];
 
 /**
@@ -401,8 +415,9 @@ export function getShippingPrice(deliveryMethod: string, goodsSubtotal = 0) {
  * for testing", and for a month nothing reinstated one — 5,000 x 0.5" priced
  * at $65, auto-billed. The per-sticker term (STICKER_PER_PIECE, 2026-09-12)
  * is the floor in effect: no sticker prices below $0.34 of handling before
- * the volume curve, so 5,000 x 0.5" is now about $823 and 5,000 x 1" about
- * $908. Those are real prices this function will quote unattended.
+ * the volume curve, so 5,000 x 0.5" is now $417 and 5,000 x 1" $468 by card,
+ * setup in (they were $1,119 and $1,175 before the 2027-01-01 change). Those are
+ * real prices this function will quote unattended.
  */
 export function getStickerPrice(
   quantity: number,

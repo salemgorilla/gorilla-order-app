@@ -196,22 +196,26 @@ function StatusCard({ status }: { status: Status }) {
           a progress display guessing at a position is a confident lie, and
           this is the screen someone opens when they are already unsure. */}
       {status.step !== null && (
-        <ol className="mt-6 grid grid-cols-4 gap-1">
+        <ol className="mt-6 grid gap-2 sm:grid-cols-4 sm:gap-1">
           {STEP_LABELS.map((label, index) => {
             const position = index + 1;
             const done = status.step !== null && position <= status.step;
 
             return (
-              <li key={label} className="min-w-0">
+              <li
+                key={label}
+                // Stacked on a phone: four across cut "Received" short.
+                className="flex min-w-0 items-center gap-3 sm:block"
+              >
                 <div
-                  className={`h-2 ${
+                  className={`h-2 w-10 shrink-0 sm:w-auto ${
                     done ? "bg-[var(--go-green)]" : "bg-[var(--hair)]"
                   }`}
                 />
                 {/* The tick is not decoration — colour alone must never be
                     the only signal that a step is done. */}
                 <p
-                  className={`mt-2 truncate text-fine font-bold ${
+                  className={`text-fine font-bold sm:mt-2 ${
                     done
                       ? "text-[var(--ink-black)]"
                       : "text-[var(--ink-muted)]"

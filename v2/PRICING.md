@@ -210,7 +210,8 @@ minimumOrder`; `tests/signs-minimum.test.ts`.
 |---|---|
 | Setup | **$15 per design**, flat, no 3% since 2027-01-01 (replaced a $16.50 order fee + $22 custom-size fee, Gabe 2026-08-22). Charged once per design in a cart. |
 | Custom size | **no charge** — a custom size costs the same as a standard one on every sign type |
-| Banner, per sqft | 13 oz $9.00 · 18 oz $12.50 · mesh $9.00 — hems and standard grommets included |
+| Banner, single sided, per sqft of ONE banner | 13 oz $9.00 up to 12 sqft · $7.00 over 12 and under 24 · $6.00 from 24 — 18 oz $12.00 · $9.50 · $8.00 on the same breaks (Gabe, 2027-01-01, `singleSidedBySize`). In between, never under the 12 sqft price or over the 24 sqft price. Mesh $9.00 at any size. Hems and standard grommets included |
+| Banner, double sided, built on | 13 oz $9.00 · 18 oz $12.50, as before 2027-01-01 (`perSqftByMaterial`) |
 | No-hem credit | 18 oz only: −$2.50 per linear ft of perimeter |
 | Double-sided | 18 oz: +$8.00/sqft · 13 oz: **sewn** — two panels + $11.00/linear ft · **rigid: the second side at two thirds of the material's rate** (Gabe, 2026-09-05 — PVC ⅛″ $21.67/sqft both sides, Dibond ¼″ $29.17; replaced a flat +$8) · yard signs: own column |
 | Banner add-ons | pole pockets $15 flat · wind slits $6 flat · webbing/D-rings/rope $6/linear ft (Gorilla's own rates, excluded from the 2 Aug raise on purpose) |
@@ -250,6 +251,10 @@ when perimeter is large relative to area; by 36"×72" it has crossed back
 ($195 vs $177). Not a monotonicity defect — different products — but the
 heavier, dearer stock should probably not be the cheap option at any size.
 Gabe's call whether the credit needs a floor.
+
+Since the banner prices went by size (2027-01-01) it reaches further: the credit
+did not move and the 18 oz rates came down, so an unhemmed 18 oz prices below a
+hemmed 13 oz at 3' × 6' ($144.69 vs $144.78 by card), 4' × 4' and 3' × 8' too.
 
 ---
 

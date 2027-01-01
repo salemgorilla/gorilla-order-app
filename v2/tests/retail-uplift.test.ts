@@ -153,6 +153,7 @@ describe("every price in the signs and apparel books carries the 3%, and no fee 
     / > minQuantity$/,
     /^rigid > secondSideFactor$/,
     /^banner > recommendReinforcementOverSqft$/,
+    /^banner > singleSided(SmallUpTo|LargeFrom)Sqft$/,
     /^velcro > placements > /,
   ];
   const APPAREL_NON_PRICES = [/ > minQuantity$/, / > garmentRow$/, /^maxColorsPerLocation$/];
@@ -186,7 +187,10 @@ describe("every price in the signs and apparel books carries the 3%, and no fee 
       }
 
       prices += 1;
-      assert.equal(got, retail2(value), `${label} ${path}: ${value} should be ${retail2(value)} at retail, is ${got}`);
+      // A banner's per-foot rate by size keeps four places; the cent is rounded on
+      // the banner.
+      const want = /^banner > singleSidedBySize > /.test(path) ? retail4(value) : retail2(value);
+      assert.equal(got, want, `${label} ${path}: ${value} should be ${want} at retail, is ${got}`);
     }
 
     assert.ok(prices > 30, `${label}: only ${prices} prices were checked`);

@@ -71,10 +71,9 @@ describe("rigid, double-sided: the second side at two thirds", () => {
   });
 
   test("banners still take the flat 18 oz surcharge — this is rigid only", () => {
-    const single = calculateSignsPricing({
-      method: "banner", quantity: 1, widthInches: 72, heightInches: 36,
-      material: "18 oz Heavy Duty Vinyl", doubleSided: false,
-    }).subtotal;
+    // The rate double sided is built on. A single sided 18 oz banner goes by its
+    // size since 2027-01-01, so it is no longer that figure.
+    const single = 18 * signsPricingConfig.banner.perSqftByMaterial["18 oz Heavy Duty Vinyl"];
     const double = calculateSignsPricing({
       method: "banner", quantity: 1, widthInches: 72, heightInches: 36,
       material: "18 oz Heavy Duty Vinyl", doubleSided: true,

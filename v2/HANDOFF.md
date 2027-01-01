@@ -115,6 +115,12 @@ discount for fees".
 - **Moved with it:** the hoodie special hands over to the regular price a little
   sooner (`regularIsLowerFrom`), and the tee deals' crossed-out prices drop by the
   cents that were on their screens.
+- **Banners, single sided**, same day: the rate goes by the size of ONE banner
+  (`singleSidedBySize`, `bannerPriceEach` in `lib/signs-pricing.ts`), on 13 oz and
+  18 oz. Double sided was built on the single sided rate; it keeps the old one
+  (`perSqftByMaterial`), and so does mesh. The approved totals are literals in
+  `tests/banner-size-prices.test.ts`. An unhemmed 18 oz now undercuts a hemmed
+  13 oz at more sizes (PRICING.md, D10).
 - **Oversize Back**, same day ("Yes, $50 for backs too"): a new placement, $50
   screens in place of $25, on tees, long sleeves and crewnecks, then on hoodies, zips
   and polos too ("Yes, add it"). Youth shirts have none. It starts over 12" wide,

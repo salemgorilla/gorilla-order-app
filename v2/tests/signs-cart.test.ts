@@ -60,8 +60,8 @@ describe("one design is exactly what it always was", () => {
 
   it("keeps the 3' x 6' banner at the price on the sheet", () => {
     // tests/signs-price-sheet.test.ts row: banner | 1 | 72x36 | 13 oz | single
-    // $177.00 in the old book; $182.31 retail (177 x 1.03 exactly).
-    assert.equal(quoteSignsCart([design()]).total, 181.86);
+    // $181.86 until 2027-01-01, when an 18 sqft banner went from $9 to $7 a foot.
+    assert.equal(quoteSignsCart([design()]).total, 144.78);
   });
 
   it("does not prefix or rename anything", () => {

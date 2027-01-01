@@ -11,7 +11,7 @@
 // Tier rule: tiers are ranges. `minQuantity: 10` means 10–19, `20` means
 // 20–29, and the largest tier is open-ended (30+ / 40+).
 
-import { retail2 } from "./retail";
+import { retail2, retail4 } from "./retail";
 
 export type SignQuantityTier = {
   minQuantity: number;
@@ -24,6 +24,9 @@ export type YardSignSizePricing = {
   singleUnitPrice: number;
   tiers: SignQuantityTier[];
 };
+
+/** What one square foot costs, by the size of the banner it is part of. */
+export type BannerSizeRates = { small: number; middle: number; large: number };
 
 /**
  * THE SHOP'S OLD PRICE BOOK, as set in the file's own notes. Edit prices HERE.
@@ -129,12 +132,38 @@ export const engineSignsConfig = {
      * stock can carry its own price.
      *
      * 18 oz is the standard rate + $3.50/sqft (was +$3 before the raise).
+     *
+     * SINGLE SIDED 13 oz and 18 oz no longer price from here (2027-01-01): see
+     * `singleSidedBySize`. These are what mesh, and both double-sided builds,
+     * are still worked out from, and they did not move.
      */
     perSqftByMaterial: {
       "13 oz Scrim Vinyl": 9,
       "18 oz Heavy Duty Vinyl": 12.5, // standard rate + $3.50/sqft
-      "Mesh Vinyl (windy areas)": 9, // same as 13 oz
+      "Mesh Vinyl (windy areas)": 9,
     } as Record<string, number>,
+
+    /**
+     * Single sided rates by the size of ONE banner, never the whole order
+     * (Gabe, 2027-01-01). Hems and standard grommets included, as above.
+     *
+     *   small   up to and including 12 sqft
+     *   middle  over 12 and under 24 sqft
+     *   large   24 sqft and up
+     *
+     * A middle banner never costs less than a 12 sqft one or more than a
+     * 24 sqft one, so a bigger banner never costs less
+     * (bannerPriceEach in lib/signs-pricing.ts).
+     *
+     * A material that is not here has one rate, `perSqftByMaterial`. Mesh is
+     * the one. Double sided does not read this.
+     */
+    singleSidedSmallUpToSqft: 12,
+    singleSidedLargeFromSqft: 24,
+    singleSidedBySize: {
+      "13 oz Scrim Vinyl": { small: 9, middle: 7, large: 6 },
+      "18 oz Heavy Duty Vinyl": { small: 12, middle: 9.5, large: 8 },
+    } as Record<string, BannerSizeRates>,
 
     /**
      * The sqft rate includes hems. 18 oz is heavy enough not to need them, so
@@ -346,6 +375,18 @@ export const signsPricingConfig: typeof engineSignsConfig = {
         retail2(rate),
       ])
     ) as Record<string, number>,
+    // Four places, because $9.50 plus 3% is $9.785 and the cent is rounded on
+    // the banner, not on the foot.
+    singleSidedBySize: Object.fromEntries(
+      Object.entries(engineSignsConfig.banner.singleSidedBySize).map(([key, rates]) => [
+        key,
+        {
+          small: retail4(rates.small),
+          middle: retail4(rates.middle),
+          large: retail4(rates.large),
+        },
+      ])
+    ) as Record<string, BannerSizeRates>,
     noHemCreditPerLinearFoot: retail2(engineSignsConfig.banner.noHemCreditPerLinearFoot),
     doubleSided: Object.fromEntries(
       Object.entries(engineSignsConfig.banner.doubleSided).map(([key, rule]) => [

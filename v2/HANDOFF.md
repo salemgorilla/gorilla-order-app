@@ -106,7 +106,11 @@ discount for fees".
   cents that were on their screens.
 - **Oversize Back**, same day ("Yes, $50 for backs too"): a new placement, $50
   screens in place of $25, on the garments that offer an Oversize Front. It starts
-  over 14" because the placement chart's full back runs to 14" wide. Its spot on
+  over 12" wide, like the front (Gabe: "Over 12 inches"), so the full back on
+  those garments now reads 10-12" instead of the chart's 10-14". Nothing measures
+  the art: the price follows the placement picked, and a plain "Back" is always
+  $25 a screen. Hoodies, zips and polos have no oversize back, so theirs still
+  reads 10-14" at $25, as does the short, wide "Upper Back". Its spot on
   the photos is not measured, so the preview stays side by side for it.
 
 ## The Gorilla look (2027-01-01), draft

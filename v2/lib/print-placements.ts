@@ -5,7 +5,9 @@
  * Gabe, 2026-11-21, sharing a placement chart: "Use this for tee printing"
  * and "adapt similar solutions for other garments". The names and size
  * ranges are that chart's (left chest 2.5-5" wide, full front 10-12", full
- * back 10-14" …). Where each one SITS on the garment follows the Stahls'
+ * back 10-14" …). One change since: on the garments with an oversize back, the
+ * full back stops at 12" (Gabe, 2027-01-01, on where an oversize back starts:
+ * "Over 12 inches"). Where each one SITS on the garment follows the Stahls'
  * design-placement guide he sent with it: front 3-3.5" below the collar,
  * left chest 4-6" off centre, hoodie back clear of the hood.
  *
@@ -120,7 +122,8 @@ export const printPlacements: PrintPlacement[] = [
     side: "back",
     area: "back",
     sizes: {
-      ...TEE_AND_CREW('Full back, 10–14" wide'),
+      // Stops where the oversize back starts, as the full front does.
+      ...TEE_AND_CREW('Full back, 10–12" wide'),
       hoodie: 'Full back, 10–14" wide, below the hood',
       zipHoodie: 'Full back, 10–14" wide, below the hood',
       polo: 'Full back, 10–14" wide',
@@ -131,9 +134,9 @@ export const printPlacements: PrintPlacement[] = [
     id: "Oversize Back",
     side: "back",
     area: "back",
-    // The chart's full back runs to 14" wide, so this starts past it. Offered
-    // where an oversize front is (Gabe, 2027-01-01: "Yes, $50 for backs too").
-    sizes: TEE_AND_CREW('Over 14" wide, up to 16" tall'),
+    // Offered where an oversize front is, and starts at the same width (Gabe,
+    // 2027-01-01: "Yes, $50 for backs too", then "Over 12 inches").
+    sizes: TEE_AND_CREW('Over 12" wide, up to 16" tall'),
   },
   {
     id: "Sleeve",

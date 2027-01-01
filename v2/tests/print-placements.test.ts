@@ -2,6 +2,8 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 
 import { apparelCatalog } from "../lib/apparel";
+import { hasOversizeScreens } from "../lib/apparel-pricing";
+import { defaultDtfSize } from "../lib/dtf";
 import {
   garmentFamily,
   getPrintPlacement,
@@ -39,6 +41,21 @@ describe("the chart", () => {
     assert.ok(!ids.includes("Oversize Back"));
     assert.ok(!ids.includes("Collar Back"));
     assert.ok(ids.includes("Front") && ids.includes("Back") && ids.includes("Left Chest"));
+  });
+
+  // Gabe, 2027-01-01: an oversize back starts "Over 12 inches", like the front.
+  test("where there is an oversize back, a full back stops at 12 inches", () => {
+    for (const family of ["tee", "longSleeve", "crewneck"] as const) {
+      assert.equal(getPrintPlacement("Back")?.sizes[family], 'Full back, 10–12" wide');
+      assert.match(getPrintPlacement("Oversize Back")?.sizes[family] ?? "", /^Over 12" wide/);
+    }
+    assert.match(getPrintPlacement("Back")?.sizes.hoodie ?? "", /10–14" wide/);
+  });
+
+  test("a plain back never lands on the oversize screens", () => {
+    assert.ok(!hasOversizeScreens(["Front", "Back", "Upper Back"]));
+    assert.ok(defaultDtfSize("Back").width <= 12);
+    assert.ok(defaultDtfSize("Oversize Back").width > 12);
   });
 
   test("the family comes from the S&S style, else the garment's name", () => {

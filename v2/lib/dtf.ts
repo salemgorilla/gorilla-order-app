@@ -49,7 +49,7 @@ const DEFAULT_SIZES: Record<string, DtfSize> = {
   "Collar Back": { width: 3, height: 3 },
   "Upper Back": { width: 12, height: 5 },
   Back: { width: 11, height: 14 },
-  "Oversize Back": { width: 15, height: 16 },
+  "Oversize Back": { width: 14, height: 16 },
   Sleeve: { width: 3, height: 3 },
 };
 

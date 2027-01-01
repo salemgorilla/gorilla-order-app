@@ -46,7 +46,7 @@ const FIELD_BASE =
   "transition-colors duration-[120ms] ease-linear " +
   "placeholder:text-[var(--ink-muted)]/60";
 
-const FIELD_RULE = "border border-[var(--rule)] hover:border-[var(--ink-black)]";
+const FIELD_RULE = "border-2 border-[var(--ink-black)]";
 
 const FIELD_INVALID = "border-2 border-[var(--rush-red)]";
 
@@ -86,8 +86,8 @@ export default function CustomerForm({
   }
 
   return (
-    <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
-      <h3 className="text-lede font-bold">Customer Information</h3>
+    <div className="on-ash bg-[var(--ash)] p-6">
+      <h3 className="text-lede font-bold">Customer information</h3>
 
       <p className="spec mt-1 text-spec text-[var(--ink-muted)]">
         REQUIRED FIELDS MARKED
@@ -97,12 +97,12 @@ export default function CustomerForm({
           matters more than the notice: the case where somebody needs it is
           the case where these are not their details. */}
       {prefilledFromLastOrder && (
-        <p className="mt-3 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
+        <p className="mt-3 border-l-2 border-[var(--ink-black)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
           Filled in from your last order on this device.{" "}
           <button
             type="button"
             onClick={onClearRemembered}
-            className="font-bold text-[var(--ink-black)] underline underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)]"
+            className="link inline-flex min-h-[48px] items-center"
           >
             Not you? Clear it.
           </button>
@@ -190,14 +190,12 @@ export default function CustomerForm({
                 <label
                   key={option}
                   className={[
-                    "flex min-h-[44px] cursor-pointer items-center gap-3",
-                    "border bg-[var(--paper)] px-4 py-2 text-fine font-bold",
+                    "flex min-h-[48px] cursor-pointer items-center gap-3",
+                    "pick px-4 py-2 text-fine font-bold",
                     "transition-colors duration-[120ms] ease-linear",
                     // Selected carries a heavier border as well as the tick,
                     // so the state survives greyscale.
-                    checked
-                      ? "border-2 border-[var(--gorilla-green)] text-[var(--ink-black)]"
-                      : "border-[var(--rule)] text-[var(--ink-black)] hover:border-[var(--ink-black)]",
+                    checked ? "pick-on" : "",
                   ].join(" ")}
                 >
                   <input
@@ -206,7 +204,7 @@ export default function CustomerForm({
                     onChange={(event) =>
                       toggleHeardAbout(option, event.target.checked)
                     }
-                    className="size-4 shrink-0 accent-[var(--gorilla-green)]"
+                    className="size-4 shrink-0 accent-[var(--fur-purple)]"
                   />
                   {option}
                 </label>
@@ -219,12 +217,10 @@ export default function CustomerForm({
             order, so it is seen, not tucked under the submit button. */}
         <label
           className={[
-            "flex min-h-[44px] cursor-pointer items-start gap-3 sm:col-span-2",
-            "border bg-[var(--paper)] p-4",
+            "flex min-h-[48px] cursor-pointer items-start gap-3 sm:col-span-2",
+            "pick p-4",
             "transition-colors duration-[120ms] ease-linear",
-            newsletterOptIn
-              ? "border-2 border-[var(--gorilla-green)]"
-              : "border-[var(--rule)] hover:border-[var(--ink-black)]",
+            newsletterOptIn ? "pick-on" : "",
           ].join(" ")}
         >
           <input
@@ -233,12 +229,12 @@ export default function CustomerForm({
             onChange={(event) =>
               onChange({ newsletterOptIn: event.target.checked })
             }
-            className="mt-0.5 size-4 shrink-0 accent-[var(--gorilla-green)]"
+            className="mt-0.5 size-4 shrink-0 accent-[var(--fur-purple)]"
           />
 
           <span>
             <span className="block text-fine font-semibold text-[var(--ink-black)]">
-              Email me occasional Gorilla Salem news and offers
+              Email me occasional Gorilla Printing news and offers
             </span>
             {/* Says what it actually is. */}
             <span className="mt-1 block text-fine text-[var(--ink-muted)]">

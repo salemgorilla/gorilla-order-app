@@ -29,7 +29,7 @@ export default function DealsList() {
         <li
           key={deal.id}
           data-testid={`deal-${deal.id}`}
-          className="flex flex-col border border-[var(--rule)] bg-[var(--paper)] p-6"
+          className="flex flex-col border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
         >
           <h2 className="text-head font-bold tracking-display text-[var(--ink-black)]">
             {deal.title}
@@ -39,8 +39,8 @@ export default function DealsList() {
               deal.price === null && !deal.priceText
                 ? "mt-2 text-value font-bold text-[var(--ink-muted)]"
                 : deal.priceText
-                ? "mt-2 text-value font-bold text-[var(--gorilla-green)]"
-                : "mt-2 flex flex-wrap items-baseline gap-x-3 text-section font-bold tracking-display text-[var(--gorilla-green)]"
+                ? "mt-2 text-value font-bold text-[var(--ink-black)]"
+                : "mt-2 flex flex-wrap items-baseline gap-x-3 spec text-price font-extrabold text-[var(--ink-black)]"
             }
           >
             <span data-testid="deal-price">{dealPrice(deal)}</span>
@@ -73,7 +73,7 @@ export default function DealsList() {
           {deal.how === "order" ? (
             <a
               href={dealHref(deal)}
-              className="mt-6 inline-block self-start border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-5 py-3 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+              className="btn btn-main mt-6 self-start text-body"
             >
               Start this deal
             </a>
@@ -91,7 +91,7 @@ export default function DealsList() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <>
-      <dt className="spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <dt className="spec font-bold text-[var(--ink-muted)]">
         {label}
       </dt>
       <dd className="text-[var(--ink-black)]">{value}</dd>

@@ -69,7 +69,7 @@ export default function PaperRequestBuilder({
 
   return (
     <div className="space-y-8">
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <h3 className="text-lede font-bold">What are we printing?</h3>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -93,7 +93,7 @@ export default function PaperRequestBuilder({
       </div>
 
       {product.sizes.length > 1 && (
-        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+        <div className="on-ash bg-[var(--ash)] p-6">
           <h3 className="text-lede font-bold">Size</h3>
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -111,7 +111,7 @@ export default function PaperRequestBuilder({
       )}
 
       {product.stocks.length > 1 && (
-        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+        <div className="on-ash bg-[var(--ash)] p-6">
           <h3 className="text-lede font-bold">Paper stock</h3>
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -127,7 +127,7 @@ export default function PaperRequestBuilder({
         </div>
       )}
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <h3 className="text-lede font-bold">How many?</h3>
 
         <div
@@ -169,7 +169,7 @@ export default function PaperRequestBuilder({
         </p>
       </div>
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <h3 className="text-lede font-bold">Printing</h3>
 
         {product.sidesFixed ? (
@@ -224,7 +224,7 @@ export default function PaperRequestBuilder({
       </div>
 
       {listed !== null && onSelectDeliveryMethod && (
-        <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+        <div className="on-ash bg-[var(--ash)] p-6">
           <h3 className="text-lede font-bold">Pickup or shipping?</h3>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
@@ -253,7 +253,7 @@ export default function PaperRequestBuilder({
                 value={shipZip}
                 aria-invalid={shipZipError ? true : undefined}
                 onChange={(event) => onShipZipChange?.(event.target.value)}
-                className="mt-2 w-40 border border-[var(--rule)] bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)]"
+                className="mt-2 w-40 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)]"
               />
               {shipZipError && (
                 <p role="alert" className="mt-2 text-fine font-bold text-[var(--rush-red)]">
@@ -301,7 +301,7 @@ export default function PaperRequestBuilder({
         </div>
       )}
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <label htmlFor="paper-request-notes" className="block">
           <span className="text-lede font-semibold text-[var(--ink-black)]">
             Anything else we should know?
@@ -319,7 +319,7 @@ export default function PaperRequestBuilder({
           onChange={(event) => onUpdate({ notes: event.target.value })}
           rows={4}
           maxLength={2000}
-          className="mt-4 w-full border border-[var(--rule)] bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="mt-4 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
         />
       </div>
 
@@ -332,20 +332,20 @@ export default function PaperRequestBuilder({
       {/* Said plainly and up front: a customer who expected a number needs to
           know there isn't one yet, and that is the intent, not a failure. */}
       {listed === null ? (
-        <p className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-4 text-fine font-bold text-[var(--ink-warn)]">
+        <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           Paper printing is quoted by hand — there is no instant price on this one
-          yet. Send it over and Gorilla Salem will reply with a price. Nothing is
+          yet. Send it over and Gorilla Printing will reply with a price. Nothing is
           charged until you agree to it.
         </p>
       ) : (
-        <p className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] p-4 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           {shipping.ok
-            ? `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+            ? `Send it over with your art. Gorilla Printing checks it and sends the invoice for ${formatPaperPrice(
                 Math.round((listed + shipping.price + estimateSalesTax(listed)) * 100) / 100
               )}: ${formatPaperPrice(listed)} printing, ${formatPaperPrice(
                 shipping.price
               )} shipping and ${formatPaperPrice(estimateSalesTax(listed))} tax. Nothing is charged until then.`
-            : `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+            : `Send it over with your art. Gorilla Printing checks it and sends the invoice for ${formatPaperPrice(
                 listed
               )} plus tax, with shipping at our cost. Nothing is charged until then.`}
         </p>

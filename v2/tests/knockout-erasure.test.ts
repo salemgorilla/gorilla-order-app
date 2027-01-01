@@ -106,7 +106,7 @@ describe("the customer is told what actually happened", () => {
     const copy = page.slice(start, start + 400);
 
     // Why: the design and the background are the same colour.
-    assert.match(copy, /close in colour/i);
+    assert.match(copy, /close in colou?r/i);
     // What next: the shop will do it by hand. Never a dead end.
     assert.match(copy, /by hand/i);
   });

@@ -6,11 +6,11 @@
  * 1 December (PR 227), then "Can we set up a schedule to change the theme
  * for seasons and holiday/special days?"
  *
- * WHAT A THEME DOES. It only recolours and decorates. Every ink it touches
- * is a token in app/globals.css; themeStylesheet() below writes one
- * `html[data-theme="<id>"] { --token: … }` block per theme, plus the rules
- * that show that theme's decor. Outside every theme the attribute is absent
- * and the house Order Desk inks apply exactly as before.
+ * WHAT A THEME DOES. It changes the page ground and the decorations, and
+ * nothing else. The ground is a token in app/globals.css;
+ * themeStylesheet() below writes one `html[data-theme="<id>"] { --token: … }`
+ * block per theme, plus the rules that show that theme's decor. Outside every
+ * theme the attribute is absent and the everyday look applies.
  *
  * WHY THE CHOICE IS MADE IN THE BROWSER. The page is statically rendered at
  * build time, so a theme picked on the server would be frozen to the day of
@@ -281,7 +281,7 @@ export function themeStylesheet(): string {
     const d = t.decor ?? {};
     if (d.header) out.push(`${sel} .decor-header{display:inline-block;background-image:${decorUrl(d.header)}}`);
     if (d.corner) out.push(`${sel} .decor-corner{display:block;background-image:${decorUrl(d.corner)}}`);
-    if (d.edge) out.push(`${sel} .quote-desk::after{content:"";background-image:${decorUrl(d.edge)}}`);
+    if (d.edge) out.push(`${sel} .site-header::after{content:"";background-image:${decorUrl(d.edge)}}`);
     if (d.countdown === "spring") out.push(`${sel} .snowman{display:flex}`);
     if (d.countdown === "new-year") {
       out.push(`${sel} .new-year{display:flex}${sel} .new-year-ball{background-image:${decorUrl("new-year-ball")}}`);

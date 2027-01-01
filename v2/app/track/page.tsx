@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import Header from "../../components/Header";
+import { SHOP, SHOP_TEL } from "../../lib/shop";
 import { STEP_LABELS } from "../../lib/order-status";
 
 type Status = {
@@ -91,18 +92,17 @@ function TrackForm() {
     <main className="min-h-screen bg-[var(--shirt-blank)]">
       <Header />
 
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-8 sm:py-16">
-        <p className="eyebrow">Order tracker</p>
-        <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
-          Where&rsquo;s my order?
-        </h1>
-        <p className="mt-3 text-lede text-[var(--ink-muted)]">
-          Enter your order number and the email your confirmation went to.
-        </p>
+      <div className="mx-auto max-w-2xl px-4 pb-16 sm:px-8">
+        <div className="loud-field py-10 sm:py-14">
+          <h1 className="text-hero tracking-display">Where&rsquo;s my order?</h1>
+          <p className="mt-3 text-lede">
+            Enter your order number and the email your confirmation went to.
+          </p>
+        </div>
 
         <form
           onSubmit={check}
-          className="mt-8 border border-[var(--rule)] bg-[var(--paper)] p-6"
+          className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
         >
           <label
             htmlFor="track-number"
@@ -119,7 +119,7 @@ function TrackForm() {
             // Uppercase on the way in: the number is printed uppercase on the
             // confirmation, and nobody should fail a lookup over shift key.
             onBlur={(event) => setQuoteNumber(event.target.value.toUpperCase())}
-            className="spec mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="spec mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
           />
 
           <label
@@ -135,13 +135,13 @@ function TrackForm() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
             autoComplete="email"
-            className="mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
           />
 
           <button
             type="submit"
             disabled={busy}
-            className="mt-5 min-h-[44px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-3 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-60"
+            className="btn btn-main mt-5 w-full text-body"
           >
             {busy ? "Checking…" : "Check my order"}
           </button>
@@ -149,7 +149,7 @@ function TrackForm() {
           {error && (
             <p
               role="alert"
-              className="mt-4 bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-warn)]"
+              className="mt-4 border-4 border-[var(--rush-red)] p-3 text-fine font-semibold leading-5 text-[var(--rush-red)]"
             >
               {error}
             </p>
@@ -160,7 +160,12 @@ function TrackForm() {
 
         <p className="mt-8 text-fine text-[var(--ink-muted)]">
           Can&rsquo;t find your number? It&rsquo;s at the top of your
-          confirmation email. Reply to that email and we&rsquo;ll look it up.
+          confirmation email. Reply to that email and we&rsquo;ll look it up, or
+          call the shop at{" "}
+          <a className="link whitespace-nowrap" href={SHOP_TEL}>
+            {SHOP.phone}
+          </a>
+          .
         </p>
       </div>
     </main>
@@ -168,20 +173,14 @@ function TrackForm() {
 }
 
 function StatusCard({ status }: { status: Status }) {
-  const onHold = status.stage === "hold";
-
   return (
     <section
       // Announced, because the answer arrives without the page moving and a
       // screen-reader user would otherwise not know it had.
       aria-live="polite"
-      className={`mt-6 border bg-[var(--paper)] p-6 ${
-        onHold
-          ? "border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)]"
-          : "border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)]"
-      }`}
+      className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
     >
-      <p className="spec text-fine uppercase tracking-eyebrow text-[var(--ink-muted)]">
+      <p className="spec text-fine text-[var(--ink-muted)]">
         {status.quoteNumber}
       </p>
 
@@ -197,22 +196,26 @@ function StatusCard({ status }: { status: Status }) {
           a progress display guessing at a position is a confident lie, and
           this is the screen someone opens when they are already unsure. */}
       {status.step !== null && (
-        <ol className="mt-6 grid grid-cols-4 gap-1">
+        <ol className="mt-6 grid gap-2 sm:grid-cols-4 sm:gap-1">
           {STEP_LABELS.map((label, index) => {
             const position = index + 1;
             const done = status.step !== null && position <= status.step;
 
             return (
-              <li key={label} className="min-w-0">
+              <li
+                key={label}
+                // Stacked on a phone: four across cut "Received" short.
+                className="flex min-w-0 items-center gap-3 sm:block"
+              >
                 <div
-                  className={`h-2 ${
-                    done ? "bg-[var(--gorilla-green)]" : "bg-[var(--rule)]"
+                  className={`h-2 w-10 shrink-0 sm:w-auto ${
+                    done ? "bg-[var(--go-green)]" : "bg-[var(--hair)]"
                   }`}
                 />
                 {/* The tick is not decoration — colour alone must never be
                     the only signal that a step is done. */}
                 <p
-                  className={`mt-2 truncate text-fine font-bold ${
+                  className={`text-fine font-bold sm:mt-2 ${
                     done
                       ? "text-[var(--ink-black)]"
                       : "text-[var(--ink-muted)]"
@@ -228,7 +231,7 @@ function StatusCard({ status }: { status: Status }) {
       )}
 
       {status.complete && (
-        <p className="mt-6 border-t border-[var(--rule)] pt-4 text-fine font-bold text-[var(--gorilla-green-dark)]">
+        <p className="mt-6 border-t border-[var(--hair)] pt-4 text-fine font-bold text-[var(--ink-black)]">
           This order is finished. Need the same again? Start a new quote and
           mention the order number — we keep your artwork on file.
         </p>

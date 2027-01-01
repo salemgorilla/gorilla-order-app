@@ -1,151 +1,119 @@
-# Order Desk — as built
+# The Gorilla look, as built
 
-The house design system, as it actually exists in this repo.
-Supersedes `DESIGN-BRIEF.md`, which described the app *before* this work and
-is kept only for its history of what was wrong.
+The look of the order app, the kiosk, Pro Desk, order tracking and the two
+start pages (`public/go`, `public/get-a-quote`). It follows Gorilla
+Printing's brand sheet v1 (January 1, 2027), which covers every Gorilla app
+and site. It replaced the "Order Desk" look (cream ground, hairline tickets,
+two greens, typewriter labels) on January 1, 2027.
 
-**Register:** Republic — cold, systematic, print-shop-as-institution.
-**Held constraint:** *every panel is a print ticket.* Hairline 1px frames,
-mono spec furniture, radius 0 everywhere, borders not shadows.
+**Three rules come first:**
+
+1. **Yellow only sits on black.**
+2. **Round means press it. Square means read it.**
+3. **One loud colour field per screen.** The rest is white, black and ash.
 
 ---
 
-## 1. Where the system lives
+## 1. Where it lives
 
-`app/globals.css` is the single source of truth. Every colour, the radius,
-the motion duration and the two font faces are declared there as CSS custom
-properties and mapped into the Tailwind v4 theme.
-
-**Change an ink there and it changes everywhere.** Do not reintroduce raw hex
-into a component — add a token instead.
+`app/globals.css` is the single source of truth: inks, type, buttons, chips,
+panels, focus ring. **Change an ink there and it changes everywhere.** Do not
+put raw hex in a component. The two start pages are plain HTML with their own
+copy of the same inks; `tests/brand-look.test.ts` holds them to the list.
 
 ### Inks
 
 | Token | Value | Use |
 |---|---|---|
-| `--ink-black` | `#111111` | Text, rules, frames |
-| `--ink-muted` | `#5f594e` | Secondary text (4.5:1 on the blank) |
-| `--ink-warn` | `#6b4e0f` | Caution text on `--surface-warn` |
-| `--shirt-blank` | `#f4f1ea` | Page ground, panel tint |
-| `--paper` | `#ffffff` | Panel fill above the ground |
-| `--rule` | `#8e8674` | 1px hairline frame — **container edges**. 3.61:1 on paper, 3.20:1 on blank. Was `#d8d2c4` (1.51:1), below the 3:1 WCAG floor for a UI boundary. Held by `tests/token-contrast.test.ts`. |
-| `--rule-faint` | `#d8d2c4` | Hairline **inside** an already-bordered container. Exempt from 3:1 on purpose — the container edge carries the structure. Never a container edge. |
-| `--gorilla-green` | `#2e7d32` | Brand. Never replace. |
-| `--gorilla-green-dark` | `#1b5e20` | Hover/pressed step |
-| `--green-bright` | `#5dbb63` | Ink-on-black surfaces only |
-| `--rush-red` | `#b23a2e` | Rush, late, error. Never decorative. Section eyebrows and product availability lines used to carry it and no longer do — an alarm ink on every section is not an alarm. On 2026-09-07 the last four holdouts went too: LABS in the wordmark, the submit button, the confirmation eyebrows and its Gmail button. The alarm ink now appears only where something is late, wrong, or about to be removed. |
-| `--rush-red-dark` | `#8c2c22` | Hover/pressed step |
-| `--surface-ok` / `--surface-warn` / `--surface-rush` | pale tints | Status panels |
+| `--ink-black` | `#080306` | Text, lines, header, footer, the main button |
+| `--fur-purple` | `#c027dd` | Links on white, and the Selected tag (white words). Not for words on ash or a tinted ground: it drops under 4.5:1 |
+| `--face-pink` | `#f759a7` | The loud field. Black words on it, never white |
+| `--eye-yellow` | `#f4ee04` | Words on black. Nowhere else |
+| `--paper` | `#ffffff` | Panels and fields |
+| `--ash` | `#eceaee` | Quiet panels |
+| `--hair` | `#cfcad3` | 1px between rows inside a panel. Never a panel's edge |
+| `--ink-muted` | `#5a535e` | Second-level text |
+| `--go-green` | `#2e7d32` | Paid and done marks only, always with a word |
+| `--rush-red` | `#b23a2e` | Rush, late, error, delete. Never decorative |
+| `--shirt-blank` | `#ffffff` | The page ground. A season may tint it |
+| `--loud`, `--loud-ink` | pink, black | The one loud field, all year |
+
+`--gorilla-green`, `--rule`, `--surface-*` and friends are still defined, as
+aliases to brand inks, only so branches written before this look do not lose
+their colours. Nothing in the app uses them. Delete them once PRs 248 and 255
+are in.
+
+### The loud field
+
+`.loud-field` runs the full width of the window. It is the top of the front
+page, the running price on every later step, and the top of order tracking.
+One per screen.
 
 ### Type
 
-- **Space Grotesk** — display and UI (`--font-display`)
-- **JetBrains Mono** — spec furniture *only* (`--font-spec`), via `.spec`
+Sansita 800 and 900 for headings, Archivo for everything else, both through
+`next/font`. No typewriter face: `.spec` now only lines up figures.
 
-Use `.spec` for things that are **real values**: quantities, ticket numbers,
-timestamps, sizes, counts. Mono is a signal that a number means something.
-Never decorative.
+The scale is in `@theme` in `globals.css` and is the only scale. Do not reach
+for `text-sm` or `text-lg`. Nothing a customer reads is under 14px.
 
-### The scale is the only scale
+Sentence case everywhere, headings included. No capitals with wide spacing,
+no small label stacked above a headline, and no facts strung together with
+dots: one fact to a line. Prices always show two decimals.
 
-Ten steps, all in `@theme` in `globals.css`: `spec · fine · body · value ·
-lede · head · section · display · hero · price`.
+### The logo
 
-**Do not reach for Tailwind's default ramp.** `text-sm`, `text-xs`, `text-base`
-and `text-lg` were exact shadows of `fine`, `spec`, `body` and `value`, and
-232 sites used them — so the scale governed about a quarter of the app and
-editing a token moved almost nothing. Three sites stay on the raw ramp on
-purpose and say why in place (two mono controls sized by their touch target,
-and the GS mark inside the drawn sticker, which is product art).
+`components/BrandLockup.tsx`: the gorilla's face (`public/brand`), then
+**Gorilla Printing** in white, then the tool's name in yellow, on black. The
+face is never under 40px, because under that the lettering in its mouth stops
+reading, which is why the name sits beside it in type. Every tool uses the
+same lockup with its own last word (Order, Pro Desk, Check in). The full-size
+face stands alone at 96px and up. There is no initials logo.
 
-`--text-display` and `--text-hero` are not the same job. `display` is also the
-glyph size inside the fixed 4rem/5rem badge squares in `UploadBox`,
-`QuoteConfirmation` and the handoff page; `hero` is the page headline and is
-fluid. Scaling `display` overflows three boxes.
+The names GorillaLabs and Gorilla Salem are not used on screen. The web
+addresses, the email addresses and the Instagram handle keep their spelling.
 
-Letterfit is a token too: `tracking-display` for headings, `tracking-eyebrow`
-for section markers. 39 eyebrows had once been hand-rolled across six
-different tracking values.
+### Shape
 
-> Historical note: the app rendered in **Arial** for its entire life. Geist was
-> loaded in `layout.tsx` and thrown away by a `font-family: Arial` line in
-> `globals.css` on the very next file. Do not put a `font-family` on `body`.
-
-### Weight is a step, not a default
-
-Space Grotesk carries 300–700, and the app uses four of those as roles:
-
-| Weight | Role |
-|---|---|
-| **700** `font-bold` | The answer: values (the right side of label/value pairs, option and product names, prices, filenames), headings, CTAs, eyebrows and uppercase section markers, warn/ok/alert panels, the wordmark |
-| **600** `font-semibold` | The question: form field labels and legends |
-| **500** `font-medium` | Furniture: muted pair micro-labels (Shape / Material / Each…), hint and caption sentences, secondary metadata |
-| **400** | Running prose |
-
-The test is on the rendered page, not the class list: in a label/value pair
-the value must be heavier than its label, or bold has stopped meaning
-anything. Before this rule the sticker details step rendered 90 elements at
-700 against 15 at 600 and none at 500 — question and answer typographically
-identical on an accessibility-critical form. After: 69 / 19 / 17, with 700
-left to things that are genuinely the point.
-
-Two deliberate exceptions. Eyebrows and uppercase section markers keep 700
-even when muted — they are headings, and dropping them to 500 would collide
-with the pair micro-labels that share their `text-spec uppercase
-tracking-eyebrow` costume; the muted colour already separates them. And
-inside parent blocks that set `font-medium` for the label column, values
-re-add `font-bold` per span rather than relying on inheritance.
-
-### Structure
-
-Radius `0`. Borders, not shadows — a hard offset `3px 3px 0` is permitted,
-blur never. Motion is 120ms linear and functional only.
-
----
+Panels, fields and photos are square with a 2px black line. Buttons and chips
+are fully round. No soft shadows, no gradients, no tints.
 
 ### Seasons
 
-Gabe, 2026-11-23: fall Thanksgiving colours through November, Christmas
-colours from 1 December. `lib/season.ts` holds the dates (month-day ranges on
-the shop's clock, so they recur every year): **Thanksgiving 1-30 Nov,
-Christmas 1-31 Dec, house inks from 1 Jan.** A tiny inline script in
-`<head>` sets `html[data-theme]` before first paint; the page is static, so
-choosing on the server would freeze the season to the last deploy.
+`lib/theme-calendar.ts` is the calendar and the only file to edit. A theme may
+set **one colour**, the page ground (`shirt-blank`), plus the stripe along the
+header, the drawings and the holiday cursor. The loud field is pink with black
+words every day (Gabe, 2027-01-01: "Pink all year"). Logo, fonts, black
+buttons, text and status colours stay put too (`tests/season.test.ts`). On a
+tinted ground a link's words go black and its underline stays purple.
 
-A season **recolours only**: `globals.css` overrides inks under
-`html[data-theme="<id>"]`, plus three seasonal slots (`--badge-fill`,
-`--badge-ink`, `--season-band`) that default to house inks. It never
-touches `--rush-red` (alarm) or `--cut-line` (functional), and
-`tests/season.test.ts` holds every season to the same contrast floors as
-the house palette. Preview with `?theme=thanksgiving`, `?theme=christmas` or
-`?theme=default`.
+An inline script in `<head>` sets `html[data-theme]` before first paint, on
+the shop's clock, because the page is static. Preview with `?theme=<id>`, or
+`?theme=default` for the everyday look.
 
-**New Year's Eve** (Gabe, 2026-12-28) runs 26 Dec to 1 Jan and takes over from
-Christmas. Its countdown (`decor.countdown: "new-year"`,
-`components/NewYearBall.tsx`) runs to midnight in Salem, with a ball that drops once
-a minute. The dates in `lib/theme-calendar.ts` win over any written here.
+Holiday cursors are desktop only and must never get in the way of ordering
+(Gabe, 2026-11-23).
 
-**Snow Day in Salem** (Gabe, 2026-12-28) runs 2 Jan to 6 Feb, over the plain
-Winter theme and in its inks. Its countdown (`"spring"`,
-`components/SpringSnowman.tsx`) is the days until the calendar's Spring, under
-a snowman who goes up a piece at a time each minute.
+**New Year's Eve** (Gabe, 2026-12-28) runs 26 Dec to 1 Jan, with a countdown
+to midnight in Salem (`components/NewYearBall.tsx`). **Snow Day in Salem**
+(same day) runs 2 Jan to 6 Feb, with the days until Spring under a snowman
+(`components/SpringSnowman.tsx`).
 
 ## 2. Affordances
 
-`components/ui/Chip.tsx` is the canonical selection control and carries the
-house rules once. `OptionSelector` and `QuantitySelector` are most of the
-form, and both delegate to it.
-
-| State | Treatment |
+| What | Treatment |
 |---|---|
-| Hover | **Ink inversion** (fill/text swap), 120ms linear |
-| Focus | 2px `--gorilla-green` outline, 2px offset — **never removed** |
-| Active | 2px translate |
-| Disabled | 40% opacity + `not-allowed`, no hover. Never a grey fill. |
-| Loading | Mono label. No spinner. |
+| Main button `.btn .btn-main` | Black, yellow words. Hover: purple, white words. One per screen |
+| Second button `.btn` | White, black words, 2px black line. Hover: black |
+| Delete `.btn .btn-del` | Red words and line. Hover: red |
+| Chip (`components/ui/Chip.tsx`) | Round. Selected: purple with white words |
+| Picker card `.pick` | Square. Selected: 4px black line **and** a purple "Selected" tag |
+| Focus | 3px ring, 3px away: black on light, yellow on black. **Never removed** |
+| Disabled | Ash with gray words, `not-allowed` |
+| Loading | The button says what is happening. No spinner |
+| Tap target | 48px or more |
 
-Selected chips also carry a **heavier border**, so the state survives
-greyscale and colour-blindness. Colour is never the only signal.
+Colour is never the only signal.
 
 ---
 
@@ -237,14 +205,13 @@ claim the order was placed.
 This app is a form filled in by walk-in customers, often on a phone. The
 following override the taste rules and are not negotiable:
 
-- **Sentence case** on labels and errors. No all-caps body text.
-  (Section eyebrows may stay caps — they are section markers, not labels.)
+- **Sentence case** everywhere.
 - Every input has a real `<label>` with `htmlFor`. **A placeholder is not a
   label** — it disappears on typing and is not reliably announced.
 - Correct `type` and `inputMode` so phones raise the right keyboard, plus
   `autocomplete` so autofill works.
 - Required state is carried by the word "(required)", not by colour alone.
-- 44px minimum touch targets. Checkboxes are small, so they are wrapped in a
+- 48px minimum touch targets. Checkboxes are small, so they are wrapped in a
   label that supplies the hit area.
 - Focus indication is never removed.
 
@@ -252,11 +219,6 @@ following override the taste rules and are not negotiable:
 
 ## 6. Still open
 
-- 39 eyebrows now share `tracking-eyebrow`, but most still hand-roll
-  `text-spec font-bold uppercase` instead of the `.eyebrow` class, because
-  `.eyebrow` hard-sets `color: var(--ink-muted)` and several of them are
-  deliberately `--rush-red` or `--gorilla-green`. Consolidating needs a colour
-  variant decided first.
 - No KPI strip or status flow chips from the reference build. The step bar
   landed — see §4.
 - A composite apparel proof — artwork placed on the garment photograph — is
@@ -311,7 +273,10 @@ means a Printavo reconciliation. Not worth it for furniture.
 
 ---
 
-## 8. Republic, applied — 2026-09-07
+## 8. The shop's own data on screen — 2026-09-07
+
+> The data below is still on screen. The way it was dressed (mono lines,
+> dotted rows, eyebrows, "Republic") went with the brand sheet on 2027-01-01.
 
 Gabe's tDR aesthetic guide (the "Republic desk" agent definition) was
 applied to the app. Its rule for a real business is that the agent governs
@@ -324,7 +289,7 @@ put the real data on screen:
 | Datum | Where it lives | Where the customer meets it |
 |---|---|---|
 | `GORILLA-*` item numbers | `lib/sku.ts` — the one spelling; `lib/printavo.ts` builds every invoice row from it | "Invoice line" on every design in the review card; a mono line under each design on the confirmation ticket; the family (`GORILLA-DECAL` / `-SIGN` / `-APPAREL`) as the review card's chip |
-| The address, the industry code, the year | `lib/shop.ts` | Header ("Quote desk / 47 Canal Street · Salem, MA"), hero eyebrow, footer ("est. 2003", NAICS 323111), pickup notice |
+| The address, the year | `lib/shop.ts` | Footer (address, phone, "since 2003"), pickup notice |
 | Minimums and the tax rate | `lib/signs-pricing-config.ts`, `lib/tax.ts` | The three terms under the price anchor and the footer's one line of terms — read live, so they cannot lag the config |
 | The reference sticker's SKU and material | `lib/reference-quote.ts` + `SKU.DECAL` | The mono line inside the price anchor |
 
@@ -344,10 +309,8 @@ it. Printed on Canal Street." is two things the app can prove. Copy that
 could head any quote tool in the category ("made simple") was the failure
 the guide names first, and it is gone.
 
-**The NAICS code is the filed one, not the guide's.** The guide guessed
-323113 (screen printing); Gabe's paperwork says 323111, Commercial Printing
-(except Screen and Books), and the paperwork wins (Gabe, 2026-09-07). The
-founding year is 2003 (Gabe, same day) and sits in the footer eyebrow as
-"est. 2003". Both live in `lib/shop.ts` — provenance is only furniture if
-it is true, and these two were kept off screen until Gabe supplied them.
+**No industry code on customer screens.** The footer carried a NAICS code
+until Gabe took it off (2027-01-01: "No need for industry code to be
+displayed"). The founding year is 2003 (Gabe, 2026-09-07) and lives in
+`lib/shop.ts`; provenance is only furniture if it is true.
 

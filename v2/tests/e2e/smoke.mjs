@@ -94,7 +94,7 @@ const CATALOG = {
     the documented signs/apparel shape and the confirmation's fallback path. */
 const QUOTE_RESPONSE = {
   success: true,
-  message: "Quote received by Gorilla Salem.",
+  message: "Quote received by Gorilla Printing.",
   quoteNumber: "GS-SMOKE",
   receivedAt: new Date().toISOString(),
   quote: {},
@@ -129,7 +129,7 @@ function formField(raw, name) {
 async function reviewText(page) {
   return page.evaluate(() => {
     const heading = [...document.querySelectorAll("p")].find(
-      (p) => p.textContent === "Review Your Quote"
+      (p) => p.textContent === "Review your quote"
     );
     let el = heading;
     for (let i = 0; i < 5 && el; i += 1) {
@@ -162,8 +162,8 @@ function summaryLabels(reviewBlock) {
    *
    * The first version filtered on shape alone (short, letters and spaces),
    * which admits values exactly as readily as labels: it returned
-   * "Vinyl Banner", "Basic Tee", "White", "Coroplast" and "REVIEW YOUR
-   * QUOTE" alongside the real labels, so the "stable snapshot of the
+   * "Vinyl Banner", "Basic Tee", "White", "Coroplast" and "Review your
+   * quote" alongside the real labels, so the "stable snapshot of the
    * block's structure" it claimed to be was a list of whatever happened to
    * be wordy. A required-label check could in principle have been satisfied
    * by a VALUE with the same text.
@@ -182,13 +182,13 @@ function summaryLabels(reviewBlock) {
     "Material",
     "Finishing",
     "Sides",
-    "Print Locations",
-    "Ink Colors",
+    "Print locations",
+    "Ink colors",
     "Artwork",
     "Invoice line",
     "Estimated total",
-    "ESTIMATED EACH",
-    "Needed By",
+    "Estimated each",
+    "Needed by",
   ]);
 
   const lines = reviewBlock.split("\n").map((line) => line.trim());
@@ -667,21 +667,21 @@ try {
 
     /**
      * Apparel's own rows — NOT the signs list. It names a Garment rather
-     * than a Product, and its money row is "ESTIMATED EACH", never
+     * than a Product, and its money row is "Estimated each", never
      * "Estimated total": the estimate language is the invariant, and this
      * is where it gets to be checked as structure rather than as prose.
      */
     const apparelLabels = summaryLabels(review);
     check(
       "apparel: the summary block still renders its spec rows",
-      ["Garment", "Color", "Quantity", "Sizes", "Print Locations", "Ink Colors"].every(
+      ["Garment", "Color", "Quantity", "Sizes", "Print locations", "Ink colors"].every(
         (label) => apparelLabels.includes(label)
       ),
       `saw [${apparelLabels.join(", ")}]`
     );
     check(
       "apparel: the money row is an ESTIMATE, not a total",
-      /ESTIMATED EACH/.test(review) && !/^Estimated total$/m.test(review),
+      /^Estimated each$/m.test(review) && !/^Estimated total$/m.test(review),
       JSON.stringify(review.slice(0, 160))
     );
     console.log(`      apparel summary: ${apparelLabels.join(" | ")}`);
@@ -770,7 +770,7 @@ try {
     const review = await reviewText(page);
     check(
       `${at}: review repeats the request and none of the tee's answers`,
-      /VC300A/.test(review) && /Dickies/.test(review) && /30/.test(review) && !/Basic Tee|Ink Colors|\$\d/.test(review),
+      /VC300A/.test(review) && /Dickies/.test(review) && /30/.test(review) && !/Basic Tee|Ink colors|\$\d/.test(review),
       JSON.stringify(review.slice(0, 300))
     );
     check(`${at}: no pay question`, (await page.locator("[data-pay-choice]").count()) === 0);
@@ -816,7 +816,7 @@ try {
     await page.click('button:text-is("Dad Hats")');
     await page.waitForSelector('[data-testid="embroidery-options"]');
     const printing = await page
-      .locator('[data-testid="print-method"], h3:has-text("Ink Colors"), p:text-is("Print Locations"), p:text-is("Current Breakdown")')
+      .locator('[data-testid="print-method"], h3:has-text("Ink Colors"), p:text-is("Print locations"), p:text-is("Current breakdown")')
       .count();
     check(`${at}: asks about embroidery and nothing about printing`, printing === 0, `${printing} printing questions`);
     check(`${at}: says the price includes $35 digitizing`, /Includes a one-time \$35\.00/.test(await page.innerText('[data-testid="digitizing-note"]')));

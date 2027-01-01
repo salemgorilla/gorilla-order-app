@@ -138,7 +138,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
   return (
     <div
       className={`mt-4 bg-[var(--shirt-blank)] p-5 ${
-        loud ? "border-2 border-[var(--ink-black)]" : "border border-[var(--rule)]"
+        loud ? "border-2 border-[var(--ink-black)]" : "border-2 border-[var(--ink-black)]"
       }`}
     >
       <p className="eyebrow">
@@ -161,7 +161,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
           <button
             type="button"
             onClick={start}
-            className="mt-4 min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+            className="btn btn-main mt-4 min-h-[56px] text-body"
           >
             Show me the code
           </button>
@@ -171,7 +171,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
       {(status === "waiting" || status === "fetching") && (
         <div className="mt-4 flex flex-wrap items-center gap-6">
           <div
-            className="w-44 shrink-0 border border-[var(--rule)] bg-white p-3"
+            className="w-44 shrink-0 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3"
             // The library returns a complete, self-contained SVG document
             // built from the URL this component just generated. No user input
             // reaches it.
@@ -191,7 +191,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
             <button
               type="button"
               onClick={() => setStatus("idle")}
-              className="mt-4 min-h-[44px] cursor-pointer border border-[var(--rule)] px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+              className="btn mt-4 text-fine"
             >
               Never mind
             </button>
@@ -200,7 +200,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
       )}
 
       {status === "done" && (
-        <p className="mt-3 bg-[var(--surface-ok)] p-3 text-fine font-bold text-[var(--gorilla-green-dark)]">
+        <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           ✓ Your file came through and is on this screen now.
         </p>
       )}
@@ -208,7 +208,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
       {status === "off" && (
         // Says which thing is not set up, so a member of staff can report
         // something useful rather than "the QR thing is broken".
-        <p className="mt-3 bg-[var(--surface-warn)] p-3 text-fine font-bold leading-5 text-[var(--ink-warn)]">
+        <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
           Phone hand-off isn&rsquo;t switched on for this deployment (blob
           storage is not connected). Use the upload box above, or email the file
           in.
@@ -217,13 +217,13 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
 
       {status === "error" && (
         <div className="mt-3">
-          <p className="bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]">
+          <p className="on-ash bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
             {error}
           </p>
           <button
             type="button"
             onClick={start}
-            className="mt-3 min-h-[44px] cursor-pointer border border-[var(--rule)] px-4 text-fine font-bold text-[var(--ink-black)] hover:border-[var(--ink-black)]"
+            className="btn mt-3 text-fine"
           >
             Show a new code
           </button>

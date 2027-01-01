@@ -132,7 +132,7 @@ describe("the last screen", () => {
     const text = textOf(html);
     assert.match(text, /Pay at the shop Your order is in\. Pay when you stop by\./);
     assert.match(text, /Bring cash or a check \$1,018\.50 That's \$31\.50 less than paying by card\./);
-    assert.match(text, /Gorilla Salem, 47 Canal Street, Salem\./);
+    assert.match(text, /Gorilla Printing, 47 Canal Street, Salem\./);
     assert.match(html, /href="tel:\+19787457755"/);
     assert.doesNotMatch(text, /Pay now|Payment link|bank transfer/i);
   });
@@ -147,7 +147,7 @@ describe("the last screen", () => {
 
   test("an order with neither reads exactly as it did", () => {
     const text = textOf(confirmation({}));
-    assert.match(text, /Quote Received Your request was sent to Gorilla Salem\./);
+    assert.match(text, /Quote received Your request was sent to Gorilla Printing\./);
     assert.doesNotMatch(text, /Pay at the shop|Two ways to pay/);
   });
 });

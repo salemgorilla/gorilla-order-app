@@ -136,9 +136,9 @@ describe("which print takes which price", () => {
 
   test("72 tees, 1 colour front and back, in figures a human can check", () => {
     const quote = quoteApparelCart([line(TEE, 72)], spec(["Front", "Back"]));
-    // $3.00 + 3% = $3.09, $1.65 + 3% = $1.70: $4.79 x 72, and two screens.
-    assert.equal(quote.printTotal, 344.88);
-    assert.equal(quote.total, round2(72 * 5 + 344.88 + 51.5));
+    // $4.29 + 3% = $4.42 on each side: $8.84 x 72, and two screens.
+    assert.equal(quote.printTotal, 636.48);
+    assert.equal(quote.total, round2(72 * 5 + 636.48 + 51.5));
   });
 });
 
@@ -283,9 +283,9 @@ describe("the Printavo printing row says how it was priced", () => {
 
   test("tees alone: the two sides added into one price", () => {
     const { pricing, row } = printRow([line(TEE, 72)], ["Front", "Back"]);
-    assert.match(row.description, /72 x \$4\.79$/);
+    assert.match(row.description, /72 x \$8\.84$/);
     assert.equal(row.price, pricing.printTotal);
-    assert.equal(row.price, 344.88);
+    assert.equal(row.price, 636.48);
   });
 
   test("tees and hoodies: both prices, and they make the row's own total", () => {

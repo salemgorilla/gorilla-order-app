@@ -276,7 +276,7 @@ export default function CalibratePage() {
   if (!unlocked) {
     return (
       <main className="mx-auto max-w-md p-6 pt-24">
-        <form onSubmit={unlock} className="border border-[var(--rule)] bg-white p-6">
+        <form onSubmit={unlock} className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
           <p className="eyebrow">Staff</p>
           <h1 className="mt-2 text-lede font-bold text-[var(--ink-black)]">
             Garment zone calibration
@@ -296,11 +296,11 @@ export default function CalibratePage() {
             autoComplete="off"
             value={pin}
             onChange={(event) => setPin(event.target.value)}
-            className="spec mt-1 w-full border border-[var(--rule)] bg-[var(--paper)] p-3 text-value tracking-[0.3em] text-[var(--ink-black)]"
+            className="spec mt-1 w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3 text-value tracking-[0.3em] text-[var(--ink-black)]"
           />
 
           {gateError && (
-            <p role="alert" className="mt-3 bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]">
+            <p role="alert" className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
               {gateError}
             </p>
           )}
@@ -308,7 +308,7 @@ export default function CalibratePage() {
           <button
             type="submit"
             disabled={gateBusy}
-            className="mt-5 min-h-[56px] w-full cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] hover:bg-[var(--gorilla-green-dark)] disabled:opacity-60"
+            className="btn btn-main mt-5 min-h-[56px] w-full text-body"
           >
             {gateBusy ? "Checking…" : "Unlock"}
           </button>
@@ -331,7 +331,7 @@ export default function CalibratePage() {
       </p>
 
       {catalogError && (
-        <p role="alert" className="mt-4 bg-[var(--surface-warn)] p-3 text-fine font-bold text-[var(--ink-warn)]">
+        <p role="alert" className="on-ash mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           {catalogError}
         </p>
       )}
@@ -342,7 +342,7 @@ export default function CalibratePage() {
           <select
             value={styleId}
             onChange={(event) => pickStyle(event.target.value)}
-            className="mt-1 block border border-[var(--rule)] bg-white p-2 text-fine"
+            className="mt-1 block border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2 text-fine"
           >
             {apparelCatalogStyles.map((style) => (
               <option key={style} value={style}>
@@ -358,7 +358,7 @@ export default function CalibratePage() {
           <select
             value={side}
             onChange={(event) => pickSide(event.target.value as Side)}
-            className="mt-1 block border border-[var(--rule)] bg-white p-2 text-fine"
+            className="mt-1 block border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2 text-fine"
           >
             <option value="front">Front</option>
             <option value="back">Back</option>
@@ -370,7 +370,7 @@ export default function CalibratePage() {
           <select
             value={colorIndex}
             onChange={(event) => setColorIndex(Number(event.target.value))}
-            className="mt-1 block max-w-56 border border-[var(--rule)] bg-white p-2 text-fine"
+            className="mt-1 block max-w-56 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2 text-fine"
           >
             {colors.map((c, index) => (
               <option key={c.colorName} value={index}>
@@ -385,7 +385,7 @@ export default function CalibratePage() {
           <select
             value={artAspect}
             onChange={(event) => setArtAspect(event.target.value as "wide" | "tall")}
-            className="mt-1 block border border-[var(--rule)] bg-white p-2 text-fine"
+            className="mt-1 block border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2 text-fine"
           >
             <option value="wide">Wide (3:1)</option>
             <option value="tall">Tall (3:4)</option>
@@ -394,7 +394,7 @@ export default function CalibratePage() {
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <figure className="border border-[var(--rule)] bg-white p-3">
+        <figure className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3">
           {photoUrl ? (
             <div
               ref={photoBoxRef}
@@ -434,12 +434,12 @@ export default function CalibratePage() {
               {products.length ? "No photo for this side." : "Loading catalog…"}
             </div>
           )}
-          <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
             Drag the box · corner handle resizes
           </figcaption>
         </figure>
 
-        <figure className="border border-[var(--rule)] bg-white p-3">
+        <figure className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3">
           {mockupUrl ? (
             <img src={mockupUrl} alt="Test artwork composited on the garment" className="block w-full" />
           ) : (
@@ -447,7 +447,7 @@ export default function CalibratePage() {
               Composite renders here.
             </div>
           )}
-          <figcaption className="mt-3 border-t border-[var(--rule)] pt-2 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+          <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
             What the customer&rsquo;s preview would show
           </figcaption>
         </figure>
@@ -471,7 +471,7 @@ export default function CalibratePage() {
               max={1}
               value={Number(value.toFixed(3))}
               onChange={(event) => setField(field, event.target.value)}
-              className="spec mt-1 block w-28 border border-[var(--rule)] bg-white p-2 text-fine"
+              className="spec mt-1 block w-28 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-2 text-fine"
             />
           </label>
         ))}
@@ -484,20 +484,20 @@ export default function CalibratePage() {
               [styleId]: { ...current[styleId], [side]: zone },
             }))
           }
-          className="min-h-[44px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-5 text-fine font-bold text-white hover:bg-[var(--gorilla-green-dark)]"
+          className="btn btn-main text-fine"
         >
           Save {side} of {styleId}
         </button>
       </div>
 
       {snippet && (
-        <div className="mt-6 border border-[var(--rule)] bg-white p-4">
+        <div className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4">
           <div className="flex items-center justify-between gap-4">
             <p className="eyebrow">For lib/garment-zones.ts</p>
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(snippet)}
-              className="cursor-pointer border border-[var(--rule)] px-4 py-2 text-fine font-bold hover:border-[var(--ink-black)]"
+              className="btn text-fine"
             >
               Copy
             </button>

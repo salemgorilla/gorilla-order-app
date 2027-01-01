@@ -281,15 +281,15 @@ export function buildSignsPayloadParts(
             ? { rushFee: pricing.rushFee }
             : {}),
           quoteRequired: false,
-          note: `${pricing.note} Estimate — Gorilla Salem confirms artwork and add-ons before production.`,
+          note: `${pricing.note} Estimate — Gorilla Printing confirms artwork and add-ons before production.`,
         }
       : {
           total: 0,
           quoteRequired: true,
           note: special.specialOrder
-            ? "Special order — the customer's material, size or finish is not on the list. Priced by hand by Gorilla Salem."
+            ? "Special order — the customer's material, size or finish is not on the list. Priced by hand by Gorilla Printing."
             : pricing.reason ||
-              "Priced by hand. Gorilla Salem will reply with the price.",
+              "Priced by hand. Gorilla Printing will reply with the price.",
         },
   };
 }

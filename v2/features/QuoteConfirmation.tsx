@@ -280,20 +280,20 @@ export default function QuoteConfirmationScreen({
       <Header />
 
       <div className="mx-auto grid min-h-[80vh] max-w-5xl place-items-center px-4 py-10 sm:px-8 sm:py-16">
-        <div className="w-full border border-[var(--rule)] bg-white p-6 sm:p-10">
+        <div className="w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6 sm:p-10">
           <div className="text-center">
-            <div className="mx-auto grid h-20 w-20 place-items-center bg-[var(--gorilla-green)] text-display text-white">
+            <div className="mx-auto grid h-20 w-20 place-items-center bg-[var(--go-green)] text-display text-[var(--paper)]">
               ✓
             </div>
 
-            <p className="mt-8 text-fine font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="mt-8 text-fine font-bold text-[var(--ink-muted)]">
               {isDeposit
                 ? "Deposit to get started"
                 : canPayNow
                 ? "Ready to pay"
                 : payInPerson
                 ? "Pay at the shop"
-                : "Quote Received"}
+                : "Quote received"}
             </p>
 
             <h1 className="mt-3 text-hero font-bold tracking-display text-[var(--ink-black)]">
@@ -301,7 +301,7 @@ export default function QuoteConfirmationScreen({
                 ? "Your quote is priced and ready."
                 : payInPerson
                 ? "Your order is in. Pay when you stop by."
-                : "Your request was sent to Gorilla Salem."}
+                : "Your request was sent to Gorilla Printing."}
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-lede leading-8 text-[var(--ink-muted)]">
@@ -309,17 +309,17 @@ export default function QuoteConfirmationScreen({
                 ? "Your price is set, so there's nothing to wait for. Pay below and we'll send a proof before anything goes to print."
                 : payInPerson
                 ? "There's nothing to pay online. We start once it's paid, and we'll send a proof before anything goes to print."
-                : "We received your quote request. Gorilla Salem will review your artwork, timeline, and details before production."}
+                : "We received your quote request. Gorilla Printing will review your artwork, timeline, and details before production."}
             </p>
           </div>
 
           {payUrl && (
-            <div className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--surface-ok)] p-6 text-center">
+            <div className="on-ash mt-8 border-2 border-[var(--ink-black)] bg-[var(--ash)] p-6 text-center">
               <a
                 href={payUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block w-full border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-8 py-5 text-lede font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--gorilla-green)] sm:w-auto"
+                className="btn btn-main w-full px-8 py-5 text-lede sm:w-auto"
               >
                 {isDeposit ? "Pay 50% deposit" : "Pay now"}
                 {typeof payAmount === "number" && payAmount > 0
@@ -375,9 +375,9 @@ export default function QuoteConfirmationScreen({
           {(quoteConfirmation?.droppedArtwork?.length ?? 0) > 0 && (
             <div
               role="alert"
-              className="mt-8 border-l-4 border-[var(--rush-red)] bg-[var(--surface-warn)] p-6"
+              className="border-4 border-[var(--rush-red)] bg-[var(--paper)] mt-8 p-6"
             >
-              <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--rush-red)]">
+              <p className="text-spec font-bold text-[var(--rush-red)]">
                 One more step — your artwork
               </p>
 
@@ -396,12 +396,12 @@ export default function QuoteConfirmationScreen({
               <p className="mt-3 text-fine font-bold leading-6 text-[var(--ink-black)]">
                 Email the file to{" "}
                 <a
-                  className="underline decoration-1 underline-offset-2"
+                  className="link"
                   href="mailto:quote@gorillasalem.com"
                 >
                   quote@gorillasalem.com
                 </a>{" "}
-                with your quote number &mdash; the Open Gmail Draft button
+                with your quote number &mdash; the Open Gmail draft button
                 below starts that message for you. Everything else arrived:
                 don&rsquo;t resubmit the order.
               </p>
@@ -424,7 +424,7 @@ export default function QuoteConfirmationScreen({
             */}
           {quoteConfirmation?.duplicate && (
             <div className="mt-8 border-2 border-[var(--ink-black)] p-5">
-              <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+              <p className="text-spec font-bold text-[var(--ink-black)]">
                 Already received
               </p>
 
@@ -437,12 +437,12 @@ export default function QuoteConfirmationScreen({
             </div>
           )}
 
-          <div className="mt-8 bg-[var(--shirt-blank)] p-6 text-center">
-            <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-              Quote Number
+          <div className="on-ash bg-[var(--ash)] mt-8 p-6 text-center">
+            <p className="text-spec font-bold text-[var(--ink-muted)]">
+              Quote number
             </p>
 
-            <p className="mt-2 text-section font-bold tracking-display text-[var(--gorilla-green)]">
+            <p className="mt-2 text-section font-bold tracking-display text-[var(--ink-black)]">
               {quoteConfirmation?.quoteNumber || "Pending"}
             </p>
 
@@ -465,7 +465,7 @@ export default function QuoteConfirmationScreen({
             {!kiosk.enabled && showTracker && (
               <p className="mt-5 text-fine font-medium leading-6 text-[var(--ink-muted)]">
                 <a
-                  className="underline decoration-1 underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)]"
+                  className="link"
                   href={getTrackUrl(quoteConfirmation?.quoteNumber)}
                 >
                   Check on this quote any time
@@ -505,8 +505,8 @@ export default function QuoteConfirmationScreen({
           )}
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <div className=" border border-[var(--rule)] p-5">
-              <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className=" border-2 border-[var(--ink-black)] p-5">
+              <p className="text-spec font-bold text-[var(--ink-muted)]">
                 Customer
               </p>
 
@@ -525,15 +525,15 @@ export default function QuoteConfirmationScreen({
               )}
             </div>
 
-            <div className=" border border-[var(--rule)] p-5">
-              <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className=" border-2 border-[var(--ink-black)] p-5">
+              <p className="text-spec font-bold text-[var(--ink-muted)]">
                 {isPaperSubmitted
-                  ? "Paper Details"
+                  ? "Paper details"
                   : isApparelSubmitted
-                  ? "Apparel Details"
+                  ? "Apparel details"
                   : isSignsSubmitted
-                  ? "Signs Details"
-                  : "Sticker Details"}
+                  ? "Signs details"
+                  : "Sticker details"}
               </p>
 
               {isPaperSubmitted && paperSpec ? (
@@ -563,7 +563,7 @@ export default function QuoteConfirmationScreen({
                   {signsQuote.designs.map((design, index) => (
                     <div key={design.id}>
                       {signsQuote.designs.length > 1 && (
-                        <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                        <p className="spec text-spec text-[var(--ink-muted)]">
                           Design {String(index + 1).padStart(2, "0")}
                         </p>
                       )}
@@ -600,7 +600,7 @@ export default function QuoteConfirmationScreen({
                   </p>
                   <p className="mt-1 whitespace-pre-wrap text-fine font-medium text-[var(--ink-muted)]">
                     {apparelQuote.specialOrderNotes.trim() ||
-                      "Details to be confirmed with Gorilla Salem"}
+                      "Details to be confirmed with Gorilla Printing"}
                   </p>
                 </>
               ) : // Condition order matters to tests/apparel-request-truth,
@@ -629,7 +629,7 @@ export default function QuoteConfirmationScreen({
                       </p>
                     </div>
                   ))}
-                  <p className="border-t border-[var(--rule-faint)] pt-3 text-fine font-medium text-[var(--ink-muted)]">
+                  <p className="border-t border-[var(--hair)] pt-3 text-fine font-medium text-[var(--ink-muted)]">
                     {describePrint(apparelQuote)} • {apparelQuote.printLocations.join(", ")}
                   </p>
                 </div>
@@ -661,7 +661,7 @@ export default function QuoteConfirmationScreen({
                   {order.items.map((item, index) => (
                     <div key={item.id}>
                       {order.items.length > 1 && (
-                        <p className="spec text-spec uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                        <p className="spec text-spec text-[var(--ink-muted)]">
                           Design {String(index + 1).padStart(2, "0")}
                         </p>
                       )}
@@ -683,8 +683,8 @@ export default function QuoteConfirmationScreen({
               )}
             </div>
 
-            <div className=" border border-[var(--rule)] p-5">
-              <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <div className=" border-2 border-[var(--ink-black)] p-5">
+              <p className="text-spec font-bold text-[var(--ink-muted)]">
                 Estimate
               </p>
 
@@ -695,8 +695,8 @@ export default function QuoteConfirmationScreen({
                   </p>
                   <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
                     {paperListed === null
-                      ? "Gorilla Salem will reply with your price"
-                      : "Not charged yet. Gorilla Salem checks your art and sends the invoice"}
+                      ? "Gorilla Printing will reply with your price"
+                      : "Not charged yet. Gorilla Printing checks your art and sends the invoice"}
                   </p>
                 </>
               ) : isSignsSubmitted ? (
@@ -739,7 +739,7 @@ export default function QuoteConfirmationScreen({
                       Quoted by hand
                     </p>
                     <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                      Gorilla Salem will reply with your price
+                      Gorilla Printing will reply with your price
                     </p>
                   </>
                 )
@@ -760,7 +760,7 @@ export default function QuoteConfirmationScreen({
                       Quoted by hand
                     </p>
                     <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                      Gorilla Salem will reply with your price
+                      Gorilla Printing will reply with your price
                     </p>
                   </>
                 ) : unpricedGarment ? (
@@ -802,7 +802,7 @@ export default function QuoteConfirmationScreen({
                       <BankTransferNote refund={hoodieSpecialSaving(apparelPricing.total)} />
                     )}
                     <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-                      Final pricing reviewed by Gorilla Salem
+                      Final pricing reviewed by Gorilla Printing
                     </p>
                   </>
                 )
@@ -852,7 +852,7 @@ export default function QuoteConfirmationScreen({
                    * because the muted rows above it are furniture.
                    */}
                   {priceMoved && (
-                    <p className="mt-3 border-t border-[var(--rule)] pt-3 text-fine font-medium leading-5 text-[var(--ink-black)]">
+                    <p className="mt-3 border-t border-[var(--hair)] pt-3 text-fine font-medium leading-5 text-[var(--ink-black)]">
                       Our prices changed while you were building this quote,
                       so your total was recalculated — you were seeing $
                       <span data-money="quoted-before">
@@ -878,16 +878,16 @@ export default function QuoteConfirmationScreen({
             </div>
           </div>
 
-          <div className="mt-6 bg-[var(--surface-warn)] p-5">
+          <div className="on-ash mt-6 bg-[var(--ash)] p-5">
             <p className="text-fine font-medium leading-6 text-[var(--ink-muted)]">
-              This is an estimate, not a final invoice. Gorilla Salem will
+              This is an estimate, not a final invoice. Gorilla Printing will
               confirm pricing, timeline, and artwork readiness before
               production starts.
             </p>
 
             <p className="mt-3 text-fine font-bold leading-6 text-[var(--ink-muted)]">
-              Use Copy Quote Details as a backup, or click Open Gmail Draft to
-              open a pre-filled Gmail compose window addressed to Gorilla Salem.
+              Use Copy quote details as a backup, or click Open Gmail draft to
+              open a pre-filled Gmail compose window addressed to Gorilla Printing.
             </p>
           </div>
 
@@ -902,7 +902,7 @@ export default function QuoteConfirmationScreen({
            * and the block above renders correctly from that response. The
            * problem is where it SITS. Between it and the end of the page are
            * the quote number, three detail cards, a disclaimer, and then a
-           * row whose first button is a white "Copy Quote Details". On a
+           * row whose first button is a white "Copy quote details". On a
            * phone the last thing under the customer's thumb is a backup
            * action, and the one thing the shop needs them to do is four
            * scrolls back up.
@@ -916,7 +916,7 @@ export default function QuoteConfirmationScreen({
               href={payUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 block w-full border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-8 py-5 text-center text-lede font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--gorilla-green)]"
+              className="btn btn-main mt-8 w-full px-8 py-5 text-lede"
             >
               {isDeposit ? "Pay 50% deposit" : "Pay now"}
               {typeof payAmount === "number" && payAmount > 0
@@ -934,9 +934,9 @@ export default function QuoteConfirmationScreen({
             <button
               type="button"
               onClick={onCopy}
-              className=" border border-[var(--gorilla-green)] bg-white px-6 py-4 font-bold text-[var(--gorilla-green)] transition hover:bg-[var(--shirt-blank)]"
+              className="btn"
             >
-              Copy Quote Details
+              Copy quote details
             </button>
 
             <a
@@ -946,37 +946,37 @@ export default function QuoteConfirmationScreen({
               // INK BLACK with the house inversion, not RUSH RED: an email
               // draft is not an alarm, and the alarm ink on a button teaches
               // the customer it means "press me" instead of "late".
-              className="border-2 border-[var(--ink-black)] bg-[var(--ink-black)] px-6 py-4 text-center font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+              className="btn"
             >
-              Open Gmail Draft
+              Open Gmail draft
             </a>
 
             <button
               type="button"
               onClick={onStartNew}
-              className=" bg-[var(--gorilla-green)] px-6 py-4 font-bold text-white transition hover:bg-[var(--gorilla-green-dark)]"
+              className="btn"
             >
-              Start New Quote
+              Start a new quote
             </button>
           </div>
 
           {copyStatus === "copied" && (
-            <p className="mt-3 text-center text-fine font-bold text-[var(--gorilla-green)]">
+            <p className="mt-3 text-center text-fine font-bold text-[var(--ink-black)]">
               Quote details copied to your clipboard.
             </p>
           )}
           {copyStatus === "error" && (
             <p className="mt-3 text-center text-fine font-bold text-[var(--rush-red)]">
-              Couldn&apos;t copy automatically — use Open Gmail Draft instead.
+              Couldn&apos;t copy automatically — use Open Gmail draft instead.
             </p>
           )}
 
           <button
             type="button"
             onClick={onBackToBuilder}
-            className="mt-4 w-full bg-[var(--shirt-blank)] px-8 py-4 font-bold text-[var(--ink-muted)] transition hover:bg-[var(--shirt-blank)]"
+            className="link mt-4 min-h-[48px] w-full text-fine"
           >
-            Back to Builder
+            Back to the order form
           </button>
 
           {/* Last. Never at the counter, where the next customer is waiting,

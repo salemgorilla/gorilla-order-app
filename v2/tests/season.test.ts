@@ -261,39 +261,31 @@ function contrast(a: string, b: string) {
 
 for (const theme of THEME_CALENDAR) {
   describe(`${theme.id} inks`, () => {
-    const t: Record<string, string> = {
-      ...house,
-      "badge-fill": house["gorilla-green"],
-      ...(theme.colors as Record<string, string>),
-    };
+    const t: Record<string, string> = { ...house, ...(theme.colors as Record<string, string>) };
+    // What is really drawn on the ground and on the loud field. Purple is not
+    // here on purpose: on a season's ground a link's words go black
+    // (html[data-theme] { --link } in globals.css).
     const text: Array<[string, string]> = [
       ["ink-black", "paper"],
       ["ink-black", "shirt-blank"],
+      ["ink-black", "ash"],
+      ["loud-ink", "loud"],
       ["ink-muted", "paper"],
       ["ink-muted", "shirt-blank"],
-      ["ink-muted", "surface-ok"],
+      ["ink-muted", "ash"],
       ["rush-red", "paper"],
       ["rush-red", "shirt-blank"],
-      // The accent is text (prices, links) AND a fill under white type.
-      ["gorilla-green", "paper"],
-      ["gorilla-green", "shirt-blank"],
-      ["gorilla-green", "surface-ok"],
-      ["paper", "gorilla-green"],
-      ["paper", "gorilla-green-dark"],
-      ["green-bright", "ink-black"],
-      ["ink-warn", "surface-warn"],
-      ["paper", "badge-fill"],
     ];
+    // Gabe, 2027-01-01: "Pink all year".
+    it("leaves the loud field pink with black words, and changes only the ground", () => {
+      assert.deepEqual(Object.keys(theme.colors), ["shirt-blank"]);
+      assert.equal(t.loud, house["face-pink"]);
+      assert.equal(t["loud-ink"], house["ink-black"]);
+    });
     for (const [ink, ground] of text) {
       it(`--${ink} on --${ground} ≥ 4.5:1`, () => {
         const r = contrast(t[ink], t[ground]);
         assert.ok(r >= 4.5, `${t[ink]} on ${t[ground]}: ${r.toFixed(2)}:1`);
-      });
-    }
-    for (const ground of ["paper", "shirt-blank"]) {
-      it(`--rule on --${ground} ≥ 3:1`, () => {
-        const r = contrast(t.rule, t[ground]);
-        assert.ok(r >= 3, `${t.rule} on ${t[ground]}: ${r.toFixed(2)}:1`);
       });
     }
     it("leaves the alarm ink and the cut line alone", () => {
@@ -320,19 +312,17 @@ for (const theme of THEME_CALENDAR) {
   });
 }
 
-describe("PR 227's two themes are unchanged", () => {
+describe("a season recolours the ground, and nothing else", () => {
+  // The brand sheet (2027-01-01): logo, fonts, black buttons, status colours
+  // and shapes stay put all year. Until then a theme repainted the accent,
+  // the text, the rules and the badges too.
   const sheet = themeStylesheet();
-  it("Thanksgiving", () => {
-    assert.match(
-      sheet,
-      /html\[data-theme="thanksgiving"\]\{--ink-black:#22160d;--ink-muted:#5c4632;--shirt-blank:#f8eedd;--rule:#8f7660;--rule-faint:#e3d3bb;--gorilla-green:#9a4b00;--gorilla-green-dark:#733700;--green-bright:#e2a72e;--surface-ok:#f6e6d2;--badge-fill:#8a1f2d;--season-band:repeating-linear-gradient\(90deg,#9a4b00 0 2rem,#e2a72e 2rem 4rem,#8a1f2d 4rem 6rem,#5c4632 6rem 8rem\)\}/
-    );
-  });
-  it("Christmas", () => {
-    assert.match(
-      sheet,
-      /html\[data-theme="christmas"\]\{--ink-muted:#5a5448;--shirt-blank:#fbf7ef;--rule:#8a8270;--rule-faint:#e4ddcd;--gorilla-green:#1d5c34;--gorilla-green-dark:#123f22;--green-bright:#d6ac3a;--surface-ok:#e6f0e7;--badge-fill:#a11a2e;--season-band:repeating-linear-gradient\(-45deg,#a11a2e 0 0\.75rem,#fbf7ef 0\.75rem 1\.5rem,#1d5c34 1\.5rem 2\.25rem,#fbf7ef 2\.25rem 3rem\)\}/
-    );
+  it("every theme's block sets only the ground and the stripe", () => {
+    for (const theme of THEME_CALENDAR) {
+      const block = new RegExp(`html\\[data-theme="${theme.id}"\\]\\{([^}]*)\\}`).exec(sheet)?.[1] ?? "";
+      const names = [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1]).sort();
+      assert.deepEqual(names, ["--season-band", "--shirt-blank"], theme.id);
+    }
   });
 });
 

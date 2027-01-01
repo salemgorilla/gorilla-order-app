@@ -35,7 +35,7 @@ const NEED_BY = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().sl
 
 const QUOTE_RESPONSE = {
   success: true,
-  message: "Quote received by Gorilla Salem.",
+  message: "Quote received by Gorilla Printing.",
   quoteNumber: "GS-PROOF-STUB",
   receivedAt: new Date().toISOString(),
   quote: {},
@@ -208,7 +208,7 @@ async function submit(page, state) {
   const review = visibleCard(page);
   const onReview = await review.count();
 
-  await page.getByRole("button", { name: "Request Quote →" }).click();
+  await page.getByRole("button", { name: "Request quote" }).click();
   await page.waitForTimeout(1800);
 
   return { onReview, parts: state.quotes.length ? parseMultipart(state.quotes[0].body, state.quotes[0].contentType) : [] };
@@ -275,7 +275,7 @@ try {
       const inputs = page.locator('input[type="file"]');
 
       check(`${at} artwork: exactly one proof card is visible (phone copy or aside copy, never both)`, (await visibleCard(page).count()) === 1);
-      check(`${at} artwork: the paper spec rows replace the die-cut and white-vinyl rows`, /BLEED/.test(await page.locator("body").innerText()) && !/Stickers print on white vinyl/.test(await page.locator("body").innerText()));
+      check(`${at} artwork: the paper spec rows replace the die-cut and white-vinyl rows`, /\bbleed\b/i.test(await page.locator("body").innerText()) && !/Stickers print on white vinyl/.test(await page.locator("body").innerText()));
 
       // Art exactly at the cut size: sharp, right shape, but nothing past the cut.
       await inputs.nth(0).setInputFiles(file("card-trim.png", await png(page, 1050, 600)));
@@ -579,7 +579,7 @@ try {
       check(`${at} flyers: no proof card, today's "Your request" preview`, (await page.locator(CARD).count()) === 0 && /your request/i.test(await page.locator("body").innerText()));
       check(`${at} flyers: no back box, and one file input`, (await page.getByTestId("paper-back-upload").count()) === 0 && (await inputs.count()) === 1);
       const sheet = await page.locator("section", { hasText: "Artwork Spec" }).last().innerText();
-      check(`${at} flyers: the upload tips are paper tips (bleed, safe area), never the sticker die-cut and white-vinyl advice`, /BLEED/.test(sheet) && /SAFE AREA/.test(sheet) && !/CUT LINE|BACKGROUND|white vinyl|#FF00FF|sticker/i.test(sheet.replace(/cut line/g, "")), sheet.slice(0, 200));
+      check(`${at} flyers: the upload tips are paper tips (bleed, safe area), never the sticker die-cut and white-vinyl advice`, /^bleed$/im.test(sheet) && /^safe area$/im.test(sheet) && !/^(cut line|background)$|white vinyl|#FF00FF|sticker/im.test(sheet), sheet.slice(0, 200));
       check(`${at} flyers: and they give no pixel count for a size nobody measured`, !/\d,\d{3} ×/.test(sheet));
       if (SHOTS) await page.locator("section", { hasText: "Artwork Spec" }).last().screenshot({ path: `${SHOTS}/flyers-upload-tips-${width}.png` });
 

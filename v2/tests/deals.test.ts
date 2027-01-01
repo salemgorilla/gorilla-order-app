@@ -52,9 +52,9 @@ describe("the deals list", () => {
     const byId = Object.fromEntries(DEALS.map((d) => [d.id, d]));
     assert.equal(byId["stickers-50"].price, 25);
     assert.equal(byId["tees-12-1color"].price, 130.32);
-    assert.equal(byId["tees-12-1color"].regularPrice, 157.51);
+    assert.equal(byId["tees-12-1color"].regularPrice, 164.35);
     assert.equal(byId["tees-24-1color"].price, 187.68);
-    assert.equal(byId["tees-24-1color"].regularPrice, 264.55);
+    assert.equal(byId["tees-24-1color"].regularPrice, 269.11);
     assert.equal(byId["tees-24-2color"].price, 264.24);
     assert.equal(byId["tees-24-2color"].regularPrice, 312.62);
     assert.equal(byId["beanies-12"].price, 109.8);

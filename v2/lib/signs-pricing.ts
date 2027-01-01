@@ -240,7 +240,7 @@ export function calculateSignsPricing(
 
     if (priced === null) {
       return empty(
-        "This sign size is priced by hand — Gorilla Salem will confirm it."
+        "This sign size is priced by hand — Gorilla Printing will confirm it."
       );
     }
 
@@ -297,7 +297,7 @@ export function calculateSignsPricing(
 
     if (perSqft === undefined) {
       return empty(
-        "This material is priced by hand — Gorilla Salem will confirm it."
+        "This material is priced by hand — Gorilla Printing will confirm it."
       );
     }
 

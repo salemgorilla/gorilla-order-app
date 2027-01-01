@@ -75,7 +75,7 @@ export default function HandoffPage({
   if (state === "sent") {
     return (
       <Shell>
-        <div className="grid h-16 w-16 place-items-center bg-[var(--gorilla-green)] text-display text-[var(--paper)]">
+        <div className="grid h-16 w-16 place-items-center bg-[var(--go-green)] text-display text-[var(--paper)]">
           ✓
         </div>
         <h1 className="mt-6 text-hero font-bold tracking-display text-[var(--ink-black)]">
@@ -88,7 +88,7 @@ export default function HandoffPage({
 
         {/* Somebody who sent the wrong photo needs a way back without
             rescanning, and it is the first thing they will look for. */}
-        <label className="mt-8 inline-block min-h-[56px] cursor-pointer border border-[var(--rule)] px-6 py-4 text-body font-bold text-[var(--ink-black)]">
+        <label className="btn mt-8 min-h-[56px] text-body">
           Send a different file
           <input
             type="file"
@@ -102,7 +102,6 @@ export default function HandoffPage({
 
   return (
     <Shell>
-      <p className="eyebrow">Gorilla Salem</p>
       <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
         Send us your artwork
       </h1>
@@ -112,7 +111,7 @@ export default function HandoffPage({
       </p>
 
       <label
-        className={`mt-8 block min-h-[64px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 py-5 text-center text-value font-bold text-[var(--paper)] ${
+        className={`btn btn-main mt-8 min-h-[64px] w-full px-6 py-5 text-value ${
           state === "sending" ? "opacity-60" : ""
         }`}
       >
@@ -128,7 +127,7 @@ export default function HandoffPage({
       {state === "error" && (
         <p
           role="alert"
-          className="mt-4 bg-[var(--surface-warn)] p-4 text-fine font-bold leading-5 text-[var(--ink-warn)]"
+          className="mt-4 border-4 border-[var(--rush-red)] p-4 text-fine font-semibold leading-5 text-[var(--rush-red)]"
         >
           {error} Try again, or hand your phone to the person serving you and
           we&rsquo;ll sort it out.

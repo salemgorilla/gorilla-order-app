@@ -110,7 +110,7 @@ const CUSTOMER_FACING: Record<string, Entry> = {
     // Names who moves next. "On hold" without that leaves the customer
     // wondering whether they are the blocker.
     detail:
-      "We've paused this one and someone from Gorilla Salem is getting in touch. You don't need to do anything yet.",
+      "We've paused this one and someone from Gorilla Printing is getting in touch. You don't need to do anything yet.",
     stage: "hold",
     step: null,
   },

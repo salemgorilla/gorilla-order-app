@@ -71,7 +71,7 @@ import { isLightGarment } from "./light-garments";
  * on the same White Gildan 5000: $205.15, $333.91 and $377.66.
  *
  * 2027-01-01: tees got their own, lower print prices, so the same three orders
- * are now $157.51, $264.55 and $312.62. The deal prices did not move, and each
+ * are now $164.35, $269.11 and $312.62. The deal prices did not move, and each
  * is still under its regular price.
  *
  * Change a price here and nowhere else; tests/tee-deal.test.ts pins them.
@@ -100,7 +100,7 @@ export const TEE_DEALS = [
     /** Per tee. quantity x this is the whole price. */
     unitPrice: 10.86,
     /** The app's full price for the same order, setup included. */
-    regularPrice: 157.51,
+    regularPrice: 164.35,
     /** Ink colours the art may print in. */
     maxInks: 1,
     /**
@@ -116,7 +116,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 7.82,
-    regularPrice: 264.55,
+    regularPrice: 269.11,
     maxInks: 1,
     maxScreens: 1,
   },

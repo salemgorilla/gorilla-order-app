@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ORDER DESK — Gorilla Printing house design system (est. 2026-08)
+   THE GORILLA LOOK (brand sheet v1, January 1, 2027)
 
-   Register: Republic. Cold, systematic, print-shop-as-institution.
-   Held constraint: EVERY PANEL IS A PRINT TICKET.
-     hairline 1px frames · mono spec strip · radius 0 everywhere
-     borders not shadows (hard offset 3px 3px 0 ok, blur never)
+   Flat ink off the gorilla's own face: black lines, purple, pink and
+   yellow on a white shirt. Three rules come first:
 
-   Change an ink here and it changes everywhere. Do not reintroduce
-   raw hex into components — add a token instead.
+     1. Yellow only sits on black.
+     2. Round means press it. Square means read it.
+     3. One loud colour field per screen. The rest is white, black, ash.
+
+   Change an ink here and it changes everywhere. Do not reintroduce raw
+   hex into components. DESIGN-SYSTEM.md has the whole rule list.
    ============================================================ */
 
 :root {
-  /* ---- Inks (named — reference the token, never the hex) ---- */
-  --ink-black: #111111;      /* INK BLACK     text, rules, frames               */
-  --shirt-blank: #f4f1ea;    /* SHIRT BLANK   page ground, panel tint           */
-  --gorilla-green: #2e7d32;  /* GORILLA GREEN existing brand — never replace    */
-  --gorilla-green-dark: #1b5e20;
-  --green-bright: #5dbb63;   /* GREEN BRIGHT  green lifted, ink-on-black only   */
-  --rush-red: #b23a2e;       /* RUSH RED      rush/late/error, never decorative */
-  --rush-red-dark: #8c2c22;  /* RUSH RED pressed/hover step                     */
+  /* ---- Brand inks, sampled from the logo file ---- */
+  --ink-black: #080306;      /* text, lines, header, footer, main button        */
+  --fur-purple: #c027dd;     /* links and the selected item; white words on it  */
+  --face-pink: #f759a7;      /* the loud field; black words on it, never white  */
+  --eye-yellow: #f4ee04;     /* words on black, nowhere else                    */
+  --paper: #ffffff;          /* the white shirt: panels and fields              */
+
+  /* ---- Working colours ---- */
+  --ash: #eceaee;            /* quiet panels                                    */
+  --hair: #cfcad3;           /* 1px line between rows inside a panel            */
+  --ink-muted: #5a535e;      /* second-level text: 7.4:1 on white, 6.2 on ash   */
+  --go-green: #2e7d32;       /* paid and done marks only, always with a word    */
+  --rush-red: #b23a2e;       /* rush, late, error, delete. Never decorative     */
+  --rush-red-dark: #8c2c22;  /* the same, pressed                               */
+
+  /* ---- The one loud field: pink with black words, every day of the year
+     (Gabe, 2027-01-01: "Pink all year") ---- */
+  --loud: #f759a7;           /* page top, running price                         */
+  --loud-ink: #080306;       /* words on the loud field                         */
+
+  /* ---- What a season may change ----
+     lib/theme-calendar.ts sets these and the drawings, and nothing else. The
+     loud field, logo, fonts, black buttons, status colours and shapes stay
+     put all year. */
+  --shirt-blank: #ffffff;    /* the page ground                                 */
+  --season-band: none;       /* stripe along the top of the header; off         */
 
   /* Functional, outside the palette: magenta means "cut line" in the artwork
      feature and is named in customer-facing instructions.
@@ -43,57 +63,48 @@
   --proof-bleed: #c62828;    /* bleed edge, dashed   5.6:1 on --paper */
   --proof-safe: #1565c0;     /* safe area, dotted    5.8:1 on --paper */
 
-  /* ---- Derived neutrals (deliberately few) ---- */
-  --paper: #ffffff;          /* panel fill above the ground                     */
-  /* Container edges. Was #d8d2c4, which measured 1.51:1 on --paper and
-     1.34:1 on --shirt-blank — WCAG 2.1 SC 1.4.11 wants 3:1 for a non-text
-     boundary, and this token draws every card, every step tile and every
-     section in the app. The whole structural language sat under the
-     threshold at which a border reads as a border. */
-  --rule: #8e8674;           /* 3.61:1 on --paper, 3.20:1 on --shirt-blank      */
-  /* The old value, kept for separators INSIDE a container, where the edge is
-     already established and a hairline only has to group. Decorative use
-     only — never a container edge. */
-  --rule-faint: #d8d2c4;     /* within-container hairline                       */
-  --ink-muted: #5f594e;      /* secondary text — 4.5:1 on SHIRT BLANK           */
-  --ink-warn: #6b4e0f;       /* caution text on SURFACE WARN — 4.5:1            */
-
-  /* ---- Semantic surfaces ----
-     Status tints, each derived from an ink above. Always paired with text
-     and a border — colour is never the only signal. */
-  --surface-ok: #eaf2ea;     /* pale GORILLA GREEN — valid, confirmed           */
-  --surface-warn: #f7f0dd;   /* pale caution — notices, "we'll confirm this"    */
-  --surface-rush: #f6e9e7;   /* pale RUSH RED — error, rush, blocked            */
+  /* Links are purple on white. Purple needs a white ground to be read at text
+     size (4.5:1), so on a season's tinted ground the words go black and only
+     the underline stays purple. */
+  --link: var(--fur-purple);
 
   /* ---- Structure ---- */
-  --radius: 0px;             /* Republic: radius 0                              */
-  --hairline: 1px;
-  --offset: 3px;             /* hard offset shadow, zero blur                   */
+  --radius: 0px;             /* square to read; .btn and chips are the round ones */
   --motion: 120ms;           /* linear, functional only                         */
 
-  /* ---- Seasonal slots ----
-     Two jobs a season recolours that the house palette fills with an
-     existing ink. Outside a season they ARE those inks, so nothing changes. */
-  --badge-fill: var(--gorilla-green); /* the hoodie special's starburst     */
-  --badge-ink: var(--paper);          /* the type on it                     */
-  --season-band: none;                /* stripe under the header; off       */
+  /* Old names, for branches written before the brand sheet. Nothing in this
+     repo uses them (tests/brand-look.test.ts), so a screen that still does
+     lands on a brand colour instead of on nothing. Delete once PRs 248 and
+     255 are in. */
+  --gorilla-green: var(--fur-purple);
+  --gorilla-green-dark: var(--ink-black);
+  --green-bright: var(--eye-yellow);
+  --rule: var(--ink-black);
+  --rule-faint: var(--hair);
+  --ink-warn: var(--ink-black);
+  --surface-ok: var(--ash);
+  --surface-warn: var(--ash);
+  --surface-rush: var(--paper);
 
   --background: var(--shirt-blank);
   --foreground: var(--ink-black);
 }
 
+html[data-theme] {
+  --link: var(--ink-black);
+}
+
 /* ============================================================
-   THEMES — recolour and decorate only. Dates, colours and decor live
+   THEMES — tint the ground and decorate only. Dates, colours and decor live
    in lib/theme-calendar.ts; lib/season.ts writes each theme's
    `html[data-theme="<id>"]` block into a <style> in the page head and
    sets html[data-theme] before first paint. Preview any theme with
-   ?theme=<id>, or ?theme=default for the house colours.
+   ?theme=<id>, or ?theme=default for the everyday look.
 
-   Only inks are overridden. --rush-red is NOT: it means late, wrong
-   or blocked on every screen, and a holiday is no reason for an
-   alarm to change colour. --cut-line is functional and untouched.
-   tests/season.test.ts holds every theme to the same contrast pairs
-   tests/token-contrast.test.ts holds the house inks to.
+   A theme sets the page ground, the stripe and the drawings. It never
+   touches the pink, the logo, the fonts, the black buttons,
+   the shapes, or a colour that means something (--rush-red,
+   --go-green, --cut-line). tests/season.test.ts holds all of that.
    ============================================================ */
 
 /* Decor spots (components/SeasonDecor.tsx). Empty spans in the markup all
@@ -170,15 +181,15 @@ html[data-theme] main {
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-  color: var(--ink-black);
+  color: var(--paper);   /* in the black header; on the page from 1440px */
 }
 .new-year-pole {
   position: relative;
   flex: none;
   width: var(--ball);
   height: var(--pole);
-  background: linear-gradient(var(--rule), var(--rule)) center / 2px 100% no-repeat;
-  border-bottom: 2px solid var(--ink-black);
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  border-bottom: 2px solid currentColor;
 }
 .new-year-ball {
   position: absolute;
@@ -188,12 +199,11 @@ html[data-theme] main {
 }
 .new-year[data-landed] .new-year-ball {
   transform: translateY(calc(var(--pole) - var(--ball) - 2px));
-  filter: drop-shadow(0 0 5px var(--green-bright));
 }
 .new-year-clock {
   display: grid;
   min-width: 8ch;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
@@ -205,18 +215,10 @@ html[data-theme] main {
     right: 8px;
     bottom: 16px;
     z-index: 20;
-    width: 84px;
+    width: 96px;
     flex-direction: column;
     text-align: center;
-  }
-  .new-year-clock {
-    font-size: 0.8125rem;
-  }
-}
-/* The narrowest phones: the quote desk's sparkle would land on the clock. */
-@media (max-width: 389px) {
-  html[data-theme="new-year"] .quote-desk .decor-corner {
-    display: none;
+    color: var(--ink-black);
   }
 }
 /* For less motion the ball waits at the top until it has landed. */
@@ -238,7 +240,7 @@ html[data-theme] main {
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-  color: var(--ink-black);
+  color: var(--paper);   /* in the black header; on the page from 1440px */
 }
 .snowman-art {
   flex: none;
@@ -248,7 +250,7 @@ html[data-theme] main {
 .snowman-clock {
   display: grid;
   min-width: 9ch;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.3;
 }
 @media (min-width: 1440px) {
@@ -257,16 +259,14 @@ html[data-theme] main {
     right: 8px;
     bottom: 16px;
     z-index: 20;
-    width: 84px;
+    width: 96px;
     flex-direction: column;
     text-align: center;
+    color: var(--ink-black);
   }
   .snowman-art {
     width: 84px;
     height: 132px;
-  }
-  .snowman-clock {
-    font-size: 0.8125rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -279,13 +279,17 @@ html[data-theme] main {
   70% { opacity: 1; transform: translateY(2px); }
 }
 
-/* Along the bottom edge of the quote desk box (decor.edge: icicles). With no
-   `content` from a theme it is never drawn. */
-.quote-desk::after {
+/* Hanging from the bottom edge of the black header (decor.edge: icicles).
+   With no `content` from a theme it is never drawn. */
+.site-header {
+  position: relative;
+}
+.site-header::after {
   position: absolute;
+  z-index: 1;
   top: 100%;
-  left: -1px;
-  right: -1px;
+  left: 0;
+  right: 0;
   height: 18px;
   background-repeat: round no-repeat;
   background-size: 64px 18px;
@@ -293,12 +297,32 @@ html[data-theme] main {
 }
 
 /* The header's seasonal stripe, painted along its top edge. Unlayered, so
-   it outranks the header's py-6 utility; outside a season nothing matches. */
-html[data-theme] .site-header {
+   it outranks the header's py-3 utility; outside a season nothing matches. */
+html[data-theme] .site-header,
+html[data-theme] .season-stripe {
   background-image: var(--season-band);
   background-repeat: no-repeat;
   background-size: 100% 6px;
-  padding-top: calc(1.5rem + 6px);
+  padding-top: calc(0.75rem + 6px);
+}
+html[data-theme] .season-stripe {
+  padding-top: 6px;
+}
+
+/* A countdown sits between the name and the phone button. On a phone it takes
+   a row of its own under them, so the first row is the same all year. */
+.new-year,
+.snowman {
+  order: 2;
+}
+@media (max-width: 639px) {
+  .new-year,
+  .snowman {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }
 
 @theme inline {
@@ -307,78 +331,48 @@ html[data-theme] .site-header {
 
   --color-ink: var(--ink-black);
   --color-ink-muted: var(--ink-muted);
-  --color-ink-warn: var(--ink-warn);
   --color-blank: var(--shirt-blank);
   --color-paper: var(--paper);
-  --color-rule: var(--rule);
-  --color-rule-faint: var(--rule-faint);
-  --color-green: var(--gorilla-green);
-  --color-green-dark: var(--gorilla-green-dark);
-  --color-green-bright: var(--green-bright);
   --color-rush: var(--rush-red);
-  --color-rush-dark: var(--rush-red-dark);
   --color-cut-line: var(--cut-line);
-  --color-surface-ok: var(--surface-ok);
-  --color-surface-warn: var(--surface-warn);
-  --color-surface-rush: var(--surface-rush);
 
   --radius-ticket: var(--radius);
 
-  --font-sans: var(--font-display);
-  --font-mono: var(--font-spec);
+  --font-sans: var(--font-text);
+  --font-head: var(--font-display);
 }
 
-/* ---- Type scale ----
-   Seven steps. Before this the app had no scale at all: display topped out at
-   2.14x body, where the system asks for 4-10x and calls a timid scale the
-   most common failure.
+/* ---- Type scale (the brand sheet's sizes, phone to desktop) ----
+   Headings are Sansita, everything else Archivo. Nothing under 14px, ever.
 
-   `text-price` belongs to the running estimate and to nothing else. At 375px
-   it is 4.0x body; at 1440px, 5.5x.
-
-   Tracking is its own token rather than welded into a size step, so a heading
-   can change size without silently changing its letterfit. */
+   `text-display` is the glyph size inside the fixed 4rem/5rem squares in
+   UploadBox, QuoteConfirmation and the handoff page; `text-hero` is the page
+   headline. Scaling `display` overflows three boxes. */
 @theme {
-  --text-spec: 0.75rem;
-  --text-spec--line-height: 1.15;
-  --text-fine: 0.875rem;
-  --text-fine--line-height: 1.5;
-  --text-body: 1rem;
-  --text-body--line-height: 1.6;
-  /* The answer in a spec row — the bolded value under a small label. It was
-     `text-lg` at 17 sites, which is Tailwind's default ramp rather than this
-     scale, so the one size that carries every quantity, size and price in the
-     builder had no name and could not be tuned from here. */
-  --text-value: 1.125rem;
+  --text-spec: 0.875rem;                /* small print, 14 */
+  --text-spec--line-height: 1.4;
+  --text-fine: 1rem;                    /* labels, hints, buttons, 16 */
+  --text-fine--line-height: 1.45;
+  --text-body: 1.0625rem;               /* text, 17 */
+  --text-body--line-height: 1.5;
+  --text-value: 1.125rem;               /* the answer in a row, 18 */
   --text-value--line-height: 1.3;
   --text-lede: 1.25rem;
-  --text-lede--line-height: 1.35;
-  --text-head: 1.75rem;
-  --text-head--line-height: 1.1;
+  --text-lede--line-height: 1.4;
+  --text-head: clamp(1.375rem, 2vw, 1.5rem);      /* small heading, 22 / 24 */
+  --text-head--line-height: 1.15;
   --text-display: 2.75rem;
   --text-display--line-height: 0.95;
-
-  /* Headline steps. Separate from --text-display on purpose: that token is
-     ALSO the glyph size inside the fixed 4rem/5rem badge squares in
-     UploadBox, QuoteConfirmation and the handoff page, so scaling it to the
-     4-10x the register asks for would overflow three boxes. Headlines get
-     their own fluid steps; badges keep theirs.
-
-     --text-hero is 3.0x body at 375px and 5.25x at 1440px, which puts the
-     page headline inside the register's band. It was 2.75x flat, and the
-     wordmark was set at the same step — so the logo and the headline were
-     the same size and neither led. --text-wordmark ends that tie. */
-  --text-hero: clamp(3rem, 7vw, 5.25rem);
-  --text-hero--line-height: 0.9;
-  --text-section: clamp(1.75rem, 3.4vw, 2.5rem);
+  --text-hero: clamp(2.75rem, 7vw, 5.25rem);      /* page headline, 44 / 84 */
+  --text-hero--line-height: 0.98;
+  --text-section: clamp(2rem, 3.8vw, 3rem);       /* section heading, 32 / 48 */
   --text-section--line-height: 1.05;
-  --text-wordmark: clamp(1.375rem, 2.6vw, 1.875rem);
+  --text-wordmark: clamp(1.25rem, 2vw, 1.5rem);
   --text-wordmark--line-height: 1;
-  --text-price: clamp(4rem, 6vw, 5.5rem);
-  --text-price--line-height: 0.85;
+  --text-price: clamp(2.5rem, 4.6vw, 3.5rem);     /* price, 40 / 56 */
+  --text-price--line-height: 1;
 
-  --tracking-eyebrow: 0.18em;
-  --tracking-display: -0.03em;
+  --tracking-display: -0.015em;
 
   /* The one attention-getter in the app: the 50 Hoodie Special's badge
      (Gabe, 2026-11-23: "Can it blink or have an animation to call
@@ -416,27 +410,193 @@ html[data-theme] .site-header {
 body {
   background: var(--background);
   color: var(--foreground);
-  /* Space Grotesk, loaded in layout.tsx. A hardcoded `Arial` used to sit
-     here and silently defeated the entire type system. */
-  font-family: var(--font-display), "Helvetica Neue", Arial, sans-serif;
+  /* Archivo, loaded in layout.tsx. */
+  font-family: var(--font-text), "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Section marker. Replaces 21 verbatim copies of the same four-class string.
-   Eyebrows are section markers, not form labels, so all-caps is permitted
-   here — the sentence-case rule governs labels and errors. */
-.eyebrow {
-  font-size: var(--text-spec);
-  line-height: var(--text-spec--line-height);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  /* Muted, not --rush-red. The token is documented as "Rush, late, error.
-     Never decorative", and it was carrying three unrelated jobs: every
-     section eyebrow, every product availability line, and the rush surcharge
-     treatment it exists for. An eyebrow sits above a 44px headline; it does
-     not need to shout, and an alarm ink that appears on every section is not
-     an alarm any more. */
-  color: var(--ink-muted);
+/* ---- The brand's parts ----
+   In the components layer, so a size or a width utility on the element
+   still wins over them. */
+@layer components {
+  /* Headings. 900 for the page headline, 800 for the rest. */
+  h1,
+  h2,
+  h3,
+  .heading {
+    font-family: var(--font-display), "Trebuchet MS", sans-serif;
+    font-weight: 800;
+  }
+
+  /* A small label over a group or a panel. Sentence case, no wide spacing. */
+  .eyebrow {
+    font-family: var(--font-text), "Helvetica Neue", Arial, sans-serif;
+    font-size: var(--text-fine);
+    line-height: var(--text-fine--line-height);
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Round means press it. Second button: white, black words, black line. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.625rem 1.5rem;
+    border: 2px solid var(--ink-black);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink-black);
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--motion) linear, color var(--motion) linear, border-color var(--motion) linear;
+  }
+  .btn:hover,
+  label.btn:focus-within {
+    background: var(--ink-black);
+    color: var(--paper);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  /* The mouth: yellow words on black. One per screen area. */
+  .btn-main {
+    background: var(--ink-black);
+    color: var(--eye-yellow);
+  }
+  .btn-main:hover,
+  label.btn-main:focus-within {
+    background: var(--fur-purple);
+    border-color: var(--fur-purple);
+    color: var(--paper);
+  }
+  /* On a black ground the main button gets a yellow line, or it vanishes. */
+  .on-black .btn-main {
+    border-color: var(--eye-yellow);
+  }
+  .on-black .btn-main:hover {
+    border-color: var(--paper);
+  }
+  .on-black .btn:not(.btn-main) {
+    border-color: var(--paper);
+  }
+  .on-black .btn:not(.btn-main):hover {
+    background: var(--ink-black);
+    color: var(--paper);
+  }
+  .btn-del {
+    border-color: var(--rush-red);
+    color: var(--rush-red);
+  }
+  .btn-del:hover {
+    background: var(--rush-red);
+    color: var(--paper);
+  }
+  .btn:disabled {
+    background: var(--ash);
+    border-color: var(--ash);
+    color: var(--ink-muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* A short choice: a pill like the second button, purple when it is on. */
+  .chip[aria-pressed="true"] {
+    background: var(--fur-purple);
+    border-color: var(--fur-purple);
+    color: var(--paper);
+  }
+
+  /* A choice with more to read than one line: square, like a panel, with a
+     2px line that goes to 4px when it is the one picked. The second 2px is
+     drawn inside, so picking one never moves the page. */
+  .pick {
+    border: 2px solid var(--ink-black);
+    background: var(--paper);
+    color: var(--ink-black);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion) linear;
+  }
+  .pick:hover {
+    background: var(--ash);
+  }
+  .pick[aria-pressed="true"],
+  .pick-on {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--ink-black);
+  }
+  .pick:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* The word that says which one is picked. */
+  .tag-on {
+    display: inline-block;
+    flex: none;
+    background: var(--fur-purple);
+    color: var(--paper);
+    padding: 0.25rem 0.5rem;
+    font-size: var(--text-spec);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  /* A fact in a box. Square, because it is for reading. */
+  .tag {
+    display: inline-block;
+    border: 2px solid var(--ink-black);
+    background: var(--paper);
+    color: var(--ink-black);
+    padding: 0.25rem 0.625rem;
+    font-size: var(--text-spec);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .link {
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--fur-purple);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .link:hover {
+    color: var(--ink-black);
+  }
+  .on-black .link {
+    color: var(--paper);
+    text-decoration-color: currentColor;
+  }
+  .on-black .link:hover {
+    color: var(--eye-yellow);
+  }
+  /* Purple on ash is 3.8:1, so a link there is black with a purple line. */
+  .on-ash .link {
+    color: var(--ink-black);
+  }
+}
+
+/* The one loud field. Runs the full width of the window from inside the
+   centred column; clip-path keeps the spread to the sides only. */
+.loud-field {
+  background: var(--loud);
+  color: var(--loud-ink);
+  box-shadow: 0 0 0 100vmax var(--loud);
+  clip-path: inset(0 -100vmax);
+}
+
+/* The footer: black to both edges of the window and down to the end of it. */
+.black-field {
+  background: var(--ink-black);
+  box-shadow: 0 0 0 100vmax var(--ink-black);
+  clip-path: inset(0 -100vmax -100vmax);
 }
 
 /* Backstop against horizontal scroll. `clip`, NEVER `hidden`: overflow
@@ -449,18 +609,20 @@ body {
   overflow-x: clip;
 }
 
-/* Spec furniture: ticket numbers, timestamps, statuses, size grids, index
-   numbering. Mono signals "this is a real value" — never decorative. */
-.spec {
-  font-family: var(--font-spec), ui-monospace, monospace;
+/* Figures that line up: quantities, sizes, codes, prices. */
+.spec,
+.text-price {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
 }
 
-/* Focus is an accessibility floor and is never removed. */
+/* Focus is an accessibility floor and is never removed. Black on light
+   grounds, yellow on black. */
 *:focus-visible {
-  outline: 2px solid var(--gorilla-green);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink-black);
+  outline-offset: 3px;
+}
+.on-black *:focus-visible {
+  outline-color: var(--eye-yellow);
 }
 
 /* Motion is functional only — no spring, parallax, or scroll-jacking. */
@@ -474,9 +636,8 @@ body {
 }
 
 /* Thanksgiving touches the theme calendar has no slot for (Gabe,
-   2026-11-23): a slim greeting above the header, the Black Friday burst on
-   the hoodie badge, and plaid behind the quote desk. Hidden under every
-   other theme. */
+   2026-11-23): a slim greeting above the header and the Black Friday burst
+   on the hoodie badge. Hidden under every other theme. */
 .fall-banner {
   display: none;
 }
@@ -488,8 +649,8 @@ html[data-theme="thanksgiving"] .fall-banner {
   gap: 0.375rem 0.75rem;
   padding: 0.5rem 1rem;
   text-align: center;
-  background: var(--badge-fill);
-  color: var(--paper);
+  background: var(--loud);
+  color: var(--loud-ink);
 }
 /* The Black Friday burst on the hoodie badge: Thanksgiving only. */
 .deals-burst {
@@ -498,16 +659,13 @@ html[data-theme="thanksgiving"] .fall-banner {
 html[data-theme="thanksgiving"] .deals-burst {
   display: block;
 }
-/* Faint warm checks over paper: pumpkin and cranberry at 7-10%. Where the
-   bands cross the darkest square is still light enough for --ink-muted. */
-html[data-theme="thanksgiving"] .quote-desk {
-  background-image:
-    repeating-linear-gradient(0deg, rgba(196, 98, 26, 0.1) 0 6px, transparent 6px 18px),
-    repeating-linear-gradient(90deg, rgba(196, 98, 26, 0.1) 0 6px, transparent 6px 18px),
-    repeating-linear-gradient(0deg, transparent 0 11px, rgba(138, 31, 45, 0.07) 11px 13px, transparent 13px 18px),
-    repeating-linear-gradient(90deg, transparent 0 11px, rgba(138, 31, 45, 0.07) 11px 13px, transparent 13px 18px);
+/* Below xl the badge sits above the page's first paragraph: room for the
+   burst that hangs off its bottom. */
+@media (max-width: 1279px) {
+  html[data-theme="thanksgiving"] .deals-ad {
+    margin-bottom: 5rem;
+  }
 }
-
 /* ---- Holiday cursors (lib/theme-cursors.ts, components/ThemeCursor.tsx) ----
    components/ThemeCursor.tsx sets data-theme-cursor on <html> only for a
    mouse, only while a holiday with a cursor is on, and only once the
@@ -670,7 +828,7 @@ html[data-theme="thanksgiving"] .quote-desk {
    re-scoping the tokens rather than restyling components, so the panels are
    the website's own and cannot drift from it. `--spacing` is Tailwind's
    spacing unit (0.25rem by default): every p-, m- and gap- shrinks with it.
-   Touch targets keep their own floors (min-h-[44px] etc. are literal). */
+   Touch targets keep their own floors (.btn, min-h-[48px] are literal). */
 [data-pro-desk] {
   --spacing: 0.2rem;
   --text-hero: 1.5rem;
@@ -680,7 +838,8 @@ html[data-theme="thanksgiving"] .quote-desk {
   --text-lede: 1rem;
   --text-value: 1rem;
   --text-body: 0.9375rem;
-  --text-price: 2.5rem;
+  --text-fine: 0.875rem;
+  --text-price: 2rem;
 }
 /* The bar spans the column it sits in here, and pins under the staff bar. */
 [data-pro-desk] [data-estimate-bar] {

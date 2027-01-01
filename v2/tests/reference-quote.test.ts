@@ -116,8 +116,9 @@ describe("the hero wiring", () => {
     // anchored figure genuinely includes it. If the anchor ever switches to
     // getStickerMaterialPrice, this wording becomes a lie; the pairing is
     // pinned here so they change together.
-    assert.match(page, /Setup included &middot; no art fees &middot; proof before print/);
-    const anchor = page.split('REFERENCE_STICKER.label')[1]?.slice(0, 800) ?? "";
+    assert.match(page, /REFERENCE_STICKER\.material\}, setup included\./);
+    assert.match(page, /No art fees, and a proof before we print\./);
+    const anchor = page.split('REFERENCE_STICKER.label')[1]?.slice(0, 1200) ?? "";
     assert.match(anchor, /getReferenceStickerPrice/);
   });
 });

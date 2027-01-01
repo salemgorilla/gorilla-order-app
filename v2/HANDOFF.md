@@ -85,7 +85,7 @@ owed and the merge rule points at the next sticker order.
 
 Gabe asked for lower tee print prices, drafted. They go live on his own yes.
 
-- **The prices** are `teeFrontByColors` and `teeBackByColors` in
+- **The prices** (his pick of 2027-01-01, 3:17 PM) are `teeFrontByColors` and `teeBackByColors` in
   `lib/apparel-pricing-config.ts`, held to the two files in `tests/fixtures/`.
   PRICING.md §4a has the tables.
 - **The rule** is `teePrintRates()` in `lib/apparel-pricing.ts`: the front price
@@ -96,8 +96,26 @@ Gabe asked for lower tee print prices, drafted. They go live on his own yes.
 - **Tees beside hoodies** print at two prices on one run. `printSplit` on the
   quote carries them, and the Printavo printing row and the per-garment prices
   read it.
-- **The tee deals' struck-through prices** fell with it: $157.51, $264.55 and
+- **The tee deals' struck-through prices** fell with it: $164.35, $269.11 and
   $312.62. The deal prices did not move.
+
+## The Gorilla look (2027-01-01), live
+
+Brand sheet v1 applied to the order app, kiosk, Pro Desk, tracking and the two
+start pages. **Look only**: no price, tax, payment, order step or Printavo
+call changed. Full rules in `DESIGN-SYSTEM.md`.
+
+- One lockup and one name (`components/BrandLockup.tsx`, `lib/shop.ts`).
+- Pink all year (Gabe, same day). Seasons may set only the page ground and
+  the decorations (`lib/theme-calendar.ts`).
+- The shop's phone is in the header, the footer, tracking and the start pages.
+- **Left alone on purpose:** `lib/printavo.ts` and everything it sends (its
+  payment emails still say Gorilla Salem), `lib/email.ts` (the shop's own
+  inbox), the proof picture's "GORILLA LABS" strip (`lib/sticker-proof.ts`),
+  and the subscriber ledger's lines. Changing those changes what is sent or
+  stored, which is a separate decision.
+- **Industry code:** taken out of the footer the same day (Gabe: "No need for
+  industry code to be displayed").
 
 ## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
 
@@ -212,7 +230,7 @@ The order page now loads finished prices only. NO PRICE CHANGED.
   page and fails if one reaches a server-only file. Add new cost files to its
   list.
 
-## SanMar's live prices and stock, 2026-12-29 — built, draft PR, never run against SanMar
+## SanMar's live prices and stock, 2026-12-29 — built, on the site switched off (#269), never run against SanMar
 
 SanMar answered the access request on 29 Dec: the owner signs their agreement,
 then setup takes about two business days. Their Web Services guide is 24.8.
@@ -228,7 +246,12 @@ then setup takes about two business days. Their Web Services guide is 24.8.
 - **On, prices:** SanMar's live price replaces the one in `GARMENT_COSTS`, S&S
   is still next where SanMar has none, and `GARMENT_COSTS` prices everything
   whenever SanMar does not answer. A price more than a third away from the one
-  on file is not believed. A sale price is never used: the regular price is.
+  on file is not believed.
+- **Never a sale price, from either supplier** (Gabe, 2027-01-01: "always use
+  the default price, never the sale price"; S&S "same rule"). Both send "your
+  price", which can be the sale price while a sale runs. `lib/supplier-sale.ts`
+  spots it and the regular price stands in; with no regular price in the
+  answer, the one on file is used. `tests/no-sale-prices.test.ts` holds it.
 - **On, stock:** staff only. The Printavo production note says what SanMar had
   of each size when the order came in, and which sizes are short (S&S is
   next). Being short never changes the customer's price. A size is sold out on

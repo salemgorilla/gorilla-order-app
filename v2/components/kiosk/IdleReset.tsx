@@ -111,7 +111,7 @@ export default function IdleReset({
         <button
           type="button"
           onClick={restart}
-          className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+          className="btn btn-main min-h-[56px] text-body"
         >
           I&rsquo;m still here
         </button>
@@ -119,7 +119,7 @@ export default function IdleReset({
         <button
           type="button"
           onClick={onReset}
-          className="min-h-[56px] cursor-pointer border border-[var(--rule)] px-5 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="btn min-h-[56px] text-fine"
         >
           Clear it now
         </button>

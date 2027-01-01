@@ -1,4 +1,5 @@
-﻿import type { CSSProperties } from "react";
+﻿import ArtPlaceholder from "./ArtPlaceholder";
+import type { CSSProperties } from "react";
 
 import DieCutCanvas from "./DieCutCanvas";
 
@@ -67,9 +68,9 @@ function getMaterialClasses(material: string) {
     // Opaque, despite the name. The shop only prints opaque stock â€” white,
     // chrome and holographic â€” so this legacy material must not render
     // see-through either. Kept only for quotes placed before it was retired.
-    return "bg-white";
+    return "bg-[var(--paper)]";
   }
-  return "bg-white";
+  return "bg-[var(--paper)]";
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -131,19 +132,8 @@ export function getStickerGeometry(input: {
 }
 
 function Placeholder({ rounded }: { rounded: string }) {
-  return (
-    <div
-      // `rounded` stays â€” it carries the real die-cut shape, not UI chrome.
-      className={`grid h-full w-full place-items-center ${rounded} bg-[var(--gorilla-green)] text-center text-white`}
-    >
-      <div>
-        <p className="text-5xl font-bold tracking-[-0.08em]">GS</p>
-        <p className="mt-2 text-[10px] font-bold uppercase tracking-eyebrow">
-          Upload Art
-        </p>
-      </div>
-    </div>
-  );
+  // `rounded` stays: it carries the real die-cut shape, not UI chrome.
+  return <ArtPlaceholder className={rounded} />;
 }
 
 export default function StickerShape({
@@ -362,7 +352,7 @@ export default function StickerShape({
               <img
                 src={artworkPreview}
                 alt="Artwork preview"
-                className="max-h-full max-w-full object-contain drop-shadow-lg"
+                className="max-h-full max-w-full object-contain"
               />
             ) : (
               <div className="aspect-square w-full">

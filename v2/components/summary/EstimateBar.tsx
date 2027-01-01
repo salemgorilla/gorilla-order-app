@@ -13,7 +13,8 @@ type Props = {
 /**
  * Order Desk — the estimate stub.
  *
- * The running total, as a ticket stub pinned to the top of the page.
+ * The running total, pinned to the top of the page. It is the one loud field on
+ * every step after the first, so the price is the thing you see.
  *
  * It exists because the price was measured at y=6967 on a 375px phone: 8.58
  * screens down, 76.7% of the way through the document, visible for 668px and
@@ -41,11 +42,11 @@ export default function EstimateBar({
   return (
     <div
       data-estimate-bar
-      className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--surface-ok)] px-4 py-2 sm:-mx-8 sm:px-8 lg:top-4"
+      className="sticky top-0 z-30 -mx-4 mb-6 border-y-2 border-[var(--ink-black)] bg-[var(--loud)] px-4 py-2 text-[var(--loud-ink)] sm:-mx-8 sm:px-8 lg:top-4"
     >
       {priceable ? (
         <p
-          className="spec flex items-baseline gap-1 tracking-display text-[var(--gorilla-green-dark)]"
+          className="spec flex items-baseline tracking-display"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -53,7 +54,7 @@ export default function EstimateBar({
           <span className="sr-only">
             {label}: ${total.toFixed(2)}
           </span>
-          <span aria-hidden className="text-price font-bold">
+          <span aria-hidden className="text-price font-extrabold">
             ${Number(dollars).toLocaleString()}
           </span>
           <span aria-hidden className="text-lede font-bold">
@@ -63,7 +64,7 @@ export default function EstimateBar({
       ) : (
         // An answer, not an apology. Same slot, same weight.
         <p
-          className="text-head font-bold tracking-display text-[var(--ink-black)]"
+          className="heading text-head tracking-display"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -71,7 +72,7 @@ export default function EstimateBar({
         </p>
       )}
 
-      <p className="spec truncate text-spec text-[var(--ink-muted)]">
+      <p className="spec truncate text-spec font-semibold">
         {label}
         {detail ? ` · ${detail}` : ""}
       </p>

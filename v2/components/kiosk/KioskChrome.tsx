@@ -36,7 +36,7 @@ export default function KioskChrome({
 
   return (
     <header
-      className="on-black sticky top-0 z-40 border-b-2 border-[var(--ink-black)] bg-[var(--ink-black)] text-[var(--paper)]"
+      className="season-stripe on-black sticky top-0 z-40 border-b-2 border-[var(--ink-black)] bg-[var(--ink-black)] text-[var(--paper)]"
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2 sm:px-8">
         <div className="mr-auto flex flex-wrap items-center gap-x-4">

@@ -295,11 +295,31 @@ html[data-theme] main {
 
 /* The header's seasonal stripe, painted along its top edge. Unlayered, so
    it outranks the header's py-3 utility; outside a season nothing matches. */
-html[data-theme] .site-header {
+html[data-theme] .site-header,
+html[data-theme] .season-stripe {
   background-image: var(--season-band);
   background-repeat: no-repeat;
   background-size: 100% 6px;
   padding-top: calc(0.75rem + 6px);
+}
+html[data-theme] .season-stripe {
+  padding-top: 6px;
+}
+
+/* A countdown sits between the name and the phone button. On a phone it takes
+   a row of its own under them, so the first row is the same all year. */
+.new-year,
+.snowman {
+  order: 2;
+}
+@media (max-width: 639px) {
+  .new-year,
+  .snowman {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }
 
 @theme inline {

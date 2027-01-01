@@ -697,7 +697,7 @@ export default function ApparelBuilder({
         data-invalid={fieldErrors?.quantity ? "true" : undefined}
       >
         <label className="block">
-          <span className="text-fine font-semibold text-[var(--ink-black)]">
+          <span className="mb-2 block text-fine font-semibold text-[var(--ink-black)]">
             How many do you need?
           </span>
           <input

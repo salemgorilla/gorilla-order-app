@@ -28,7 +28,7 @@ export default function Header() {
               <BrandLockup href="https://gorillasalem.com" />
             </p>
             {/* Theme decor (SeasonDecor): Christmas bells and the like. */}
-            <DecorHeader className="h-8 w-10" />
+            <DecorHeader className="h-8 w-10 max-sm:!hidden" />
           </div>
 
           {/* New Year's only: the ball drop and countdown. */}
@@ -37,7 +37,7 @@ export default function Header() {
           <SpringSnowman />
 
           {/* The shop's line, from lib/shop.ts. Never anyone's cell. */}
-          <div className="relative">
+          <div className="relative order-2 sm:order-3">
             {/* On a phone the number is one tap away and would push the bar to
                 two rows, so the button says what it does; the number itself
                 is in the footer and on tracking. */}

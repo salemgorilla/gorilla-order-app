@@ -252,13 +252,13 @@ describe("the card", () => {
 
   const html = (m: PaperProofModel) => renderToStaticMarkup(<PaperProofCard model={m} />);
 
-  it("is a hairline frame with one eyebrow, the heading, and the spec row in mono", () => {
+  it("is a square black frame with one small label, the heading, and the spec row", () => {
     const out = html(model());
 
     assert.match(out, /Proof preview/);
     assert.match(out, /Your art on a business card/);
     assert.match(out, /Finished 3\.5&quot; x 2&quot; · bleed 1\/16&quot;/);
-    assert.match(out, /border border-\[var\(--rule\)\]/);
+    assert.match(out, /border-2 border-\[var\(--ink-black\)\]/);
     assert.match(out, /class="spec mt-2/);
     assert.equal(out.split('class="eyebrow"').length - 1, 1);
     assert.doesNotMatch(out, /rounded|shadow|gradient/);

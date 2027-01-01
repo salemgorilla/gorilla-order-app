@@ -105,8 +105,8 @@ export default function ApparelMoney({
     <div
       className={
         compact
-          ? "border-t-2 border-[var(--gorilla-green)] pt-4"
-          : "border-2 border-[var(--gorilla-green)] bg-[var(--ash)] p-4"
+          ? "border-t-2 border-[var(--ink-black)] pt-4"
+          : "border-2 border-[var(--ink-black)] bg-[var(--paper)] p-4"
       }
     >
       {/* A CONTAINER query, not a viewport one. This block sits in a

@@ -137,9 +137,9 @@ export default function ApparelRequestBuilder({
       {/* Said plainly and up front, because the estimate stub says "Priced by
           hand" and a customer who expected a number needs to know that is the
           intent, not a failure. */}
-      <p className="bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
+      <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
         Apparel is quoted by hand — there is no instant price on this one.
-        Send it over and Gorilla Salem will come back with a real number,
+        Send it over and Gorilla Printing will come back with a real number,
         usually the same working day.
       </p>
     </div>

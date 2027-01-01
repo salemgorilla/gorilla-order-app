@@ -64,13 +64,13 @@ const deliveryOptions: {
 }[] = [
   {
     value: "Pickup",
-    label: "Local Pickup",
+    label: "Local pickup",
     detail: "Pick up in Salem, MA",
     price: "Free",
   },
   {
     value: "Ship",
-    label: "Ship It",
+    label: "Ship it",
     detail: "USPS Ground Advantage, priced by weight and ZIP",
     price: `from $${SHIPPING_TIERS[0].price}`,
   },
@@ -257,7 +257,7 @@ export default function DecalBuilder({
       />
 
       <OptionSelector
-        title="Sticker Type"
+        title="Sticker type"
         options={deal ? [deal.material] : stickerCatalog.materials}
         selected={product.material}
         onSelect={(material) => onSelectMaterial(material)}
@@ -302,27 +302,27 @@ export default function DecalBuilder({
         {hasArtwork &&
           product.shape === "Die Cut" &&
           hasTransparentEdges === false && (
-            <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
+            <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
               Your file has a solid background, so a die cut would follow the
               edge of the image — a rectangle, not the shape of your design.
               Send a PNG with a transparent background for a contour cut, or
-              leave it with us and Gorilla Salem will knock the background out
+              leave it with us and Gorilla Printing will knock the background out
               before printing and send you a proof.
             </p>
           )}
 
         {hasArtwork && magentaDetected && (
-          <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
+          <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
             ✓ We spotted a magenta cut line in your file and checked the box for
             you.
           </p>
         )}
 
         {hasArtwork && product.magentaCutLine && !magentaDetected && (
-          <p className="mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
+          <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
             We couldn&apos;t spot a magenta line in your file. Make sure it&apos;s
             a <span className="font-bold text-[var(--cut-line)]">100% magenta</span> (255,
-            0, 255) stroke — otherwise Gorilla Salem will confirm the cut with
+            0, 255) stroke — otherwise Gorilla Printing will confirm the cut with
             you.
           </p>
         )}
@@ -333,7 +333,7 @@ export default function DecalBuilder({
             marks the cut only —{" "}
             <span className="font-bold">it won&apos;t be printed</span>. Vector
             files (AI, PDF, EPS, SVG) cut cleanest; on a PNG it still shows us
-            where to cut. If it&apos;s missing or unclear, Gorilla Salem will
+            where to cut. If it&apos;s missing or unclear, Gorilla Printing will
             confirm before printing.
           </p>
         )}
@@ -359,21 +359,16 @@ export default function DecalBuilder({
                 key={option.value}
                 type="button"
                 onClick={() => onSelectDeliveryMethod(option.value)}
-                className={` border p-4 text-left transition ${
+                className={`pick p-4 ${
                   isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
-                    : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
+                    ? "pick-on" : ""
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-bold text-[var(--ink-black)]">{option.label}</p>
 
                   <span
-                    className={` px-3 py-1 text-spec font-bold ${
-                      isSelected
-                        ? "bg-[var(--gorilla-green)] text-white"
-                        : "bg-[var(--paper)] text-[var(--ink-black)]"
-                    }`}
+                    className={isSelected ? "tag-on" : "text-spec font-bold text-[var(--ink-black)]"}
                   >
                     {option.price}
                   </span>
@@ -410,7 +405,7 @@ export default function DecalBuilder({
               onChange={(event) =>
                 onShipZipChange?.(event.target.value.replace(/\D/g, "").slice(0, 5))
               }
-              className={`spec mt-1 min-h-[44px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear sm:max-w-[12rem] ${
+              className={`spec mt-1 min-h-[48px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear sm:max-w-[12rem] ${
                 shipZipError
                   ? "border-2 border-[var(--rush-red)]"
                   : "border-2 border-[var(--ink-black)]"

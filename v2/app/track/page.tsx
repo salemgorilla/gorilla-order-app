@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import Header from "../../components/Header";
+import { SHOP, SHOP_TEL } from "../../lib/shop";
 import { STEP_LABELS } from "../../lib/order-status";
 
 type Status = {
@@ -91,14 +92,13 @@ function TrackForm() {
     <main className="min-h-screen bg-[var(--shirt-blank)]">
       <Header />
 
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-8 sm:py-16">
-        <p className="eyebrow">Order tracker</p>
-        <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
-          Where&rsquo;s my order?
-        </h1>
-        <p className="mt-3 text-lede text-[var(--ink-muted)]">
-          Enter your order number and the email your confirmation went to.
-        </p>
+      <div className="mx-auto max-w-2xl px-4 pb-16 sm:px-8">
+        <div className="loud-field py-10 sm:py-14">
+          <h1 className="text-hero tracking-display">Where&rsquo;s my order?</h1>
+          <p className="mt-3 text-lede">
+            Enter your order number and the email your confirmation went to.
+          </p>
+        </div>
 
         <form
           onSubmit={check}
@@ -149,7 +149,7 @@ function TrackForm() {
           {error && (
             <p
               role="alert"
-              className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+              className="mt-4 border-4 border-[var(--rush-red)] p-3 text-fine font-semibold leading-5 text-[var(--rush-red)]"
             >
               {error}
             </p>
@@ -160,7 +160,12 @@ function TrackForm() {
 
         <p className="mt-8 text-fine text-[var(--ink-muted)]">
           Can&rsquo;t find your number? It&rsquo;s at the top of your
-          confirmation email. Reply to that email and we&rsquo;ll look it up.
+          confirmation email. Reply to that email and we&rsquo;ll look it up, or
+          call the shop at{" "}
+          <a className="link whitespace-nowrap" href={SHOP_TEL}>
+            {SHOP.phone}
+          </a>
+          .
         </p>
       </div>
     </main>
@@ -168,18 +173,12 @@ function TrackForm() {
 }
 
 function StatusCard({ status }: { status: Status }) {
-  const onHold = status.stage === "hold";
-
   return (
     <section
       // Announced, because the answer arrives without the page moving and a
       // screen-reader user would otherwise not know it had.
       aria-live="polite"
-      className={`mt-6 border bg-[var(--paper)] p-6 ${
-        onHold
-          ? "bg-[var(--ash)]"
-          : "bg-[var(--ash)]"
-      }`}
+      className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6"
     >
       <p className="spec text-fine text-[var(--ink-muted)]">
         {status.quoteNumber}
@@ -206,7 +205,7 @@ function StatusCard({ status }: { status: Status }) {
               <li key={label} className="min-w-0">
                 <div
                   className={`h-2 ${
-                    done ? "bg-[var(--gorilla-green)]" : "bg-[var(--hair)]"
+                    done ? "bg-[var(--go-green)]" : "bg-[var(--hair)]"
                   }`}
                 />
                 {/* The tick is not decoration — colour alone must never be

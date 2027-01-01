@@ -69,7 +69,7 @@ export default function SignsBuilder({
       <div>
         <div className="mb-3">
           <p className="eyebrow">
-            Sign Type
+            Sign type
           </p>
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
             Pick what you need and we&apos;ll price it as you build.
@@ -85,10 +85,9 @@ export default function SignsBuilder({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectProduct(item.id)}
-                className={` border p-4 text-left transition ${
+                className={`pick p-4 ${
                   isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
-                    : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
+                    ? "pick-on" : ""
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">

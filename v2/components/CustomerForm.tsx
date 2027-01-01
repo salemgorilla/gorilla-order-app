@@ -87,7 +87,7 @@ export default function CustomerForm({
 
   return (
     <div className="on-ash bg-[var(--ash)] p-6">
-      <h3 className="text-lede font-bold">Customer Information</h3>
+      <h3 className="text-lede font-bold">Customer information</h3>
 
       <p className="spec mt-1 text-spec text-[var(--ink-muted)]">
         REQUIRED FIELDS MARKED
@@ -97,7 +97,7 @@ export default function CustomerForm({
           matters more than the notice: the case where somebody needs it is
           the case where these are not their details. */}
       {prefilledFromLastOrder && (
-        <p className="mt-3 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
+        <p className="mt-3 border-l-2 border-[var(--ink-black)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
           Filled in from your last order on this device.{" "}
           <button
             type="button"
@@ -191,13 +191,11 @@ export default function CustomerForm({
                   key={option}
                   className={[
                     "flex min-h-[48px] cursor-pointer items-center gap-3",
-                    "border bg-[var(--paper)] px-4 py-2 text-fine font-bold",
+                    "pick px-4 py-2 text-fine font-bold",
                     "transition-colors duration-[120ms] ease-linear",
                     // Selected carries a heavier border as well as the tick,
                     // so the state survives greyscale.
-                    checked
-                      ? "border-2 border-[var(--gorilla-green)] text-[var(--ink-black)]"
-                      : "border-[var(--rule)] text-[var(--ink-black)] hover:border-[var(--ink-black)]",
+                    checked ? "pick-on" : "",
                   ].join(" ")}
                 >
                   <input
@@ -220,11 +218,9 @@ export default function CustomerForm({
         <label
           className={[
             "flex min-h-[48px] cursor-pointer items-start gap-3 sm:col-span-2",
-            "border bg-[var(--paper)] p-4",
+            "pick p-4",
             "transition-colors duration-[120ms] ease-linear",
-            newsletterOptIn
-              ? "border-2 border-[var(--gorilla-green)]"
-              : "border-[var(--rule)] hover:border-[var(--ink-black)]",
+            newsletterOptIn ? "pick-on" : "",
           ].join(" ")}
         >
           <input
@@ -238,7 +234,7 @@ export default function CustomerForm({
 
           <span>
             <span className="block text-fine font-semibold text-[var(--ink-black)]">
-              Email me occasional Gorilla Salem news and offers
+              Email me occasional Gorilla Printing news and offers
             </span>
             {/* Says what it actually is. */}
             <span className="mt-1 block text-fine text-[var(--ink-muted)]">

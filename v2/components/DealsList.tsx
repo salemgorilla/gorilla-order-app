@@ -40,7 +40,7 @@ export default function DealsList() {
                 ? "mt-2 text-value font-bold text-[var(--ink-muted)]"
                 : deal.priceText
                 ? "mt-2 text-value font-bold text-[var(--ink-black)]"
-                : "mt-2 flex flex-wrap items-baseline gap-x-3 text-section font-bold tracking-display text-[var(--ink-black)]"
+                : "mt-2 flex flex-wrap items-baseline gap-x-3 spec text-price font-extrabold text-[var(--ink-black)]"
             }
           >
             <span data-testid="deal-price">{dealPrice(deal)}</span>

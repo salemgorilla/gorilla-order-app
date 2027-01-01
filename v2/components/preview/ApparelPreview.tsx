@@ -250,13 +250,13 @@ export default function ApparelPreview({
     <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5 sm:p-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">Apparel Proof</p>
+          <p className="eyebrow">Apparel proof</p>
           <h3 className="mt-2 text-head font-bold tracking-display">
-            Live Preview
+            Live preview
           </h3>
         </div>
 
-        <div className="shrink-0 bg-[var(--gorilla-green)] px-4 py-2 text-fine font-bold text-white">
+        <div className="tag shrink-0">
           {garmentType}
         </div>
       </div>
@@ -265,14 +265,14 @@ export default function ApparelPreview({
         <div className="on-ash bg-[var(--ash)] p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">Garment &amp; Artwork</p>
+              <p className="eyebrow">Garment &amp; artwork</p>
 
               {/* Says exactly what this is. The previous caption implied a
                   placed proof while showing artwork at coordinates that did
                   not correspond to the photograph. */}
               <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
                 Preview only — shown side by side, not to final size or
-                position. Gorilla Salem reviews the real proof before printing.
+                position. Gorilla Printing reviews the real proof before printing.
               </p>
             </div>
 
@@ -301,7 +301,7 @@ export default function ApparelPreview({
                     className="mx-auto max-h-80 w-full object-contain"
                   />
                   <figcaption className="mt-3 border-t border-[var(--hair)] pt-2 text-spec font-bold text-[var(--ink-muted)]">
-                    {face.label} placement — approximate. Gorilla Salem
+                    {face.label} placement — approximate. Gorilla Printing
                     confirms the real proof before printing.
                   </figcaption>
                 </figure>
@@ -404,7 +404,7 @@ export default function ApparelPreview({
               as text, they are accurate; drawn on a photo, they were not. */}
           <div className="mt-3 bg-[var(--paper)] p-3 text-center">
             <p className="text-spec font-medium text-[var(--ink-muted)]">
-              {embroidered ? "Location" : "Print Locations"}
+              {embroidered ? "Location" : "Print locations"}
             </p>
             <p className="mt-1 text-fine font-bold text-[var(--ink-black)]">
               {printLocations.length > 0

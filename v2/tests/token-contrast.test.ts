@@ -6,19 +6,14 @@ import { describe, it } from "node:test";
  * The tokens that draw the app's structure, measured rather than eyeballed.
  *
  * ── WHAT THIS CAUGHT ──────────────────────────────────────────────────────
- * `--rule` was `#d8d2c4`, which measures 1.51:1 against `--paper` and 1.34:1
- * against `--shirt-blank`. WCAG 2.1 SC 1.4.11 asks 3:1 of a non-text UI
- * boundary, and this one token draws every card edge, every step tile, every
- * section and the footer — the entire structural language of the design sat
- * below the threshold at which a border reads as a border.
+ * The structural line was once `#d8d2c4`, 1.51:1 against the panels it drew.
+ * WCAG 2.1 SC 1.4.11 asks 3:1 of a non-text UI boundary, and that one token
+ * drew every card edge in the app. Structure is a 2px `--ink-black` line now
+ * (brand sheet, 2027-01-01), so the line that is left to get wrong is a
+ * colour: a brand ink used on a ground it cannot be read on.
  *
- * A colour is easy to nudge lighter in service of a look, and impossible to
- * check by eye. So it is checked here, from the shipped stylesheet, on every
- * ground it is actually drawn against.
- *
- * `--rule-faint` deliberately keeps the old value and is NOT held to 3:1: it
- * separates rows INSIDE an already-bordered container, where the edge is
- * carried by the container. It is excluded on purpose, not by oversight.
+ * `--hair` is NOT held to 3:1: it separates rows INSIDE an already-bordered
+ * panel, where the edge is carried by the panel. It is excluded on purpose.
  */
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -56,17 +51,10 @@ describe("the arithmetic itself", () => {
 });
 
 describe("structural borders clear the 3:1 non-text floor", () => {
-  const GROUNDS = ["paper", "shirt-blank"];
-
-  for (const ground of GROUNDS) {
-    it(`--rule on --${ground}`, () => {
-      const ratio = contrast(token("rule"), token(ground));
-
-      assert.ok(
-        ratio >= 3,
-        `--rule is ${token("rule")} on --${ground} ${token(ground)}: ` +
-          `${ratio.toFixed(2)}:1, below the 3:1 floor for a UI boundary`
-      );
+  for (const ground of ["paper", "shirt-blank", "ash", "loud"]) {
+    it(`--ink-black on --${ground}`, () => {
+      const ratio = contrast(token("ink-black"), token(ground));
+      assert.ok(ratio >= 3, `--ink-black on --${ground}: ${ratio.toFixed(2)}:1`);
     });
   }
 });
@@ -115,6 +103,19 @@ describe("text tokens clear the 4.5:1 floor", () => {
     ["ink-muted", "shirt-blank"],
     ["rush-red", "paper"],
     ["rush-red", "shirt-blank"],
+    // The brand inks, each on the only grounds it may sit on. Yellow is for
+    // black, black is for pink, white is for purple; purple words need white.
+    ["ink-black", "ash"],
+    ["ink-muted", "ash"],
+    ["loud-ink", "loud"],
+    ["ink-black", "face-pink"],
+    ["eye-yellow", "ink-black"],
+    ["paper", "ink-black"],
+    ["fur-purple", "paper"],
+    ["paper", "fur-purple"],
+    ["go-green", "paper"],
+    ["paper", "go-green"],
+    ["paper", "rush-red"],
   ];
 
   for (const [ink, ground] of PAIRS) {
@@ -129,18 +130,11 @@ describe("text tokens clear the 4.5:1 floor", () => {
   }
 });
 
-describe("the faint rule is a separator, not an edge", () => {
-  it("keeps the old value, and is not held to the boundary floor", () => {
+describe("the row hairline is a separator, not an edge", () => {
+  it("is the brand sheet's value, and is not held to the boundary floor", () => {
     // Asserted so the exemption is a decision on the record rather than an
     // omission somebody later reads as an oversight.
-    assert.equal(token("rule-faint"), "#d8d2c4");
-    assert.ok(contrast(token("rule-faint"), token("paper")) < 3);
-  });
-
-  it("is lighter than the edge it sits inside", () => {
-    assert.ok(
-      luminance(token("rule-faint")) > luminance(token("rule")),
-      "the within-container hairline must not out-weigh the container edge"
-    );
+    assert.equal(token("hair").toLowerCase(), "#cfcad3");
+    assert.ok(contrast(token("hair"), token("paper")) < 3);
   });
 });

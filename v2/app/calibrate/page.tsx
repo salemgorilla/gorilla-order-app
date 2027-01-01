@@ -300,7 +300,7 @@ export default function CalibratePage() {
           />
 
           {gateError && (
-            <p role="alert" className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+            <p role="alert" className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
               {gateError}
             </p>
           )}
@@ -331,7 +331,7 @@ export default function CalibratePage() {
       </p>
 
       {catalogError && (
-        <p role="alert" className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+        <p role="alert" className="on-ash mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           {catalogError}
         </p>
       )}

@@ -135,16 +135,20 @@ export default function UploadBox({
       data-invalid={error ? "true" : undefined}
       className={`cursor-pointer border-2 border-dashed p-8 transition ${
         isDragging
-          ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
+          ? "on-ash border-[var(--fur-purple)] bg-[var(--ash)]"
           : error
           ? // Dragging still wins: mid-drop the box must confirm the drop, not
             // keep complaining about the file that has not landed yet.
             "border-[var(--rush-red)] bg-[var(--paper)] hover:bg-[var(--ash)]"
-          : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--gorilla-green)] hover:bg-[var(--ash)]"
+          : "border-[var(--ink-black)] bg-[var(--paper)] hover:bg-[var(--ash)]"
       }`}
     >
       <div className="flex flex-col items-center justify-center text-center">
-        <div className="mb-5 grid h-20 w-20 place-items-center overflow-hidden bg-[var(--gorilla-green)] text-display text-white">
+        <div className={`mb-5 grid h-20 w-20 place-items-center overflow-hidden text-display ${
+            fileName
+              ? "bg-[var(--go-green)] text-[var(--paper)]"
+              : "bg-[var(--ink-black)] text-[var(--eye-yellow)]"
+          }`}>
           {canPreview && fileName ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -157,16 +161,16 @@ export default function UploadBox({
               onError={() => setUndecodable(previewUrl ?? null)}
             />
           ) : (
-            <span>{isDragging ? "⬇️" : fileName ? "✓" : "📁"}</span>
+            <span>{fileName && !isDragging ? "✓" : "↑"}</span>
           )}
         </div>
 
         <h3 className="text-head font-bold tracking-display text-[var(--ink-black)]">
           {isDragging
-            ? "Drop It Here"
+            ? "Drop it here"
             : fileName
             ? "Artwork received"
-            : "Upload Your Artwork"}
+            : "Upload your artwork"}
         </h3>
 
         {fileName ? (
@@ -202,8 +206,8 @@ export default function UploadBox({
           </p>
         )}
 
-        <div className="mt-6 bg-[var(--paper)] px-6 py-3 text-fine font-bold">
-          AI • EPS • PDF • SVG • PNG • JPG
+        <div className="mt-6 text-fine font-semibold">
+          AI, EPS, PDF, SVG, PNG or JPG
         </div>
 
         {/* A real button, so the picker is reachable by keyboard. The div's
@@ -219,7 +223,7 @@ export default function UploadBox({
           aria-describedby={error ? "artwork-error" : undefined}
           className="btn btn-main mt-8"
         >
-          {fileName ? "Choose a different file" : "Browse Files"}
+          {fileName ? "Choose a different file" : "Choose a file"}
         </button>
 
         {/* This once said 100 MB while the platform rejected anything over

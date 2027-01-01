@@ -73,9 +73,9 @@ export default function ArtworkGuidance({
   return (
     <section className="mt-6 border-2 border-[var(--ink-black)] bg-[var(--paper)]">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hair)] px-5 py-3">
-        <h4 className="eyebrow text-[var(--ink-black)]">Artwork Spec</h4>
+        <h4 className="eyebrow text-[var(--ink-black)]">Artwork tips</h4>
         <span className="spec text-[var(--ink-muted)]">
-          MAX {ceilingLabel.replace(" ", "")}
+          Max {ceilingLabel.replace(" ", "")}
         </span>
       </header>
 
@@ -98,7 +98,7 @@ export default function ArtworkGuidance({
             key={spec.label}
             className="grid grid-cols-1 gap-1 px-5 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4"
           >
-            <dt className="spec text-[var(--ink-black)]">{spec.label}</dt>
+            <dt className="text-fine font-semibold lowercase text-[var(--ink-black)] first-letter:uppercase">{spec.label}</dt>
             <dd className="text-fine text-[var(--ink-muted)]">{spec.detail}</dd>
           </div>
         ))}

@@ -35,7 +35,7 @@ const NEED_BY = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().sl
 
 const QUOTE_RESPONSE = {
   success: true,
-  message: "Quote received by Gorilla Salem.",
+  message: "Quote received by Gorilla Printing.",
   quoteNumber: "GS-PROOF-STUB",
   receivedAt: new Date().toISOString(),
   quote: {},
@@ -208,7 +208,7 @@ async function submit(page, state) {
   const review = visibleCard(page);
   const onReview = await review.count();
 
-  await page.getByRole("button", { name: "Request Quote →" }).click();
+  await page.getByRole("button", { name: "Request quote" }).click();
   await page.waitForTimeout(1800);
 
   return { onReview, parts: state.quotes.length ? parseMultipart(state.quotes[0].body, state.quotes[0].contentType) : [] };

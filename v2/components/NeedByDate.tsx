@@ -97,7 +97,7 @@ export default function NeedByDate({
             date IS picked the offer gives way to the fee, stated here
             rather than discovered on the estimate. */}
         {rushChosen ? (
-          <p className="mt-2 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
+          <p className="on-ash mt-2 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
             {rushChosen}
           </p>
         ) : (
@@ -111,10 +111,10 @@ export default function NeedByDate({
         {arrivalCheck && (
           <p
             role="status"
-            className={`mt-2 border border-[var(--rule)] border-l-4 p-3 text-fine font-bold leading-5 ${
+            className={`mt-2 p-3 text-fine font-bold leading-5 ${
               arrivalCheck.ok
-                ? "bg-[var(--ash)] text-[var(--ink-black)]"
-                : "border-l-[var(--rush-red)] bg-[var(--ash)] text-[var(--rush-red)]"
+                ? "on-ash bg-[var(--ash)] text-[var(--ink-black)]"
+                : "border-4 border-[var(--rush-red)] bg-[var(--paper)] text-[var(--rush-red)]"
             }`}
           >
             {arrivalCheck.text}
@@ -170,20 +170,20 @@ export default function NeedByDate({
           error say the same sentence, and printing both makes the customer
           read the same instruction twice to find out it was one problem. */}
       {!needBy && !error && (
-        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Required before submitting: enter the date you need this in hand.
         </p>
       )}
 
       {needBy && deadlineType === "Firm" && (
-        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Firm deadline noted. We&rsquo;ll review production availability before
           final approval.
         </p>
       )}
 
       {needBy && deadlineType === "Flexible" && (
-        <p className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash mt-4 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           Flexible timing noted. This gives us more room to schedule production.
         </p>
       )}

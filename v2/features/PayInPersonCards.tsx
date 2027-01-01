@@ -55,7 +55,7 @@ export function PayInPersonCard({ plan }: { plan: PayInPerson }) {
   return (
     <div
       data-pay-in-person
-      className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--ash)] p-6 text-center"
+      className="on-ash mt-8 border-2 border-[var(--ink-black)] bg-[var(--ash)] p-6 text-center"
     >
       <p className="text-fine font-bold text-[var(--ink-black)]">
         {plan.deposit ? "Bring at least half to start" : "Bring cash or a check"}

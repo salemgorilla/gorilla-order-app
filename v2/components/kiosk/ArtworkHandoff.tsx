@@ -200,7 +200,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
       )}
 
       {status === "done" && (
-        <p className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
           ✓ Your file came through and is on this screen now.
         </p>
       )}
@@ -208,7 +208,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
       {status === "off" && (
         // Says which thing is not set up, so a member of staff can report
         // something useful rather than "the QR thing is broken".
-        <p className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
+        <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
           Phone hand-off isn&rsquo;t switched on for this deployment (blob
           storage is not connected). Use the upload box above, or email the file
           in.
@@ -217,7 +217,7 @@ export default function ArtworkHandoff({ onFileReceived }: Props) {
 
       {status === "error" && (
         <div className="mt-3">
-          <p className="bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
+          <p className="on-ash bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]">
             {error}
           </p>
           <button

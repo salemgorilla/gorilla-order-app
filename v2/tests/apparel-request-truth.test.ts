@@ -214,7 +214,7 @@ describe("the Printavo note marks the unasked questions TBD", () => {
 });
 
 describe("the customer's own record carries the request", () => {
-  const apparelText = page.split("GORILLA SALEM APPAREL QUOTE REQUEST")[1] ?? "";
+  const apparelText = page.split("GORILLA PRINTING APPAREL QUOTE REQUEST")[1] ?? "";
 
   test("request-mode copy text prints the notes", () => {
     assert.match(apparelText, /Your Request: \$\{apparelQuote\.specialOrderNotes/);

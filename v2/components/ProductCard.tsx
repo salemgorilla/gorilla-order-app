@@ -10,8 +10,11 @@ type Props = {
   dealLine?: string | null;
 };
 
+/** Two facts read as a sentence, not as a string of dots (the brand sheet). */
+const plain = (facts: string) => facts.replaceAll(" · ", ", ");
+
 /**
- * Order Desk — one product option on step 01. ALL FOUR OF THEM.
+ * One product option on step 01. ALL FOUR OF THEM.
  *
  * ── WHY ONE COMPONENT ─────────────────────────────────────────────────────
  * Gabe, 2026-09-07: "Make the 'INSTANT PRICE · PAY ONLINE' consistent colour
@@ -31,14 +34,17 @@ type Props = {
  *
  * ── WHAT IS UNIFORM, AND WHAT IS NOT ──────────────────────────────────────
  * Uniform: the frame, the padding, the title row with the SELECTED badge on
- * the right, the description, and the status line last in the card. Green
- * on the status line means "this flow takes a card"; muted means "the shop
+ * the right, the description, and the status line last in the card. Black
+ * on the status line means "this flow takes a card"; gray means "the shop
  * confirms first". That rule is the same rule as before, applied to every
  * card instead of half of them, and tests/product-segments holds it.
  *
  * Not uniform, on purpose: a card may carry a `note` (banners: delivery is
  * quoted separately). That is content the customer needs before investing
  * five steps, not a format difference.
+ *
+ * Square, because there is more to read on it than one line. Picked is a 4px
+ * line and the purple "Selected" tag; the look is .pick in app/globals.css.
  */
 export default function ProductCard({ product, isSelected, onSelect, dealLine }: Props) {
   // "request" is selectable — it just has no online price.
@@ -56,18 +62,10 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
       disabled={!isActive}
       onClick={() => onSelect(product)}
       aria-pressed={isSelected}
-      className={`flex min-h-[44px] flex-col border p-5 text-left transition-colors duration-[120ms] ease-linear ${
-        isSelected
-          ? "cursor-pointer border-[var(--gorilla-green)] bg-[var(--ash)]"
-          : isActive
-          ? // The border stepping to ink is the house hover move, and unlike a
-            // 1px→2px border it cannot shift the layout.
-            "cursor-pointer border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)] active:translate-x-[2px] active:translate-y-[2px]"
-          : "on-ash bg-[var(--ash)] cursor-not-allowed opacity-70"
-      }`}
+      className={`pick flex min-h-[48px] flex-col p-5 ${isSelected ? "pick-on" : ""}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-value font-bold text-[var(--ink-black)]">
+        <p className="heading text-head text-[var(--ink-black)]">
           {product.title}
         </p>
 
@@ -76,8 +74,8 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
             alike. aria-pressed says it to assistive tech; this says it on
             the screen. */}
         {isSelected && (
-          <span className="spec shrink-0 bg-[var(--gorilla-green)] px-2 py-1 text-spec font-bold text-white">
-            SELECTED
+          <span className="tag-on">
+            Selected
           </span>
         )}
       </div>
@@ -106,20 +104,18 @@ export default function ProductCard({ product, isSelected, onSelect, dealLine }:
           already use. The fulfilment promise below it, in the uppercase
           marker register, because that is the line the eye is looking for. */}
       <div className="mt-auto pt-4">
-        <p className="spec text-spec text-[var(--ink-muted)]">
-          {product.shipping}
+        <p className="text-spec text-[var(--ink-muted)]">
+          {plain(product.shipping)}
         </p>
 
         {/* What happens after submit, not how finished the flow is. LAST in
             every card, so the eye finds it in the same place on all four. */}
         <p
-          className={`mt-2 text-spec font-bold uppercase tracking-eyebrow ${
-            takesPayment
-              ? "text-[var(--ink-black)]"
-              : "text-[var(--ink-muted)]"
+          className={`mt-1 text-fine font-bold ${
+            takesPayment ? "text-[var(--ink-black)]" : "text-[var(--ink-muted)]"
           }`}
         >
-          {product.status === "coming-soon" ? "Coming soon" : product.fulfilment}
+          {product.status === "coming-soon" ? "Coming soon" : plain(product.fulfilment)}
         </p>
       </div>
     </button>

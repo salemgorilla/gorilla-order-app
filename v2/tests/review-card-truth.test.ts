@@ -127,7 +127,7 @@ describe("a special order is quoted by hand on every customer surface", () => {
   test("the copy text", () => {
     assert.match(
       page,
-      /apparelQuote\.specialOrder\s*\n?\s*\?[\s\S]{0,200}Special order — priced by hand by Gorilla Salem/
+      /apparelQuote\.specialOrder\s*\n?\s*\?[\s\S]{0,200}Special order — priced by hand by Gorilla Printing/
     );
   });
 

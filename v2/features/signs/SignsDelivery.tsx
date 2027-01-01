@@ -34,13 +34,13 @@ export default function SignsDelivery({
           [
             {
               value: "Pickup" as const,
-              label: "Local Pickup",
+              label: "Local pickup",
               detail: "Pick up in Salem, MA",
               price: "Free",
             },
             {
               value: "Ship" as const,
-              label: "Ship It",
+              label: "Ship it",
               detail: "Shipping quoted separately",
               price: `from $${DECAL_SHIPPING_PRICE}`,
             },
@@ -58,20 +58,15 @@ export default function SignsDelivery({
               key={option.value}
               type="button"
               onClick={() => onSelect(option.value)}
-              className={` border p-4 text-left transition ${
+              className={`pick p-4 ${
                 isSelected
-                  ? "border-[var(--gorilla-green)] bg-[var(--ash)]"
-                  : "on-ash bg-[var(--ash)] hover:bg-[var(--paper)]"
+                  ? "pick-on" : ""
               }`}
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="font-bold text-[var(--ink-black)]">{option.label}</p>
                 <span
-                  className={` px-3 py-1 text-spec font-bold ${
-                    isSelected
-                      ? "bg-[var(--gorilla-green)] text-white"
-                      : "bg-[var(--paper)] text-[var(--ink-black)]"
-                  }`}
+                  className={isSelected ? "tag-on" : "text-spec font-bold text-[var(--ink-black)]"}
                 >
                   {option.price}
                 </span>

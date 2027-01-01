@@ -75,15 +75,15 @@ export default function DecalPreviewCard({
       <div className="flex items-center justify-between">
         <div>
           <p className="eyebrow">
-            Digital Proof
+            Digital proof
           </p>
 
           <h3 className="mt-2 text-head font-bold tracking-display">
-            Live Preview
+            Live preview
           </h3>
         </div>
 
-        <div className=" bg-[var(--gorilla-green)] px-4 py-2 text-fine font-bold text-white">
+        <div className="tag shrink-0">
           {product.material}
         </div>
       </div>
@@ -104,12 +104,12 @@ export default function DecalPreviewCard({
 
       <div className="on-ash bg-[var(--ash)] mt-4 p-4">
         <p className="text-spec font-bold text-[var(--ink-muted)]">
-          Adjust Art Placement
+          Adjust art placement
         </p>
 
         <label className="mt-3 block">
           <span className="flex items-center justify-between text-fine font-semibold text-[var(--ink-black)]">
-            <span>Art Size</span>
+            <span>Art size</span>
             {/* Inches, not percent — "80%" means nothing on a 3" sticker. */}
             <span className="spec font-bold text-[var(--ink-black)]">
               {geometry.artInches > 0
@@ -184,7 +184,7 @@ export default function DecalPreviewCard({
 
         <label className="mt-3 block">
           <span className="flex items-center justify-between text-fine font-semibold text-[var(--ink-black)]">
-            <span>{isDieCut ? "Cut Border" : "Margin"}</span>
+            <span>{isDieCut ? "Cut border" : "Margin"}</span>
             <span className="spec font-bold text-[var(--ink-black)]">
               {inchLabel(geometry.borderInches)}
             </span>
@@ -234,7 +234,7 @@ export default function DecalPreviewCard({
 
       <div className="on-ash bg-[var(--ash)] mt-3 p-4 text-center">
         <p className="text-spec font-medium text-[var(--ink-muted)]">
-          Needed In Hand
+          Needed in hand
         </p>
 
         <p className="mt-1 font-bold">

@@ -332,20 +332,20 @@ export default function PaperRequestBuilder({
       {/* Said plainly and up front: a customer who expected a number needs to
           know there isn't one yet, and that is the intent, not a failure. */}
       {listed === null ? (
-        <p className="bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           Paper printing is quoted by hand — there is no instant price on this one
-          yet. Send it over and Gorilla Salem will reply with a price. Nothing is
+          yet. Send it over and Gorilla Printing will reply with a price. Nothing is
           charged until you agree to it.
         </p>
       ) : (
-        <p className="bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           {shipping.ok
-            ? `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+            ? `Send it over with your art. Gorilla Printing checks it and sends the invoice for ${formatPaperPrice(
                 Math.round((listed + shipping.price + estimateSalesTax(listed)) * 100) / 100
               )}: ${formatPaperPrice(listed)} printing, ${formatPaperPrice(
                 shipping.price
               )} shipping and ${formatPaperPrice(estimateSalesTax(listed))} tax. Nothing is charged until then.`
-            : `Send it over with your art. Gorilla Salem checks it and sends the invoice for ${formatPaperPrice(
+            : `Send it over with your art. Gorilla Printing checks it and sends the invoice for ${formatPaperPrice(
                 listed
               )} plus tax, with shipping at our cost. Nothing is charged until then.`}
         </p>

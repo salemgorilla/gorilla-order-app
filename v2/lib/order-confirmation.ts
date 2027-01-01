@@ -253,7 +253,7 @@ export function buildOrderConfirmation(input: {
     ...(newsletterLines.length ? ["", ...newsletterLines] : []),
     "",
     "Thanks,",
-    "Gorilla Salem",
+    "Gorilla Printing",
   ].join("\n");
 
   const html = [
@@ -281,7 +281,7 @@ export function buildOrderConfirmation(input: {
             : `</p>`,
         ]
       : []),
-    `<p style="margin-top:20px">Thanks,<br>Gorilla Salem</p>`,
+    `<p style="margin-top:20px">Thanks,<br>Gorilla Printing</p>`,
   ].join("\n");
 
   return { send: true, subject, text, html };

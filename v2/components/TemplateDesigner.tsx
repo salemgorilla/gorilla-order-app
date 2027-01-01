@@ -68,14 +68,7 @@ export default function TemplateDesigner({
           type="button"
           onClick={() => onSelectTemplate(null)}
           aria-pressed={templateId === null}
-          className={[
-            "min-h-[48px] cursor-pointer border p-4 text-left",
-            "transition-colors duration-[120ms] ease-linear",
-            "active:translate-x-[2px] active:translate-y-[2px]",
-            templateId === null
-              ? "border-2 border-[var(--gorilla-green)] bg-[var(--ash)]"
-              : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)]",
-          ].join(" ")}
+          className={`pick min-h-[48px] p-4 ${templateId === null ? "pick-on" : ""}`}
         >
           <p className="font-bold text-[var(--ink-black)]">
             I&rsquo;ll upload my own artwork
@@ -181,14 +174,7 @@ function TemplateChoice({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={[
-        "min-h-[48px] cursor-pointer border p-4 text-left",
-        "transition-colors duration-[120ms] ease-linear",
-        "active:translate-x-[2px] active:translate-y-[2px]",
-        selected
-          ? "border-2 border-[var(--gorilla-green)] bg-[var(--ash)]"
-          : "border-[var(--rule)] bg-[var(--paper)] hover:border-[var(--ink-black)]",
-      ].join(" ")}
+      className={`pick min-h-[48px] p-4 ${selected ? "pick-on" : ""}`}
     >
       {/* The thumbnail is the template at its own defaults — what you get
           before typing anything, which is the honest thing to advertise. */}

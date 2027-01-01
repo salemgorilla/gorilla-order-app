@@ -154,7 +154,7 @@ export default function QuoteReviewCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="eyebrow">
-            Review Your Quote
+            Review your quote
           </p>
 
           <p className="mt-2 text-head font-bold tracking-display text-[var(--ink-black)]">
@@ -390,7 +390,7 @@ export default function QuoteReviewCard({
             )}
 
             <div className="flex justify-between gap-4">
-              <span>{isEmbroideryQuote(apparelQuote) ? "Location" : "Print Locations"}</span>
+              <span>{isEmbroideryQuote(apparelQuote) ? "Location" : "Print locations"}</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 {apparelQuote.printLocations.join(", ") || "Not selected"}
               </span>
@@ -402,7 +402,7 @@ export default function QuoteReviewCard({
                   ? "Decoration"
                   : isDtfQuote(apparelQuote)
                   ? "Print"
-                  : "Ink Colors"}
+                  : "Ink colors"}
               </span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 {describePrint(apparelQuote)}
@@ -533,7 +533,7 @@ export default function QuoteReviewCard({
           )}
 
           <div className="mt-3 flex justify-between gap-4">
-            <span>Needed By</span>
+            <span>Needed by</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
               {order.production.needBy || "Not entered"}
             </span>
@@ -570,11 +570,11 @@ export default function QuoteReviewCard({
       </div>
 
       {isReady ? (
-        <p className="mt-5 bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
+        <p className="on-ash mt-5 bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
           Everything required is complete. This quote is ready to submit.
         </p>
       ) : (
-        <p className="mt-5 bg-[var(--ash)] p-4 text-fine font-bold leading-6 text-[var(--ink-muted)]">
+        <p className="on-ash mt-5 bg-[var(--ash)] p-4 text-fine font-bold leading-6 text-[var(--ink-muted)]">
           Complete the required info below before submitting.
         </p>
       )}

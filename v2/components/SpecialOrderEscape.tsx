@@ -68,18 +68,14 @@ export default function SpecialOrderEscape({
 
   return (
     <div
-      className={`border p-4 transition ${
-        checked
-          ? "border-[var(--rush-red)] bg-[var(--paper)]"
-          : "on-ash bg-[var(--ash)]"
-      }`}
+      className={`pick p-4 ${checked ? "pick-on" : ""}`}
     >
       <label className="flex cursor-pointer items-start gap-3">
         <input
           type="checkbox"
           checked={checked}
           onChange={(event) => onChange({ specialOrder: event.target.checked })}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--rush-red)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--fur-purple)]"
         />
         <span>
           <span className="block text-fine font-bold text-[var(--ink-black)]">

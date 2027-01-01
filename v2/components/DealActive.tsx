@@ -21,7 +21,7 @@ export function DealActive({
   return (
     <div
       data-testid={testId}
-      className="flex flex-col gap-3 border-2 border-[var(--gorilla-green)] bg-[var(--ash)] p-5"
+      className="flex flex-col gap-3 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -43,7 +43,7 @@ export function DealActive({
         <p
           role="status"
           data-testid={`${testId}-problem`}
-          className="border border-[var(--ink-black)] bg-[var(--ash)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-black)]"
+          className="on-ash border border-[var(--ink-black)] bg-[var(--ash)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-black)]"
         >
           {problem}
         </p>

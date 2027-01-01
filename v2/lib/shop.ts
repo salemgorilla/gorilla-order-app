@@ -7,7 +7,7 @@
  * only; a code, a street or a number that appears here has to exist.
  */
 export const SHOP = {
-  name: "Gorilla Salem",
+  name: "Gorilla Printing",
   street: "47 Canal Street",
   city: "Salem",
   state: "Massachusetts",
@@ -24,3 +24,6 @@ export const SHOP = {
   /** The year the shop opened — Gabe, 2026-09-07. */
   established: 2003,
 } as const;
+
+/** The shop's line as a link a phone can dial. */
+export const SHOP_TEL = `tel:+1${SHOP.phone.replace(/\D/g, "")}`;

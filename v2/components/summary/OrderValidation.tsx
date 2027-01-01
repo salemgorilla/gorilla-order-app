@@ -17,7 +17,7 @@ export default function OrderValidation({ order }: Props) {
 
   if (errors.length === 0) {
     return (
-      <div className="bg-[var(--ash)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <p className="font-bold text-[var(--ink-black)]">
           Ready to submit
         </p>
@@ -30,7 +30,7 @@ export default function OrderValidation({ order }: Props) {
   }
 
   return (
-    <div className="bg-[var(--ash)] p-5">
+    <div className="on-ash bg-[var(--ash)] p-5">
       <p className="font-bold text-[var(--ink-black)]">
         Missing information
       </p>

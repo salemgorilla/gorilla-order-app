@@ -14,11 +14,10 @@
  * SELECTED badge for exactly this reason).
  *
  * ── WHY A SWATCH IS THE HARD CASE ─────────────────────────────────────────
- * The house move for a selected control is a heavier border in the brand
- * green. On a colour picker that fails twice: the cell IS a colour, so a
- * coloured edge competes with the thing being chosen, and a green swatch
- * would wear a green ring invisibly. So the selected state here is carried
- * by a tinted fill, an ink-black ring on the swatch itself, and a word.
+ * The cell IS a colour, so a coloured edge competes with the thing being
+ * chosen. The selected state is the house one (brand sheet, 2027-01-01): a
+ * 4px black line, a purple "Selected" tag with the word in it, and an
+ * ink-black ring on the swatch itself.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -42,9 +41,9 @@ function panel(from: string, to: string) {
   return slice;
 }
 
-const swatch = panel("Garment Color", "</button>");
+const swatch = panel("Garment color", "</button>");
 const garmentCard = panel("filteredSsProducts.map", "</button>");
-const sizeCard = panel("Garment Prices by Size", "</button>");
+const sizeCard = panel("Garment prices by size", "</button>");
 
 describe("the selected colour says so to assistive tech", () => {
   test("the swatch is a toggle button", () => {
@@ -56,7 +55,7 @@ describe("and says so without relying on colour", () => {
   test("a word, not just a hue", () => {
     // The signal that survives greyscale, colour-blindness and a photograph
     // of the screen. Same badge the product cards use.
-    assert.match(swatch, /SELECTED/);
+    assert.match(swatch, /tag-on[\s\S]{0,60}Selected/);
   });
 
   test("the swatch itself is ringed in ink, never in the brand green", () => {
@@ -73,16 +72,15 @@ describe("and says so without relying on colour", () => {
   });
 });
 
-describe("the fill actually changes", () => {
-  test("selected is the tint, not white-on-white", () => {
+describe("the edge actually changes", () => {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  test("selected is the heavy black line, on every picker", () => {
     // bg-white/70 → bg-white was the old "signal": a 30% opacity step against
     // an off-white page, which is what made this invisible in the first place.
-    assert.match(swatch, /bg-\[var\(--surface-ok\)\]/);
-    assert.doesNotMatch(
-      swatch,
-      /isSelected\s*\?\s*"border-\[var\(--gorilla-green\)\] bg-white"/,
-      "the selected fill is back to plain white"
-    );
+    assert.match(swatch, /isSelected\s*\?\s*"pick-on"/);
+    const rule = css.slice(css.indexOf(".pick-on"), css.indexOf("}", css.indexOf(".pick-on")));
+    assert.match(rule, /var\(--ink-black\)/);
   });
 });
 
@@ -118,16 +116,11 @@ describe("the garment and size choices got the same treatment", () => {
     });
 
     test(`${name} says it without relying on colour`, () => {
-      assert.match(markup, /SELECTED/);
+      assert.match(markup, /\bSelected\b/);
     });
 
-    test(`${name} fill actually changes`, () => {
-      assert.match(markup, /bg-\[var\(--surface-ok\)\]/);
-      assert.doesNotMatch(
-        markup,
-        /isSelected\s*\n?\s*\?\s*"border-\[var\(--gorilla-green\)\] bg-white"/,
-        "back to the white-on-white state that could not be seen"
-      );
+    test(`${name} edge actually changes`, () => {
+      assert.match(markup, /isSelected\s*\?\s*"pick-on"/);
     });
 
     test(`${name} looks pressable`, () => {
@@ -143,8 +136,8 @@ describe("the garment and size choices got the same treatment", () => {
      * its status glyph. Verified in a browser: the grid's height moved 0px.
      */
     assert.match(sizeCard, /aria-hidden/);
-    assert.match(sizeCard, /h-4/);
-    assert.match(sizeCard, /isSelected \? "SELECTED" : ""/);
+    assert.match(sizeCard, /block h-5/);
+    assert.match(sizeCard, /isSelected \? "Selected" : ""/);
   });
 
   test("the category filter is a toggle too", () => {

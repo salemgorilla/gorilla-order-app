@@ -38,7 +38,7 @@ export default function OrderSummary({ order }: Props) {
       </p>
 
       <h2 className="mt-2 text-head font-bold tracking-display">
-        Quote Summary
+        Quote summary
       </h2>
 
       <div className="mt-8 space-y-4">
@@ -66,7 +66,7 @@ export default function OrderSummary({ order }: Props) {
         />
 
         <SummaryRow
-          label="Need By"
+          label="Need by"
           value={order.production.needBy || "Not entered"}
         />
 
@@ -75,7 +75,7 @@ export default function OrderSummary({ order }: Props) {
           value={
             order.production.deliveryMethod === "Ship"
               ? `Ship${order.production.shipZip ? ` to ${order.production.shipZip}` : ""}`
-              : "Local Pickup"
+              : "Local pickup"
           }
         />
 
@@ -223,7 +223,7 @@ export default function OrderSummary({ order }: Props) {
         <p className="mt-2 text-fine leading-5 text-[var(--ink-muted)]">
           Tax is estimated at {SALES_TAX.ratePercent}% on the stickers.
           Setup and shipping are not taxable in Massachusetts. Gorilla
-          Salem&rsquo;s invoice is the final figure.
+          Printing&rsquo;s invoice is the final figure.
         </p>
       )}
     </div>

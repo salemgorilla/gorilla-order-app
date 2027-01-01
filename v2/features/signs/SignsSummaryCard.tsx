@@ -47,7 +47,7 @@ export default function SignsSummaryCard({
 
   const deliveryRow: [string, string] = [
     "Delivery",
-    production.deliveryMethod === "Ship" ? "Ship" : "Local Pickup",
+    production.deliveryMethod === "Ship" ? "Ship" : "Local pickup",
   ];
 
   // One design reads as a flat list, exactly as it always did. Several get a
@@ -63,8 +63,8 @@ export default function SignsSummaryCard({
         {/* Posters have their own card since 2026-12-08, so their page
             says so (Gabe: "fix the wording"). Banners and signs unchanged. */}
         {getSignProduct(designs[0]?.productId).family === "posters"
-          ? "Poster Summary"
-          : "Signs Summary"}
+          ? "Poster summary"
+          : "Signs summary"}
       </p>
 
       {isCart && (
@@ -126,9 +126,9 @@ export default function SignsSummaryCard({
 
       {pricing.priceable ? (
         <>
-          <div className="mt-5 bg-[var(--ash)] p-4">
+          <div className="on-ash mt-5 bg-[var(--ash)] p-4">
             <p className="text-spec font-bold text-[var(--ink-black)]">
-              Estimated Pricing
+              Estimated pricing
             </p>
 
             <div className="mt-4 space-y-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -165,8 +165,8 @@ export default function SignsSummaryCard({
                 <div className="flex justify-between gap-4">
                   <span className="text-[var(--ink-black)]">
                     {pricing.hasQuotedExtras
-                      ? "Estimated From"
-                      : "Estimated Total"}
+                      ? "Estimated from"
+                      : "Estimated total"}
                   </span>
                   <span className="text-right text-lede font-bold text-[var(--ink-black)]">
                     {pricing.hasQuotedExtras ? "from " : ""}$
@@ -184,7 +184,7 @@ export default function SignsSummaryCard({
                     different question. */}
                 {pricing.designs.length === 1 && pricing.quantity > 1 && (
                   <div className="mt-1 flex justify-between gap-4">
-                    <span>Estimated Each</span>
+                    <span>Estimated each</span>
                     <span className="text-right font-bold text-[var(--ink-black)]">
                       ${pricing.unitPrice.toFixed(2)}
                     </span>
@@ -240,24 +240,24 @@ export default function SignsSummaryCard({
             </div>
           )}
 
-          <div className="mt-5 bg-[var(--ash)] p-4">
+          <div className="on-ash mt-5 bg-[var(--ash)] p-4">
             <p className="text-fine font-medium leading-6 text-[var(--ink-muted)]">
               {pricing.hasQuotedExtras
                 ? "Some finishing you picked is quoted by hand, so this total is a starting point. "
                 : ""}
-              {pricing.note} This is an estimate — Gorilla Salem confirms
+              {pricing.note} This is an estimate — Gorilla Printing confirms
               artwork, finishing, and any add-ons before production.
             </p>
           </div>
         </>
       ) : (
-        <div className="mt-5 bg-[var(--ash)] p-4">
+        <div className="on-ash mt-5 bg-[var(--ash)] p-4">
           <p className="text-fine font-bold text-[var(--ink-black)]">
             Priced by hand
           </p>
           <p className="mt-2 text-fine font-medium leading-6 text-[var(--ink-muted)]">
             {pricing.reason ||
-              "Gorilla Salem will price this and reply with your quote."}
+              "Gorilla Printing will price this and reply with your quote."}
           </p>
         </div>
       )}

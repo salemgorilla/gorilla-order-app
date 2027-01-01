@@ -211,7 +211,7 @@ describe("their own copy of what they agreed to", () => {
       "the newsletter outranks the thing they actually came for"
     );
     assert.ok(
-      text.indexOf("joined our newsletter") < text.indexOf("Thanks,\nGorilla Salem"),
+      text.indexOf("joined our newsletter") < text.indexOf("Thanks,\nGorilla Printing"),
       "it falls below the sign-off, where nobody reads it"
     );
   });

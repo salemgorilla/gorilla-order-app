@@ -59,22 +59,16 @@ type Props = {
 
 /** Level to treatment. The words carry the meaning; the rule and tint repeat it. */
 const LEVEL_STYLE: Record<ProofLevel, string> = {
-  pass: "bg-[var(--ash)] text-[var(--ink-black)]",
-  warn: "bg-[var(--ash)] text-[var(--ink-black)]",
-  fail: "border-l-[var(--rush-red)] bg-[var(--paper)] text-[var(--rush-red)]",
+  pass: "on-ash bg-[var(--ash)] text-[var(--ink-black)]",
+  warn: "on-ash bg-[var(--ash)] text-[var(--ink-black)]",
+  fail: "border-4 border-[var(--rush-red)] bg-[var(--paper)] text-[var(--rush-red)]",
   note: "on-ash bg-[var(--ash)] text-[var(--ink-muted)]",
 };
 
 const notice =
   "on-ash bg-[var(--ash)] p-4 text-fine font-medium text-[var(--ink-muted)]";
 
-const secondaryButton = [
-  "min-h-[48px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2",
-  "text-fine font-bold text-[var(--ink-black)]",
-  "transition-colors duration-[120ms] ease-linear",
-  "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
-  "active:translate-x-[2px] active:translate-y-[2px]",
-].join(" ");
+const secondaryButton = "btn text-fine";
 
 /** A sentence with the shop's address in it, the address made a mailto link (as the footer does). */
 function WithShopEmail({ text }: { text: string }) {
@@ -230,7 +224,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
       <div className="mt-5 space-y-3">
         {result?.kind === "received" && active?.fileName && (
           <p
-            className="spec break-all bg-[var(--ash)] p-3 text-spec font-bold text-[var(--ink-black)]"
+            className="on-ash spec break-all bg-[var(--ash)] p-3 text-spec font-bold text-[var(--ink-black)]"
             data-testid="paper-proof-received"
           >
             {receivedStripCopy(active.fileName)}
@@ -310,7 +304,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
                       <li
                         key={check.id}
                         data-check={check.code}
-                        className={`border border-[var(--rule)] border-l-4 p-3 text-fine ${LEVEL_STYLE[copy.level]}`}
+                        className={`p-3 text-fine ${LEVEL_STYLE[copy.level]}`}
                       >
                         <span className="font-bold">{copy.lead}</span>{" "}
                         <span className="font-medium">{copy.body}</span>
@@ -321,7 +315,7 @@ export default function PaperProofCard({ model, testId = "paper-proof", compact 
                   {said && (
                     <li
                       data-delivery={said}
-                      className={`border border-[var(--rule)] border-l-4 p-3 text-fine ${LEVEL_STYLE.note}`}
+                      className={`p-3 text-fine ${LEVEL_STYLE.note}`}
                     >
                       <span className="font-bold">{deliveryCopy(said, word).lead}</span>{" "}
                       <span className="font-medium">

@@ -122,7 +122,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
             )}
           </div>
 
-          <div className="md:border-l md:border-[var(--rule)] md:pl-6">
+          <div className="md:border-l md:border-[var(--hair)] md:pl-6">
             <p className="text-lede font-bold text-[var(--ink-black)]">
               Or staff take the card here
             </p>
@@ -279,7 +279,7 @@ function InvoiceApproval({
       {error && (
         <p
           role="alert"
-          className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
+          className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
         >
           {error}
         </p>

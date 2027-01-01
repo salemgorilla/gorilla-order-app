@@ -146,7 +146,7 @@ export default function GarmentRequest({
 
   return (
     <div className="space-y-6" data-testid="garment-request">
-      <div className="bg-[var(--ash)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <h3 className="text-lede font-bold text-[var(--ink-black)]">
           Estimate first
         </h3>
@@ -243,11 +243,7 @@ export default function GarmentRequest({
                       aria-label={`${picked ? "Remove" : "Add"} ${requestedGarmentTitle(garment)}`}
                       disabled={!picked && full}
                       onClick={() => (picked ? remove(garment) : add(garment))}
-                      className={`min-h-[44px] cursor-pointer border px-4 text-fine font-bold transition-colors duration-[120ms] ease-linear disabled:cursor-not-allowed disabled:opacity-50 ${
-                        picked
-                          ? "border-[var(--gorilla-green)] bg-[var(--ash)] text-[var(--ink-black)]"
-                          : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink-black)] hover:border-[var(--ink-black)]"
-                      }`}
+                      className="btn px-5 text-fine"
                     >
                       {picked ? "Added" : "Add"}
                     </button>
@@ -328,7 +324,7 @@ export default function GarmentRequest({
           aria-describedby={
             fieldErrors?.specialOrderNotes ? "garment-request-notes-error" : undefined
           }
-          className={`mt-3 w-full bg-white px-4 py-3 font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--gorilla-green)] ${
+          className={`mt-3 w-full bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)] ${
             fieldErrors?.specialOrderNotes
               ? "border-2 border-[var(--rush-red)]"
               : "border-2 border-[var(--ink-black)]"

@@ -124,7 +124,7 @@ export default function ApparelSummaryCard({
   return (
     <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">
-        Apparel Summary
+        Apparel summary
       </p>
 
       <div className="mt-5 space-y-3 text-fine font-medium text-[var(--ink-muted)]">
@@ -191,14 +191,14 @@ export default function ApparelSummaryCard({
         {!apparelQuote.specialOrder && !unpricedGarment && (
           <>
             <div className="flex justify-between gap-4">
-              <span>Estimated Each</span>
+              <span>Estimated each</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 ${apparelPricing.unitPrice.toFixed(2)}
               </span>
             </div>
 
             <div className="flex justify-between gap-4">
-              <span>Estimated Total</span>
+              <span>Estimated total</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 ${apparelPricing.total.toFixed(2)}
               </span>
@@ -210,7 +210,7 @@ export default function ApparelSummaryCard({
             read as a charge the customer is not paying. */}
         {artworkAnalysis?.estimatedColorCount && !flatRate && !isDtf && !isEmbroidery && (
           <div className="flex justify-between gap-4">
-            <span>Auto Count</span>
+            <span>Auto count</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
               {artworkAnalysis.estimatedColorCount}
               {underbase ? " + underbase" : ""}
@@ -225,7 +225,7 @@ export default function ApparelSummaryCard({
       {!isCart && !isOneSize(garmentColor) && (
         <div className="on-ash bg-[var(--ash)] mt-5 p-4">
           <p className="text-spec font-bold text-[var(--ink-muted)]">
-            Size Breakdown
+            Size breakdown
           </p>
           <p className="mt-2 text-fine font-bold text-[var(--ink-black)]">
             {apparelQuote.sizeBreakdown || "Not entered yet"}
@@ -243,7 +243,7 @@ export default function ApparelSummaryCard({
       {flatRate ? (
         <div
           data-testid="hoodie-special-summary"
-          className="mt-5 bg-[var(--ash)] p-4"
+          className="on-ash mt-5 bg-[var(--ash)] p-4"
         >
           <p className="text-spec font-bold text-[var(--ink-black)]">
             {flatRate.name}
@@ -273,19 +273,19 @@ export default function ApparelSummaryCard({
           </div>
         </div>
       ) : apparelQuote.specialOrder ? (
-        <div className="mt-5 bg-[var(--ash)] p-4">
+        <div className="on-ash mt-5 bg-[var(--ash)] p-4">
           <p className="text-fine font-bold text-[var(--ink-black)]">
             Priced by hand
           </p>
           <p className="mt-2 text-fine font-medium leading-6 text-[var(--ink-muted)]">
-            Special orders are quoted by Gorilla Salem — we reply with your
+            Special orders are quoted by Gorilla Printing — we reply with your
             price before anything is agreed.
           </p>
         </div>
       ) : unpricedGarment ? (
         <div
           data-testid="garment-unpriced"
-          className="mt-5 bg-[var(--ash)] p-4"
+          className="on-ash mt-5 bg-[var(--ash)] p-4"
         >
           <p className="text-fine font-bold text-[var(--ink-black)]">
             {unpricedGarment.title}
@@ -295,9 +295,9 @@ export default function ApparelSummaryCard({
           </p>
         </div>
       ) : (
-      <div className="mt-5 bg-[var(--ash)] p-4">
+      <div className="on-ash mt-5 bg-[var(--ash)] p-4">
         <p className="text-spec font-bold text-[var(--ink-black)]">
-          Estimated Apparel Pricing
+          Estimated apparel pricing
         </p>
 
         <div className="mt-4 space-y-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -398,15 +398,15 @@ export default function ApparelSummaryCard({
       </div>
       )}
 
-      <div className="mt-5 bg-[var(--ash)] p-4">
+      <div className="on-ash mt-5 bg-[var(--ash)] p-4">
         <p className="text-fine font-medium leading-6 text-[var(--ink-muted)]">
           {flatRate
             ? `A fixed deal price. ${DEAL_PAYMENT_TERMS} We send a proof before anything goes to print.`
             : unpricedGarment
-            ? "Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."
+            ? "Gorilla Printing will review garment availability, artwork, print method, and timeline before confirming the final price."
             : isEmbroidery
-            ? "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, stitch count, and timeline before confirming the final price."
-            : "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."}
+            ? "Apparel pricing is an estimate. Gorilla Printing will review garment availability, artwork, stitch count, and timeline before confirming the final price."
+            : "Apparel pricing is an estimate. Gorilla Printing will review garment availability, artwork, print method, and timeline before confirming the final price."}
         </p>
       </div>
     </div>

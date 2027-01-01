@@ -113,7 +113,7 @@ export default function SizeBreakdownGrid({
           // in the DOM text either way, which is why it survived this long.
           className={`shrink-0 whitespace-nowrap px-4 py-2 text-center text-fine font-bold ${
             total > 0
-              ? "bg-[var(--gorilla-green)] text-white"
+              ? "border-2 border-[var(--ink-black)] bg-[var(--paper)] text-[var(--ink-black)]"
               : "border-2 border-[var(--ink-black)] bg-[var(--paper)] text-[var(--ink-muted)]"
           }`}
         >
@@ -121,22 +121,17 @@ export default function SizeBreakdownGrid({
         </span>
       </div>
 
-      {/* Two columns at every width the grid appears at. A three-up compact
-          variant fitted more sizes on screen and clipped the + button off
-          the right of each cell — the control the whole grid exists for.
-          Caught in Chromium, not in the markup. */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      {/* As many columns as fit a whole cell (17rem), never more: a tighter
+          grid clips the + button off the right of each cell, the control the
+          whole grid exists for. */}
+      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
         {sizes.map(({ sizeName, isAvailable }) => {
           const quantity = quantities[sizeName] || 0;
 
           return (
             <div
               key={sizeName}
-              className={`border bg-white p-4 ${
-                isAvailable
-                  ? "border-[var(--rule)]"
-                  : "border-[var(--rule)] opacity-50"
-              }`}
+              className={`bg-[var(--paper)] p-4 ${isAvailable ? "" : "opacity-50"}`}
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -155,7 +150,7 @@ export default function SizeBreakdownGrid({
                     onClick={() => onStep(sizeName, -1)}
                     disabled={quantity === 0}
                     aria-label={`Remove one ${sizeName}`}
-                    className="on-ash bg-[var(--ash)] grid h-10 w-10 place-items-center text-lede font-bold text-[var(--ink-black)] transition hover:bg-[var(--ash)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn h-12 w-12 p-0 text-lede"
                   >
                     −
                   </button>
@@ -168,7 +163,7 @@ export default function SizeBreakdownGrid({
                     onFocus={(event) => event.target.select()}
                     onChange={(event) => onSet(sizeName, Number(event.target.value))}
                     aria-label={label(sizeName)}
-                    className="on-ash bg-[var(--ash)] h-10 w-16 px-2 text-center text-value font-bold text-[var(--ink-black)]"
+                    className="h-12 w-16 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-2 text-center text-value font-bold text-[var(--ink-black)]"
                   />
 
                   <button
@@ -180,7 +175,7 @@ export default function SizeBreakdownGrid({
                     // freeze every + button.
                     disabled={!isAvailable}
                     aria-label={`Add one ${sizeName}`}
-                    className="grid h-10 w-10 place-items-center bg-[var(--gorilla-green)] text-lede font-bold text-white transition hover:bg-[var(--gorilla-green-dark)] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="btn h-12 w-12 p-0 text-lede"
                   >
                     +
                   </button>
@@ -191,9 +186,9 @@ export default function SizeBreakdownGrid({
         })}
       </div>
 
-      <div className={`bg-white p-4 ${compact ? "mt-3" : "mt-4"}`}>
+      <div className={`bg-[var(--paper)] p-4 ${compact ? "mt-3" : "mt-4"}`}>
         <p className="text-spec font-bold text-[var(--ink-muted)]">
-          Current Breakdown
+          Your sizes so far
         </p>
 
         <p className="mt-2 text-fine font-bold text-[var(--ink-black)]">
@@ -210,9 +205,9 @@ export default function SizeBreakdownGrid({
           <button
             type="button"
             onClick={onReset}
-            className="on-ash bg-[var(--ash)] mt-3 px-4 py-2 text-spec font-bold text-[var(--ink-muted)] transition hover:bg-[var(--ash)]"
+            className="btn mt-3 text-fine"
           >
-            Reset Sizes
+            Reset sizes
           </button>
         )}
       </div>

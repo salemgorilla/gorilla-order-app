@@ -1,22 +1,20 @@
 /**
- * Order Desk — chip button.
+ * A short choice, as a pill. OptionSelector chips are most of the form.
  *
- * The single selection affordance for the whole app. OptionSelector chips
- * are most of the form, so this component is where the house rules for
- * selection actually live:
+ * Round because you press it (the brand sheet: "Round means press it").
+ * White with a 2px black line until it is picked, then purple with white
+ * words; hover goes black, like every other second button. The look lives in
+ * .btn and .chip in app/globals.css.
  *
- *   radius 0 · 1px hairline frame · ink inversion on hover (120ms linear)
- *   active = 2px translate · 44px minimum touch target · focus never removed
- *
- * Colour is never the only signal for the selected state — the selected chip
- * also carries a heavier border, so it survives greyscale and colour-blindness.
+ * `aria-pressed` carries the picked state for a screen reader, and the filled
+ * pill carries it in greyscale.
  */
 
 type ChipProps = {
   label: string;
   selected: boolean;
   onSelect: () => void;
-  /** Spec furniture (quantities, sizes, codes) renders in JetBrains Mono. */
+  /** Figures (quantities, sizes, codes) line up. */
   spec?: boolean;
 };
 
@@ -26,19 +24,7 @@ export default function Chip({ label, selected, onSelect, spec }: ChipProps) {
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={[
-        "min-h-[48px] w-full cursor-pointer p-4 text-left font-semibold",
-        "transition-colors duration-[120ms] ease-linear",
-        "active:translate-x-[2px] active:translate-y-[2px]",
-        spec ? "spec text-lg" : "",
-        selected
-          ? "border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-white"
-          : [
-              "border-2 border-[var(--ink-black)] bg-[var(--paper)] text-[var(--ink-black)]",
-              // Ink inversion — the house hover move. Not a tint.
-              "hover:border-[var(--ink-black)] hover:bg-[var(--ink-black)] hover:text-[var(--paper)]",
-            ].join(" "),
-      ].join(" ")}
+      className={`btn chip w-full px-4 text-fine ${spec ? "spec" : ""}`}
     >
       {label}
     </button>

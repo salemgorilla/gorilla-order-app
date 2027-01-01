@@ -89,7 +89,7 @@ export default function TemplatePreview({
           check the proof the shop sends, which is the one that matters. */}
       {showCaption && (
         <p className="mt-2 text-fine text-[var(--ink-muted)]">
-          Preview only — Gorilla Salem sets your words into the finished
+          Preview only — Gorilla Printing sets your words into the finished
           artwork and sends a proof before anything prints.
         </p>
       )}

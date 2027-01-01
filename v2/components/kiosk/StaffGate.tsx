@@ -122,7 +122,7 @@ export default function StaffGate({
         {error && (
           <p
             role="alert"
-            className="mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
+            className="on-ash mt-3 bg-[var(--ash)] p-3 text-fine font-bold text-[var(--ink-black)]"
           >
             {error}
           </p>

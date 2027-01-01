@@ -258,7 +258,7 @@ export default function ApparelCartLines({
                     run, and S&S does not stock every style in every size. */}
                 {color && !isOneSize(color) && (
                   <div className="mt-4 border-t border-[var(--hair)] pt-4">
-                    <p className="eyebrow">Size Breakdown</p>
+                    <p className="eyebrow">Size breakdown</p>
                     <p className="mb-3 mt-1 text-fine font-medium text-[var(--ink-muted)]">
                       Optional — enter sizes for this garment and its price
                       becomes exact. We confirm sizes before printing either

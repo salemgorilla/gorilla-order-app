@@ -34,7 +34,7 @@ export default function BackgroundRemovalControl({
   onToggle,
 }: Props) {
   return (
-    <div className="mt-3 bg-[var(--ash)] p-4">
+    <div className="on-ash mt-3 bg-[var(--ash)] p-4">
       <p className="text-fine font-bold leading-5 text-[var(--ink-black)]">
         This file has a solid background, so a die cut would follow the edge of
         the image — a rectangle, not the shape of your design.
@@ -54,7 +54,7 @@ export default function BackgroundRemovalControl({
           </span>
           <span className="mt-1 block text-fine font-medium leading-5 text-[var(--ink-muted)]">
             We&rsquo;ll cut the background away so the sticker follows the shape
-            of your design. Check the result below — Gorilla Salem reviews it
+            of your design. Check the result below — Gorilla Printing reviews it
             and sends a proof before anything prints either way.
           </span>
         </span>

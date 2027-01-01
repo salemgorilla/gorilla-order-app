@@ -27,7 +27,7 @@ export function PrintMethodPicker({
 }) {
   return (
     <div data-testid="print-method">
-      <p className="eyebrow">Print Method</p>
+      <p className="eyebrow">Print method</p>
       <p className="mb-3 mt-1 text-fine font-medium text-[var(--ink-muted)]">
         Screen printing is priced by ink colors. DTF is a full-color transfer
         pressed onto the garment, priced by print size, from one piece up.

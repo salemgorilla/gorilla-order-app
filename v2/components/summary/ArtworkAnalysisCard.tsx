@@ -9,7 +9,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
     return (
       <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
         <p className="eyebrow">
-          Artwork Check
+          Artwork check
         </p>
 
         <p className="mt-4 text-fine font-medium leading-6 text-[var(--ink-muted)]">
@@ -23,7 +23,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
   return (
     <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">
-        Artwork Check
+        Artwork check
       </p>
 
       <div className="mt-5 space-y-3 text-fine font-medium text-[var(--ink-muted)]">
@@ -50,7 +50,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
         </div>
 
         <div className="flex justify-between gap-4">
-          <span>Estimated Colors</span>
+          <span>Estimated colors</span>
           <span className="text-right font-bold text-[var(--ink-black)]">
             {analysis.estimatedColorCount
               ? `${analysis.estimatedColorCount} colors`
@@ -62,7 +62,7 @@ export default function ArtworkAnalysisCard({ analysis }: Props) {
       {analysis.palette.length > 0 && (
         <div className="mt-5">
           <p className="text-spec font-bold text-[var(--ink-muted)]">
-            Detected Palette
+            Detected palette
           </p>
 
           <div className="mt-3 flex flex-wrap gap-2">

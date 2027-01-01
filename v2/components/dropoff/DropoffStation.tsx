@@ -262,7 +262,8 @@ export default function DropoffStation() {
 
       {session.phase === "idle" && (
         <Centered>
-          <p className="eyebrow">Gorilla Salem</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the logo file, as is */}
+          <img src="/brand/gorilla-face.png" alt="Gorilla Printing" width={1000} height={1039} className="h-auto w-36 [@media(max-height:700px)]:w-24" />
           <h1 className="mt-3 text-display font-bold leading-none tracking-display text-[var(--ink-black)]">
             Drop off
             <br />
@@ -342,7 +343,7 @@ export default function DropoffStation() {
           )}
 
           {session.phase === "checking" ? (
-            <p className="spec mt-8 text-lede text-[var(--ink-muted)]">CHECKING…</p>
+            <p className="spec mt-8 text-lede text-[var(--ink-muted)]">Checking…</p>
           ) : (
             <TouchKeyboard
               layout="email"
@@ -393,12 +394,12 @@ export default function DropoffStation() {
                   multiple
                   disabled={uploading}
                   onChange={(event) => void sendFromDrive(event.target.files)}
-                  className="block w-full text-fine file:mr-4 file:min-h-[56px] file:border-0 file:bg-[var(--gorilla-green)] file:px-6 file:text-lede file:font-bold file:text-white"
+                  className="block w-full text-fine file:mr-4 file:min-h-[56px] file:cursor-pointer file:rounded-full file:border-0 file:bg-[var(--ink-black)] file:px-6 file:text-lede file:font-bold file:text-[var(--eye-yellow)]"
                 />
               </label>
 
               {uploading && (
-                <p className="spec mt-3 text-fine text-[var(--ink-muted)]">SENDING…</p>
+                <p className="spec mt-3 text-fine text-[var(--ink-muted)]">Sending…</p>
               )}
               {uploadError && (
                 <p role="alert" className="mt-3 text-fine font-bold text-[var(--rush-red)]">
@@ -464,10 +465,8 @@ export default function DropoffStation() {
             // press for, the same element is a status line and reads at status
             // size — a disabled button shouting "Waiting for your file" across
             // the counter is the loudest thing on screen saying nothing.
-            className={`mt-6 min-h-[80px] w-full border-2 px-10 font-bold transition-colors duration-[120ms] ease-linear ${
-              files.length === 0
-                ? "on-ash bg-[var(--ash)] cursor-not-allowed text-lede text-[var(--ink-muted)]"
-                : "border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-hero text-white active:bg-[var(--ink-black)]"
+            className={`btn btn-main mt-6 min-h-[80px] w-full px-10 ${
+              files.length === 0 ? "text-lede" : "text-hero"
             }`}
           >
             {files.length === 0 ? "Waiting for your file…" : "Done"}
@@ -479,14 +478,14 @@ export default function DropoffStation() {
 
       {session.phase === "done" && (
         <Centered>
-          <div className="grid h-24 w-24 place-items-center bg-[var(--gorilla-green)] text-display text-[var(--paper)]">
+          <div className="grid h-24 w-24 place-items-center bg-[var(--go-green)] text-display text-[var(--paper)]">
             ✓
           </div>
           <h1 className="mt-8 text-display font-bold leading-none tracking-display text-[var(--ink-black)]">
             Got it
           </h1>
           <p className="mt-4 text-lede text-[var(--ink-muted)]">
-            Your artwork is with Gorilla Salem. We&rsquo;ll be in touch if
+            Your artwork is with Gorilla Printing. We&rsquo;ll be in touch if
             anything needs checking.
           </p>
         </Centered>

@@ -99,7 +99,7 @@ export default function PaperProofSheet({ geometry, fit, artUrl, corner, label, 
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <line x1="0" y1="0" x2="0" y2="0.06" strokeWidth="0.012" style={{ stroke: "var(--rule)" }} />
+          <line x1="0" y1="0" x2="0" y2="0.06" strokeWidth="0.012" style={{ stroke: "var(--ink-muted)" }} />
         </pattern>
       </defs>
 

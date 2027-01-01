@@ -75,11 +75,9 @@ export default function PayChoice({ onlineTotal, inPerson, value, onChange }: Pr
             <label
               key={option.method}
               className={[
-                "flex min-h-[48px] cursor-pointer items-start gap-3 bg-[var(--paper)] p-4",
+                "pick flex min-h-[48px] items-start gap-3 p-4",
                 // Weight as well as colour, so the choice survives greyscale.
-                selected
-                  ? "border-2 border-[var(--gorilla-green)]"
-                  : "border-2 border-[var(--ink-black)]",
+                selected ? "pick-on" : "",
               ].join(" ")}
             >
               <input

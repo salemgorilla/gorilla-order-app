@@ -2,6 +2,8 @@
 
 import type { KioskMode } from "../../lib/kiosk";
 
+import BrandLockup from "../BrandLockup";
+
 type Props = {
   mode: KioskMode;
   staffName: string;
@@ -34,24 +36,16 @@ export default function KioskChrome({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-[var(--rule)] ${
-        staff
-          ? "bg-[var(--ink-black)] text-[var(--paper)]"
-          : "bg-[var(--paper)] text-[var(--ink-black)]"
-      }`}
+      className="on-black sticky top-0 z-40 border-b-2 border-[var(--ink-black)] bg-[var(--ink-black)] text-[var(--paper)]"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-3">
-        <div className="mr-auto">
-          <p className="spec text-fine opacity-70">
-            Gorilla Salem — order desk
-          </p>
-          <p className="text-fine font-bold">
-            {staff ? (
-              <>Writing up an order{staffName ? ` — ${staffName}` : ""}</>
-            ) : (
-              <>Build your quote</>
-            )}
-          </p>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2 sm:px-8">
+        <div className="mr-auto flex flex-wrap items-center gap-x-4">
+          <BrandLockup tool={staff ? "Staff" : "Order"} />
+          {staff && (
+            <p className="text-fine font-semibold">
+              Writing up an order{staffName ? ` as ${staffName}` : ""}
+            </p>
+          )}
         </div>
 
         {/* 56px, not the 44px floor. This is a touch target on a counter that

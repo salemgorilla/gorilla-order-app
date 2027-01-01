@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import Home from "../../page";
 import { KioskProvider } from "../../../components/kiosk/KioskProvider";
+import BrandLockup from "../../../components/BrandLockup";
 import IdleReset from "../../../components/kiosk/IdleReset";
 import StaffGate from "../../../components/kiosk/StaffGate";
 import SessionWatcher from "../../../components/kiosk/SessionWatcher";
@@ -89,14 +90,14 @@ export default function ProDeskPage() {
   return (
     <div
       className="min-h-screen bg-[var(--shirt-blank)]"
-      style={{ ["--pro-chrome-height" as string]: "3.25rem" }}
+      style={{ ["--pro-chrome-height" as string]: "3.5rem" }}
     >
-      <header className="sticky top-0 z-40 h-[3.25rem] border-b border-[var(--hair)] bg-[var(--ink-black)] text-[var(--paper)]">
+      <header className="on-black sticky top-0 z-40 h-[3.5rem] bg-[var(--ink-black)] text-[var(--paper)]">
         <div className="mx-auto flex h-full max-w-[1920px] items-center gap-2 px-3">
-          <p className="spec mr-auto truncate text-spec">
-            <span className="font-bold">Pro Desk</span>
-            <span className="opacity-70"> · Gorilla Salem · {staffName}</span>
-          </p>
+          <div className="mr-auto flex min-w-0 items-center gap-4">
+            <BrandLockup tool="Pro Desk" />
+            <span className="truncate text-spec font-semibold">{staffName}</span>
+          </div>
 
           <button
             type="button"

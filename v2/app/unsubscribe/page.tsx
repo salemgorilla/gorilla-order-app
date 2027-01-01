@@ -70,8 +70,6 @@ function UnsubscribeForm() {
       <Header />
 
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-8 sm:py-16">
-        <p className="eyebrow">Newsletter</p>
-
         {done ? (
           <>
             <h1 className="mt-2 text-hero font-bold tracking-display text-[var(--ink-black)]">
@@ -131,7 +129,7 @@ function UnsubscribeForm() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 bg-[var(--ash)] p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+                className="mt-4 border-4 border-[var(--rush-red)] p-3 text-fine font-semibold leading-5 text-[var(--rush-red)]"
               >
                 {error}
               </p>

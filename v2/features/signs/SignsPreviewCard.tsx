@@ -1,5 +1,6 @@
 "use client";
 
+import ArtPlaceholder from "../../components/preview/ArtPlaceholder";
 import { getSignProduct, getSignSizeLabel, type SignsDesign } from "../../lib/signs";
 
 type Props = {
@@ -26,47 +27,40 @@ export default function SignsPreviewCard({
       <div className="flex items-center justify-between">
         <div>
           <p className="eyebrow">
-            {label || "Digital Proof"}
+            {label || "Digital proof"}
           </p>
           <h3 className="mt-2 text-head font-bold tracking-display">
-            Live Preview
+            Live preview
           </h3>
         </div>
 
-        <div className=" bg-[var(--gorilla-green)] px-4 py-2 text-fine font-bold text-white">
+        <div className="tag shrink-0">
           {getSignSizeLabel(design)}
         </div>
       </div>
 
-      <div className="on-ash bg-[var(--ash)] mt-8 p-5">
-        <div className=" on-ash bg-[var(--ash)] p-5">
+      <div className="mt-8">
+        <div className="on-ash bg-[var(--ash)] p-5">
           <p className="eyebrow">
             {product.label} Proof
           </p>
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
-            Preview only — final proof reviewed by Gorilla Salem
+            Preview only — final proof reviewed by Gorilla Printing
           </p>
 
-          <div className="mt-4 grid place-items-center border border-white bg-[radial-gradient(circle_at_top,_#ffffff,_#efe4d4)] p-6">
+          <div className="mt-4 grid place-items-center border-2 border-[var(--ink-black)] bg-[var(--hair)] p-6">
             <div
-              className={`relative w-full ${aspect} overflow-hidden bg-white ring-8 ring-white`}
+              className={`relative w-full ${aspect} overflow-hidden bg-[var(--paper)]`}
             >
               <div className="absolute inset-0 flex items-center justify-center p-4">
                 {artworkPreview ? (
                   <img
                     src={artworkPreview}
                     alt="Sign artwork preview"
-                    className="max-h-full max-w-full object-contain drop-shadow"
+                    className="max-h-full max-w-full object-contain"
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center bg-[var(--gorilla-green)] text-center text-white">
-                    <div>
-                      <p className="text-display font-bold tracking-display">GS</p>
-                      <p className="mt-2 text-spec font-bold">
-                        Upload Art
-                      </p>
-                    </div>
-                  </div>
+                  <ArtPlaceholder />
                 )}
               </div>
 

@@ -138,7 +138,7 @@ export default function KioskPickupCard({
               they need an update.
             </p>
           ) : email ? (
-            <p className="mt-4 border-l-2 border-[var(--rule)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
+            <p className="mt-4 border-l-2 border-[var(--ink-black)] pl-3 text-fine leading-5 text-[var(--ink-muted)]">
               They will need this order number and{" "}
               <span className="spec font-bold text-[var(--ink-black)]">
                 {email}
@@ -183,7 +183,7 @@ export default function KioskPickupCard({
             className={`mt-3 border-l-2 pl-3 text-fine leading-5 ${
               record.attention
                 ? "border-[var(--rush-red)] text-[var(--rush-red)]"
-                : "border-[var(--rule)] text-[var(--ink-muted)]"
+                : "border-[var(--ink-black)] text-[var(--ink-muted)]"
             }`}
           >
             <span className="spec font-bold">{record.label}.</span>{" "}

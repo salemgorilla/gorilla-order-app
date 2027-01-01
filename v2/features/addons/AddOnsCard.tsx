@@ -59,10 +59,8 @@ export default function AddOnsCard({
           return (
             <label
               key={offer.id}
-              className={`flex cursor-pointer items-start gap-3 border bg-[var(--paper)] p-4 transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)] ${
-                isLead
-                  ? "border-[var(--gorilla-green)] border-t-4"
-                  : "border-[var(--rule)]"
+              className={`pick flex items-start gap-3 p-4 ${
+                checked ? "pick-on" : ""
               }`}
             >
               <input
@@ -159,7 +157,7 @@ export default function AddOnsCard({
        */}
       <p className="mt-3 text-fine font-medium leading-5 text-[var(--ink-black)]">
         Your estimate above does not change and nothing here is charged now.
-        Gorilla Salem confirms the details and prices these on the quote they
+        Gorilla Printing confirms the details and prices these on the quote they
         send back.
       </p>
     </div>

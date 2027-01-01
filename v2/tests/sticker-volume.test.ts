@@ -78,6 +78,24 @@ describe("the curve Gabe approved on 2027-01-01", () => {
     }
   });
 
+  test("a big sticker never costs more than it did before the change", () => {
+    // By card, setup in. Live on 2026-12-31 with the old $15.45 setup:
+    // 8" $1,585.65, 10" $2,279.85, 12" $3,128.25 for 1,000. Setup is $15.00 now.
+    const at = (inches: number, q = 1000) =>
+      getStickerPrice(q, VINYL, "gloss", "", { widthInches: inches, heightInches: inches }, "Die Cut");
+    assert.deepEqual([8, 10, 12].map((i) => at(i)), [1585.2, 2279.4, 3127.8]);
+    // The new curve still wins where it is the lower one.
+    assert.equal(at(8, 5000), 5698); // $7,013.95 before
+
+    // A bigger sticker at the same count is never cheaper, across the handover
+    // from one curve to the other at about 51 sq in.
+    for (const q of [200, 300, 500, 750, 1000, 1500, 2000, 2500, 5000]) {
+      for (let inches = 1; inches < 50; inches += 0.25) {
+        assert.ok(at(inches + 0.25, q) >= at(inches, q), `${inches} in x ${q}`);
+      }
+    }
+  });
+
   test("100 x 3\" is still exactly the anchor — $85 old book, $87.10 retail — and the first tier is (1, 1)", () => {
     assert.equal(total(100), 87.1);
     assert.deepEqual(stickerVolumeKeep(100), { piece: 1, area: 1 });

@@ -213,6 +213,9 @@ Volume keep factors, interpolated between tiers and flat past the last:
 | 2500 | 0.28 | 0.38 |
 | 5000 | 0.22 | 0.33 |
 
+A sticker over about 51 sq in pays the lower of this table and the one before it
+(`PREVIOUS_VOLUME_TIERS` in `lib/pricing.ts`). No anchor order is that big.
+
 Multipliers: die cut ×1.2, oval ×1.05, matte ×1.05, chrome ×1.3,
 holographic ×1.35, clear vinyl ×1.15. Anything else ×1.0.
 

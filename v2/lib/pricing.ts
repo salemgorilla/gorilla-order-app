@@ -171,26 +171,40 @@ const STICKER_PER_PIECE = 0.34;
  * The derivations above and below explain the figures they replaced.
  *
  * The per-piece part now falls much further than it did and the area part a
- * little less at 500 and 1,000. So everything up to 7" square costs less at
- * every quantity, and a sticker of more than about 51 sq in (7.1" square)
- * costs MORE than it did somewhere between 260 and 2,300 pieces.
+ * little less at 500 and 1,000. On its own that would RAISE a sticker of more
+ * than about 51 sq in (7.1" square) somewhere between 260 and 2,300 pieces, so a
+ * sticker pays whichever curve is lower: this one or PREVIOUS_VOLUME_TIERS. Up
+ * to 51 sq in this one is always the lower, so the older one only ever shows
+ * on big stickers.
  *
  * The curve bends at 250, so a few counts just under it can come out above the
  * 250 total: at most $0.06 at 6", $0.45 at 8", $1.93 at 12". Left uncapped.
  */
-export const STICKER_VOLUME_TIERS: ReadonlyArray<{
+type StickerVolumeTiers = ReadonlyArray<{
   at: number;
   /** What fraction of the per-sticker term this quantity pays. */
   piece: number;
   /** What fraction of the per-square-inch rate this quantity pays. */
   area: number;
-}> = [
+}>;
+
+export const STICKER_VOLUME_TIERS: StickerVolumeTiers = [
   { at: 100, piece: 1, area: 1 },
   { at: 250, piece: 0.7, area: 0.6 },
   { at: 500, piece: 0.5, area: 0.5 },
   { at: 1000, piece: 0.38, area: 0.46 },
   { at: 2500, piece: 0.28, area: 0.38 },
   { at: 5000, piece: 0.22, area: 0.33 },
+];
+
+/** The factors until 2027-01-01, kept as a ceiling so no big sticker went up. */
+export const PREVIOUS_VOLUME_TIERS: StickerVolumeTiers = [
+  { at: 100, piece: 1, area: 1 },
+  { at: 250, piece: 0.96, area: 0.6 },
+  { at: 500, piece: 0.85, area: 0.47 },
+  { at: 1000, piece: 0.8, area: 0.39 },
+  { at: 2500, piece: 0.69, area: 0.39 },
+  { at: 5000, piece: 0.62, area: 0.36 },
 ];
 
 /**
@@ -215,9 +229,11 @@ export const STICKER_VOLUME_TIERS: ReadonlyArray<{
  * Interpolated between tiers, held flat past the last one — same as before,
  * for the same reason: a step is a cliff.
  */
-export function stickerVolumeKeep(quantity: number): { piece: number; area: number } {
+export function stickerVolumeKeep(
+  quantity: number,
+  tiers: StickerVolumeTiers = STICKER_VOLUME_TIERS
+): { piece: number; area: number } {
   const qty = Math.max(1, Math.floor(quantity || 0));
-  const tiers = STICKER_VOLUME_TIERS;
 
   if (qty <= tiers[0].at) return { piece: tiers[0].piece, area: tiers[0].area };
 
@@ -520,9 +536,15 @@ export function getStickerUnitMaterialPrice(
 
   // Shape, finish and material all multiply the WHOLE unit — see the note
   // above SHAPE_MULTIPLIERS for why, and for what the default shape means.
-  const keep = stickerVolumeKeep(qty);
+  // The lower of today's curve and the one before it, so nothing big went up.
+  const base = Math.min(
+    ...[STICKER_VOLUME_TIERS, PREVIOUS_VOLUME_TIERS].map((tiers) => {
+      const keep = stickerVolumeKeep(qty, tiers);
+      return STICKER_PER_PIECE * keep.piece + area * MATERIAL_RATE_PER_SQ_IN * keep.area;
+    })
+  );
   const materialPerSticker =
-    (STICKER_PER_PIECE * keep.piece + area * MATERIAL_RATE_PER_SQ_IN * keep.area) *
+    base *
     shapeMultiplier(shape) *
     materialMultiplier(material);
 

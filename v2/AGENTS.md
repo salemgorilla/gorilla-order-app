@@ -8,7 +8,7 @@ The app is in `v2/`. The repo root holds a dead v1 static site — ignore it.
    money. Non-negotiable. (Repo root, not `v2/` — this file lives in `v2/`.)
 2. `HANDOFF.md` — current session state. If it disagrees with the repo, the
    repo wins; fix the doc.
-3. `DESIGN-SYSTEM.md` — the Order Desk register. Read before touching any UI.
+3. `DESIGN-SYSTEM.md` — the Gorilla look (brand sheet v1). Read before touching any UI.
 4. `GAMEPLAN.md` — version history and longer-range context.
 
 And if you are RUNNING A TEST against production rather than changing code:

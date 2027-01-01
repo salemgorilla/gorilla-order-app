@@ -195,11 +195,11 @@ export default function ApparelBuilder({
           for it twice is what created the "size breakdown must total 24"
           error, and it made the customer's first decision a number they had
           no basis for choosing. */}
-      <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className=" on-ash bg-[var(--ash)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow">
-              Garment Catalog
+              Garment catalog
             </p>
             <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
               Real garments with live colors, sizes, prices and
@@ -213,7 +213,7 @@ export default function ApparelBuilder({
               promise about their order but only meant "the fetch has not
               started". A loaded catalogue needs no announcement. */}
           {ssCatalogStatus === "loading" && (
-            <span className="spec bg-white px-3 py-2 text-spec font-bold text-[var(--ink-muted)]">
+            <span className="spec bg-[var(--paper)] px-3 py-2 text-spec font-bold text-[var(--ink-muted)]">
               LOADING GARMENTS
             </span>
           )}
@@ -241,10 +241,10 @@ export default function ApparelBuilder({
             and to /api/health, which is admin-guarded and where a diagnostic
             belongs. */}
         {ssCatalogStatus === "error" && (
-          <div className="mb-4 bg-white p-4 text-fine font-bold leading-6 text-[var(--ink-black)]">
+          <div className="mb-4 bg-[var(--paper)] p-4 text-fine font-bold leading-6 text-[var(--ink-black)]">
             {hasSsProducts
-              ? "Our live garment list is unavailable right now, so this hoodie is the only garment with a price here. For anything else, tell us what you need below and Gorilla Salem will price it by hand, usually the same day."
-              : "Our live garment list is unavailable right now, so prices are not shown here. Pick the style and colour you want and send it through — Gorilla Salem quotes apparel by hand and will confirm pricing, usually the same day."}
+              ? "Our live garment list is unavailable right now, so this hoodie is the only garment with a price here. For anything else, tell us what you need below and Gorilla Printing will price it by hand, usually the same day."
+              : "Our live garment list is unavailable right now, so prices are not shown here. Pick the style and color you want and send it through — Gorilla Printing quotes apparel by hand and will confirm pricing, usually the same day."}
           </div>
         )}
 
@@ -252,11 +252,11 @@ export default function ApparelBuilder({
           <div className="space-y-5">
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                  Garment Style
+                <p className="text-spec font-bold text-[var(--ink-muted)]">
+                  Garment style
                 </p>
 
-                <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+                <p className="text-spec font-bold text-[var(--ink-muted)]">
                   {filteredSsProducts.length + quoteFirstCards.length} shown
                 </p>
               </div>
@@ -273,11 +273,7 @@ export default function ApparelBuilder({
                       // A filter, not a choice of garment — but still a
                       // toggle, and it was not announcing its state.
                       aria-pressed={isSelected}
-                      className={` cursor-pointer px-4 py-2 text-fine font-bold transition ${
-                        isSelected
-                          ? "bg-[var(--gorilla-green)] text-white"
-                          : "bg-white text-[var(--gorilla-green)] hover:bg-[var(--surface-ok)]"
-                      }`}
+                      className="btn chip px-5 text-fine"
                     >
                       {category}
                     </button>
@@ -311,14 +307,13 @@ export default function ApparelBuilder({
                        * card, and ringing it would point at the wrong object.
                        */
                       aria-pressed={isSelected}
-                      className={` cursor-pointer border p-4 text-left transition ${
+                      className={`pick cursor-pointer p-4 ${
                         isSelected
-                          ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                          : "border-[var(--rule)] bg-white/70 hover:bg-white"
+                          ? "pick-on" : ""
                       }`}
                     >
                       <div className="flex gap-4">
-                        <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden border border-[var(--rule)] bg-[var(--shirt-blank)]">
+                        <div className="on-ash bg-[var(--ash)] grid h-24 w-20 shrink-0 place-items-center overflow-hidden">
                           {thumbnailColor?.frontImage ? (
                             <img
                               src={thumbnailColor.frontImage}
@@ -326,8 +321,8 @@ export default function ApparelBuilder({
                               className="h-full w-full object-contain p-2"
                             />
                           ) : (
-                            <span className="px-2 text-center text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                              No Image
+                            <span className="px-2 text-center text-spec font-bold text-[var(--ink-muted)]">
+                              No image
                             </span>
                           )}
                         </div>
@@ -349,12 +344,12 @@ export default function ApparelBuilder({
                                 the colour count beside it. */}
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
                               {isSelected && (
-                                <span className="spec bg-[var(--gorilla-green)] px-2 py-1 text-spec font-bold text-white">
-                                  SELECTED
+                                <span className="tag-on">
+                                  Selected
                                 </span>
                               )}
 
-                              <span className=" bg-[var(--shirt-blank)] px-3 py-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--gorilla-green)]">
+                              <span className=" on-ash bg-[var(--ash)] px-3 py-1 text-spec font-bold text-[var(--ink-black)]">
                                 {product.colors.length} colors
                               </span>
                             </div>
@@ -377,10 +372,10 @@ export default function ApparelBuilder({
                     type="button"
                     data-testid={`quote-first-${card.style}`}
                     onClick={() => onOpenRequest(card)}
-                    className="cursor-pointer border border-[var(--rule)] bg-white/70 p-4 text-left transition hover:bg-white"
+                    className="pick p-4"
                   >
                     <div className="flex gap-4">
-                      <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden border border-[var(--rule)] bg-[var(--shirt-blank)]">
+                      <div className="on-ash bg-[var(--ash)] grid h-24 w-20 shrink-0 place-items-center overflow-hidden">
                         {card.image ? (
                           // eslint-disable-next-line @next/next/no-img-element -- same bare <img> as the priced cards above
                           <img
@@ -389,8 +384,8 @@ export default function ApparelBuilder({
                             className="h-full w-full object-contain p-2"
                           />
                         ) : (
-                          <span className="px-2 text-center text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                            No Image
+                          <span className="px-2 text-center text-spec font-bold text-[var(--ink-muted)]">
+                            No image
                           </span>
                         )}
                       </div>
@@ -403,7 +398,7 @@ export default function ApparelBuilder({
                               {card.brand} {card.styleName}
                             </p>
                           </div>
-                          <span className="bg-[var(--shirt-blank)] px-3 py-1 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-black)]">
+                          <span className="on-ash bg-[var(--ash)] px-3 py-1 text-spec font-bold text-[var(--ink-black)]">
                             Estimate first
                           </span>
                         </div>
@@ -430,7 +425,7 @@ export default function ApparelBuilder({
                 <div
                   role="status"
                   data-testid="still-on-garment"
-                  className="mt-3 flex flex-wrap items-center justify-between gap-3 bg-white p-4"
+                  className="mt-3 flex flex-wrap items-center justify-between gap-3 bg-[var(--paper)] p-4"
                 >
                   <p className="text-fine font-medium text-[var(--ink-black)]">
                     Your order is still on the{" "}
@@ -442,7 +437,7 @@ export default function ApparelBuilder({
                   <button
                     type="button"
                     onClick={() => onSelectCategory(selectedSsProduct.customerCategory)}
-                    className="min-h-[44px] cursor-pointer px-3 text-fine font-bold text-[var(--ink-black)] underline"
+                    className="link min-h-[48px] px-3 text-fine"
                   >
                     Go back to it
                   </button>
@@ -452,8 +447,8 @@ export default function ApparelBuilder({
 
             {selectedSsProduct && selectedIsListed && (
               <div>
-                <p className="mb-3 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                  Garment Color
+                <p className="mb-3 text-spec font-bold text-[var(--ink-muted)]">
+                  Garment color
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -489,10 +484,9 @@ export default function ApparelBuilder({
                          * is avoided here: it shifts the layout.
                          */
                         aria-pressed={isSelected}
-                        className={` border p-3 text-left transition ${
+                        className={`pick p-3 ${
                           isSelected
-                            ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                            : "border-[var(--rule)] bg-white/70 hover:bg-white"
+                            ? "pick-on" : ""
                         } ${
                           color.outOfStock
                             ? "cursor-not-allowed opacity-50"
@@ -542,8 +536,8 @@ export default function ApparelBuilder({
                             the selected one, so the three states never
                             collide. */}
                         {isSelected ? (
-                          <span className="spec mt-2 inline-block bg-[var(--gorilla-green)] px-2 py-1 text-spec font-bold text-white">
-                            SELECTED
+                          <span className="tag-on mt-2">
+                            Selected
                           </span>
                         ) : (
                           <p className="mt-2 text-spec font-medium text-[var(--ink-muted)]">
@@ -561,7 +555,7 @@ export default function ApparelBuilder({
                     data-testid="apparel-show-all-colors"
                     aria-expanded={showAllColors}
                     onClick={() => setShowAllColors((open) => !open)}
-                    className="mt-3 min-h-[44px] cursor-pointer border border-[var(--rule)] bg-white/70 px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+                    className="btn mt-3 text-fine"
                   >
                     {showAllColors
                       ? "Show most popular colors"
@@ -573,8 +567,8 @@ export default function ApparelBuilder({
 
             {selectedSsColor && selectedIsListed && !fixedDeal && (
               <div>
-                <p className="mb-3 text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-                  {oneSize ? "Price Before Embroidery" : "Garment Prices by Size"}
+                <p className="mb-3 text-spec font-bold text-[var(--ink-muted)]">
+                  {oneSize ? "Price before embroidery" : "Garment prices by size"}
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -592,10 +586,9 @@ export default function ApparelBuilder({
                         // fix — otherwise this panel would carry two ways of
                         // saying "chosen" and one way of saying nothing.
                         aria-pressed={isSelected}
-                        className={` border p-3 text-center transition ${
+                        className={`pick p-3 !text-center ${
                           isSelected
-                            ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)]"
-                            : "border-[var(--rule)] bg-white/70 hover:bg-white"
+                            ? "pick-on" : ""
                         } ${
                           size.outOfStock
                             ? "cursor-not-allowed opacity-50"
@@ -618,9 +611,9 @@ export default function ApparelBuilder({
                             present costs four pixels and moves nothing. */}
                         <span
                           aria-hidden
-                          className="spec mt-1 block h-4 text-spec font-bold text-[var(--gorilla-green)]"
+                          className="mt-1 block h-5 text-spec font-bold text-[var(--fur-purple)]"
                         >
-                          {isSelected ? "SELECTED" : ""}
+                          {isSelected ? "Selected" : ""}
                         </span>
                       </button>
                     );
@@ -643,14 +636,14 @@ export default function ApparelBuilder({
         ) : (
           <div className="space-y-5">
             <OptionSelector
-              title="Garment Type"
+              title="Garment type"
               options={apparelCatalog.garmentTypes}
               selected={apparelQuote.garmentType}
               onSelect={(garmentType) => onSelectGarmentType(garmentType)}
             />
 
             <OptionSelector
-              title="Garment Color"
+              title="Garment color"
               options={apparelCatalog.garmentColors}
               selected={apparelQuote.garmentColor}
               onSelect={(garmentColor) =>
@@ -675,10 +668,8 @@ export default function ApparelBuilder({
       {fixedDeal ? (
         <div
           data-testid="deal-fixed-quantity"
-          className={` bg-[var(--shirt-blank)] p-5 ${
-            fieldErrors?.quantity
-              ? "border-2 border-[var(--rush-red)]"
-              : "border border-[var(--rule)]"
+          className={`on-ash bg-[var(--ash)] p-5 ${
+            fieldErrors?.quantity ? "border-4 border-[var(--rush-red)]" : ""
           }`}
           data-invalid={fieldErrors?.quantity ? "true" : undefined}
         >
@@ -700,15 +691,13 @@ export default function ApparelBuilder({
         </div>
       ) : (
       <div
-        className={` bg-[var(--shirt-blank)] p-5 ${
-          fieldErrors?.quantity
-            ? "border-2 border-[var(--rush-red)]"
-            : "border border-[var(--rule)]"
+        className={`on-ash bg-[var(--ash)] p-5 ${
+          fieldErrors?.quantity ? "border-4 border-[var(--rush-red)]" : ""
         }`}
         data-invalid={fieldErrors?.quantity ? "true" : undefined}
       >
         <label className="block">
-          <span className="text-fine font-semibold text-[var(--ink-black)]">
+          <span className="mb-2 block text-fine font-semibold text-[var(--ink-black)]">
             How many do you need?
           </span>
           <input
@@ -723,7 +712,7 @@ export default function ApparelBuilder({
             aria-describedby={
               fieldErrors?.quantity ? "apparel-quantity-error" : undefined
             }
-            className="spec mt-2 h-12 w-32 bg-white px-3 text-center text-value font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--gorilla-green)] disabled:opacity-50"
+            className="spec mt-2 h-12 w-32 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-3 text-center text-value font-bold text-[var(--ink-black)] disabled:opacity-50"
           />
         </label>
 
@@ -768,7 +757,7 @@ export default function ApparelBuilder({
           both now use. */}
       {!oneSize && (
       <SizeBreakdownGrid
-        title="Size Breakdown"
+        title="Size breakdown"
         description={
           fixedDeal
             ? `Required. Sizes ${fixedDeal.sizes[0]} to ${
@@ -812,7 +801,7 @@ export default function ApparelBuilder({
       <div data-invalid={fieldErrors?.printLocations ? "true" : undefined}>
         <div className="mb-3">
           <p className="eyebrow">
-            Print Locations
+            Print locations
           </p>
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
             {fixedDeal
@@ -847,18 +836,14 @@ export default function ApparelBuilder({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onTogglePrintLocation(location)}
-                className={` border px-4 py-3 text-left text-fine font-bold transition ${
-                  isSelected
-                    ? "border-[var(--gorilla-green)] bg-[var(--gorilla-green)] text-white"
-                    : "border-[var(--rule)] bg-[var(--shirt-blank)] text-[var(--ink-black)] hover:bg-white"
+                className={`pick px-4 py-3 text-fine font-bold ${
+                  isSelected ? "pick-on" : ""
                 }`}
               >
                 <span className="block">{location}</span>
                 {size && (
                   <span
-                    className={`mt-1 block text-spec font-medium ${
-                      isSelected ? "text-white" : "text-[var(--ink-muted)]"
-                    }`}
+                    className="mt-1 block text-spec font-medium text-[var(--ink-muted)]"
                   >
                     {size}
                   </span>
@@ -910,7 +895,7 @@ export default function ApparelBuilder({
         apparelQuote.printLocations.map((location) => (
           <OptionSelector
             key={location}
-            title={`Ink Colors — ${location}`}
+            title={`Ink colors — ${location}`}
             options={inkOptions}
             selected={
               apparelQuote.inkColorsByLocation?.[location] ||
@@ -923,7 +908,7 @@ export default function ApparelBuilder({
         ))
       ) : (
         <OptionSelector
-          title="Ink Colors"
+          title="Ink colors"
           options={inkOptions}
           selected={apparelQuote.inkColors}
           onSelect={(inkColors) => onSelectInkColors(inkColors)}
@@ -959,14 +944,14 @@ export default function ApparelBuilder({
 
       {/* Ink colours do not set a DTF price, so there is nothing to count. */}
       {!isDtf && !isEmbroidery && artworkAnalysis?.estimatedColorCount && (
-        <div className=" border border-[var(--rule)] bg-[var(--shirt-blank)] p-4">
+        <div className=" on-ash bg-[var(--ash)] p-4">
           <p className="eyebrow">
-            Auto Color Count
+            Auto color count
           </p>
 
           <div className="mt-3 grid gap-3 text-fine font-bold text-[var(--ink-muted)] sm:grid-cols-3">
-            <div className=" bg-white p-3">
-              <p className="text-spec uppercase tracking-eyebrow">
+            <div className=" bg-[var(--paper)] p-3">
+              <p className="text-spec">
                 Artwork
               </p>
               <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
@@ -974,8 +959,8 @@ export default function ApparelBuilder({
               </p>
             </div>
 
-            <div className=" bg-white p-3">
-              <p className="text-spec uppercase tracking-eyebrow">
+            <div className=" bg-[var(--paper)] p-3">
+              <p className="text-spec">
                 Underbase
               </p>
               <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
@@ -985,8 +970,8 @@ export default function ApparelBuilder({
               </p>
             </div>
 
-            <div className=" bg-white p-3">
-              <p className="text-spec uppercase tracking-eyebrow">
+            <div className=" bg-[var(--paper)] p-3">
+              <p className="text-spec">
                 Suggested
               </p>
               <p className="mt-1 text-value font-bold text-[var(--ink-black)]">

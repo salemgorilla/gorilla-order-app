@@ -49,7 +49,7 @@ describe("the thumbnail has a way to give up", () => {
   test("the fallback mark is still reachable", async () => {
     const box = await source();
     // The ✓ is what says "your file arrived" when there is no thumbnail.
-    assert.match(box, /fileName \? "✓" : "📁"/);
+    assert.match(box, /fileName && !isDragging \? "✓" : "↑"/);
   });
 
   test("the thumbnail is gated on more than the URL existing", async () => {

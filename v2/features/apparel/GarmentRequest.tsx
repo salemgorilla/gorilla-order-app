@@ -33,7 +33,7 @@ export function GarmentRequestEntry({
       type="button"
       data-testid={testId}
       onClick={onOpen}
-      className="flex w-full cursor-pointer items-center justify-between gap-4 border-2 border-dashed border-[var(--rule)] bg-[var(--paper)] p-4 text-left transition-colors duration-[120ms] ease-linear hover:border-solid hover:border-[var(--ink-black)]"
+      className="flex w-full cursor-pointer items-center justify-between gap-4 border-2 border-dashed border-[var(--ink-black)] bg-[var(--paper)] p-4 text-left transition-colors duration-[120ms] ease-linear hover:border-solid"
     >
       <span>
         <span className="block font-bold text-[var(--ink-black)]">{title}</span>
@@ -146,11 +146,11 @@ export default function GarmentRequest({
 
   return (
     <div className="space-y-6" data-testid="garment-request">
-      <div className="border border-[var(--rule)] border-l-4 border-l-[var(--gorilla-green)] bg-[var(--surface-ok)] p-5">
-        <h3 className="text-lede font-bold text-[var(--gorilla-green-dark)]">
+      <div className="on-ash bg-[var(--ash)] p-5">
+        <h3 className="text-lede font-bold text-[var(--ink-black)]">
           Estimate first
         </h3>
-        <p className="mt-2 text-fine font-medium leading-5 text-[var(--gorilla-green-dark)]">
+        <p className="mt-2 text-fine font-medium leading-5 text-[var(--ink-black)]">
           Tell us what you want and we&rsquo;ll send you an estimate. Nothing is
           printed or paid until you approve it. This takes longer than the
           garments we price online.
@@ -158,13 +158,13 @@ export default function GarmentRequest({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 min-h-[44px] cursor-pointer border border-[var(--rule)] bg-white px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="btn mt-4 text-fine"
         >
           Back to garments with online prices
         </button>
       </div>
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <label htmlFor="garment-search" className="block text-lede font-semibold text-[var(--ink-black)]">
           Search for a garment
         </label>
@@ -179,7 +179,7 @@ export default function GarmentRequest({
           onChange={(event) => setQuery(event.target.value)}
           aria-describedby="garment-search-hint"
           placeholder="e.g. Carhartt, Nike polo, Richardson 112"
-          className="mt-3 min-h-[44px] w-full border border-[var(--rule)] bg-white px-4 py-3 font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--gorilla-green)]"
+          className="mt-3 min-h-[48px] w-full border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)]"
         />
 
         <p role="status" className="mt-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -200,7 +200,7 @@ export default function GarmentRequest({
           <button
             type="button"
             onClick={addToNotes}
-            className="mt-3 min-h-[44px] cursor-pointer border border-[var(--rule)] bg-white px-4 py-2 text-left text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="mt-3 min-h-[48px] cursor-pointer border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2 text-left text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear"
           >
             Ask us about &ldquo;{wanted}&rdquo;
           </button>
@@ -209,7 +209,7 @@ export default function GarmentRequest({
         {shown.length > 0 && (
           <ul
             data-testid="garment-search-results"
-            className="mt-3 max-h-[26rem] divide-y divide-[var(--rule-faint)] overflow-y-auto border border-[var(--rule)] bg-white"
+            className="mt-3 max-h-[26rem] divide-y divide-[var(--hair)] overflow-y-auto border-2 border-[var(--ink-black)] bg-[var(--paper)]"
           >
             {shown.map((garment) => {
               const picked = garments.some((item) => sameGarment(item, garment));
@@ -232,7 +232,7 @@ export default function GarmentRequest({
                       <button
                         type="button"
                         onClick={() => onPriceNow(product)}
-                        className="min-h-[44px] cursor-pointer bg-[var(--gorilla-green)] px-4 text-fine font-bold text-white transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+                        className="btn btn-main text-fine"
                       >
                         Price it now
                       </button>
@@ -243,11 +243,7 @@ export default function GarmentRequest({
                       aria-label={`${picked ? "Remove" : "Add"} ${requestedGarmentTitle(garment)}`}
                       disabled={!picked && full}
                       onClick={() => (picked ? remove(garment) : add(garment))}
-                      className={`min-h-[44px] cursor-pointer border px-4 text-fine font-bold transition-colors duration-[120ms] ease-linear disabled:cursor-not-allowed disabled:opacity-50 ${
-                        picked
-                          ? "border-[var(--gorilla-green)] bg-[var(--surface-ok)] text-[var(--gorilla-green-dark)]"
-                          : "border-[var(--rule)] bg-white text-[var(--ink-black)] hover:border-[var(--ink-black)]"
-                      }`}
+                      className="btn px-5 text-fine"
                     >
                       {picked ? "Added" : "Add"}
                     </button>
@@ -262,14 +258,14 @@ export default function GarmentRequest({
       {garments.length > 0 && (
         <div
           data-testid="requested-garments"
-          className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+          className="on-ash bg-[var(--ash)] p-5"
         >
           <p className="eyebrow">Garments to quote</p>
           <ul className="mt-3 space-y-2">
             {garments.map((garment) => (
               <li
                 key={`${garment.brand}|${garment.style}`}
-                className="flex items-center justify-between gap-3 border border-[var(--rule)] bg-white p-3"
+                className="flex items-center justify-between gap-3 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-3"
               >
                 <div className="min-w-0">
                   <p className="text-fine font-bold text-[var(--ink-black)]">
@@ -283,7 +279,7 @@ export default function GarmentRequest({
                   type="button"
                   aria-label={`Remove ${requestedGarmentTitle(garment)}`}
                   onClick={() => remove(garment)}
-                  className="min-h-[44px] shrink-0 cursor-pointer px-3 text-fine font-bold text-[var(--ink-black)] underline"
+                  className="link min-h-[48px] shrink-0 px-3 text-fine"
                 >
                   Remove
                 </button>
@@ -293,7 +289,7 @@ export default function GarmentRequest({
         </div>
       )}
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5">
+      <div className="on-ash bg-[var(--ash)] p-5">
         <NumberField
           id="garment-request-quantity"
           label="Roughly how many?"
@@ -308,7 +304,7 @@ export default function GarmentRequest({
       </div>
 
       <div
-        className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-5"
+        className="on-ash bg-[var(--ash)] p-5"
         data-invalid={fieldErrors?.specialOrderNotes ? "true" : undefined}
       >
         <label htmlFor="garment-request-notes" className="block text-lede font-semibold text-[var(--ink-black)]">
@@ -328,10 +324,10 @@ export default function GarmentRequest({
           aria-describedby={
             fieldErrors?.specialOrderNotes ? "garment-request-notes-error" : undefined
           }
-          className={`mt-3 w-full bg-white px-4 py-3 font-bold text-[var(--ink-black)] outline-none focus:ring-2 focus:ring-[var(--gorilla-green)] ${
+          className={`mt-3 w-full bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)] ${
             fieldErrors?.specialOrderNotes
               ? "border-2 border-[var(--rush-red)]"
-              : "border border-[var(--rule)]"
+              : "border-2 border-[var(--ink-black)]"
           }`}
         />
         {fieldErrors?.specialOrderNotes && (

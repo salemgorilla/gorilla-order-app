@@ -41,19 +41,19 @@ export default function DiscountCodeCard({ applied, saving, onApply, onRemove }:
   }
 
   return (
-    <div className="border border-[var(--rule)] bg-white p-6" data-invalid={error ? "true" : undefined}>
+    <div className="border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6" data-invalid={error ? "true" : undefined}>
       <p className="eyebrow">Discount code</p>
 
       {applied ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-ok)] p-4">
-          <p className="text-fine font-bold text-[var(--gorilla-green)]">
+        <div className="on-ash mt-3 flex flex-wrap items-center justify-between gap-3 bg-[var(--ash)] p-4">
+          <p className="text-fine font-bold text-[var(--ink-black)]">
             <span className="spec">{applied.code}</span> applied — {describeDiscount(applied)}
             {saving > 0 ? ` — you save $${saving.toFixed(2)}` : ""}
           </p>
           <button
             type="button"
             onClick={onRemove}
-            className="text-fine font-bold text-[var(--ink-black)] underline underline-offset-2 transition-colors duration-[120ms] ease-linear hover:text-[var(--gorilla-green)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)]"
+            className="link text-fine"
           >
             Remove
           </button>
@@ -85,19 +85,19 @@ export default function DiscountCodeCard({ applied, saving, onApply, onRemove }:
                   void apply();
                 }
               }}
-              className={`spec min-h-[44px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear ${
+              className={`spec min-h-[48px] w-full bg-[var(--paper)] p-3 text-lede text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear ${
                 error
                   ? "border-2 border-[var(--rush-red)]"
-                  : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+                  : "border-2 border-[var(--ink-black)]"
               }`}
             />
             <button
               type="button"
               onClick={() => void apply()}
               disabled={busy}
-              className="min-h-[44px] shrink-0 border border-[var(--ink-black)] bg-white px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--ink-black)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gorilla-green)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn shrink-0 text-fine"
             >
-              {busy ? "CHECKING" : "Apply"}
+              {busy ? "Checking…" : "Apply"}
             </button>
           </div>
           {error && (

@@ -21,11 +21,11 @@ export function DealActive({
   return (
     <div
       data-testid={testId}
-      className="flex flex-col gap-3 border-2 border-[var(--gorilla-green)] bg-[var(--surface-ok)] p-5"
+      className="flex flex-col gap-3 border-2 border-[var(--ink-black)] bg-[var(--paper)] p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="eyebrow text-[var(--gorilla-green)]">Deal · {name}</p>
+          <p className="eyebrow text-[var(--ink-black)]">Deal · {name}</p>
           <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-black)]">{terms}</p>
         </div>
 
@@ -33,7 +33,7 @@ export function DealActive({
           type="button"
           data-testid={`${testId}-leave`}
           onClick={onLeave}
-          className="min-h-[44px] shrink-0 cursor-pointer border border-[var(--rule)] bg-white px-4 text-fine font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+          className="btn shrink-0 text-fine"
         >
           Switch to a regular quote
         </button>
@@ -43,7 +43,7 @@ export function DealActive({
         <p
           role="status"
           data-testid={`${testId}-problem`}
-          className="border border-[var(--ink-warn)] bg-[var(--surface-warn)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-warn)]"
+          className="on-ash border border-[var(--ink-black)] bg-[var(--ash)] px-3 py-2 text-fine font-medium leading-5 text-[var(--ink-black)]"
         >
           {problem}
         </p>

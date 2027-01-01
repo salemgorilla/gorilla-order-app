@@ -12,7 +12,7 @@
  * still scatter instead of drifting shapes.
  */
 
-/** Beside the GORILLA LABS wordmark (Christmas: bells). */
+/** Beside the shop's name in the header (Christmas: bells). */
 export function DecorHeader({ className = "" }: { className?: string }) {
   return <span aria-hidden="true" className={`decor-header pointer-events-none ${className}`} />;
 }
@@ -100,8 +100,8 @@ export function DecorDrift() {
  */
 export function ThanksgivingBanner() {
   return (
-    <p className="fall-banner spec text-spec font-bold uppercase tracking-eyebrow">
-      <span>Happy Thanksgiving from Gorilla</span>
+    <p className="fall-banner text-spec font-bold">
+      <span>Happy Thanksgiving from Gorilla Printing</span>
     </p>
   );
 }

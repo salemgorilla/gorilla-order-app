@@ -106,7 +106,7 @@ export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
     return {
       priceable: false,
       reason:
-        "This product is no longer offered here. Send the request and Gorilla Salem will reply with a quote.",
+        "This product is no longer offered here. Send the request and Gorilla Printing will reply with a quote.",
       lines: [],
       subtotal: 0,
       total: 0,
@@ -123,7 +123,7 @@ export function priceSignsDesign(design: SignsDesign): SignsPricingResult {
     return {
       priceable: false,
       reason:
-        "We price these to your space. Send the request with your measurements or a photo and Gorilla Salem will reply with a quote.",
+        "We price these to your space. Send the request with your measurements or a photo and Gorilla Printing will reply with a quote.",
       lines: [],
       subtotal: 0,
       total: 0,

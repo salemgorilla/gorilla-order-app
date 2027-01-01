@@ -397,7 +397,7 @@ export function hoodieSpecialNote(printLocations: string[]): string {
     2
   )} per hoodie (${sides}), any size XS-5XL, on the ${
     HOODIE_SPECIAL.supplier
-  } ${HOODIE_SPECIAL.garmentLabel} only, setup included. ${hoodieSpecialInkRule()} ${hoodieSpecialTurnaroundNote()} Final pricing reviewed by Gorilla Salem.`;
+  } ${HOODIE_SPECIAL.garmentLabel} only, setup included. ${hoodieSpecialInkRule()} ${hoodieSpecialTurnaroundNote()} Final pricing reviewed by Gorilla Printing.`;
 }
 
 /**

@@ -122,15 +122,15 @@ export default function ApparelSummaryCard({
     : nextQuantityBreak(apparelQuote.quantity);
 
   return (
-    <div className=" border border-[var(--rule)] bg-white p-6">
+    <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
       <p className="eyebrow">
-        Apparel Summary
+        Apparel summary
       </p>
 
       <div className="mt-5 space-y-3 text-fine font-medium text-[var(--ink-muted)]">
         {isCart ? (
           <div>
-            <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
+            <p className="text-spec font-bold text-[var(--ink-muted)]">
               Garments ·{" "}
               {garmentLines.reduce((sum, line) => sum + line.quantity, 0)} pieces
             </p>
@@ -191,15 +191,15 @@ export default function ApparelSummaryCard({
         {!apparelQuote.specialOrder && !unpricedGarment && (
           <>
             <div className="flex justify-between gap-4">
-              <span>Estimated Each</span>
+              <span>Estimated each</span>
               <span className="text-right font-bold text-[var(--ink-black)]">
                 ${apparelPricing.unitPrice.toFixed(2)}
               </span>
             </div>
 
             <div className="flex justify-between gap-4">
-              <span>Estimated Total</span>
-              <span className="text-right font-bold text-[var(--gorilla-green)]">
+              <span>Estimated total</span>
+              <span className="text-right font-bold text-[var(--ink-black)]">
                 ${apparelPricing.total.toFixed(2)}
               </span>
             </div>
@@ -210,7 +210,7 @@ export default function ApparelSummaryCard({
             read as a charge the customer is not paying. */}
         {artworkAnalysis?.estimatedColorCount && !flatRate && !isDtf && !isEmbroidery && (
           <div className="flex justify-between gap-4">
-            <span>Auto Count</span>
+            <span>Auto count</span>
             <span className="text-right font-bold text-[var(--ink-black)]">
               {artworkAnalysis.estimatedColorCount}
               {underbase ? " + underbase" : ""}
@@ -223,9 +223,9 @@ export default function ApparelSummaryCard({
           sizes in the list above, and a single panel here would show the
           first garment's under a heading that reads as the whole order's. */}
       {!isCart && !isOneSize(garmentColor) && (
-        <div className="mt-5 bg-[var(--shirt-blank)] p-4">
-          <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--ink-muted)]">
-            Size Breakdown
+        <div className="on-ash bg-[var(--ash)] mt-5 p-4">
+          <p className="text-spec font-bold text-[var(--ink-muted)]">
+            Size breakdown
           </p>
           <p className="mt-2 text-fine font-bold text-[var(--ink-black)]">
             {apparelQuote.sizeBreakdown || "Not entered yet"}
@@ -243,9 +243,9 @@ export default function ApparelSummaryCard({
       {flatRate ? (
         <div
           data-testid="hoodie-special-summary"
-          className="mt-5 bg-[var(--surface-ok)] p-4"
+          className="on-ash mt-5 bg-[var(--ash)] p-4"
         >
-          <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--gorilla-green)]">
+          <p className="text-spec font-bold text-[var(--ink-black)]">
             {flatRate.name}
           </p>
 
@@ -267,25 +267,25 @@ export default function ApparelSummaryCard({
               </span>
             </div>
 
-            <p className="mt-3 border-t border-[var(--rule-faint)] pt-3 text-fine font-bold leading-5 text-[var(--gorilla-green)]">
+            <p className="mt-3 border-t border-[var(--hair)] pt-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
               {flatRate.note ?? "Flat rate. Size, color and ink count don\u2019t change it."}
             </p>
           </div>
         </div>
       ) : apparelQuote.specialOrder ? (
-        <div className="mt-5 bg-[var(--surface-warn)] p-4">
+        <div className="on-ash mt-5 bg-[var(--ash)] p-4">
           <p className="text-fine font-bold text-[var(--ink-black)]">
             Priced by hand
           </p>
           <p className="mt-2 text-fine font-medium leading-6 text-[var(--ink-muted)]">
-            Special orders are quoted by Gorilla Salem — we reply with your
+            Special orders are quoted by Gorilla Printing — we reply with your
             price before anything is agreed.
           </p>
         </div>
       ) : unpricedGarment ? (
         <div
           data-testid="garment-unpriced"
-          className="mt-5 bg-[var(--surface-warn)] p-4"
+          className="on-ash mt-5 bg-[var(--ash)] p-4"
         >
           <p className="text-fine font-bold text-[var(--ink-black)]">
             {unpricedGarment.title}
@@ -295,9 +295,9 @@ export default function ApparelSummaryCard({
           </p>
         </div>
       ) : (
-      <div className="mt-5 bg-[var(--surface-ok)] p-4">
-        <p className="text-spec font-bold uppercase tracking-eyebrow text-[var(--gorilla-green)]">
-          Estimated Apparel Pricing
+      <div className="on-ash mt-5 bg-[var(--ash)] p-4">
+        <p className="text-spec font-bold text-[var(--ink-black)]">
+          Estimated apparel pricing
         </p>
 
         <div className="mt-4 space-y-2 text-fine font-medium text-[var(--ink-muted)]">
@@ -351,11 +351,11 @@ export default function ApparelSummaryCard({
               had no size grid — #134 gave them one, and a note that states a
               rule the code no longer follows is worse than no note. */}
           {isOneSize(garmentColor) ? null : apparelEstimateBasis === "exact" ? (
-            <p className="mt-3 border-t border-[var(--rule-faint)] pt-3 text-fine font-bold leading-5 text-[var(--gorilla-green)]">
+            <p className="mt-3 border-t border-[var(--hair)] pt-3 text-fine font-bold leading-5 text-[var(--ink-black)]">
               Priced from your sizes.
             </p>
           ) : (
-            <p className="mt-3 border-t border-[var(--rule-faint)] pt-3 text-fine font-medium leading-5 text-[var(--ink-muted)]">
+            <p className="mt-3 border-t border-[var(--hair)] pt-3 text-fine font-medium leading-5 text-[var(--ink-muted)]">
               * {describeAssumedMix(garmentColor)}{" "}
               <span className="font-bold text-[var(--ink-black)]">
                 Enter your sizes and this becomes exact.
@@ -398,15 +398,15 @@ export default function ApparelSummaryCard({
       </div>
       )}
 
-      <div className="mt-5 bg-[var(--surface-warn)] p-4">
+      <div className="on-ash mt-5 bg-[var(--ash)] p-4">
         <p className="text-fine font-medium leading-6 text-[var(--ink-muted)]">
           {flatRate
             ? `A fixed deal price. ${DEAL_PAYMENT_TERMS} We send a proof before anything goes to print.`
             : unpricedGarment
-            ? "Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."
+            ? "Gorilla Printing will review garment availability, artwork, print method, and timeline before confirming the final price."
             : isEmbroidery
-            ? "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, stitch count, and timeline before confirming the final price."
-            : "Apparel pricing is an estimate. Gorilla Salem will review garment availability, artwork, print method, and timeline before confirming the final price."}
+            ? "Apparel pricing is an estimate. Gorilla Printing will review garment availability, artwork, stitch count, and timeline before confirming the final price."
+            : "Apparel pricing is an estimate. Gorilla Printing will review garment availability, artwork, print method, and timeline before confirming the final price."}
         </p>
       </div>
     </div>

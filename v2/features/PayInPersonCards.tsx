@@ -18,7 +18,7 @@ export function PayLessNote({ plan }: { plan: PayInPerson }) {
   return (
     <div
       data-pay-less={plan.saving.toFixed(2)}
-      className="mx-auto mt-6 max-w-xl border-t border-[var(--rule)] pt-5 text-left"
+      className="mx-auto mt-6 max-w-xl border-t border-[var(--hair)] pt-5 text-left"
     >
       <p className="text-body font-bold text-[var(--ink-black)]">
         {saves ? `Two ways to pay ${usd(plan.saving)} less` : "Rather pay at the shop?"}
@@ -55,7 +55,7 @@ export function PayInPersonCard({ plan }: { plan: PayInPerson }) {
   return (
     <div
       data-pay-in-person
-      className="mt-8 border-2 border-[var(--ink-black)] bg-[var(--surface-ok)] p-6 text-center"
+      className="on-ash mt-8 border-2 border-[var(--ink-black)] bg-[var(--ash)] p-6 text-center"
     >
       <p className="text-fine font-bold text-[var(--ink-black)]">
         {plan.deposit ? "Bring at least half to start" : "Bring cash or a check"}
@@ -64,7 +64,7 @@ export function PayInPersonCard({ plan }: { plan: PayInPerson }) {
       {plan.due > 0 && (
         <p
           data-money="in-person-due"
-          className="mt-1 text-section font-bold tracking-display text-[var(--gorilla-green)]"
+          className="mt-1 text-section font-bold tracking-display text-[var(--ink-black)]"
         >
           {usd(plan.due)}
         </p>
@@ -81,7 +81,7 @@ export function PayInPersonCard({ plan }: { plan: PayInPerson }) {
       <p className="mx-auto mt-4 max-w-xl text-fine font-medium leading-6 text-[var(--ink-black)]">
         {SHOP.name}, {SHOP_ADDRESS}. We&rsquo;re open weekdays. Call{" "}
         <a
-          className="underline decoration-1 underline-offset-2"
+          className="link"
           href={`tel:+1${SHOP.phone.replace(/\D/g, "")}`}
         >
           {SHOP.phone}
@@ -97,7 +97,7 @@ export function PayInPersonCard({ plan }: { plan: PayInPerson }) {
           : ""}{" "}
         Would you rather pay online? Email{" "}
         <a
-          className="underline decoration-1 underline-offset-2"
+          className="link"
           href={`mailto:${SHOP.email}`}
         >
           {SHOP.email}

@@ -563,7 +563,7 @@ describe("where the deals show", () => {
   test("product cards name the deal's own price, and the special only while it is open", () => {
     const at = (hoodieSpecialOpen: boolean) => ({ todayIso: TODAY, hoodieSpecialOpen });
     assert.equal(productDealLine("stickers", at(true)), "Deal: 50 stickers for $25.00");
-    assert.match(productDealLine("apparel", at(true)) ?? "", /12 tees for \$130\.32 · 50 hoodies from \$21\.00 each/);
+    assert.match(productDealLine("apparel", at(true)) ?? "", /12 tees for \$130\.32 and 50 hoodies from \$21\.00 each/);
     assert.doesNotMatch(productDealLine("apparel", at(false)) ?? "", /hoodies/);
     assert.equal(productDealLine("banners", at(true)), null);
   });

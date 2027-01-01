@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import Home from "../../page";
 import { KioskProvider } from "../../../components/kiosk/KioskProvider";
+import BrandLockup from "../../../components/BrandLockup";
 import IdleReset from "../../../components/kiosk/IdleReset";
 import StaffGate from "../../../components/kiosk/StaffGate";
 import SessionWatcher from "../../../components/kiosk/SessionWatcher";
@@ -89,26 +90,26 @@ export default function ProDeskPage() {
   return (
     <div
       className="min-h-screen bg-[var(--shirt-blank)]"
-      style={{ ["--pro-chrome-height" as string]: "3.25rem" }}
+      style={{ ["--pro-chrome-height" as string]: "3.5rem" }}
     >
-      <header className="sticky top-0 z-40 h-[3.25rem] border-b border-[var(--rule)] bg-[var(--ink-black)] text-[var(--paper)]">
+      <header className="on-black sticky top-0 z-40 h-[3.5rem] bg-[var(--ink-black)] text-[var(--paper)]">
         <div className="mx-auto flex h-full max-w-[1920px] items-center gap-2 px-3">
-          <p className="spec mr-auto truncate text-spec uppercase tracking-eyebrow">
-            <span className="font-bold">Pro Desk</span>
-            <span className="opacity-70"> · Gorilla Salem · {staffName}</span>
-          </p>
+          <div className="mr-auto flex min-w-0 items-center gap-4">
+            <BrandLockup tool="Pro Desk" />
+            <span className="truncate text-spec font-semibold">{staffName}</span>
+          </div>
 
           <button
             type="button"
             onClick={startNew}
-            className="min-h-[40px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-4 text-fine font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)]"
+            className="btn btn-main text-fine"
           >
             New order
           </button>
 
           <a
             href="/kiosk"
-            className="inline-flex min-h-[40px] items-center border border-current px-3 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn text-fine"
           >
             Counter kiosk
           </a>
@@ -116,7 +117,7 @@ export default function ProDeskPage() {
           <button
             type="button"
             onClick={signOut}
-            className="min-h-[40px] cursor-pointer border border-current px-3 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn text-fine"
           >
             Sign out
           </button>

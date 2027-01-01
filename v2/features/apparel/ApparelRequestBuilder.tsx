@@ -42,7 +42,7 @@ export default function ApparelRequestBuilder({
 }: Props) {
   return (
     <div className="space-y-8">
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <h3 className="text-lede font-bold">What are we printing on?</h3>
 
         <p className="mt-2 text-fine text-[var(--ink-muted)]">
@@ -61,7 +61,7 @@ export default function ApparelRequestBuilder({
         </div>
       </div>
 
-      <div className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6">
+      <div className="on-ash bg-[var(--ash)] p-6">
         <h3 className="text-lede font-bold">Roughly how many?</h3>
 
         <p className="mt-2 text-fine text-[var(--ink-muted)]">
@@ -86,7 +86,7 @@ export default function ApparelRequestBuilder({
           asked — colours, placements, ink counts, sizes — is cheaper to read
           in a sentence than to model in controls nobody has priced yet. */}
       <div
-        className="border border-[var(--rule)] bg-[var(--shirt-blank)] p-6"
+        className="on-ash bg-[var(--ash)] p-6"
         data-invalid={fieldErrors?.specialOrderNotes ? "true" : undefined}
       >
         <label htmlFor="apparel-request-notes" className="block">
@@ -99,7 +99,7 @@ export default function ApparelRequestBuilder({
         </label>
 
         <p className="mt-2 text-fine text-[var(--ink-muted)]">
-          Colours, where the print goes, sizes, deadline — whatever you know.
+          Colors, where the print goes, sizes, deadline — whatever you know.
           If you are not sure, say that instead and we will work it out.
         </p>
 
@@ -120,7 +120,7 @@ export default function ApparelRequestBuilder({
           className={`mt-4 w-full bg-[var(--paper)] px-4 py-3 font-bold text-[var(--ink-black)] transition-colors duration-[120ms] ease-linear ${
             fieldErrors?.specialOrderNotes
               ? "border-2 border-[var(--rush-red)]"
-              : "border border-[var(--rule)] hover:border-[var(--ink-black)]"
+              : "border-2 border-[var(--ink-black)]"
           }`}
         />
 
@@ -137,9 +137,9 @@ export default function ApparelRequestBuilder({
       {/* Said plainly and up front, because the estimate stub says "Priced by
           hand" and a customer who expected a number needs to know that is the
           intent, not a failure. */}
-      <p className="border border-[var(--rule)] border-l-4 border-l-[var(--ink-warn)] bg-[var(--surface-warn)] p-4 text-fine font-bold text-[var(--ink-warn)]">
+      <p className="on-ash bg-[var(--ash)] p-4 text-fine font-bold text-[var(--ink-black)]">
         Apparel is quoted by hand — there is no instant price on this one.
-        Send it over and Gorilla Salem will come back with a real number,
+        Send it over and Gorilla Printing will come back with a real number,
         usually the same working day.
       </p>
     </div>

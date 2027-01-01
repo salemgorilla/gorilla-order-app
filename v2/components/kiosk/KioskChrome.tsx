@@ -2,6 +2,8 @@
 
 import type { KioskMode } from "../../lib/kiosk";
 
+import BrandLockup from "../BrandLockup";
+
 type Props = {
   mode: KioskMode;
   staffName: string;
@@ -34,24 +36,16 @@ export default function KioskChrome({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-[var(--rule)] ${
-        staff
-          ? "bg-[var(--ink-black)] text-[var(--paper)]"
-          : "bg-[var(--paper)] text-[var(--ink-black)]"
-      }`}
+      className="season-stripe on-black sticky top-0 z-40 border-b-2 border-[var(--ink-black)] bg-[var(--ink-black)] text-[var(--paper)]"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-5 py-3">
-        <div className="mr-auto">
-          <p className="spec text-fine uppercase tracking-eyebrow opacity-70">
-            Gorilla Salem — order desk
-          </p>
-          <p className="text-fine font-bold">
-            {staff ? (
-              <>Writing up an order{staffName ? ` — ${staffName}` : ""}</>
-            ) : (
-              <>Build your quote</>
-            )}
-          </p>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2 sm:px-8">
+        <div className="mr-auto flex flex-wrap items-center gap-x-4">
+          <BrandLockup tool={staff ? "Staff" : "Order"} />
+          {staff && (
+            <p className="text-fine font-semibold">
+              Writing up an order{staffName ? ` as ${staffName}` : ""}
+            </p>
+          )}
         </div>
 
         {/* 56px, not the 44px floor. This is a touch target on a counter that
@@ -59,7 +53,7 @@ export default function KioskChrome({
         <button
           type="button"
           onClick={onStartNew}
-          className="min-h-[56px] cursor-pointer border-2 border-[var(--gorilla-green)] bg-[var(--gorilla-green)] px-6 text-body font-bold text-[var(--paper)] transition-colors duration-[120ms] ease-linear hover:bg-[var(--gorilla-green-dark)] active:translate-x-[2px] active:translate-y-[2px]"
+          className="btn btn-main min-h-[56px] text-body"
         >
           Start a new quote
         </button>
@@ -69,7 +63,7 @@ export default function KioskChrome({
           // engine — one screen instead of five steps (app/kiosk/pro).
           <a
             href="/kiosk/pro"
-            className="inline-flex min-h-[56px] items-center border border-current px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Pro desk
           </a>
@@ -79,7 +73,7 @@ export default function KioskChrome({
           <button
             type="button"
             onClick={onSignOutStaff}
-            className="min-h-[56px] cursor-pointer border border-current px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:bg-[var(--paper)] hover:text-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Hand back to customers
           </button>
@@ -87,7 +81,7 @@ export default function KioskChrome({
           <button
             type="button"
             onClick={onOpenStaffGate}
-            className="min-h-[56px] cursor-pointer border border-[var(--rule)] px-5 text-fine font-bold transition-colors duration-[120ms] ease-linear hover:border-[var(--ink-black)]"
+            className="btn min-h-[56px] text-fine"
           >
             Staff
           </button>

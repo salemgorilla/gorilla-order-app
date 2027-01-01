@@ -173,7 +173,7 @@ The order page now loads finished prices only. NO PRICE CHANGED.
   page and fails if one reaches a server-only file. Add new cost files to its
   list.
 
-## SanMar's live prices and stock, 2026-12-29 — built, draft PR, never run against SanMar
+## SanMar's live prices and stock, 2026-12-29 — built, on the site switched off (#269), never run against SanMar
 
 SanMar answered the access request on 29 Dec: the owner signs their agreement,
 then setup takes about two business days. Their Web Services guide is 24.8.
@@ -189,7 +189,12 @@ then setup takes about two business days. Their Web Services guide is 24.8.
 - **On, prices:** SanMar's live price replaces the one in `GARMENT_COSTS`, S&S
   is still next where SanMar has none, and `GARMENT_COSTS` prices everything
   whenever SanMar does not answer. A price more than a third away from the one
-  on file is not believed. A sale price is never used: the regular price is.
+  on file is not believed.
+- **Never a sale price, from either supplier** (Gabe, 2027-01-01: "always use
+  the default price, never the sale price"; S&S "same rule"). Both send "your
+  price", which can be the sale price while a sale runs. `lib/supplier-sale.ts`
+  spots it and the regular price stands in; with no regular price in the
+  answer, the one on file is used. `tests/no-sale-prices.test.ts` holds it.
 - **On, stock:** staff only. The Printavo production note says what SanMar had
   of each size when the order came in, and which sizes are short (S&S is
   next). Being short never changes the customer's price. A size is sold out on

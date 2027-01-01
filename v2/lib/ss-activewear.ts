@@ -4,6 +4,8 @@ import { cutterBuckHoodieProduct } from "./cutter-buck-catalog";
 import { isDirectCatalogStyle } from "./hoodie-special";
 import { apparelPricingConfig, GARMENT_ROWS } from "./apparel-pricing-config";
 import { GARMENT_MARKUP } from "./garment-markup";
+import { isSalePrice } from "./supplier-sale";
+
 type SsProduct = {
   sku?: string;
   styleID?: number;
@@ -19,6 +21,8 @@ type SsProduct = {
   sizeName?: string;
   sizeOrder?: string;
   customerPrice?: number;
+  casePrice?: number;
+  salePrice?: number;
   qty?: number;
   // Injected by us (not from S&S): the style code this row was fetched under.
   catalogStyle?: string;
@@ -136,6 +140,21 @@ function getImageUrl(imagePath?: string) {
 
 function roundCurrency(value: number) {
   return Math.round(value * 100) / 100;
+}
+
+/**
+ * S&S's BASE price for one row, never its sale price.
+ *
+ * `customerPrice` is "your price", and during a sale it is the sale price:
+ * S&S's own example answer (api.ssactivewear.com/V2/Products.aspx) shows the
+ * two equal. Then the case price stands in. With no case price there is no
+ * price, and the page says "We'll confirm your price".
+ */
+function basePrice(product: SsProduct): number {
+  const mine = Number(product.customerPrice) || 0;
+  const salePrice = Number(product.salePrice) || 0;
+  const casePrice = Number(product.casePrice) || 0;
+  return isSalePrice(mine, { salePrice, casePrice }) ? casePrice : mine;
 }
 
 function getMarkedUpPrice(customerPrice: number | undefined, markupRate: number) {
@@ -256,20 +275,17 @@ function normalizeProducts(
     }
 
     const isAvailable = Number(product.qty || 0) > 0;
-    const markedUpPrice = getMarkedUpPrice(
-      Number(product.customerPrice || 0),
-      options.markupRate
-    );
+    const cost = basePrice(product);
 
     color.sizes.push({
       sku: product.sku || "",
       sizeName: product.sizeName || "Unknown Size",
-      markedUpPrice,
-      priceByRow: getPriceByRow(Number(product.customerPrice || 0)),
+      markedUpPrice: getMarkedUpPrice(cost, options.markupRate),
+      priceByRow: getPriceByRow(cost),
       isAvailable,
       outOfStock: !isAvailable,
       ...(options.exposeWholesale
-        ? { wholesalePrice: Number(product.customerPrice || 0) }
+        ? { wholesalePrice: cost }
         : {}),
     });
 
@@ -313,6 +329,8 @@ const productFields = [
   "SizeName",
   "SizeOrder",
   "CustomerPrice",
+  "CasePrice",
+  "SalePrice",
   "Qty",
 ].join(",");
 

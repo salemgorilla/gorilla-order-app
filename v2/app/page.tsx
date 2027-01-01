@@ -6931,7 +6931,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
             Estimates are worked out by the engine that writes the invoice.{" "}
             {SHOP.state} sales tax is {SALES_TAX.ratePercent}% on stickers,
             signs and paper. Setup and rush are never taxed. A person checks
-            every proof before it prints. NAICS {SHOP.naics}.
+            every proof before it prints.
           </p>
 
           {/* The two in-shop screens (Gabe, 2026-12-07: "can there be a

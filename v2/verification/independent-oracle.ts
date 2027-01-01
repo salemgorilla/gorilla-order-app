@@ -65,16 +65,19 @@ const PER_SQUARE_INCH = 0.04;
  * RETAIL — Gabe, 2026-11-11: "we will increase our retail price by 3% and
  * discount those who pay via ACH." Every figure below is the old price book's
  * number, and the rule is stated here in prose rather than copied from
- * lib/retail.ts: each rate, fee and floor is its old figure plus 3%, rounded
+ * lib/retail.ts: each rate and floor is its old figure plus 3%, rounded
  * to the cent; the per-sticker unit is plus 3%, to four decimals (what Printavo
  * can store). Sales tax is on the retail price.
  */
 const RETAIL = 1.03;
 const cents = (n: number) => Math.round(n * 100 + 1e-7) / 100;
 
-/** $15 first design, $7.50 each after (Gabe, 2026-09-12), each plus 3%. */
-const SETUP_FIRST = cents(15 * RETAIL); // 15.45
-const SETUP_ADDITIONAL = cents(7.5 * RETAIL); // 7.73
+/**
+ * $15 first design, $7.50 each after (Gabe, 2026-09-12). Flat: "add 3% to
+ * everything but the fees" (Gabe, 2027-01-01).
+ */
+const SETUP_FIRST = 15;
+const SETUP_ADDITIONAL = 7.5;
 
 /**
  * No order bills under this, goods + setup. On the GOODS, before shipping:
@@ -420,9 +423,9 @@ const ANCHORS: Array<{ what: string; order: OracleOrder; expect: number }> = [
   {
     what:
       'Gabe, 2026-09-11: 100 x 3" "closer to $85" (Printavo #10568 collected $87.81 incl. tax at that price); ' +
-      'plus the 3% retail uplift of 2026-11-11, 85.00 x 1.03 = $87.55',
+      'plus the 3% of 2026-11-11 on the $70 of stickers and not on the $15 setup (2027-01-01) = $87.10',
     order: { quantity: 100, widthInches: 3, heightInches: 3, material: "Gloss White Vinyl", shape: "Circle" },
-    expect: 87.55,
+    expect: 87.1,
   },
 ];
 

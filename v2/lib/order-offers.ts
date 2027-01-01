@@ -77,7 +77,8 @@ import { STICKER_DEAL, stickerDealProblem } from "./sticker-deal";
 import { SHOP } from "./shop";
 import { getSignsTotals, getStickerTotals } from "./tax";
 import { TEE_DEALS, TEE_DEAL_FRONTS, teeDealTotal, type TeeDeal } from "./tee-deal";
-import { earliestNeedBy, formatNeedByDate, type TurnaroundLane } from "./turnaround";
+import { firstDateWithoutRushFee } from "./rush";
+import { formatNeedByDate, type TurnaroundLane } from "./turnaround";
 import { snapQuantity } from "./units";
 import type { Discount } from "./discount";
 import type { SsCatalogColor, SsCatalogProduct } from "../features/types";
@@ -480,7 +481,7 @@ function rushRow(
   priceAt: (needBy: string) => number
 ): OfferRow | null {
   if (!(rushFee > 0)) return null;
-  const needBy = earliestNeedBy(lane);
+  const needBy = firstDateWithoutRushFee(lane);
   const saving = shown - priceAt(needBy);
   if (saving < WORTH_SAYING) return null;
   return {

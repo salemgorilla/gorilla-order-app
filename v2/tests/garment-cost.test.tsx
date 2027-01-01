@@ -304,6 +304,7 @@ describe("what the customer sees in place of the total", () => {
           signsQuote={{ designs: [] } as never}
           signsTotal={null}
           signsFeeTotal={0}
+          signsSaving={0}
           selectedGarmentLabel="Basic Tee"
           selectedSsColor={null}
           isReady
@@ -322,6 +323,7 @@ describe("what the customer sees in place of the total", () => {
           signsQuote={{ designs: [] } as never}
           signsTotal={null}
           signsFeeTotal={0}
+          signsSaving={0}
           apparelQuote={apparelQuote}
           selectedGarmentLabel="Basic Tee"
           selectedSsColor={null}

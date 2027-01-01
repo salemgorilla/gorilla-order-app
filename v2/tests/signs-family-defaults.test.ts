@@ -77,7 +77,7 @@ describe("every family's default design wears its own product's spec", () => {
     // $15.45 setup ($15 old book). RETAIL, 2026-11-11: every figure is old + 3%.
     // Literal figures on purpose, price-sheet style: a drift here is a
     // repricing and must be a readable diff, not a surprise.
-    assert.equal(quoteSignsCart(createSignsQuote("banners").designs).total, 182.31); // $177 old book
+    assert.equal(quoteSignsCart(createSignsQuote("banners").designs).total, 144.78); // $181.86 until 2027-01-01
     const signs = quoteSignsCart(createSignsQuote("signs").designs);
     assert.equal(signs.priceable, true);
     // $47.38 on its own ($31.93 + $15.45 setup; $46 old book), lifted to the

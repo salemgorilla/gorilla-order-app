@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { signsBankSaving, stickerBankSaving } from "../lib/bank-saving";
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
 import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
@@ -4669,7 +4670,11 @@ ${
               apparelIsEmbroidery
                 ? `Digitizing: $${apparelPricing.setupTotal.toFixed(2)}
 ${digitizingNote(apparelQuote)}`
-                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}`
+                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}${
+                    (apparelPricing.inkChangeTotal ?? 0) > 0
+                      ? `\nInk Changes: $${(apparelPricing.inkChangeTotal ?? 0).toFixed(2)}`
+                      : ""
+                  }`
             }
 Locations: ${apparelQuote.printLocations.length}
 ${
@@ -4933,6 +4938,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
         // shop's email. See the prop's note in QuoteConfirmation.
         signsMinimumApplied={signsPricing.minimumApplied}
         signsFeeTotal={signsPricing.feeTotal}
+        signsSaving={signsBankSaving(signsPricing)}
         apparelQuote={apparelQuote}
         selectedGarmentLabel={selectedGarmentLabel}
         // The special names its own blank; the regular selection may be a tee.
@@ -6184,7 +6190,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
       const totals = getSignsTotals(signsPricing);
       return {
         cardTotal: totals.estimatedTotal,
-        saving: totals.achRefund,
+        saving: signsBankSaving(signsPricing),
         deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
       };
     }
@@ -6192,7 +6198,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
     const totals = getStickerTotals(order.pricing);
     return {
       cardTotal: totals.estimatedTotal,
-      saving: order.deal ? 0 : totals.achRefund,
+      saving: order.deal ? 0 : stickerBankSaving(order.pricing),
       deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
     };
   })();
@@ -6273,6 +6279,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
               signsQuote={signsQuote}
               signsTotal={signsPriceable ? signsPricing.total : null}
               signsFeeTotal={signsPricing.feeTotal}
+              signsSaving={signsBankSaving(signsPricing)}
               selectedGarmentLabel={selectedGarmentLabel}
               // The special names its own blank; the regular selection may be a tee.
               selectedSsColor={isHoodieSpecial ? hoodieSpecialPhoto : selectedSsColor}

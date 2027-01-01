@@ -217,7 +217,7 @@ describe("printed garments are untouched", () => {
       apparelPrintSpec({ ...defaultApparelQuote, embroideryStitches: 20000, embroideryRepeatDesign: true }, [])
     );
     assert.deepEqual(left, plain);
-    assert.equal(plain.setupTotal, 25.75);
+    assert.equal(plain.setupTotal, 25);
   });
 
   test("a flat-rate offer is never embroidery", () => {

@@ -13,8 +13,9 @@
  * here says what the customer saves.
  *
  * ── HOW MUCH ──────────────────────────────────────────────────────────────
- *   stickers, signs, banners, posters   the 3% inside the retail price, which
- *                                       is `achRefund` (lib/retail.ts).
+ *   stickers, signs, banners, posters   the 3% inside the retail price. The
+ *   and regular garments                flat fees have none in them, so none
+ *                                       comes off them (lib/bank-saving.ts).
  *   the 50 Hoodie Special               3% off its flat price. That price was
  *                                       never raised by 3%, so there is no
  *                                       "undo"; the shop takes 3% off it
@@ -37,8 +38,9 @@
  */
 
 import { isDealOrder } from "./auto-bill";
+import { apparelBankSaving, signsBankSaving, stickerBankSaving } from "./bank-saving";
 import { HOODIE_SPECIAL } from "./hoodie-special";
-import { isPaperProduct } from "./order-flow";
+import { classifyOrderFlow, isPaperProduct } from "./order-flow";
 import {
   SHOP_ADDRESS,
   hoodieSpecialSaving,
@@ -47,7 +49,8 @@ import {
   type PayInPerson,
 } from "./pay-less";
 import { DEPOSIT_FRACTION } from "./payment-ceiling";
-import { achRefund, cents } from "./retail";
+import { cents } from "./retail";
+import type { SignsPricingLine } from "./signs-pricing";
 import { SALES_TAX, chargeableTotal } from "./tax";
 
 type AnyRecord = Record<string, unknown>;
@@ -66,7 +69,29 @@ export function payLessSaving(order: AnyRecord): number {
   }
   if (isDealOrder(order)) return 0;
 
-  return achRefund(total);
+  const pricing = (order.pricing || {}) as AnyRecord;
+  const amount = (value: unknown) => Number(value) || 0;
+
+  switch (classifyOrderFlow(order)) {
+    case "signs":
+      return signsBankSaving({
+        total,
+        lines: Array.isArray(pricing.lines) ? (pricing.lines as SignsPricingLine[]) : [],
+      });
+    case "apparel":
+      return apparelBankSaving({
+        total,
+        setupTotal: amount(pricing.setupTotal),
+        inkChangeTotal: amount(pricing.inkChangeTotal),
+        rushFee: amount(pricing.rushFee),
+      });
+    default:
+      return stickerBankSaving({
+        total,
+        setupPrice: amount(pricing.setupPrice),
+        minimumPrice: amount(pricing.minimumPrice),
+      });
+  }
 }
 
 /**

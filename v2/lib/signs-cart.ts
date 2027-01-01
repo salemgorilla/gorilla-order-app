@@ -1,4 +1,5 @@
 import { billedRowFromTotal } from "./printavo-rounding";
+import { signsBankSaving } from "./bank-saving";
 import { cents } from "./retail";
 import { applyRush, RUSH_LINE_LABEL } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
@@ -370,7 +371,8 @@ export function withSignsRush(
   if (!quote.priceable) return quote;
 
   const rush = applyRush({
-    goodsSubtotal: quote.total,
+    // The price before the 3%: rush is a flat fee (lib/bank-saving.ts).
+    goodsSubtotal: round2(quote.total - signsBankSaving(quote)),
     needBy: when.needBy,
     lane: when.lane,
     today: when.today,

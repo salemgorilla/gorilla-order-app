@@ -1,8 +1,9 @@
-import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
+import { locationColorCounts, priceApparelRun, sleeveExtraUnit } from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
+import { apparelBankSaving } from "./bank-saving";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -101,6 +102,8 @@ export type ApparelCartPrintSpec = {
    * print is then priced by square inches and the ink fields are not read.
    */
   dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
+  /** Ink colours swapped part way through the run. Screen printing only. */
+  inkChanges?: number;
   /** Present on a hat quote (lib/embroidery.ts): priced by stitches. */
   embroidery?: { stitches: number; repeatDesign?: boolean };
 };
@@ -121,8 +124,12 @@ export type ApparelCartQuote = {
   garmentUnitPrice: number;
   underbaseFeePerPiece: number;
   printUnitPrice: number;
+  /** See ApparelPricingResult: part of printTotal, on every shirt ordered. */
+  sleeveExtraUnit?: number;
   printTotal: number;
   setupTotal: number;
+  /** Ink changes, at the flat fee each. Not a screen, so not in setupTotal. */
+  inkChangeTotal?: number;
   total: number;
   /** Across the whole quote. Meaningless per garment; useful as a headline. */
   unitPrice: number;
@@ -234,11 +241,21 @@ export function quoteApparelCart(
         garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
       }
     : (() => {
-        const priced = priceApparelRun({ quantity, colorsByLocation, garmentTotalAt });
+        const priced = priceApparelRun({
+          quantity,
+          colorsByLocation,
+          garmentTotalAt,
+          printLocations: print.printLocations,
+        });
         return { ...priced, garmentRow: priced.tier.garmentRow };
       })();
 
   const row = run.garmentRow;
+
+  // Already inside run.printTotal; carried so the screens and Printavo can
+  // name it. Screen printing only: DTF is priced by size, stitches by count.
+  const sleeveUnit =
+    print.dtf || print.embroidery ? 0 : sleeveExtraUnit(print.printLocations);
 
   // Setup, per the rule: once for the quote, or once per garment line. DTF
   // setup is per image by Gabe's own words, and digitizing is once per design,
@@ -247,7 +264,12 @@ export function quoteApparelCart(
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));
 
-  const total = round2(run.garmentTotal + run.printTotal + setupTotal);
+  const inkChangeTotal =
+    print.dtf || print.embroidery
+      ? 0
+      : round2(Math.max(0, print.inkChanges ?? 0) * apparelPricingConfig.inkChangeFee);
+
+  const total = round2(run.garmentTotal + run.printTotal + setupTotal + inkChangeTotal);
 
   return {
     lines: usable.map((line) => ({
@@ -261,8 +283,10 @@ export function quoteApparelCart(
     garmentUnitPrice: round2(run.garmentTotal / quantity),
     underbaseFeePerPiece: 0,
     printUnitPrice: run.printUnitPrice,
+    ...(sleeveUnit > 0 ? { sleeveExtraUnit: sleeveUnit } : {}),
     printTotal: run.printTotal,
     setupTotal: round2(setupTotal),
+    ...(inkChangeTotal > 0 ? { inkChangeTotal } : {}),
     total,
     unitPrice: quantity > 0 ? round2(total / quantity) : 0,
     inkColorCount: colorsByLocation.length ? Math.max(...colorsByLocation) : 0,
@@ -316,7 +340,8 @@ export function withApparelRush(
   when: { needBy: string; lane: TurnaroundLane; today?: string }
 ): ApparelCartQuote {
   const rush = applyRush({
-    goodsSubtotal: quote.total,
+    // The price before the 3%: rush is a flat fee (lib/bank-saving.ts).
+    goodsSubtotal: round2(quote.total - apparelBankSaving(quote)),
     needBy: when.needBy,
     lane: when.lane,
     today: when.today,

@@ -357,7 +357,7 @@ try {
       quoteRaw: null,
       quoteResponse: {
         printavo: { created: true },
-        payInPerson: { total: 104.41, due: 104.41, saving: 2.97, deposit: false },
+        payInPerson: { total: 104.41, due: 104.41, saving: 2.52, deposit: false },
       },
     };
     const page = await openPage(state, "/", { width: 360, height: 780 });
@@ -927,6 +927,10 @@ try {
     await page.click('[data-testid="hoodie-special-color-Black"]');
     const medium = page.locator('input[aria-label="Hoodie M quantity"]');
     await medium.fill("50");
+    check(
+      "hoodie special: no oversize back",
+      (await page.getByText(/^Oversize Back/).count()) === 0
+    );
     await page.waitForTimeout(200);
     check(
       "hoodie special: nothing about the regular price at 50",
@@ -956,6 +960,15 @@ try {
       "hoodie special: and is lower than the special",
       each > 0 && each < 21,
       `$${each} each`
+    );
+    // Gabe, 2027-01-01: "Yes, add it". The special itself has no oversize back.
+    const wideBack = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Back/ })
+      .first();
+    check(
+      "hoodie: a regular hoodie takes a $50 oversize back",
+      /Over 12" wide[\s\S]*\$50\.00 a screen/.test(await wideBack.innerText())
     );
     await page.close();
   }
@@ -1199,10 +1212,10 @@ try {
     if (order) {
       const pricing = order.pricing || {};
       check(`dtf ${door}: the shop is told it is DTF`, order.product?.printMethod === "DTF");
-      // 24 x ($3.09 + $15.19), and two images' setup at $20.60.
+      // 24 x ($3.09 + $15.19), and two images' setup at a flat $20.
       check(
         `dtf ${door}: prints and setup at the table`,
-        pricing.printTotal === 438.72 && pricing.setupTotal === 41.2,
+        pricing.printTotal === 438.72 && pricing.setupTotal === 40,
         JSON.stringify([pricing.printTotal, pricing.setupTotal])
       );
       check(
@@ -1217,6 +1230,125 @@ try {
         order.kiosk?.mode === (door === "/" ? undefined : pro ? "staff" : "self"),
         JSON.stringify(order.kiosk)
       );
+    }
+    await page.close();
+  }
+
+  // ── Flow 5b: OVERSIZE FRONT AND AN INK CHANGE, behind the same three doors ─
+  // Gabe, 2027-01-01: $50 oversize screens, $30 an ink change, flat. What only
+  // a browser can prove: both can be picked, both show in the summary, and the
+  // same two figures ride the payload from the order page, kiosk and Pro Desk.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const pro = door === "/kiosk/pro";
+    const page = await openPage(
+      state,
+      door,
+      door === "/" ? { width: 360, height: 780 } : undefined
+    );
+    const step = async (number) => {
+      if (!pro) await page.click(`button:has-text("${number}")`);
+    };
+
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+    const oversize = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Front/ })
+      .first();
+    check(
+      `fees ${door}: the oversize card names its screen price`,
+      /\$50\.00 a screen/.test(await oversize.innerText())
+    );
+    await oversize.click();
+    const oversizeBack = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Back/ })
+      .first();
+    check(
+      `fees ${door}: the oversize back names the same price`,
+      /\$50\.00 a screen/.test(await oversizeBack.innerText())
+    );
+    await oversizeBack.click();
+    for (const arm of ["Left", "Right"]) {
+      const sleeve = page
+        .locator("button[aria-pressed]")
+        .filter({ hasText: new RegExp(`^${arm} Sleeve`) })
+        .first();
+      check(
+        `fees ${door}: the ${arm.toLowerCase()} sleeve names what it adds`,
+        /\$1\.03 a shirt/.test(await sleeve.innerText())
+      );
+      await sleeve.click();
+    }
+    const changes = page.locator('[data-testid="ink-changes"]');
+    check(`fees ${door}: ink changes start at none`, /\$30\.00/.test(await changes.innerText()) &&
+      (await changes.locator('button[aria-pressed="true"]').innerText()) === "None");
+    await changes.locator("button", { hasText: "1 ink change" }).click();
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    check(`fees ${door}: nothing runs off the side`, wide <= 1, `${wide}px`);
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-fees.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await step("04");
+    await page.locator("input[id*=ame]:not(#staff-name), input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`fees ${door}: payload captured`, Boolean(order));
+    if (order) {
+      const pricing = order.pricing || {};
+      check(
+        `fees ${door}: both oversize placements and both sleeves`,
+        JSON.stringify(order.product?.printLocations) ===
+          '["Oversize Front","Oversize Back","Left Sleeve","Right Sleeve"]' && pricing.sleeveExtraUnit === 2.06,
+        JSON.stringify(order.product?.printLocations)
+      );
+      check(
+        `fees ${door}: $50 a screen and $30 for the ink change`,
+        pricing.setupTotal === (2 * 50 + 2 * 25) * pricing.inkColorCount &&
+          pricing.inkChangeTotal === 30,
+        JSON.stringify([pricing.inkColorCount, pricing.setupTotal, pricing.inkChangeTotal])
+      );
+      check(
+        `fees ${door}: the total is its parts`,
+        Math.abs(
+          pricing.total -
+            pricing.garmentTotal -
+            pricing.printTotal -
+            pricing.setupTotal -
+            pricing.inkChangeTotal
+        ) < 0.005,
+        JSON.stringify(pricing.total)
+      );
+      check(
+        `fees ${door}: the shop reads the ink change`,
+        /1 ink change/.test(order.product?.inkColors || ""),
+        order.product?.inkColors
+      );
+      check(`fees ${door}: never auto-bills`, !isStickerOrder(order));
     }
     await page.close();
   }

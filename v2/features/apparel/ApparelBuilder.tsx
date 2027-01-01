@@ -7,6 +7,10 @@ import { GarmentRequestEntry } from "./GarmentRequest";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { EmbroideryOptions } from "./EmbroideryOptions";
+import InkChanges from "./InkChanges";
+import { hasOversizeScreens, sleeveExtraUnit } from "../../lib/apparel-pricing";
+import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
+import { inkChangeCount } from "../../lib/ink-changes";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
 import { isEmbroideryQuote } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -66,6 +70,7 @@ type Props = {
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
     embroideryRepeatDesign?: boolean;
+    inkChanges?: number;
   }) => void;
   /**
    * Open the quote-first path (features/apparel/GarmentRequest.tsx): empty,
@@ -806,7 +811,7 @@ export default function ApparelBuilder({
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
             {fixedDeal
               ? "The deal is one print on the front. Pick where it goes; we confirm the size on the proof."
-              : "One per side, plus a sleeve or collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
+              : "One per side, plus one or both sleeves and a collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
           </p>
         </div>
 
@@ -846,6 +851,11 @@ export default function ApparelBuilder({
                     className="mt-1 block text-spec font-medium text-[var(--ink-muted)]"
                   >
                     {size}
+                    {/* A deal's price covers its screens; a transfer has none. */}
+                    {!isDtf && !fixedDeal && hasOversizeScreens([location]) &&
+                      `. $${apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} a screen`}
+                    {!isDtf && !fixedDeal && sleeveExtraUnit([location]) > 0 &&
+                      `. $${sleeveExtraUnit([location]).toFixed(2)} a shirt over a front print`}
                   </span>
                 )}
               </button>
@@ -921,6 +931,13 @@ export default function ApparelBuilder({
         <p className="-mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]">
           {minimumNotice}
         </p>
+      )}
+
+      {!isEmbroidery && !isDtf && !fixedDeal && (
+        <InkChanges
+          count={inkChangeCount(apparelQuote)}
+          onSelect={(inkChanges) => onUpdatePrintMethod({ inkChanges })}
+        />
       )}
 
       {/* The same garment with something this step cannot price. It carries

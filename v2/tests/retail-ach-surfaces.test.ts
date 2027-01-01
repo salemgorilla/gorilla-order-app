@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { buildQuoteEmail } from "../lib/email";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
+import { stickerBankSaving } from "../lib/bank-saving";
 import { achRefund } from "../lib/retail";
 import { isDealOrder } from "../lib/auto-bill";
 import { repriceStickers } from "../lib/sticker-repricing";
@@ -15,7 +16,7 @@ import { repriceStickers } from "../lib/sticker-repricing";
  * and a customer who pays by bank transfer (ACH) is refunded the 3% afterwards
  * — by the shop, so the figure has to be written where the shop reads the
  * order. Three surfaces carry it and must agree to the cent: the shop email,
- * the Printavo customer note and the screens (QuoteTotals.achRefund). A fourth
+ * the Printavo customer note and the screens (all from lib/bank-saving.ts). A fourth
  * truth is the negative: nothing priced, nothing to refund, and no fee line
  * anywhere.
  */
@@ -43,11 +44,11 @@ const priced = () => repriceStickers(stickerOrder() as never).order;
 describe("a priced sticker order", () => {
   const order = priced();
   const total = Number((order.pricing as Record<string, number>).total);
-  const refund = achRefund(total);
+  const refund = stickerBankSaving(order.pricing as never);
 
-  test("the reference order is $87.55 retail and refunds $2.55 to a bank-transfer payer", () => {
-    assert.equal(total, 87.55);
-    assert.equal(refund, 2.55);
+  test("the reference order is $87.10 and refunds the $2.10 on its stickers, none of it on the $15 setup", () => {
+    assert.equal(total, 87.1);
+    assert.equal(refund, 2.1);
   });
 
   test("the shop email says what to refund, from the same figure", () => {
@@ -75,9 +76,9 @@ describe("a priced sticker order", () => {
     );
     // The reconciler reads "Total:" and "Total incl. tax:" off this note; the
     // new line must not start with either.
-    assert.match(plan.customerNote, /^Total: \$87\.55$/m);
+    assert.match(plan.customerNote, /^Total: \$87\.10$/m);
     // Tax is 6.25% on the stickers only ($72.10 -> $4.51); setup is untaxed.
-    assert.match(plan.customerNote, /^Total incl\. tax: \$92\.06$/m);
+    assert.match(plan.customerNote, /^Total incl\. tax: \$91\.61$/m);
     assert.doesNotMatch(plan.customerNote, /^Total.*bank transfer/im);
   });
 
@@ -150,14 +151,14 @@ describe("the screens", () => {
     assert.doesNotMatch(rendered, /card fee|surcharge|extra for card/i);
   });
 
-  test("the confirmation and the review card both show it, from QuoteTotals", () => {
+  test("the confirmation and the review card both show it, from lib/bank-saving.ts", () => {
     const confirmation = read("../features/QuoteConfirmation.tsx");
     const review = read("../features/QuoteReviewCard.tsx");
 
-    assert.match(confirmation, /<BankTransferNote refund=\{order\.deal \? 0 : stickerTotals\.achRefund\} \/>/);
-    assert.match(confirmation, /<BankTransferNote refund=\{signsTotals\.achRefund\} \/>/);
-    assert.match(review, /<BankTransferNote refund=\{order\.deal \? 0 : stickerTotals\.achRefund\} \/>/);
-    assert.match(review, /<BankTransferNote refund=\{signsTotals\.achRefund\} \/>/);
+    assert.match(confirmation, /<BankTransferNote refund=\{order\.deal \? 0 : stickerBankSaving\(stickersBilled\)\} \/>/);
+    assert.match(confirmation, /<BankTransferNote refund=\{signsSaving\} \/>/);
+    assert.match(review, /<BankTransferNote refund=\{order\.deal \? 0 : stickerBankSaving\(order\.pricing\)\} \/>/);
+    assert.match(review, /<BankTransferNote refund=\{signsSaving\} /);
   });
 });
 
@@ -204,7 +205,7 @@ describe("a Black Friday deal carries no refund (its price never had the 3% in i
     for (const file of ["../features/QuoteConfirmation.tsx", "../features/QuoteReviewCard.tsx"]) {
       assert.match(
         readFileSync(new URL(file, import.meta.url), "utf8"),
-        /<BankTransferNote refund=\{order\.deal \? 0 : stickerTotals\.achRefund\} \/>/,
+        /<BankTransferNote refund=\{order\.deal \? 0 : stickerBankSaving\(/,
         file
       );
     }

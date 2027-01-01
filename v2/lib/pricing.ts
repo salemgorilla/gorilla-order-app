@@ -164,13 +164,41 @@ const STICKER_PER_PIECE = 0.34;
  * designs discounts each design on its own count, which is what actually
  * comes off the roll.
  */
-export const STICKER_VOLUME_TIERS: ReadonlyArray<{
+/**
+ * ── LOWER FROM 200 UP, 2027-01-01 ─────────────────────────────────────────
+ * Gabe lowered the long runs: 1,000 x 3" die cut went from $525.15 to $379.40
+ * by card, and 5,000 from $2,119.45 to $1,211.50. Only these factors changed.
+ * The derivations above and below explain the figures they replaced.
+ *
+ * The per-piece part now falls much further than it did and the area part a
+ * little less at 500 and 1,000. On its own that would RAISE a sticker of more
+ * than about 51 sq in (7.1" square) somewhere between 260 and 2,300 pieces, so a
+ * sticker pays whichever curve is lower: this one or PREVIOUS_VOLUME_TIERS. Up
+ * to 51 sq in this one is always the lower, so the older one only ever shows
+ * on big stickers.
+ *
+ * The curve bends at 250, so a few counts just under it can come out above the
+ * 250 total: at most $0.06 at 6", $0.45 at 8", $1.93 at 12". Left uncapped.
+ */
+type StickerVolumeTiers = ReadonlyArray<{
   at: number;
   /** What fraction of the per-sticker term this quantity pays. */
   piece: number;
   /** What fraction of the per-square-inch rate this quantity pays. */
   area: number;
-}> = [
+}>;
+
+export const STICKER_VOLUME_TIERS: StickerVolumeTiers = [
+  { at: 100, piece: 1, area: 1 },
+  { at: 250, piece: 0.7, area: 0.6 },
+  { at: 500, piece: 0.5, area: 0.5 },
+  { at: 1000, piece: 0.38, area: 0.46 },
+  { at: 2500, piece: 0.28, area: 0.38 },
+  { at: 5000, piece: 0.22, area: 0.33 },
+];
+
+/** The factors until 2027-01-01, kept as a ceiling so no big sticker went up. */
+export const PREVIOUS_VOLUME_TIERS: StickerVolumeTiers = [
   { at: 100, piece: 1, area: 1 },
   { at: 250, piece: 0.96, area: 0.6 },
   { at: 500, piece: 0.85, area: 0.47 },
@@ -201,9 +229,11 @@ export const STICKER_VOLUME_TIERS: ReadonlyArray<{
  * Interpolated between tiers, held flat past the last one — same as before,
  * for the same reason: a step is a cliff.
  */
-export function stickerVolumeKeep(quantity: number): { piece: number; area: number } {
+export function stickerVolumeKeep(
+  quantity: number,
+  tiers: StickerVolumeTiers = STICKER_VOLUME_TIERS
+): { piece: number; area: number } {
   const qty = Math.max(1, Math.floor(quantity || 0));
-  const tiers = STICKER_VOLUME_TIERS;
 
   if (qty <= tiers[0].at) return { piece: tiers[0].piece, area: tiers[0].area };
 
@@ -237,8 +267,10 @@ export function stickerVolumeKeep(quantity: number): { piece: number; area: numb
  * at Gabe's request — with the difference moved into the square-inch rate
  * so the reference order still comes to $85. See the header for what that
  * trade costs at the small and large ends.
+ *
+ * A flat fee: no 3% on it (Gabe, 2027-01-01, lib/retail.ts).
  */
-export const STICKER_SETUP_FEE = retail2(15);
+export const STICKER_SETUP_FEE = 15;
 
 /**
  * Setup for each design after the first.
@@ -247,7 +279,7 @@ export const STICKER_SETUP_FEE = retail2(15);
  * to reward bigger carts, and kept at half the first-design fee through the
  * 2026-09-11 re-rate so the cut is the same proportion it always was.
  */
-export const STICKER_SETUP_FEE_ADDITIONAL = retail2(7.5);
+export const STICKER_SETUP_FEE_ADDITIONAL = 7.5;
 
 /**
  * Setup for a whole cart. $15 + $7.50 per extra design.
@@ -399,8 +431,9 @@ export function getShippingPrice(deliveryMethod: string, goodsSubtotal = 0) {
  * for testing", and for a month nothing reinstated one — 5,000 x 0.5" priced
  * at $65, auto-billed. The per-sticker term (STICKER_PER_PIECE, 2026-09-12)
  * is the floor in effect: no sticker prices below $0.34 of handling before
- * the volume curve, so 5,000 x 0.5" is now about $823 and 5,000 x 1" about
- * $908. Those are real prices this function will quote unattended.
+ * the volume curve, so 5,000 x 0.5" is now $417 and 5,000 x 1" $468 by card,
+ * setup in (they were $1,119 and $1,175 before the 2027-01-01 change). Those are
+ * real prices this function will quote unattended.
  */
 export function getStickerPrice(
   quantity: number,
@@ -503,9 +536,15 @@ export function getStickerUnitMaterialPrice(
 
   // Shape, finish and material all multiply the WHOLE unit — see the note
   // above SHAPE_MULTIPLIERS for why, and for what the default shape means.
-  const keep = stickerVolumeKeep(qty);
+  // The lower of today's curve and the one before it, so nothing big went up.
+  const base = Math.min(
+    ...[STICKER_VOLUME_TIERS, PREVIOUS_VOLUME_TIERS].map((tiers) => {
+      const keep = stickerVolumeKeep(qty, tiers);
+      return STICKER_PER_PIECE * keep.piece + area * MATERIAL_RATE_PER_SQ_IN * keep.area;
+    })
+  );
   const materialPerSticker =
-    (STICKER_PER_PIECE * keep.piece + area * MATERIAL_RATE_PER_SQ_IN * keep.area) *
+    base *
     shapeMultiplier(shape) *
     materialMultiplier(material);
 
@@ -685,7 +724,10 @@ export function quoteStickerCart(input: {
   // parcel is the same parcel.
   const shipping = quoteStickerShipping({
     deliveryMethod: input.deliveryMethod,
-    goodsSubtotal: listGoods,
+    // The tiers are compared in the old price book, by taking the 3% out of
+    // the whole figure (lib/shipping.ts). Setup has none in it, so it goes in
+    // as if it had, or an order just over a tier would slip under it.
+    goodsSubtotal: cents(listGoods - setupListPrice + retail2(setupListPrice)),
     items: input.items,
     destZip: input.destZip,
   });

@@ -127,14 +127,14 @@ describe("THE INVARIANT — what is priced is what is invoiced", () => {
     }
   });
 
-  test("the crafted string that found this bills the full $101.97 ($99 old book)", () => {
+  test("the crafted string that found this bills the full $101.52 ($99 old book)", () => {
     // The specific regression: $99 priced, $84 invoiced, $15 setup gone.
     // RETAIL, 2026-11-11 (+3%): $101.97 priced ($86.52 material + $15.45
     // setup); 99 x 1.03 = 101.97 exactly.
     const { priced, invoiced } = invoiceFor("Custom Sticker Banners");
 
-    assert.equal(priced, 101.97);
-    assert.equal(Number(invoiced.toFixed(2)), 101.97);
+    assert.equal(priced, 101.52);
+    assert.equal(Number(invoiced.toFixed(2)), 101.52);
   });
 
   test("the apparel half of the same pair, found by the sweep", () => {
@@ -178,7 +178,7 @@ describe("THE INVARIANT — what is priced is what is invoiced", () => {
     const { priced, invoiced } = invoiceFor("Custom Stickers");
 
     // $99.00 in the old book; $101.97 retail (+3%, 2026-11-11).
-    assert.equal(priced, 101.97);
-    assert.equal(Number(invoiced.toFixed(2)), 101.97);
+    assert.equal(priced, 101.52);
+    assert.equal(Number(invoiced.toFixed(2)), 101.52);
   });
 });

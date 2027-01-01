@@ -1,5 +1,6 @@
 "use client";
 
+import { hasOversizeScreens, sleeveCount } from "../../lib/apparel-pricing";
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -315,6 +316,16 @@ export default function ApparelSummaryCard({
             </span>
           </div>
 
+          {(apparelPricing.sleeveExtraUnit ?? 0) > 0 && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Includes ${(apparelPricing.sleeveExtraUnit ?? 0).toFixed(2)} a shirt for{" "}
+              {sleeveCount(apparelQuote.printLocations) > 1
+                ? "the two sleeve prints"
+                : "the sleeve print"}
+              .
+            </p>
+          )}
+
           <div className="flex justify-between gap-4">
             <span>
               {isEmbroidery ? "Digitizing" : isDtf ? "DTF Setup" : "Setup / Screens"}
@@ -323,6 +334,20 @@ export default function ApparelSummaryCard({
               ${apparelPricing.setupTotal.toFixed(2)}
             </span>
           </div>
+          {!isEmbroidery && !isDtf && hasOversizeScreens(apparelQuote.printLocations) && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Oversize prints use oversize screens, $
+              {apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} each.
+            </p>
+          )}
+          {(apparelPricing.inkChangeTotal ?? 0) > 0 && (
+            <div className="flex justify-between gap-4" data-testid="ink-change-row">
+              <span>Ink Changes</span>
+              <span className="text-right font-bold text-[var(--ink-black)]">
+                ${(apparelPricing.inkChangeTotal ?? 0).toFixed(2)}
+              </span>
+            </div>
+          )}
           {isEmbroidery && (
             <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
               {digitizingNote(apparelQuote)}

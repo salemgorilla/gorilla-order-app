@@ -8,8 +8,8 @@
  * (Massachusetts allows a discount for cash and bans a card surcharge — see
  * lib/retail.ts).
  *
- * The amount is `achRefund` from lib/tax.ts's QuoteTotals — the same figure
- * the shop email and the Printavo note carry, so the three cannot disagree.
+ * The amount is from lib/bank-saving.ts — the same figure the shop email and
+ * the Printavo note carry, so the three cannot disagree.
  * Renders nothing when there is nothing priced.
  *
  * Check and cash joined it on 2026-12-29 (Gabe: "paying by ACH or bringing a

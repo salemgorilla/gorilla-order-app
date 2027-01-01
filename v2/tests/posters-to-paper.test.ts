@@ -103,11 +103,11 @@ describe("no lamination", () => {
 describe("the instant price is the price they had", () => {
   test("the same figures the price sheet pinned under Signs", () => {
     // tests/signs-price-sheet.test.ts, rows recorded before the move.
-    assert.equal(priceSignsDesign(poster({ quantity: 1 })).total, 32.46);
-    assert.equal(priceSignsDesign(poster({ quantity: 5 })).total, 100.5);
+    assert.equal(priceSignsDesign(poster({ quantity: 1 })).total, 32.01);
+    assert.equal(priceSignsDesign(poster({ quantity: 5 })).total, 100.05);
     assert.equal(
       priceSignsDesign(poster({ quantity: 1, customWidthInches: 48, customHeightInches: 36 })).total,
-      83.49
+      83.04
     );
   });
 

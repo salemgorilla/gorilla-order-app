@@ -19,7 +19,7 @@
  *   tier lookup     step-down: 20 pieces price at the 12 row
  *   never pay more  a bigger tier's minimum never costs more than your count
  *   the blank       the catalogue's finished price, the same at every count
- *   retail          every dollar figure plus 3% (lib/retail.ts)
+ *   retail          every print plus 3% (lib/retail.ts); setup is flat
  *
  * Ink colours, white underbase and garment colour change nothing: a transfer
  * is full colour with its own white.
@@ -83,12 +83,14 @@ export const engineDtfConfig = {
   garmentRow: "1" as GarmentRow,
 };
 
-/** The same table at retail: prints and setup plus 3%, to the cent. */
+/**
+ * The same table at retail: prints plus 3%, to the cent. Setup is a flat fee
+ * and takes none (Gabe, 2027-01-01).
+ */
 export const dtfPricingConfig: typeof engineDtfConfig = {
   ...engineDtfConfig,
   tiers: engineDtfConfig.tiers.map((tier) => ({
     ...tier,
     perPieceByBand: tier.perPieceByBand.map(retail2),
   })),
-  setupFeePerImage: retail2(engineDtfConfig.setupFeePerImage),
 };

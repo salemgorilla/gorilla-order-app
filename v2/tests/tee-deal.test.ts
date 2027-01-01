@@ -65,7 +65,7 @@ describe("the deals' numbers", () => {
   });
 
   test("the shop's note works the saving out, it does not promise a round one", () => {
-    assert.match(teeDealNote(twoColor), /\$113\.42 off the regular \$377\.66/);
+    assert.match(teeDealNote(twoColor), /\$111\.92 off the regular \$376\.16/);
   });
 
   test("the 12-tee deal is 1-color art on any Gildan 5000 color", () => {

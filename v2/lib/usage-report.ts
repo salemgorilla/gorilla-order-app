@@ -67,8 +67,18 @@ export type UsageReport = {
   notes: string[];
 };
 
+/** Off the short list, still in what was counted before (2027-01-01). */
+const RETIRED: Record<string, string> = {
+  "7584": "Premium Soft Tee (3001CVC)",
+  BC3001: "Soft Cotton Tee (3001)",
+};
+
 function styleLabel(style: string): string {
-  return apparelCatalogItems.find((item) => item.style === style)?.label ?? `Style ${style}`;
+  return (
+    apparelCatalogItems.find((item) => item.style === style)?.label ??
+    RETIRED[style] ??
+    `Style ${style}`
+  );
 }
 
 function labelFor(field: string, key: string): string {

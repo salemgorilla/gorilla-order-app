@@ -1248,10 +1248,10 @@ try {
     // A second tee in the same colour, dearer, so the upgrade row shows.
     const softTee = {
       ...tee,
-      id: "7584",
-      customerLabel: "Premium Soft Tee",
-      displayName: "Premium Soft Tee",
-      catalogStyle: "7584",
+      id: "NL3600",
+      customerLabel: "Soft Cotton Tee",
+      displayName: "Soft Cotton Tee",
+      catalogStyle: "NL3600",
       colors: tee.colors.map((color) => ({
         ...color,
         sizes: color.sizes.map((size) => ({

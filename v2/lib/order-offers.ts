@@ -547,7 +547,7 @@ const placementName = (id: string) =>
   id === "Front" ? "front" : id === "Back" ? "back" : id.toLowerCase();
 
 /** The two tees, plainer first. A step either way is the same print. */
-const TEE_STEPS = { basic: "39", soft: "7584" } as const;
+const TEE_STEPS = { basic: "39", soft: "NL3600" } as const;
 
 export function apparelOffers(
   state: ApparelOrderState,

@@ -44,7 +44,7 @@ export const GARMENT_COLOR_RANKING: readonly (readonly string[])[] = [
   // Then the shop's own S&S orders, Nov 2025 to Nov 2026, with White kept
   // high as the staple every shop sells.
   ["White", "Solid White Blend"],
-  ["Charcoal", "Dark Heather", "Dark Grey Heather", "Heather Charcoal"],
+  ["Charcoal", "Dark Heather", "Dark Grey Heather", "Heather Charcoal", "Heavy Metal"],
   ["Red", "Heather Red", "Solid Red Blend", "Heather Canvas Red"],
   ["Maroon", "Heather Maroon"],
   ["Forest", "Forest Green", "Heather Forest"],
@@ -57,10 +57,10 @@ export const GARMENT_COLOR_RANKING: readonly (readonly string[])[] = [
   ["Cardinal Red", "Heather Cardinal"],
   ["Light Pink", "Heather Pink"],
   ["Sand", "Heather Sand Dune", "Heather Tan"],
-  ["Purple", "Heather Team Purple"],
+  ["Purple", "Heather Team Purple", "Purple Rush"],
   ["Gold", "Heather Yellow Gold"],
-  ["Orange", "Heather Orange"],
-  ["Irish Green", "Heather Kelly", "Kelly"],
+  ["Orange", "Heather Orange", "Classic Orange"],
+  ["Irish Green", "Heather Kelly", "Kelly", "Kelly Green"],
   ["Natural", "Heather Natural"],
   ["Safety Green", "Neon Yellow"],
 ];

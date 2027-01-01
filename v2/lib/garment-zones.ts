@@ -102,6 +102,9 @@ export const hoodieSpecialZones: StyleZones = {
  *   7584  front: Solid Black Blend, Solid White Blend, Heather Navy, Heather Red
  *         back:  Solid Black Blend, Heather Navy, Heather Red
  *   395   front and back: Black, Sport Grey, Red
+ *   NL3600  front and back, 2027-01-01: Black, White, Midnight Navy, Heather
+ *         Grey, Red, Royal, Maroon, Forest Green, Bone, Antique Gold, Hot
+ *         Pink, Oxblood. Same boxes as the 7584's, on every one of them.
  *
  * The other placements (left chest, center chest, oversize front, sleeve,
  * collar back, upper back) were added 2026-11-21 from Gabe's placement
@@ -125,9 +128,10 @@ export const garmentZones: Record<string, StyleZones> = {
     "Upper Back": { verified: true, centerX: 0.500, top: 0.140, width: 0.285, maxHeight: 0.076 },
     Back: { verified: true, centerX: 0.500, top: 0.165, width: 0.280, maxHeight: 0.270 },
   },
-  // Premium Soft Tee — Bella+Canvas 3001CVC. Slimmer body in the photos than
-  // the Gildan, so every box is a touch narrower.
-  "7584": {
+  // Soft Cotton Tee — Next Level 3600. Slimmer body in the photos than the
+  // Gildan, so every box is a touch narrower. These are the Bella+Canvas
+  // 3001CVC's numbers, whose place it took: S&S frames the two alike.
+  NL3600: {
     "Left Chest": { verified: true, centerX: 0.603, top: 0.215, width: 0.092, maxHeight: 0.074 },
     "Center Chest": { verified: true, centerX: 0.500, top: 0.205, width: 0.184, maxHeight: 0.130 },
     Front: { verified: true, centerX: 0.500, top: 0.205, width: 0.270, maxHeight: 0.250 },

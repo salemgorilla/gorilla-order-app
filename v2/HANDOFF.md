@@ -99,6 +99,26 @@ Gabe asked for lower tee print prices, drafted. They go live on his own yes.
 - **The tee deals' struck-through prices** fell with it: $157.51, $264.55 and
   $312.62. The deal prices did not move.
 
+## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
+
+Gabe: "Let's use next level 3600 instead of Bella canvas 3001", then "Swap the
+3001CVC too", then "Yes, put it live".
+
+- One tee, **Soft Cotton Tee** (`NL3600`), where there were two: `BC3001` and
+  `7584`. 46 colors, to 5XL in seven of them, 4XL in nine and 3XL in the rest.
+- Needs the 3600's cost in `GARMENT_COSTS`. Without it the tee shows as an
+  estimate first, never at a wrong price.
+- Customers lose the 3001CVC's heathers and neons, and the 3001's Vintage
+  Black, Asphalt, Carolina Blue and Ash. A search still finds both old tees and
+  starts an estimate.
+- No saved order points at a garment: "Order these again" links carry stickers
+  only (`lib/reorder.ts`). A page left open from before the swap can still send
+  an old tee, so both stay in `lib/garment-price-list.ts` for the shop's note.
+- The Basic Tee's "softer shirt" offer and its way back now lead to the 3600.
+  It shares plain color names with the Gildan, so the offer shows far more often.
+- **Banana Cream is dark** (`lib/light-garments.ts`): "cream" in the name made
+  it an off-white, and it is yellow.
+
 ## Short lists and "Is there something you didn't see?", 2026-12-30 — PR 272
 
 Gabe asked for his standard blanks per product, and a path for everything else

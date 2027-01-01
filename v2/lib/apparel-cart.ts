@@ -231,6 +231,21 @@ export function quoteApparelCart(
   const garmentTotalAt = (row: GarmentRow) =>
     usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
 
+  const screenRun =
+    print.dtf || print.embroidery
+      ? null
+      : priceApparelRun({
+          quantity,
+          colorsByLocation,
+          garmentTotalAt,
+          tees: {
+            quantity: usable
+              .filter(hasTeePrintPrices)
+              .reduce((sum, line) => sum + line.quantity, 0),
+            rates: teePrintRates(print.printLocations, colorsByLocation),
+          },
+        });
+
   // DTF and embroidery: the same cart, priced by print size or by stitches
   // instead of ink colours.
   const run = print.embroidery
@@ -246,20 +261,7 @@ export function quoteApparelCart(
         garmentRow: dtfPricingConfig.garmentRow,
         garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
       }
-    : (() => {
-        const priced = priceApparelRun({
-          quantity,
-          colorsByLocation,
-          garmentTotalAt,
-          tees: {
-            quantity: usable
-              .filter(hasTeePrintPrices)
-              .reduce((sum, line) => sum + line.quantity, 0),
-            rates: teePrintRates(print.printLocations, colorsByLocation),
-          },
-        });
-        return { ...priced, garmentRow: priced.tier.garmentRow };
-      })();
+    : { ...screenRun!, garmentRow: screenRun!.tier.garmentRow };
 
   const row = run.garmentRow;
 
@@ -292,7 +294,7 @@ export function quoteApparelCart(
     colorsByLocation,
     locationCount,
     printTierQuantity: run.printTierQuantity,
-    ...("printSplit" in run && run.printSplit ? { printSplit: run.printSplit } : {}),
+    ...(screenRun?.printSplit ? { printSplit: screenRun.printSplit } : {}),
   };
 }
 

@@ -98,6 +98,18 @@ call changed. Full rules in `DESIGN-SYSTEM.md`.
 - **Industry code:** taken out of the footer the same day (Gabe: "No need for
   industry code to be displayed").
 
+## Next Level 6210 for the heathers, 2027-01-01
+
+Gabe: "Price a heather tee", then "Add it".
+
+- **Heather Blend Tee** (`NL6210`), right after the 3600. 44 colors, 15 of them
+  heathers, to 5XL in eight colors, 4XL in six and 3XL in the rest. It has no
+  heather red, navy or royal; a search still finds the 3001CVC, quoted first.
+- Needs its cost in `GARMENT_COSTS`. It has S&S's regular price only: SanMar
+  sells it, but was signed out. Put SanMar's in once read, SanMar goes first.
+- No heather of it is light. Only White, Cream and Sand skip the underbase.
+- "Heather" and "CVC" mean the same to the garment search.
+
 ## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
 
 Gabe: "Let's use next level 3600 instead of Bella canvas 3001", then "Swap the

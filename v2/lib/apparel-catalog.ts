@@ -76,6 +76,16 @@ export const apparelCatalogItems: ApparelCatalogItem[] = [
     photo: 41010,
   },
   {
+    // The heathers the 3600 does not come in (Gabe, 2027-01-01: "Add it").
+    label: "Heather Blend Tee",
+    category: "T-Shirts",
+    style: "NL6210",
+    brand: "Next Level",
+    styleName: "6210",
+    notes: "Next Level 6210 — soft cotton blend, with heather colors.",
+    photo: 96377,
+  },
+  {
     label: "Garment-Dyed Heavy Tee",
     category: "T-Shirts",
     style: "CC1717",

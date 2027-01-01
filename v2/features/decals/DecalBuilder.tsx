@@ -285,7 +285,7 @@ export default function DecalBuilder({
             </span>
             <span className="mt-1 block text-fine font-medium leading-5 text-[var(--ink-muted)]">
               Check this if your file has a{" "}
-              <span className="font-bold text-[var(--cut-line)]">100% magenta</span>{" "}
+              <span className="whitespace-nowrap font-bold"><span aria-hidden className="mr-1 inline-block h-3 w-3 bg-[var(--cut-line)]" />100% magenta</span>{" "}
               (RGB 255, 0, 255) line marking exactly where you want it cut —
               perfect for custom die-cut shapes.
             </span>
@@ -321,7 +321,7 @@ export default function DecalBuilder({
         {hasArtwork && product.magentaCutLine && !magentaDetected && (
           <p className="on-ash mt-3 bg-[var(--ash)] p-3 text-spec font-bold leading-5 text-[var(--ink-black)]">
             We couldn&apos;t spot a magenta line in your file. Make sure it&apos;s
-            a <span className="font-bold text-[var(--cut-line)]">100% magenta</span> (255,
+            a <span className="whitespace-nowrap font-bold"><span aria-hidden className="mr-1 inline-block h-3 w-3 bg-[var(--cut-line)]" />100% magenta</span> (255,
             0, 255) stroke — otherwise Gorilla Printing will confirm the cut with
             you.
           </p>

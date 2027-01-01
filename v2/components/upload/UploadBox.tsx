@@ -145,7 +145,9 @@ export default function UploadBox({
     >
       <div className="flex flex-col items-center justify-center text-center">
         <div className={`mb-5 grid h-20 w-20 place-items-center overflow-hidden text-display ${
-            fileName
+            canPreview && fileName
+              ? "border-2 border-[var(--ink-black)] bg-[var(--paper)]"
+              : fileName
               ? "bg-[var(--go-green)] text-[var(--paper)]"
               : "bg-[var(--ink-black)] text-[var(--eye-yellow)]"
           }`}>

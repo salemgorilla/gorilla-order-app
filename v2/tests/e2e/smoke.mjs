@@ -681,7 +681,7 @@ try {
     );
     check(
       "apparel: the money row is an ESTIMATE, not a total",
-      /ESTIMATED EACH/.test(review) && !/^Estimated total$/m.test(review),
+      /^Estimated each$/m.test(review) && !/^Estimated total$/m.test(review),
       JSON.stringify(review.slice(0, 160))
     );
     console.log(`      apparel summary: ${apparelLabels.join(" | ")}`);

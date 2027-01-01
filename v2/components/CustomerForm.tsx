@@ -102,7 +102,7 @@ export default function CustomerForm({
           <button
             type="button"
             onClick={onClearRemembered}
-            className="link"
+            className="link inline-flex min-h-[48px] items-center"
           >
             Not you? Clear it.
           </button>

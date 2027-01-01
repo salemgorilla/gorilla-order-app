@@ -550,7 +550,7 @@ try {
      * $869.40 order — a test that fails for a reason that is not the bug.
      */
     const eachBlock = (() => {
-      const start = cReview.indexOf("ESTIMATED EACH");
+      const start = cReview.indexOf("Estimated each");
       if (start < 0) return "";
       const end = cReview.indexOf("PIECES · TOTAL", start);
       return cReview.slice(start, end < 0 ? start + 400 : end);

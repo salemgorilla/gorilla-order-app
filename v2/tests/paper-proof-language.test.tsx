@@ -386,10 +386,10 @@ describe("the artwork rows for a paper product with no guides", () => {
   it("render in the sheet with the paper labels, and leave the rows true of every flow alone", () => {
     const html = renderToStaticMarkup(<ArtworkGuidance paper={generic} />);
 
-    assert.match(html, /BLEED/);
-    assert.match(html, /SAFE AREA/);
-    assert.doesNotMatch(html, /CUT LINE|BACKGROUND|#FF00FF|white vinyl/);
-    for (const row of ["BEST", "AVOID", "COLOR"]) assert.ok(html.includes(row), row);
+    assert.match(html, />Bleed</);
+    assert.match(html, />Safe area</);
+    assert.doesNotMatch(html, />Cut line<|>Background<|#FF00FF|white vinyl/);
+    for (const row of ["Best", "Avoid", "Color"]) assert.ok(html.includes(row), row);
   });
 });
 
@@ -400,11 +400,11 @@ describe("the artwork spec sheet", () => {
   it("keeps every row it always had, for every flow that has no proof", () => {
     const html = renderToStaticMarkup(<ArtworkGuidance />);
 
-    assert.match(html, /CUT LINE/);
+    assert.match(html, />Cut line</);
     assert.match(html, /#FF00FF/);
-    assert.match(html, /BACKGROUND/);
+    assert.match(html, />Background</);
     assert.match(html, /Stickers print on white vinyl/);
-    assert.doesNotMatch(html, /BLEED|SAFE AREA/);
+    assert.doesNotMatch(html, />Bleed<|>Safe area</);
   });
 
   it("swaps only the rows that are about stickers where the paper proof is drawn", () => {
@@ -413,11 +413,11 @@ describe("the artwork spec sheet", () => {
     // The row LABELS are upper case; the paper rows legitimately say "cut line".
     assert.doesNotMatch(html, /CUT LINE|BACKGROUND|#FF00FF/);
     assert.doesNotMatch(html, /white vinyl|sticker/i);
-    assert.match(html, /BLEED/);
-    assert.match(html, /SAFE AREA/);
+    assert.match(html, />Bleed</);
+    assert.match(html, />Safe area</);
     assert.match(html, /3\.5&quot; x 2&quot; business card with bleed is 1,088 × 638 pixels/);
     // The rows that are true of every flow are untouched.
-    for (const row of ["BEST", "AVOID", "COLOR"]) assert.ok(html.includes(row), row);
+    for (const row of ["Best", "Avoid", "Color"]) assert.ok(html.includes(row), row);
   });
 
   it("the pixel count is the sheet at 300 per inch, and turns with the layout", () => {

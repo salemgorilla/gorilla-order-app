@@ -6461,7 +6461,9 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
 
   return (
     <main className="min-h-screen bg-[var(--shirt-blank)]">
-      <Header />
+      {/* The kiosk and Pro Desk have a bar of their own, with the same lockup
+          and no way to leave the counter's screen. One bar, not two. */}
+      {!kiosk.enabled && <Header />}
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
         {/* The masthead belongs to the decision to start, not to the work.

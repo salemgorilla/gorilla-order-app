@@ -663,7 +663,7 @@ html[data-theme="thanksgiving"] .deals-burst {
    burst that hangs off its bottom. */
 @media (max-width: 1279px) {
   html[data-theme="thanksgiving"] .deals-ad {
-    margin-bottom: 3.5rem;
+    margin-bottom: 5rem;
   }
 }
 /* ---- Holiday cursors (lib/theme-cursors.ts, components/ThemeCursor.tsx) ----

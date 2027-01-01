@@ -56,7 +56,7 @@ export function productDealLine(
         ? `${HOODIE_SPECIAL.minPieces} hoodies from ${money(HOODIE_SPECIAL.frontPrice)} each`
         : null,
     ].filter(Boolean);
-    return parts.length > 0 ? `Deal${parts.length > 1 ? "s" : ""}: ${parts.join(" · ")}` : null;
+    return parts.length > 0 ? `Deal${parts.length > 1 ? "s" : ""}: ${parts.join(" and ")}` : null;
   }
 
   return null;

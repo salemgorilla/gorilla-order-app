@@ -6872,7 +6872,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
             (it was the one centred block on the page), with the institution
             on the left and the one thing a returning customer wants on the
             right: the tracker. */}
-        <footer className="on-black mt-12 bg-[var(--ink-black)] p-6 text-[var(--paper)] sm:p-8">
+        <footer className="on-black black-field mt-12 pt-8 text-[var(--paper)]">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6">
             <div>
               <p className="heading text-head">{SHOP.name}</p>
@@ -6882,7 +6882,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
                     "every job" rather than naming a transaction stage it
                     cannot know, and keeps the promise it was making: a
                     human looks at the work. */}
-                Custom printing on {SHOP.street} since {SHOP.established}. Real
+                Custom printing at {SHOP.street} since {SHOP.established}. Real
                 people review every job.
               </p>
               <address className="mt-4 flex flex-col text-fine not-italic">

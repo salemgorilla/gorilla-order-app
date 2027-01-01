@@ -483,6 +483,8 @@ export const HOODIE_AD_PLACEMENT =
  * under the Thanksgiving theme only (globals.css, .deals-burst), like the
  * banner it replaces as the way in. Its own jiggle runs two seconds after
  * the hoodie badge's, and holds still for visitors who ask for less motion.
+ * It hangs low enough to leave the badge's "$21 each!" uncovered; on narrow
+ * screens .deals-ad in globals.css makes the room for it.
  */
 export function DealsBurst({ label }: { label: string }) {
   if (!label) return null;
@@ -490,7 +492,7 @@ export function DealsBurst({ label }: { label: string }) {
     <a
       href="/deals"
       data-testid="deals-burst"
-      className="deals-burst group absolute -bottom-5 -right-4 z-10 aspect-square w-[7.5rem] rotate-6 motion-safe:animate-jiggle motion-safe:[animation-delay:2s] hover:animate-none focus-visible:animate-none transition-transform duration-[120ms] ease-linear hover:rotate-0 active:translate-y-[2px] sm:w-[8rem]"
+      className="deals-burst group absolute -bottom-16 -right-4 z-10 aspect-square w-[7.5rem] rotate-6 motion-safe:animate-jiggle motion-safe:[animation-delay:2s] hover:animate-none focus-visible:animate-none transition-transform duration-[120ms] ease-linear hover:rotate-0 active:translate-y-[2px] sm:w-[8rem]"
     >
       {/* The hard offset in white, 4px down-right. */}
       <span

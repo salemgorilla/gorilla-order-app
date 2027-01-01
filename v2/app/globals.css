@@ -659,6 +659,13 @@ html[data-theme="thanksgiving"] .fall-banner {
 html[data-theme="thanksgiving"] .deals-burst {
   display: block;
 }
+/* Below xl the badge sits above the page's first paragraph: room for the
+   burst that hangs off its bottom. */
+@media (max-width: 1279px) {
+  html[data-theme="thanksgiving"] .deals-ad {
+    margin-bottom: 3.5rem;
+  }
+}
 /* ---- Holiday cursors (lib/theme-cursors.ts, components/ThemeCursor.tsx) ----
    components/ThemeCursor.tsx sets data-theme-cursor on <html> only for a
    mouse, only while a holiday with a cursor is on, and only once the

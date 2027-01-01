@@ -6515,7 +6515,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
               empty space right of the headline at xl, under the headline
               below that. Gone after the special's last day. */}
           {showHoodieSpecialAd && (
-            <div className={`relative ${HOODIE_AD_PLACEMENT}`}>
+            <div className={`deals-ad relative ${HOODIE_AD_PLACEMENT}`}>
               <HoodieSpecialAd onStart={startHoodieSpecialFromAd} placed />
               {/* Thanksgiving only: the small black Black Friday burst on
                   its bottom right, which opens the deals page. */}

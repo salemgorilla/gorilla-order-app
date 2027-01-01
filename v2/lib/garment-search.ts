@@ -98,6 +98,8 @@ const SAME_THING: readonly (readonly string[])[] = [
   ["jacket", "jackets", "jac", "coat"],
   ["pants", "pant", "joggers", "jogger", "sweatpants"],
   ["grey", "gray"],
+  // The cotton blend the heathers are made in: makers name a tee by it.
+  ["heather", "heathers", "heathered", "cvc"],
 ];
 
 const meanings = (word: string): string[] => [

@@ -108,6 +108,8 @@ export const hoodieSpecialZones: StyleZones = {
  *   NL3600  front and back, 2027-01-01: Black, White, Midnight Navy, Heather
  *         Grey, Red, Royal, Maroon, Forest Green, Bone, Antique Gold, Hot
  *         Pink, Oxblood. Same boxes as the 7584's, on every one of them.
+ *   NL6210  2027-01-01, sleeve: all 44 colors. Front and back: Black, White,
+ *         Midnight Navy, Red, Dark Heather Grey and nine of its heathers.
  *
  * The other placements (left chest, center chest, oversize front, sleeve,
  * collar back, upper back) were added 2026-11-21 from Gabe's placement
@@ -118,7 +120,8 @@ export const hoodieSpecialZones: StyleZones = {
  *
  * The RIGHT sleeve was added 2027-01-01 (Gabe: "Add both sleeves") as the
  * left one mirrored, its box drawn on the photos of: 39 White and Red, NL3600
- * Black, 395 Black. It sits on the sleeve on all of them.
+ * Black, 395 Black, NL6210 Black and Dark Heather Grey. It sits on the sleeve
+ * on all of them.
  */
 export const garmentZones: Record<string, StyleZones> = {
   // The Cutter & Buck hoodie: the 50 Hoodie Special's blank and, since
@@ -146,6 +149,20 @@ export const garmentZones: Record<string, StyleZones> = {
     "Oversize Front": { verified: true, centerX: 0.500, top: 0.195, width: 0.322, maxHeight: 0.276 },
     "Left Sleeve": { verified: true, centerX: 0.840, top: 0.260, width: 0.063, maxHeight: 0.050 },
     "Right Sleeve": { verified: true, centerX: 0.160, top: 0.260, width: 0.063, maxHeight: 0.050 },
+    "Collar Back": { verified: true, centerX: 0.500, top: 0.090, width: 0.058, maxHeight: 0.046 },
+    "Upper Back": { verified: true, centerX: 0.500, top: 0.115, width: 0.276, maxHeight: 0.074 },
+    Back: { verified: true, centerX: 0.500, top: 0.135, width: 0.270, maxHeight: 0.260 },
+  },
+  // Heather Blend Tee — Next Level 6210. The 3600's boxes, but for the sleeve:
+  // this one is shot with the sleeve a touch closer in and lower, and the shirt
+  // a touch right of centre, so the right sleeve is not an exact mirror.
+  NL6210: {
+    "Left Chest": { verified: true, centerX: 0.603, top: 0.215, width: 0.092, maxHeight: 0.074 },
+    "Center Chest": { verified: true, centerX: 0.500, top: 0.205, width: 0.184, maxHeight: 0.130 },
+    Front: { verified: true, centerX: 0.500, top: 0.205, width: 0.270, maxHeight: 0.250 },
+    "Oversize Front": { verified: true, centerX: 0.500, top: 0.195, width: 0.322, maxHeight: 0.276 },
+    "Left Sleeve": { verified: true, centerX: 0.828, top: 0.275, width: 0.063, maxHeight: 0.050 },
+    "Right Sleeve": { verified: true, centerX: 0.184, top: 0.275, width: 0.063, maxHeight: 0.050 },
     "Collar Back": { verified: true, centerX: 0.500, top: 0.090, width: 0.058, maxHeight: 0.046 },
     "Upper Back": { verified: true, centerX: 0.500, top: 0.115, width: 0.276, maxHeight: 0.074 },
     Back: { verified: true, centerX: 0.500, top: 0.135, width: 0.270, maxHeight: 0.260 },

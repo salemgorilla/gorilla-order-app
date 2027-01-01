@@ -30,13 +30,16 @@
   --rush-red: #b23a2e;       /* rush, late, error, delete. Never decorative     */
   --rush-red-dark: #8c2c22;  /* the same, pressed                               */
 
-  /* ---- The three things a season may change ----
-     lib/theme-calendar.ts sets these and nothing else, plus the stripe and
-     the drawings. Logo, fonts, black buttons, status colours and shapes
-     stay put all year. */
-  --shirt-blank: #ffffff;    /* the page ground                                 */
-  --loud: #f759a7;           /* the one loud field: page top, running price     */
+  /* ---- The one loud field: pink with black words, every day of the year
+     (Gabe, 2027-01-01: "Pink all year") ---- */
+  --loud: #f759a7;           /* page top, running price                         */
   --loud-ink: #080306;       /* words on the loud field                         */
+
+  /* ---- What a season may change ----
+     lib/theme-calendar.ts sets these and the drawings, and nothing else. The
+     loud field, logo, fonts, black buttons, status colours and shapes stay
+     put all year. */
+  --shirt-blank: #ffffff;    /* the page ground                                 */
   --season-band: none;       /* stripe along the top of the header; off         */
 
   /* Functional, outside the palette: magenta means "cut line" in the artwork
@@ -92,14 +95,14 @@ html[data-theme] {
 }
 
 /* ============================================================
-   THEMES — recolour and decorate only. Dates, colours and decor live
+   THEMES — tint the ground and decorate only. Dates, colours and decor live
    in lib/theme-calendar.ts; lib/season.ts writes each theme's
    `html[data-theme="<id>"]` block into a <style> in the page head and
    sets html[data-theme] before first paint. Preview any theme with
    ?theme=<id>, or ?theme=default for the everyday look.
 
-   A theme sets the loud field, the page ground, the stripe and the
-   drawings. It never touches the logo, the fonts, the black buttons,
+   A theme sets the page ground, the stripe and the drawings. It never
+   touches the pink, the logo, the fonts, the black buttons,
    the shapes, or a colour that means something (--rush-red,
    --go-green, --cut-line). tests/season.test.ts holds all of that.
    ============================================================ */

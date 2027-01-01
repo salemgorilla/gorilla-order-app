@@ -80,14 +80,15 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
-## The Gorilla look (2027-01-01), draft
+## The Gorilla look (2027-01-01), live
 
 Brand sheet v1 applied to the order app, kiosk, Pro Desk, tracking and the two
 start pages. **Look only**: no price, tax, payment, order step or Printavo
 call changed. Full rules in `DESIGN-SYSTEM.md`.
 
 - One lockup and one name (`components/BrandLockup.tsx`, `lib/shop.ts`).
-- Seasons may set only `loud` and `shirt-blank` (`lib/theme-calendar.ts`).
+- Pink all year (Gabe, same day). Seasons may set only the page ground and
+  the decorations (`lib/theme-calendar.ts`).
 - The shop's phone is in the header, the footer, tracking and the start pages.
 - **Left alone on purpose:** `lib/printavo.ts` and everything it sends (its
   payment emails still say Gorilla Salem), `lib/email.ts` (the shop's own

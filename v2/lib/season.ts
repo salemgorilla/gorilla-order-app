@@ -6,8 +6,8 @@
  * 1 December (PR 227), then "Can we set up a schedule to change the theme
  * for seasons and holiday/special days?"
  *
- * WHAT A THEME DOES. It changes the loud field, the page ground and the
- * decorations, and nothing else. Both colours are tokens in app/globals.css;
+ * WHAT A THEME DOES. It changes the page ground and the decorations, and
+ * nothing else. The ground is a token in app/globals.css;
  * themeStylesheet() below writes one `html[data-theme="<id>"] { --token: … }`
  * block per theme, plus the rules that show that theme's decor. Outside every
  * theme the attribute is absent and the everyday look applies.
@@ -219,13 +219,6 @@ export function seasonThemeScript(): string {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/**
- * Words on a theme's loud field. The everyday field is pink and takes black
- * words (app/globals.css); every theme's is dark and takes white ones.
- * tests/season.test.ts holds the pair to 4.5:1.
- */
-export const THEME_LOUD_INK = "#ffffff";
-
 /** How many drift spans the page carries (components/SeasonDecor.tsx). */
 export const DRIFT_MAX = 36;
 
@@ -282,7 +275,6 @@ export function themeStylesheet(): string {
   for (const t of THEME_CALENDAR) {
     const sel = `html[data-theme="${t.id}"]`;
     const vars = Object.entries(t.colors).map(([k, v]) => `--${k}:${v}`);
-    vars.push(`--loud-ink:${THEME_LOUD_INK}`);
     if (t.stripe) vars.push(`--season-band:${stripeCss(t.stripe)}`);
     out.push(`${sel}{${vars.join(";")}}`);
 

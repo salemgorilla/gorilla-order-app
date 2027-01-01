@@ -5,7 +5,6 @@ import { describe, it } from "node:test";
 
 import {
   DRIFT_MAX,
-  THEME_LOUD_INK,
   THEME_IDS,
   checkCalendar,
   dayOf,
@@ -270,18 +269,18 @@ for (const theme of THEME_CALENDAR) {
       ["ink-black", "paper"],
       ["ink-black", "shirt-blank"],
       ["ink-black", "ash"],
+      ["loud-ink", "loud"],
       ["ink-muted", "paper"],
       ["ink-muted", "shirt-blank"],
       ["ink-muted", "ash"],
       ["rush-red", "paper"],
       ["rush-red", "shirt-blank"],
     ];
-    it(`the words on the loud field (${THEME_LOUD_INK}) ≥ 4.5:1`, () => {
-      const r = contrast(THEME_LOUD_INK, t.loud);
-      assert.ok(r >= 4.5, `${THEME_LOUD_INK} on ${t.loud}: ${r.toFixed(2)}:1`);
-    });
-    it("changes the loud colour and the ground, and no other ink", () => {
-      assert.deepEqual(Object.keys(theme.colors).sort(), ["loud", "shirt-blank"]);
+    // Gabe, 2027-01-01: "Pink all year".
+    it("leaves the loud field pink with black words, and changes only the ground", () => {
+      assert.deepEqual(Object.keys(theme.colors), ["shirt-blank"]);
+      assert.equal(t.loud, house["face-pink"]);
+      assert.equal(t["loud-ink"], house["ink-black"]);
     });
     for (const [ink, ground] of text) {
       it(`--${ink} on --${ground} ≥ 4.5:1`, () => {
@@ -313,16 +312,16 @@ for (const theme of THEME_CALENDAR) {
   });
 }
 
-describe("a season recolours the loud field and the ground, and nothing else", () => {
+describe("a season recolours the ground, and nothing else", () => {
   // The brand sheet (2027-01-01): logo, fonts, black buttons, status colours
   // and shapes stay put all year. Until then a theme repainted the accent,
   // the text, the rules and the badges too.
   const sheet = themeStylesheet();
-  it("every theme's block sets only the three season tokens and the stripe", () => {
+  it("every theme's block sets only the ground and the stripe", () => {
     for (const theme of THEME_CALENDAR) {
       const block = new RegExp(`html\\[data-theme="${theme.id}"\\]\\{([^}]*)\\}`).exec(sheet)?.[1] ?? "";
       const names = [...block.matchAll(/(--[a-z-]+):/g)].map((m) => m[1]).sort();
-      assert.deepEqual(names, ["--loud", "--loud-ink", "--season-band", "--shirt-blank"], theme.id);
+      assert.deepEqual(names, ["--season-band", "--shirt-blank"], theme.id);
     }
   });
 });

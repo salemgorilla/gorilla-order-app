@@ -37,20 +37,21 @@
  * the build rather than the shop's website.
  *
  * ── RULES THAT DO NOT BEND ───────────────────────────────────────────────
- * A theme changes the one loud colour, the page ground and the decorations,
- * and nothing else (Gorilla brand sheet). The logo, the fonts, the black
- * buttons, rush red (late / error), green (paid / done) and the magenta cut
- * line are the same every day of the year.
+ * A theme changes the page ground and the decorations, and nothing else
+ * (Gorilla brand sheet). The loud field is pink with black words every day
+ * (Gabe, 2027-01-01: "Pink all year"). The logo, the fonts, the black buttons,
+ * rush red (late / error), green (paid / done) and the magenta cut line are
+ * the same every day of the year too.
  * Decor is small, sits behind or beside content, never takes a tap, and
  * holds still for visitors who ask for less motion.
  */
 
 /**
- * The two colours a theme may change (the brand sheet, January 1, 2027): the
- * page ground and the one loud field. The logo, the fonts, the black buttons,
- * the status colours and the shapes are the shop's, all year.
+ * The one colour a theme may change: the page ground. Pink, the logo, the
+ * fonts, the black buttons, the status colours and the shapes are the shop's,
+ * all year.
  */
-export type ThemeToken = "shirt-blank" | "loud";
+export type ThemeToken = "shirt-blank";
 
 export interface ThemeEntry {
   /** Lowercase, used in ?theme=<id>. */
@@ -63,8 +64,7 @@ export interface ThemeEntry {
   to: string;
   /**
    * shirt-blank is the page ground, and stays pale enough to read gray text
-   * on. loud is the top of the front page and the running price, and must be
-   * dark enough for white words.
+   * on.
    */
   colors: Record<ThemeToken, string>;
   /** The thin stripe along the top of the header. */
@@ -107,7 +107,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "01-01",
     colors: {
       "shirt-blank": "#f5f4f8",
-      loud: "#22305a", // midnight navy
     },
     stripe: { colors: ["#22305a", "#e2b94b", "#f5f4f8", "#e2b94b"], angle: 90, band: "1rem" },
     decor: {
@@ -134,7 +133,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "02-06",
     colors: {
       "shirt-blank": "#f0f4f6", // frost
-      loud: "#21606a", // winter spruce
     },
     stripe: { colors: ["#21606a", "#f0f4f6", "#8fcbd6", "#f0f4f6"], angle: 90, band: "1.5rem" },
     decor: {
@@ -153,7 +151,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "02-14",
     colors: {
       "shirt-blank": "#fbf1f3", // blush
-      loud: "#a81f4b", // raspberry
     },
     stripe: { colors: ["#a81f4b", "#fbf1f3", "#f29bb8", "#fbf1f3"], angle: -45, band: "0.75rem" },
     decor: {
@@ -172,7 +169,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "03-17",
     colors: {
       "shirt-blank": "#eff6ec",
-      loud: "#16703a", // shamrock
     },
     stripe: { colors: ["#16703a", "#eff6ec", "#d9a82b", "#eff6ec"], angle: 90, band: "1.5rem" },
     decor: {
@@ -191,7 +187,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "easter",
     colors: {
       "shirt-blank": "#f6f3fb", // lavender white
-      loud: "#5e3f94", // violet
     },
     stripe: { colors: ["#c9b3ee", "#f6e7a1", "#a9dcc8", "#f5c2d3"], angle: 90, band: "1.5rem" },
     decor: {
@@ -210,7 +205,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "2nd sun of may",
     colors: {
       "shirt-blank": "#fbf3f2",
-      loud: "#963a55", // rose
     },
     stripe: { colors: ["#963a55", "#fbf3f2", "#f1a8bb", "#fbf3f2"], angle: 90, band: "1rem" },
     decor: {
@@ -229,7 +223,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "3rd sun of jun",
     colors: {
       "shirt-blank": "#f1f3f6",
-      loud: "#284a72", // denim navy
     },
     stripe: { colors: ["#284a72", "#f1f3f6", "#7a4a22", "#f1f3f6"], angle: -45, band: "0.75rem" },
     decor: { header: "necktie", cursor: "spatula" },
@@ -243,7 +236,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "07-05",
     colors: {
       "shirt-blank": "#f6f6f8",
-      loud: "#1f3a6e", // old glory blue
     },
     stripe: { colors: ["#b22234", "#f6f6f8", "#1f3a6e", "#f6f6f8"], angle: 90, band: "1rem" },
     decor: {
@@ -264,7 +256,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "10-24",
     colors: {
       "shirt-blank": "#f6f1f2",
-      loud: "#5a2c85", // witch purple
     },
     stripe: { colors: ["#5a2c85", "#f08b2c", "#1a1320", "#f08b2c"], angle: 90, band: "1.5rem" },
     decor: {
@@ -283,7 +274,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "10-31",
     colors: {
       "shirt-blank": "#f7efe4", // old parchment
-      loud: "#a33b00", // jack-o'-lantern orange
     },
     stripe: { colors: ["#140e17", "#ff9a3c"], angle: -45, band: "0.75rem" },
     decor: {
@@ -303,7 +293,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "11-30",
     colors: {
       "shirt-blank": "#f8eedd", // cream
-      loud: "#9a4b00", // pumpkin
     },
     stripe: { colors: ["#9a4b00", "#e2a72e", "#8a1f2d", "#5c4632"], angle: 90, band: "2rem" },
     decor: {
@@ -325,7 +314,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "12-31",
     colors: {
       "shirt-blank": "#fbf7ef", // warm white
-      loud: "#1d5c34", // evergreen
     },
     stripe: { colors: ["#a11a2e", "#fbf7ef", "#1d5c34", "#fbf7ef"], angle: -45, band: "0.75rem" },
     decor: {
@@ -346,7 +334,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "03-19",
     colors: {
       "shirt-blank": "#f0f4f6", // frost
-      loud: "#21606a", // winter spruce
     },
     stripe: { colors: ["#21606a", "#f0f4f6", "#8fcbd6", "#f0f4f6"], angle: 90, band: "1.5rem" },
     decor: { drift: { shapes: ["snowflake"], count: 6, direction: "down" } },
@@ -360,7 +347,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "06-20",
     colors: {
       "shirt-blank": "#f4f6ec", // new leaf
-      loud: "#a0306a", // azalea
     },
     stripe: { colors: ["#a0306a", "#f4f6ec", "#e9a3c0", "#f4f6ec"], angle: 90, band: "1.5rem" },
   },
@@ -373,7 +359,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "09-21",
     colors: {
       "shirt-blank": "#f8f2e3", // beach sand
-      loud: "#0b6670", // harbour teal
     },
     stripe: { colors: ["#0b6670", "#f8f2e3", "#f2b441", "#f8f2e3"], angle: 90, band: "1.5rem" },
   },
@@ -386,7 +371,6 @@ export const THEME_CALENDAR: readonly ThemeEntry[] = [
     to: "12-20",
     colors: {
       "shirt-blank": "#f7f0e4",
-      loud: "#8c3f12", // maple
     },
     stripe: { colors: ["#8c3f12", "#e3a23a", "#4d5d22", "#f7f0e4"], angle: 90, band: "1.5rem" },
     decor: { drift: { shapes: ["leaf", "leaf-gold", "leaf-red"], count: 6, direction: "down" } },

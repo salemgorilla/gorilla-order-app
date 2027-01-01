@@ -106,7 +106,7 @@ to midnight in Salem (`components/NewYearBall.tsx`). **Snow Day in Salem**
 | Main button `.btn .btn-main` | Black, yellow words. Hover: purple, white words. One per screen |
 | Second button `.btn` | White, black words, 2px black line. Hover: black |
 | Delete `.btn .btn-del` | Red words and line. Hover: red |
-| Chip (`components/ui/Chip.tsx`) | Round. Selected: black with yellow words |
+| Chip (`components/ui/Chip.tsx`) | Round. Selected: purple with white words |
 | Picker card `.pick` | Square. Selected: 4px black line **and** a purple "Selected" tag |
 | Focus | 3px ring, 3px away: black on light, yellow on black. **Never removed** |
 | Disabled | Ash with gray words, `not-allowed` |

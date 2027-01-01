@@ -10,7 +10,7 @@
  *
  * The fix is one print spec (apparelPrintSpec) that the price, the minimum
  * and the validation all read. These tests hold the figures to the matrix
- * in lib/apparel-pricing-config.ts, and hold the 50 Hoodie Special, which
+ * in lib/apparel-pricing-config.ts (the tee prices since 2027-01-01), and hold the 50 Hoodie Special, which
  * is flat priced and does not count its underbase, exactly where it was.
  */
 import { strict as assert } from "node:assert";
@@ -59,13 +59,13 @@ describe("24 black tees, 1-colour front, no artwork uploaded", () => {
     assert.equal(spec.hasUnderbase, true);
   });
 
-  test("prices as 2 colours: $525.26 (was $471.20 before the 3% retail uplift), not the 1-colour figure it showed", () => {
+  test("prices as 2 colours, $460.22 ($525.26 before tees had their own print prices), not the 1-colour figure it showed", () => {
     // 24 × the 2-colour cell + two $25 screens + the blank.
     // Retail (+3%, 2026-11-11): the cell and the screen fee both carry the 3%.
-    const expected = 24 * row24.perPieceByColors[1] + 2 * apparelPricingConfig.setupFeePerColorPerLocation + 24 * BLANK;
-    assert.equal(expected.toFixed(2), "525.26");
-    assert.equal(cart.total.toFixed(2), "525.26");
-    assert.equal(cart.printTotal.toFixed(2), "212.16");
+    const expected = 24 * row24.teeFrontByColors[1] + 2 * apparelPricingConfig.setupFeePerColorPerLocation + 24 * BLANK;
+    assert.equal(expected.toFixed(2), "460.22");
+    assert.equal(cart.total.toFixed(2), "460.22");
+    assert.equal(cart.printTotal.toFixed(2), "147.12");
     assert.equal(cart.setupTotal.toFixed(2), "51.50");
     assert.deepEqual(cart.colorsByLocation, [2]);
   });
@@ -92,12 +92,12 @@ describe("24 black tees, 1-colour front, no artwork uploaded", () => {
 });
 
 describe("a light shirt does not change", () => {
-  test("24 white tees, 1-colour front: still the 1-colour figure, $481.51 retail, one screen", () => {
+  test("24 white tees, 1-colour front: still the 1-colour figure, $412.15 retail, one screen", () => {
     const spec = apparelPrintSpec(quoteFor("White"), []);
     const cart = quoteApparelCart([tees("White")], spec);
 
     assert.equal(spec.hasUnderbase, false);
-    assert.equal(cart.total.toFixed(2), "481.51");
+    assert.equal(cart.total.toFixed(2), "412.15");
     assert.equal(cart.setupTotal.toFixed(2), "25.75");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 12);
   });
@@ -107,7 +107,7 @@ describe("a light shirt does not change", () => {
     const spec = apparelPrintSpec(quoteFor("Solid White Blend"), []);
     const cart = quoteApparelCart([tees("Solid White Blend")], spec);
     assert.equal(spec.hasUnderbase, false);
-    assert.equal(cart.total.toFixed(2), "481.51");
+    assert.equal(cart.total.toFixed(2), "412.15");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 12);
   });
 
@@ -119,7 +119,7 @@ describe("a light shirt does not change", () => {
       const spec = apparelPrintSpec(quoteFor(name), []);
       const cart = quoteApparelCart([tees(name)], spec);
       assert.equal(spec.hasUnderbase, false, name);
-      assert.equal(cart.total.toFixed(2), "481.51", name);
+      assert.equal(cart.total.toFixed(2), "412.15", name);
       assert.equal(screenPrintMinimum(designColorCount(spec)), 12, name);
     }
   });
@@ -169,11 +169,11 @@ describe("a light shirt does not change", () => {
 });
 
 describe("Sport Grey prices as dark (Gabe, 23 Nov: \"Make Sport Grey dark\")", () => {
-  test("24 Sport Grey tees, 1-colour front: underbase, $525.26, 24 minimum", () => {
+  test("24 Sport Grey tees, 1-colour front: underbase, $460.22, 24 minimum", () => {
     const spec = apparelPrintSpec(quoteFor("Sport Grey"), []);
     const cart = quoteApparelCart([tees("Sport Grey")], spec);
     assert.equal(spec.hasUnderbase, true);
-    assert.equal(cart.total.toFixed(2), "525.26");
+    assert.equal(cart.total.toFixed(2), "460.22");
     assert.equal(screenPrintMinimum(designColorCount(spec)), 24);
   });
 });

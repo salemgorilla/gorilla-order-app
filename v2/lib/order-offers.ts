@@ -523,6 +523,8 @@ function priceApparel(
     id: "line-1",
     garmentLabel: "",
     colorName: color?.colorName ?? "",
+    // A tee's print has its own prices (hasTeePrintPrices).
+    catalogStyle: state.product?.catalogStyle,
     // The blank per piece comes from the count as entered; a bigger count is
     // that same mix of sizes, more of it.
     garmentPriceByRow: garmentPriceByRow(color, state.sizes, state.quote.quantity),

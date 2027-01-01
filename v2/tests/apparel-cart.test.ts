@@ -85,7 +85,9 @@ describe("THE INVARIANT: one line prices exactly as today", () => {
 });
 
 describe("several garments, one run", () => {
-  const twoLines = [line("tee", 3.49, 20), line("hoodie", 14.0, 20)];
+  // Neither is a tee, so both print at the standard price. Tees beside other
+  // garments have two: tests/tee-print-prices.test.ts.
+  const twoLines = [line("crew", 3.49, 20), line("hoodie", 14.0, 20)];
 
   test("the print tier is read from the COMBINED count", () => {
     // 20 + 20 is a 40-piece run, tiered as one — the matrix's 24 row

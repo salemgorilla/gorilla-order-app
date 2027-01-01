@@ -20,8 +20,10 @@
  * inside a full front), so picking one replaces the other. Collar back and
  * sleeve overlap nothing and combine with anything.
  *
- * Pricing does not read this file: every placement is one more print
- * location, priced by its ink colours like "Front" and "Back" always were.
+ * Pricing reads two things here: which garments are tees (hasTeePrintPrices)
+ * and which side a print is on, because a tee's second side has its own price
+ * (teePrintRates in lib/apparel-pricing.ts). On everything else a placement is
+ * one more print location, priced by its ink colours.
  */
 
 export type PlacementSide = "front" | "back";
@@ -203,6 +205,26 @@ export function garmentFamily(input: {
   if (/crew|sweat/.test(name)) return "crewneck";
   if (/long/.test(name)) return "longSleeve";
   return "tee";
+}
+
+const TEE_FAMILIES: ReadonlySet<GarmentFamily> = new Set(["tee", "longSleeve", "youthTee"]);
+
+/**
+ * Does this garment take the tee print prices (lib/apparel-pricing-config.ts)?
+ * T-shirts, long sleeve tees and tanks do, youth and toddler tees with them.
+ * Hoodies, crewnecks and polos do not.
+ *
+ * Not garmentFamily() alone: that calls anything it does not know a tee, which
+ * is right for where a print goes and wrong for a lower price. Without a style
+ * we list, the name has to say so.
+ */
+export function hasTeePrintPrices(input: {
+  catalogStyle?: string | null;
+  garmentLabel?: string | null;
+}): boolean {
+  const known = input.catalogStyle ? STYLE_FAMILY[input.catalogStyle] : undefined;
+  if (known) return TEE_FAMILIES.has(known);
+  return /\b(tees?|t-?shirts?|tanks?|long sleeves?)\b/i.test(input.garmentLabel || "");
 }
 
 /** The placements offered on a garment family, in chart order. */

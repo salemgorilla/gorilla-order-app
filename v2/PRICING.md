@@ -285,6 +285,42 @@ Ten cells have no contract price and are estimates (12 at 4-7c, 24 at 5-7c,
 
 The 22 Aug matrix it replaced is `tests/fixtures/printavo-screen-print-matrix-2026-09-06.csv`.
 
+**Tees have their own two tables — print per piece, before the 3%** (2027-01-01).
+T-shirts, long sleeve tees, tanks, and youth and toddler tees. Hoodies,
+crewnecks and polos stay on the matrix above. Front price, for the side with
+the most colours:
+
+| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 6.05 | 7.35 | 8.65 | 9.95 | 11.25 | 12.50 | 13.80 |
+| 24 | 5.05 | 5.95 | 6.90 | 7.80 | 8.75 | 9.65 | 10.60 |
+| 48 | 4.15 | 4.80 | 5.40 | 6.05 | 6.70 | 7.35 | 8.00 |
+| 72 | 3.00 | 3.45 | 3.95 | 4.45 | 4.95 | 5.45 | 5.95 |
+| 144 | 2.45 | 2.80 | 3.15 | 3.50 | 3.85 | 4.20 | 4.50 |
+| 360 | 2.45 | 2.80 | 3.15 | 3.50 | 3.85 | 4.20 | 4.50 |
+| 840 | 2.45 | 2.80 | 3.14 | 3.30 | 3.47 | 3.63 | 3.80 |
+| 2496 | 2.45 | 2.57 | 2.64 | 2.73 | 2.81 | 2.90 | 2.97 |
+| 5001 | 1.65 | 1.74 | 1.82 | 1.91 | 1.98 | 2.07 | 2.15 |
+
+Back price, for the other side at its own colour count:
+
+| Qty | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 4.65 | 5.90 | 7.20 | 8.50 | 9.80 | 11.10 | 12.35 |
+| 24 | 2.85 | 3.75 | 4.70 | 5.60 | 6.55 | 7.45 | 8.40 |
+| 48 | 2.20 | 2.85 | 3.50 | 4.10 | 4.75 | 5.40 | 6.05 |
+| 72 | 1.65 | 2.15 | 2.65 | 3.15 | 3.60 | 4.10 | 4.60 |
+| 144 | 1.10 | 1.45 | 1.80 | 2.15 | 2.50 | 2.85 | 3.20 |
+| 360 | 1.10 | 1.45 | 1.80 | 2.15 | 2.50 | 2.85 | 3.20 |
+| 840 | 1.10 | 1.45 | 1.80 | 2.15 | 2.50 | 2.85 | 3.20 |
+| 2496 | 1.10 | 1.45 | 1.80 | 2.15 | 2.50 | 2.85 | 2.97 |
+| 5001 | 1.10 | 1.45 | 1.80 | 1.91 | 1.98 | 2.07 | 2.15 |
+
+A sleeve, a third print and 1 to 11 pieces stay on the matrix above. Screens,
+minimums, the underbase and never-pay-more are unchanged, and the blank is the
+same. Tees and hoodies on one order read one row from the combined count, and
+each prints at its own price.
+
 **The rules beside it** (`lib/apparel-pricing.ts`), each a decision the
 matrix's own basis implies rather than a number invented here:
 
@@ -292,7 +328,7 @@ matrix's own basis implies rather than a number invented here:
 |---|---|
 | Tier lookup | step-down: 200 pieces price at the 144 row |
 | Never pay more | kept from 4 Sep: a bigger row's minimum never costs more than your count at your row; the blank markup follows the charged row |
-| Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
+| Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement". On a tee the two sides have a front and a back price (above) |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder) |
 | The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByRow`, keyed by the run size it starts at), computed server-side (`lib/garment-markup.ts`), so the browser gets finished prices. `SS_MARKUP_RATE` is no longer read. |

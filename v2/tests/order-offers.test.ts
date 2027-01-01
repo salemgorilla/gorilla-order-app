@@ -330,6 +330,7 @@ function apparelBar(state: ApparelOrderState): number {
           id: "line-1",
           garmentLabel: "x",
           colorName: state.quote.garmentColor,
+          catalogStyle: state.product?.catalogStyle,
           garmentPriceByRow: garmentPriceByRow(state.color, state.sizes, state.quote.quantity),
           quantity: state.quote.quantity,
         },

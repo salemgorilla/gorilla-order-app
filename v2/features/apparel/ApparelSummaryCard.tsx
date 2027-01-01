@@ -316,6 +316,13 @@ export default function ApparelSummaryCard({
             </span>
           </div>
 
+          {(apparelPricing.sleeveExtraUnit ?? 0) > 0 && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Includes ${(apparelPricing.sleeveExtraUnit ?? 0).toFixed(2)} a shirt for the
+              sleeve print.
+            </p>
+          )}
+
           <div className="flex justify-between gap-4">
             <span>
               {isEmbroidery ? "Digitizing" : isDtf ? "DTF Setup" : "Setup / Screens"}

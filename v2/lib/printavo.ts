@@ -2576,6 +2576,10 @@ export function buildPrintavoQuotePlan(input: {
                       pricing.printTierQuantity
                     )}-piece rate, $${num(pricing.printUnitPrice).toFixed(2)} each`
                   : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`
+              }${
+                num(pricing.sleeveExtraUnit) > 0
+                  ? `, plus sleeve ${quantity} x $${num(pricing.sleeveExtraUnit).toFixed(2)}`
+                  : ""
               }`,
               itemNumber: SKU.APPAREL_PRINT,
               price: money(pricing.printTotal),

@@ -97,6 +97,11 @@ discount for fees".
 - **Oversize Front** burns $50 screens in place of $25, on that placement only.
   Read as per screen because the shop's own list says "$50 Oversize Screens"
   beside "$25 per additional screen". Not on transfers or the flat-price offers.
+- **Sleeves** cost $1.00 a shirt over the same print on the front, before the 3%
+  ("$1 more a shirt"), on the shirts ordered, never on a bigger tier's minimum.
+  Inside the printing row, which names it. That it carries the 3%, and that two
+  sleeves would pay it twice, are readings, not Gabe's words. The app offers one
+  sleeve placement, so an order here pays it once. Screen printing only.
 - **Ink changes** are a new question on screen printing (`features/apparel/
   InkChanges.tsx`), $30 for each colour swapped, its own row in Printavo.
 - **The bank, cash or check price is one file**, `lib/bank-saving.ts`, read by

@@ -36,6 +36,7 @@
  *   oversize        a screen for the Oversize Front or Oversize Back is $50
  *                   in place of $25
  *   ink changes     $30 for each ink colour swapped part way through the run
+ *   sleeves         a sleeve costs the front's cell plus $1.00 a shirt
  *   the blank       a finished price per run size, worked out on the server
  *                   (lib/garment-markup.ts) and served by the catalogue. This
  *                   file is in the script every visitor downloads, so it says
@@ -110,6 +111,15 @@ export const engineApparelConfig = {
   inkChangeFee: 30,
 
   /**
+   * What a screen printed sleeve costs over the same print on the front, for
+   * each shirt ordered, at every run size. Gabe, 2027-01-01: "$1 more a
+   * shirt". It is printing, not a fee, so it carries the 3% like the cells.
+   */
+  sleeveExtraPerPiece: 1,
+  /** Which print spots pay it (lib/print-placements.ts). */
+  sleeveLocations: ["Sleeve"],
+
+  /**
    * The blank price the size grid shows before a run size exists: the
    * smallest run's. The estimate then uses the charged tier's own.
    */
@@ -117,7 +127,7 @@ export const engineApparelConfig = {
 };
 
 /**
- * The same book at retail: print cells plus 3%, to the cent. Screens, oversize
+ * The same book at retail: print cells and the sleeve's extra plus 3%, to the cent. Screens, oversize
  * screens and ink changes are flat fees and take none (Gabe, 2027-01-01).
  */
 export const apparelPricingConfig: typeof engineApparelConfig = {
@@ -126,4 +136,5 @@ export const apparelPricingConfig: typeof engineApparelConfig = {
     ...tier,
     perPieceByColors: tier.perPieceByColors.map(retail2),
   })),
+  sleeveExtraPerPiece: retail2(engineApparelConfig.sleeveExtraPerPiece),
 };

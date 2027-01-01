@@ -293,6 +293,7 @@ matrix's own basis implies rather than a number invented here:
 | Tier lookup | step-down: 200 pieces price at the 144 row |
 | Never pay more | kept from 4 Sep: a bigger row's minimum never costs more than your count at your row; the blank markup follows the charged row |
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
+| Sleeve | the same print on the front plus **$1.00 a shirt**, before the 3% ($1.03 by card), on the shirts ordered, at every count (`sleeveExtraPerPiece`, Gabe, 2027-01-01: "$1 more a shirt"). Screen printing only: DTF, embroidery and the flat-price deals do not change |
 | Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
 | Screens | $25 per colour per location, on top (the published adder), flat: no 3% on any fee (Gabe, 2027-01-01) |
 | Oversize screens | $50 per colour **in place of** the $25, on the Oversize Front and Oversize Back placements (`setupFeePerOversizeColor`, `oversizeLocations`). A tee, long sleeve or crewneck back is oversize over 12" wide, like the front; a regular back stays at $25. Not on DTF, the tee deals or the hoodie special |

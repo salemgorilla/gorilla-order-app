@@ -139,8 +139,50 @@ describe("ink changes", () => {
   });
 });
 
+// Gabe, 2027-01-01: "$1 more a shirt".
+describe("a screen printed sleeve is $1 a shirt over the same print on the front", () => {
+  const spec = (printLocations: string[], inkColors: string, hasUnderbase: boolean) => ({
+    printLocations,
+    inkColors,
+    hasUnderbase,
+  });
+
+  test("at every count, color and shirt, with the 3% on it", () => {
+    for (let quantity = 1; quantity <= 400; quantity++) {
+      for (const ink of ["1 color", "3 colors"]) {
+        for (const dark of [false, true]) {
+          const front = quoteApparelCart(shirts(quantity), spec(["Front"], ink, dark));
+          const sleeve = quoteApparelCart(shirts(quantity), spec(["Sleeve"], ink, dark));
+          assert.equal(cents(sleeve.total - front.total), cents(1.03 * quantity), `${quantity} ${ink}`);
+          assert.equal(sleeve.setupTotal, front.setupTotal);
+        }
+      }
+    }
+  });
+
+  test("72 shirts, 1 color: 7.44 against 6.44 before the 3%", () => {
+    const sleeve = quoteApparelCart(shirts(72), spec(["Sleeve"], "1 color", false));
+    assert.equal(cents(sleeve.printTotal / 72), cents(7.44 * 1.03));
+    assert.equal(sleeve.sleeveExtraUnit, 1.03);
+    assert.equal(
+      cents(sleeve.total - apparelBankSaving(sleeve)),
+      cents((sleeve.total - 25) / 1.03 + 25),
+      "a bank customer gets its 3% back too"
+    );
+  });
+
+  test("DTF sleeves and orders with no sleeve do not move", () => {
+    const dtf = { ...defaultApparelQuote, printMethod: "dtf" as const, printLocations: ["Sleeve"] };
+    assert.equal(quoteApparelCart(shirts(24), toPrintSpec(dtf)).sleeveExtraUnit, undefined);
+    assert.equal(
+      quoteApparelCart(shirts(24), spec(["Front", "Back"], "1 color", false)).sleeveExtraUnit,
+      undefined
+    );
+  });
+});
+
 describe("the shop's copies agree with the screen", () => {
-  for (const printLocations of [["Front"], ["Oversize Front"], ["Oversize Front", "Back"], ["Front", "Oversize Back"], ["Oversize Front", "Oversize Back"]]) {
+  for (const printLocations of [["Front", "Sleeve"], ["Front"], ["Oversize Front"], ["Oversize Front", "Back"], ["Front", "Oversize Back"], ["Oversize Front", "Oversize Back"]]) {
     for (const inkChanges of [0, 1, 3]) {
       for (const needBy of [NINE_DAYS, TEN_DAYS]) {
         test(`${printLocations.join(" + ")}, ${inkChanges} ink changes, ${needBy}`, () => {
@@ -166,6 +208,10 @@ describe("the shop's copies agree with the screen", () => {
           const input = { quoteNumber: "GS-T", order, artworkAnalysis: null };
           const plan = buildPrintavoQuotePlan(input as never);
           assert.equal(printavoBill(plan).preTax, pricing.total);
+          assert.equal(
+            plan.feeLineItems.some((row) => row.description.includes(", plus sleeve 31 x $1.03")),
+            printLocations.includes("Sleeve")
+          );
 
           const change = plan.feeLineItems.find(
             (row) => row.itemNumber === "GORILLA-APPAREL-INK-CHANGE"

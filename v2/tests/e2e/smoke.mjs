@@ -1267,6 +1267,15 @@ try {
       /\$50\.00 a screen/.test(await oversizeBack.innerText())
     );
     await oversizeBack.click();
+    const sleeve = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Sleeve/ })
+      .first();
+    check(
+      `fees ${door}: the sleeve names what it adds`,
+      /\$1\.03 a shirt/.test(await sleeve.innerText())
+    );
+    await sleeve.click();
     const changes = page.locator('[data-testid="ink-changes"]');
     check(`fees ${door}: ink changes start at none`, /\$30\.00/.test(await changes.innerText()) &&
       (await changes.locator('button[aria-pressed="true"]').innerText()) === "None");
@@ -1297,13 +1306,15 @@ try {
     if (order) {
       const pricing = order.pricing || {};
       check(
-        `fees ${door}: both oversize placements`,
-        JSON.stringify(order.product?.printLocations) === '["Oversize Front","Oversize Back"]',
+        `fees ${door}: both oversize placements and a sleeve`,
+        JSON.stringify(order.product?.printLocations) ===
+          '["Oversize Front","Oversize Back","Sleeve"]' && pricing.sleeveExtraUnit === 1.03,
         JSON.stringify(order.product?.printLocations)
       );
       check(
         `fees ${door}: $50 a screen and $30 for the ink change`,
-        pricing.setupTotal === 2 * 50 * pricing.inkColorCount && pricing.inkChangeTotal === 30,
+        pricing.setupTotal === (2 * 50 + 25) * pricing.inkColorCount &&
+          pricing.inkChangeTotal === 30,
         JSON.stringify([pricing.inkColorCount, pricing.setupTotal, pricing.inkChangeTotal])
       );
       check(

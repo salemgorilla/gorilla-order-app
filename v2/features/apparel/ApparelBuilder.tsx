@@ -8,7 +8,7 @@ import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { EmbroideryOptions } from "./EmbroideryOptions";
 import InkChanges from "./InkChanges";
-import { hasOversizeScreens } from "../../lib/apparel-pricing";
+import { hasOversizeScreens, sleeveExtraUnit } from "../../lib/apparel-pricing";
 import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import { inkChangeCount } from "../../lib/ink-changes";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
@@ -854,6 +854,8 @@ export default function ApparelBuilder({
                     {/* A deal's price covers its screens; a transfer has none. */}
                     {!isDtf && !fixedDeal && hasOversizeScreens([location]) &&
                       `. $${apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} a screen`}
+                    {!isDtf && !fixedDeal && sleeveExtraUnit([location]) > 0 &&
+                      `. $${sleeveExtraUnit([location]).toFixed(2)} a shirt over a front print`}
                   </span>
                 )}
               </button>

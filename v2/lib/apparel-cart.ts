@@ -1,4 +1,4 @@
-import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
+import { locationColorCounts, priceApparelRun, sleeveExtraUnit } from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
@@ -124,6 +124,8 @@ export type ApparelCartQuote = {
   garmentUnitPrice: number;
   underbaseFeePerPiece: number;
   printUnitPrice: number;
+  /** See ApparelPricingResult: part of printTotal, on every shirt ordered. */
+  sleeveExtraUnit?: number;
   printTotal: number;
   setupTotal: number;
   /** Ink changes, at the flat fee each. Not a screen, so not in setupTotal. */
@@ -250,6 +252,11 @@ export function quoteApparelCart(
 
   const row = run.garmentRow;
 
+  // Already inside run.printTotal; carried so the screens and Printavo can
+  // name it. Screen printing only: DTF is priced by size, stitches by count.
+  const sleeveUnit =
+    print.dtf || print.embroidery ? 0 : sleeveExtraUnit(print.printLocations);
+
   // Setup, per the rule: once for the quote, or once per garment line. DTF
   // setup is per image by Gabe's own words, and digitizing is once per design,
   // so the flag reaches neither.
@@ -276,6 +283,7 @@ export function quoteApparelCart(
     garmentUnitPrice: round2(run.garmentTotal / quantity),
     underbaseFeePerPiece: 0,
     printUnitPrice: run.printUnitPrice,
+    ...(sleeveUnit > 0 ? { sleeveExtraUnit: sleeveUnit } : {}),
     printTotal: run.printTotal,
     setupTotal: round2(setupTotal),
     ...(inkChangeTotal > 0 ? { inkChangeTotal } : {}),

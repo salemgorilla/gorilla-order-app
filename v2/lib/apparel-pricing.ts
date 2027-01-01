@@ -41,8 +41,10 @@ export type ApparelPricingResult = {
       on a flat-price deal, which has no blank line. */
   garmentRow: GarmentRow | null;
   garmentTotal: number;
-  /** Print per piece across ALL locations, at the charged tier. */
+  /** The matrix's print per piece across ALL locations, at the charged tier. */
   printUnitPrice: number;
+  /** What sleeve prints add to each shirt ordered. Absent without one. */
+  sleeveExtraUnit?: number;
   printTotal: number;
   setupTotal: number;
   /** Set by the cart (lib/apparel-cart.ts) when the run has ink changes. */
@@ -63,7 +65,7 @@ export type ApparelPricingResult = {
    * The piece count the PRINT charge was computed at. Equal to the quantity
    * except just under a price break, where it is the next tier's minimum —
    * never pay more than you would for more shirts. printTotal is always
-   * printUnitPrice × this, never × quantity.
+   * printUnitPrice × this, never × quantity, plus sleeveExtraUnit × quantity.
    */
   printTierQuantity: number;
 };
@@ -194,6 +196,19 @@ export function screenSetupTotal(
   );
 }
 
+/**
+ * What the sleeve prints on an order add to each shirt: one extra per sleeve
+ * placement. Zero without one.
+ */
+export function sleeveExtraUnit(printLocations: readonly string[] = []): number {
+  const { sleeveExtraPerPiece, sleeveLocations } = apparelPricingConfig;
+
+  return round2(
+    printLocations.filter((location) => sleeveLocations.includes(location)).length *
+      sleeveExtraPerPiece
+  );
+}
+
 /** Does this order burn oversize screens? For the words beside the figure. */
 export function hasOversizeScreens(printLocations: readonly string[]): boolean {
   return printLocations.some((location) =>
@@ -235,12 +250,13 @@ export function priceApparelRun(input: {
    */
   colorsByLocation: number[];
   garmentTotalAt: (row: GarmentRow) => number;
-  /** The same placements by name, in the same order, for their screen rate. */
+  /** The same placements by name, in the same order: screen rate and sleeves. */
   printLocations?: string[];
 }): {
   tier: ApparelMatrixTier;
   printUnitPrice: number;
   printTierQuantity: number;
+  sleeveExtraUnit?: number;
   printTotal: number;
   garmentTotal: number;
   setupTotal: number;
@@ -252,6 +268,10 @@ export function priceApparelRun(input: {
     ? input.colorsByLocation
     : [1];
   const own = tierFor(quantity);
+  // Charged on the shirts ordered, never on a bigger tier's minimum, so a
+  // sleeve is the same amount over the front at every count. It is equal in
+  // every candidate, so it never moves which one wins.
+  const sleeveUnit = sleeveExtraUnit(input.printLocations);
 
   const candidates = [own, ...tiersAscending().filter((t) => t.minQuantity > quantity)];
 
@@ -271,12 +291,20 @@ export function priceApparelRun(input: {
       )
     );
     const printTierQuantity = Math.max(quantity, tier.minQuantity);
-    const printTotal = round2(printUnitPrice * printTierQuantity);
+    const printTotal = round2(printUnitPrice * printTierQuantity + sleeveUnit * quantity);
     const garmentTotal = round2(input.garmentTotalAt(tier.garmentRow));
     // A screen per colour per location — so it is the colours across the
     // whole job, not one location's count multiplied up.
     const setupTotal = screenSetupTotal(colorsByLocation, input.printLocations);
-    const candidate = { tier, printUnitPrice, printTierQuantity, printTotal, garmentTotal, setupTotal };
+    const candidate = {
+      tier,
+      printUnitPrice,
+      printTierQuantity,
+      ...(sleeveUnit > 0 ? { sleeveExtraUnit: sleeveUnit } : {}),
+      printTotal,
+      garmentTotal,
+      setupTotal,
+    };
 
     if (best === null || printTotal + garmentTotal < best.printTotal + best.garmentTotal) {
       best = candidate;
@@ -324,6 +352,7 @@ export function calculateApparelPricing({
     garmentRow: run.tier.garmentRow,
     garmentTotal: run.garmentTotal,
     printUnitPrice: run.printUnitPrice,
+    ...(run.sleeveExtraUnit ? { sleeveExtraUnit: run.sleeveExtraUnit } : {}),
     printTotal: run.printTotal,
     setupTotal: run.setupTotal,
     total,

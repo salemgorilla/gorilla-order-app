@@ -289,7 +289,7 @@ put the real data on screen:
 | Datum | Where it lives | Where the customer meets it |
 |---|---|---|
 | `GORILLA-*` item numbers | `lib/sku.ts` — the one spelling; `lib/printavo.ts` builds every invoice row from it | "Invoice line" on every design in the review card; a mono line under each design on the confirmation ticket; the family (`GORILLA-DECAL` / `-SIGN` / `-APPAREL`) as the review card's chip |
-| The address, the industry code, the year | `lib/shop.ts` | Footer (address, phone, "since 2003", NAICS 323111), pickup notice |
+| The address, the year | `lib/shop.ts` | Footer (address, phone, "since 2003"), pickup notice |
 | Minimums and the tax rate | `lib/signs-pricing-config.ts`, `lib/tax.ts` | The three terms under the price anchor and the footer's one line of terms — read live, so they cannot lag the config |
 | The reference sticker's SKU and material | `lib/reference-quote.ts` + `SKU.DECAL` | The mono line inside the price anchor |
 
@@ -309,10 +309,8 @@ it. Printed on Canal Street." is two things the app can prove. Copy that
 could head any quote tool in the category ("made simple") was the failure
 the guide names first, and it is gone.
 
-**The NAICS code is the filed one, not the guide's.** The guide guessed
-323113 (screen printing); Gabe's paperwork says 323111, Commercial Printing
-(except Screen and Books), and the paperwork wins (Gabe, 2026-09-07). The
-founding year is 2003 (Gabe, same day) and sits in the footer eyebrow as
-"est. 2003". Both live in `lib/shop.ts` — provenance is only furniture if
-it is true, and these two were kept off screen until Gabe supplied them.
+**No industry code on customer screens.** The footer carried a NAICS code
+until Gabe took it off (2027-01-01: "No need for industry code to be
+displayed"). The founding year is 2003 (Gabe, 2026-09-07) and lives in
+`lib/shop.ts`; provenance is only furniture if it is true.
 

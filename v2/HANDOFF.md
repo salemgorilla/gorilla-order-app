@@ -94,8 +94,8 @@ call changed. Full rules in `DESIGN-SYSTEM.md`.
   inbox), the proof picture's "GORILLA LABS" strip (`lib/sticker-proof.ts`),
   and the subscriber ledger's lines. Changing those changes what is sent or
   stored, which is a separate decision.
-- **Open for Gabe:** the footer shows NAICS 323111, from his paperwork
-  (2026-09-07). 323113 has come up since. Nothing was changed.
+- **Industry code:** taken out of the footer the same day (Gabe: "No need for
+  industry code to be displayed").
 
 ## Next Level 3600 in place of both Bella+Canvas tees, 2027-01-01
 

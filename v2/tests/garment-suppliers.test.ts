@@ -396,7 +396,11 @@ describe("SanMar's live service, when it is switched on", () => {
     assert.equal(item({ casePrice: "4", myPrice: "2", salePrice: "3", incentivePrice: "2" }), 2);
     assert.equal(item({ casePrice: "4", myPrice: "3.5", salePrice: "", incentivePrice: "3.5" }), 3.5);
     assert.equal(item({ casePrice: "4", myPrice: "", salePrice: "3", incentivePrice: "" }), 4);
-    assert.equal(item({ casePrice: "", myPrice: "3", salePrice: "3", incentivePrice: "" }), 3);
+    // Only the sale price was sent: no price, so the one on file stands.
+    assert.equal(
+      item({ casePrice: "", myPrice: "3", salePrice: "3", incentivePrice: "" }),
+      undefined
+    );
   });
 
   test("an empty element is nothing, and does not swallow the next one", () => {

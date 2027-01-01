@@ -34,37 +34,37 @@ export default function ArtworkGuidance({
 
   const specs: { label: string; detail: string }[] = [
     {
-      label: "BEST",
+      label: "Best",
       detail:
         "Vector art — AI, EPS or PDF. Scales to any size with no quality loss. Convert all fonts to outlines first, or they may reflow on our machine.",
     },
     {
-      label: "GOOD",
+      label: "Good",
       detail:
         paper?.good ??
         "PNG or JPG at 300 DPI at the finished print size. A 2\" sticker needs roughly 600 × 600 pixels; a 3' banner needs far more.",
     },
     {
-      label: "AVOID",
+      label: "Avoid",
       detail:
         "Screenshots, images pulled from a website, or anything saved from social media. These are 72 DPI and print soft and pixelated.",
     },
     paper
-      ? { label: "BLEED", detail: paper.bleed }
+      ? { label: "Bleed", detail: paper.bleed }
       : {
-          label: "CUT LINE",
+          label: "Cut line",
           detail:
             "For a custom die-cut shape, draw the cut path in pure magenta (#FF00FF). We detect it automatically and cut to it.",
         },
     paper
-      ? { label: "SAFE AREA", detail: paper.safe }
+      ? { label: "Safe area", detail: paper.safe }
       : {
-          label: "BACKGROUND",
+          label: "Background",
           detail:
             "Stickers print on white vinyl. Save with a transparent background so nothing prints where you do not want ink.",
         },
     {
-      label: "COLOR",
+      label: "Color",
       detail:
         "Send CMYK if you have it. RGB files are converted for press, and bright screen colors can shift slightly when they do.",
     },
@@ -98,7 +98,7 @@ export default function ArtworkGuidance({
             key={spec.label}
             className="grid grid-cols-1 gap-1 px-5 py-3 sm:grid-cols-[5.5rem_1fr] sm:gap-4"
           >
-            <dt className="text-fine font-semibold lowercase text-[var(--ink-black)] first-letter:uppercase">{spec.label}</dt>
+            <dt className="text-fine font-semibold text-[var(--ink-black)]">{spec.label}</dt>
             <dd className="text-fine text-[var(--ink-muted)]">{spec.detail}</dd>
           </div>
         ))}

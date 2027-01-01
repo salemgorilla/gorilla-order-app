@@ -5400,7 +5400,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
       </div>
 
       {currentStepId !== "product" && (
-        <div className="spec shrink-0 border-2 border-[var(--ink-black)] bg-[var(--paper)] px-4 py-2 text-spec text-[var(--ink-muted)]">
+        <div className="on-ash shrink-0 self-start bg-[var(--ash)] px-3 py-1.5 text-spec font-semibold text-[var(--ink-muted)]">
           {flowLabel}
         </div>
       )}
@@ -6402,7 +6402,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
                   </button>
                 );
               })}
-            <span className="spec ml-auto border-2 border-[var(--ink-black)] px-3 py-1 text-spec text-[var(--ink-muted)]">
+            <span className="on-ash ml-auto bg-[var(--ash)] px-3 py-1.5 text-spec font-semibold text-[var(--ink-muted)]">
               {flowLabel}
             </span>
           </div>

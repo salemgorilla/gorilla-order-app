@@ -61,7 +61,7 @@
   .tile:hover .go{background:var(--purple);color:var(--white)}
   @media (min-width:620px){.grid{grid-template-columns:1fr 1fr}}
   .more{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:40px}
-  @media (max-width:619px){.more .btn{width:100%}}
+  @media (max-width:619px){.more .btn{width:100%}header .num{display:none}}
   footer{margin-top:auto;background:var(--black);color:var(--white);padding:24px 0 calc(24px + env(safe-area-inset-bottom));font-size:16px}
   footer p+p{margin-top:4px}
   @media (prefers-reduced-motion:reduce){#intro{display:none}}
@@ -85,7 +85,7 @@
 
 <header><div class="wrap">
   <p class="lock"><img src="/brand/gorilla-face-small.png" alt="" width="128" height="133"><span><i>Gorilla Printing</i> <b>Order</b></span></p>
-  <a class="btn" href="tel:+19787457755">(978) 745-7755</a>
+  <a class="btn" href="tel:+19787457755" aria-label="Call (978) 745-7755"><span>Call<span class="num"> (978) 745-7755</span></span></a>
 </div></header>
 
 <main>
@@ -112,13 +112,15 @@
 
   <div class="wrap more">
     <a class="btn" href="https://labs.gorillasalem.com/">Something else? See everything</a>
-    <a class="btn" href="tel:+19787457755">Call the shop</a>
+    <a class="btn" href="tel:+19787457755">Call the shop: (978) 745-7755</a>
   </div>
 </main>
 
 <footer><div class="wrap">
   <p>Screen printing, embroidery, DTF and signs on Canal Street since 2003.</p>
   <p>47 Canal Street, Salem, Massachusetts</p>
+  <p>gorillasalem.com</p>
+  <p>@salemgorilla</p>
 </div></footer>
 
 <script>

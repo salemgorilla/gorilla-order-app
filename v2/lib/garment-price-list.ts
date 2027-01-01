@@ -365,6 +365,67 @@ export const GARMENT_STYLES: ListedStyle[] = [
   // The rest of the short lists (lib/apparel-catalog.ts), read off both sites
   // on 2026-12-30 and limited to the colors a shop is asked for. No SanMar name
   // means SanMar does not sell it and S&S does.
+  // Gabe, 2027-01-01: "Let's use next level 3600 instead of Bella canvas 3001",
+  // then "Swap the 3001CVC too". Read off both suppliers that day. Every color
+  // costs the same at S&S. It comes to 6XL in seven colors; the app stops at
+  // 5XL. SanMar's Coyote Brown has no photo or sizes on file, so it is left out.
+  {
+    catalogStyle: "NL3600",
+    brandName: "Next Level",
+    styleName: "3600",
+    sanmarStyle: "NL3600",
+    colors: colors([
+      ["White", "White", "White", "#FFFFFF", "color", "XS-5XL", 41010, 34129],
+      ["Black", "Black", "Black", "#19191D", "color", "XS-5XL", 40991, 34090],
+      ["Antique Gold", "Antique Gold", "AntqGold", "#E29121", "color", "XS-3XL", 72026, 34088],
+      ["Banana Cream", "Banana Cream", "BananaCrm", "#FED68C", "color", "XS-3XL", 40990, 34089],
+      ["Blue Jean", "Blue Jean", "BlueJean", "#647586", "color", "XS-3XL", 108717, 34091],
+      ["Bone", "Bone", "Bone", "#EEEAE4", "color", "XS-3XL", 116031, 35366],
+      ["Cardinal", "Cardinal", "Cardinal", "#6B0F22", "color", "XS-4XL", 40992, 34092],
+      ["Classic Orange", "Classic Orange", "ClscOrange", "#FA5B1F", "color", "XS-3XL", 55243, 34093],
+      ["Clay", "Clay", "Clay", "#A25122", "color", "XS-3XL", 116033, 35367],
+      ["Cool Blue", "Cool Blue", "CooBlue", "#043C67", "color", "XS-4XL", 43904, 34094],
+      ["Cream", "Cream", "Cream", "#D0BEAB", "color", "XS-3XL", 40999, 34095],
+      ["Dark Chocolate", "Dark Chocolate", "DKChocolte", "#332321", "color", "XS-3XL", 40993, 34096],
+      ["Desert Pink", "Desert Pink", "DesertPink", "#DAA09A", "color", "XS-4XL", 79785, 34097],
+      ["Forest Green", "Forest Green", "ForestGrn", "#263F35", "color", "XS-3XL", 43906, 34098],
+      ["Gold", "Gold", "Gold", "#FAA313", "color", "XS-3XL", 43907, 34099],
+      ["Graphite Black", "Graphite Black", "GrphBlack", "#302B31", "color", "XS-3XL", 89879, 34100],
+      ["Heather Grey", "Heather Gray", "HthrGray", "#BCB9C1", "color", "XS-5XL", 40994, 34101],
+      ["Heavy Metal", "Heavy Metal", "HeavyMetal", "#474747", "color", "XS-5XL", 40995, 34102],
+      ["Hot Pink", "Hot Pink", "HotPink", "#F76A95", "color", "XS-3XL", 141204, 34134],
+      ["Indigo", "Indigo", "Indigo", "#4A545D", "color", "XS-4XL", 40996, 34103],
+      ["Kelly Green", "Kelly Green", "KellyGreen", "#15844D", "color", "XS-4XL", 40997, 34104],
+      ["Light Blue", "Light Blue", "LightBlue", "#C4D6E3", "color", "XS-3XL", 40998, 34105],
+      ["Light Grey", "Light Gray", "LightGray", "#B7ADA9", "color", "XS-4XL", 41000, 34106],
+      ["Light Olive", "Light Olive", "LightOlive", "#91876C", "color", "XS-3XL", 41001, 34107],
+      ["Light Pink", "Light Pink", "LightPink", "#F0B6BC", "color", "XS-3XL", 43905, 34108],
+      ["Maroon", "Maroon", "Maroon", "#592732", "color", "XS-3XL", 43908, 34109],
+      ["Mauve", "Mauve", "Mauve", "#B76970", "color", "XS-3XL", 96033, 34110],
+      ["Midnight Navy", "Midnight Navy", "MdntNavy", "#21232F", "color", "XS-5XL", 41004, 34111],
+      ["Military Green", "Military Green", "MilGreen", "#675D49", "color", "XS-3XL", 41002, 34112],
+      ["Natural", "Natural", "Natural", "#ECDFCF", "color", "XS-4XL", 41003, 34113],
+      ["Oatmeal", "Oatmeal", "Oatmeal", "#E6E3DE", "color", "XS-3XL", 89881, 34114],
+      ["Oxblood", "Oxblood", "Oxblood", "#41282C", "color", "XS-4XL", 104521, 34115],
+      ["Peri Blue", "Peri Blue", "PeriBlue", "#7F96C7", "color", "XS-3XL", 108718, 34116],
+      ["Purple Rush", "Purple Rush", "PurpleRush", "#553A78", "color", "XS-3XL", 41007, 34117],
+      ["Red", "Red", "Red", "#CC0634", "color", "XS-5XL", 41006, 34118],
+      ["Royal", "Royal", "Royal", "#073A77", "color", "XS-5XL", 41005, 34119],
+      ["Royal Pine", "Royal Pine", "RoyalPine", "#596E62", "color", "XS-3XL", 96035, 34120],
+      ["Sand", "Sand", "Sand", "#D8C8BB", "color", "XS-3XL", 43909, 34121],
+      ["Shiitake", "Shiitake", "Shiitake", "#8A7875", "color", "XS-3XL", 116034, 35368],
+      ["Stonewash Denim", "Stonewash Denim", "StnwshDnm", "#99AEBC", "color", "XS-3XL", 96037, 34122],
+      ["Tahiti Blue", "Tahiti Blue", "TahitiBlue", "#03A7BB", "color", "XS-3XL", 41009, 34123],
+      ["Tan", "Tan", "Tan", "#B9A58D", "color", "XS-3XL", 108719, 34124],
+      ["Teal", "Teal", "Teal", "#05889E", "color", "XS-3XL", 96032, 34125],
+      ["Turquoise", "Turquoise", "Turquoise", "#028BBE", "color", "XS-4XL", 41008, 34126],
+      ["Warm Grey", "Warm Gray", "WarmGray", "#877E73", "color", "XS-3XL", 41380, 34127],
+      ["Watermelon", "Watermelon", "Watermelon", "#FD5250", "color", "XS-3XL", 108720, 34128],
+    ]),
+  },
+  // OFF THE SHORT LIST since 2027-01-01, like the 3001CVC ("7584") above: the
+  // Next Level 3600 replaced both. They stay here so a page left open from
+  // before the swap, and the shop's note on such an order, still name them.
   {
     catalogStyle: "BC3001",
     brandName: "BELLA + CANVAS",

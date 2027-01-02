@@ -652,13 +652,19 @@ export function apparelOffers(
     const updates: Partial<ApparelQuote> = {
       printLocations: togglePlacement(locations, "Back"),
       inkColorsByLocation: { ...quote.inkColorsByLocation, Back: inkLabel(1) },
+      // Like the front: a base on the back alone would double their minimum.
+      ...(quote.whiteBaseOff.includes(locations[0])
+        ? { whiteBaseOff: [...quote.whiteBaseOff, "Back"] }
+        : {}),
     };
     const then = priceApparel(state, { quote: updates });
     rows.push({
       id: "apparel_back_print",
       kind: "more",
       title: isDtf ? "Add a full back print" : "Add a 1-color back print",
-      detail: `${money((then.total - now.total) / now.quantity)} more a piece, setup included.`,
+      detail: `${money((then.total - now.total) / now.quantity)} more a piece, setup included.${
+        updates.whiteBaseOff ? " No white base, like the front." : ""
+      }`,
       delta: cents(then.total - now.total),
       action: "Add the back",
       change: { type: "apparel-print", updates },

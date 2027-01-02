@@ -115,6 +115,21 @@ Prices and rules: PRICING.md §6. 12 dad hats, new design: $246.68 by card.
 - The beanie and hat deals stay closed. Their crossed-out regular prices read
   $194.16 and $262.68.
 
+## The white base is a choice, 2027-01-02 — same draft PR, not live
+
+Gabe: "not all 1 color images on a dark tee need an underbase. That should be
+optional." `lib/white-base.ts` decides where the choice shows; `whiteBaseOff` on
+the quote is the pick; `whiteBaseAt` in `lib/apparel-pricing.ts` is the one
+reading the price, screens and minimum share.
+
+- Dark tees with 1 ink color, print by print, sleeves included. It starts on.
+  Off, that print is 1 screen, the 1 color price and the 12 minimum.
+- 2 colors or more keep the base. So does everything when a dark garment that is
+  not a tee is on the order, because one design prints on all of it. Hoodies are
+  asked of Gabe and not answered yet.
+- `product.whiteBase` on the payload ("Front: NO · Back: yes") is in the shop's
+  email and the Printavo production note whenever the choice was there, on or off.
+
 ## The three tee deals are off, 2027-01-02 — same draft PR, not live
 
 Gabe: "End them in the test." `TEE_DEAL_SWITCH` in `lib/tee-deal.ts` is the one
@@ -127,7 +142,7 @@ their tests stay, so turning it on brings all of it back.
   $205.00, $277.00 and $316.16 before sizes are entered; $198.88, $264.76 and
   $303.92 all S to XL.
 - 12 dark tees in 1 color were a deal. On the list the underbase is a second
-  color, so they start at 24.
+  color, so they start at 24 unless the white base is turned off.
 - The order page's strip and the deals page now have one deal to order, the 50
   stickers. The two embroidery cards still say ordering opens soon.
 

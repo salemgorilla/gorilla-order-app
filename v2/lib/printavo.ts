@@ -1910,6 +1910,9 @@ export function buildPrintavoQuotePlan(input: {
                 : [`DTF setup counts ${dtfImagesLabel(product)}: check against the art`]),
             ]
           : []),
+        ...(str(product.whiteBase)
+          ? [`WHITE BASE UNDER THE INK: ${str(product.whiteBase)}`]
+          : []),
         ...(num(pricing.inkChangeTotal) > 0
           ? ["Ink changes on this run: check with the customer which shirts get which ink."]
           : []),

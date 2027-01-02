@@ -60,6 +60,8 @@ export const defaultApparelQuote = {
    * written before the field existed still prices correctly.
    */
   inkColorsByLocation: {} as Record<string, string>,
+  /** Placements the customer turned the white base off for (lib/white-base.ts). */
+  whiteBaseOff: [] as string[],
   /**
    * Screen printing or DTF transfers (lib/dtf.ts). One method for the whole
    * quote, like the artwork. DTF asks for a size per placement instead of an

@@ -1,4 +1,4 @@
-import { locationColorCounts } from "./apparel-pricing";
+import { locationColorCounts, whiteBaseAt } from "./apparel-pricing";
 
 /**
  * MINIMUM PIECES — set by how many ink colours the design prints.
@@ -59,6 +59,7 @@ export function designColorCount(spec: {
   inkColors: string;
   inkColorsByLocation?: Record<string, string>;
   hasUnderbase?: boolean;
+  whiteBaseOff?: string[];
 }): number {
   return Math.max(
     ...locationColorCounts({
@@ -66,6 +67,7 @@ export function designColorCount(spec: {
       inkColors: spec.inkColors,
       inkColorsByLocation: spec.inkColorsByLocation,
       hasUnderbase: Boolean(spec.hasUnderbase),
+      whiteBaseOff: spec.whiteBaseOff,
     })
   );
 }
@@ -83,7 +85,11 @@ const colorWords = (colors: number) =>
 export function screenPrintMinimumMessage(
   pieces: number,
   colors: number,
-  options: { underbase?: boolean } = {}
+  options: {
+    underbase?: boolean;
+    /** The count with every white base they may turn off turned off. */
+    colorsWithoutBase?: number;
+  } = {}
 ): string | null {
   const minimum = screenPrintMinimum(colors);
   const have = Math.max(0, Math.floor(pieces) || 0);
@@ -91,6 +97,16 @@ export function screenPrintMinimumMessage(
 
   const short = minimum - have;
   const underbase = Boolean(options.underbase);
+
+  // The white base is theirs to turn off (lib/white-base.ts), and it is what
+  // moved the minimum: say so, and what it would be without.
+  const without = screenPrintMinimum(options.colorsWithoutBase ?? colors);
+  if (without < minimum) {
+    return `With the white base, this design prints ${colorWords(colors)} and starts at ${minimum} pieces. You have ${have}, so add ${short} more, or turn off the white base${
+      have >= without ? "" : ` and add ${without - have} more`
+    } (${without} minimum).`;
+  }
+
   const lead = underbase
     ? `On a dark garment the white underbase counts as a color, so this design prints ${colorWords(colors)} and starts at ${minimum} pieces.`
     : minimum === SCREEN_PRINT_MINIMUMS[0].minimum
@@ -111,4 +127,18 @@ export function screenPrintMinimumMessage(
     : "";
 
   return `${lead} You have ${have}, so add ${short} more${alternative}.`;
+}
+
+/** The same sentence, off the print spec and the white bases that are a choice. */
+export function designMinimumMessage(
+  pieces: number,
+  spec: Parameters<typeof designColorCount>[0],
+  whiteBaseChoices: string[] = []
+): string | null {
+  return screenPrintMinimumMessage(pieces, designColorCount(spec), {
+    underbase: whiteBaseAt({ ...spec, hasUnderbase: Boolean(spec.hasUnderbase) }).some(Boolean),
+    ...(whiteBaseChoices.length
+      ? { colorsWithoutBase: designColorCount({ ...spec, whiteBaseOff: whiteBaseChoices }) }
+      : {}),
+  });
 }

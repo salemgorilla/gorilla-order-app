@@ -108,6 +108,8 @@ export type ApparelCartPrintSpec = {
   /** Per-location ink overrides; a location without one uses `inkColors`. */
   inkColorsByLocation?: Record<string, string>;
   hasUnderbase: boolean;
+  /** Placements printed without the white base (lib/white-base.ts). */
+  whiteBaseOff?: string[];
   /**
    * Present on a DTF quote (lib/dtf.ts): one size per print location. The
    * print is then priced by square inches and the ink fields are not read.
@@ -240,6 +242,7 @@ export function quoteApparelCart(
         inkColors: print.inkColors,
         inkColorsByLocation: print.inkColorsByLocation,
         hasUnderbase: print.hasUnderbase,
+        whiteBaseOff: print.whiteBaseOff,
       });
 
   // THE CORE, shared with the single-garment engine: the tier is chosen

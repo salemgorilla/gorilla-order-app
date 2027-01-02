@@ -145,6 +145,7 @@ export function describePrint(
     inkColorsByLocation?: Record<string, string>;
     embroideryStitches?: number;
     inkChanges?: number;
+    whiteBaseOff?: string[];
   }
 ): string {
   if (isEmbroideryQuote(quote)) return describeEmbroidery(quote);

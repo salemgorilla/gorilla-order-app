@@ -175,7 +175,10 @@ export default function ApparelSummaryCard({
         <div className="flex justify-between gap-4">
           <span>{isEmbroidery ? "Decoration" : isDtf ? "Print" : "Ink"}</span>
           <span className="text-right font-bold text-[var(--ink-black)]">{describePrint(apparelQuote)}
-            {underbase && !flatRate ? " + white underbase" : ""}
+            {/* With a white base turned off, the ink says which prints have one. */}
+            {underbase && !flatRate && apparelQuote.whiteBaseOff.length === 0
+              ? " + white underbase"
+              : ""}
           </span>
         </div>
 

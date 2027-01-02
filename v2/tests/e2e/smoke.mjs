@@ -1172,6 +1172,109 @@ try {
     await page.close();
   }
 
+  // ── Flow 4c: THE WHITE BASE ON A DARK TEE, behind all three doors ─────
+  // Gabe, 2027-01-02: "not all 1 color images on a dark tee need an underbase.
+  // That should be optional" (lib/white-base.ts). On by default, off side by
+  // side, and the pick reaches the summary, the review and the payload.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const pro = door === "/kiosk/pro";
+    const page = await openPage(state, door, door === "/" ? { width: 360, height: 780 } : undefined);
+    const tee = CATALOG.products[0];
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({
+        json: {
+          ...CATALOG,
+          products: [{ ...tee, colors: [{ ...tee.colors[0], colorName: "Black", colorHex: "#000000" }, ...tee.colors] }],
+        },
+      })
+    );
+    const step = async (number) => {
+      if (!pro) await page.click(`button:has-text("${number}")`);
+    };
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+
+    const base = (placement) => page.locator(`[data-testid="white-base"][data-placement="${placement}"]`);
+    const total = async () => {
+      await page.waitForTimeout(250);
+      return moneyIn(await page.locator("[data-estimate-bar] .sr-only").first().innerText())[0];
+    };
+    check(
+      `white base ${door}: starts on, in plain words`,
+      (await base("Front").locator('button[aria-pressed="true"]').innerText()) === "White base" &&
+        /Dark or muted ink can go without it/.test(await base("Front").innerText())
+    );
+    const on = await total();
+    await base("Front").locator("button", { hasText: "No white base" }).click();
+    const off = await total();
+    check(`white base ${door}: off takes a screen and a color off 24`, Math.abs(on - off - 39.16) < 0.005, `${on} ${off}`);
+
+    const count = page.getByLabel("How many do you need?");
+    await count.fill("12");
+    await page.waitForTimeout(250);
+    check(`white base ${door}: 12 is enough with it off`, (await page.locator('[data-testid="apparel-minimum-notice"]').count()) === 0);
+    await base("Front").locator("button").first().click();
+    await page.waitForTimeout(250);
+    check(
+      `white base ${door}: on, 12 is told why 24 and how to keep 12`,
+      /starts at 24 pieces.*turn off the white base \(12 minimum\)/.test(await page.innerText('[data-testid="apparel-minimum-notice"]'))
+    );
+    await base("Front").locator("button", { hasText: "No white base" }).click();
+    await count.fill("24");
+
+    await page.locator("button[aria-pressed]").filter({ hasText: /^Back/ }).first().click();
+    const inks = (placement) =>
+      page.locator(`h3:text-is("Ink colors — ${placement}")`).locator("xpath=..");
+    // Said per placement, so the art's own color count does not move them.
+    for (const placement of ["Front", "Back"]) await inks(placement).getByRole("button", { name: "1 color", exact: true }).click();
+    check(`white base ${door}: the back is its own choice`, (await base("Back").locator('button[aria-pressed="true"]').innerText()) === "White base");
+    await inks("Back").getByRole("button", { name: "2 colors", exact: true }).click();
+    await page.waitForTimeout(150);
+    check(`white base ${door}: no choice for 2 colors`, (await base("Back").count()) === 0);
+    await inks("Back").getByRole("button", { name: "1 color", exact: true }).click();
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    check(`white base ${door}: nothing runs off the side`, wide <= 1, `${wide}px`);
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-base.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await step("04");
+    await page.locator("input[id*=ame]:not(#staff-name), input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    const said = "Front 1 color, no white base · Back 1 color + white base";
+    check(`white base ${door}: the review says each side`, (await reviewText(page)).includes(said));
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(
+      `white base ${door}: the shop gets the pick and three screens`,
+      order?.product?.inkColors === said &&
+        order?.product?.whiteBase === "Front: NO · Back: yes" &&
+        order?.pricing?.setupTotal === 75,
+      JSON.stringify([order?.product?.inkColors, order?.product?.whiteBase, order?.pricing?.setupTotal])
+    );
+    await page.close();
+  }
+
   // ── Flow 5: DTF on the order page, the counter kiosk and the Pro Desk ──
   // One form behind three doors (Gabe, 2026-12-29: DTF in the quoting app,
   // the kiosk and Pro Desk). 24 tees, left chest plus full back, submitted

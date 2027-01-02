@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import OptionSelector from "../../components/OptionSelector";
 import { GarmentRequestEntry } from "./GarmentRequest";
@@ -8,6 +8,7 @@ import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { EmbroideryOptions } from "./EmbroideryOptions";
 import InkChanges from "./InkChanges";
+import WhiteBaseChoice from "./WhiteBaseChoice";
 import { hasOversizeScreens, sleeveExtraUnit } from "../../lib/apparel-pricing";
 import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import { inkChangeCount } from "../../lib/ink-changes";
@@ -62,6 +63,9 @@ type Props = {
   onSelectInkColors: (inkColors: string) => void;
   /** Ink for ONE placement — Gabe: "Front is 2 color, back is 1." */
   onSelectLocationInkColors: (location: string, inkColors: string) => void;
+  /** Prints whose white base is a choice, and the pick (lib/white-base.ts). */
+  whiteBaseChoices?: string[];
+  onSetWhiteBase?: (location: string, on: boolean) => void;
   /** Screen printing or DTF, and DTF's own answers (lib/dtf.ts). */
   onUpdatePrintMethod: (updates: {
     printMethod?: PrintMethod;
@@ -139,6 +143,8 @@ export default function ApparelBuilder({
   onTogglePrintLocation,
   onSelectInkColors,
   onSelectLocationInkColors,
+  whiteBaseChoices = [],
+  onSetWhiteBase,
   onUpdatePrintMethod,
   onOpenRequest,
   onUpdateSizeQuantity,
@@ -152,6 +158,9 @@ export default function ApparelBuilder({
   const isDtf = !fixedDeal && isDtfQuote(apparelQuote);
   const isEmbroidery = !fixedDeal && isEmbroideryQuote(apparelQuote);
   const oneSize = isOneSize(selectedSsColor);
+  const noWhiteBase =
+    apparelQuote.whiteBaseOff.length > 0 &&
+    apparelQuote.whiteBaseOff.length === apparelQuote.printLocations.length;
   // Which of the chart's placements this garment takes (a hoodie's hood and
   // pocket rule some out) — lib/print-placements.ts.
   const family = garmentFamily({
@@ -903,18 +912,26 @@ export default function ApparelBuilder({
         />
       ) : apparelQuote.printLocations.length > 0 ? (
         apparelQuote.printLocations.map((location) => (
-          <OptionSelector
-            key={location}
-            title={`Ink colors — ${location}`}
-            options={inkOptions}
-            selected={
-              apparelQuote.inkColorsByLocation?.[location] ||
-              apparelQuote.inkColors
-            }
-            onSelect={(inkColors) =>
-              onSelectLocationInkColors(location, inkColors)
-            }
-          />
+          <Fragment key={location}>
+            <OptionSelector
+              title={`Ink colors — ${location}`}
+              options={inkOptions}
+              selected={
+                apparelQuote.inkColorsByLocation?.[location] ||
+                apparelQuote.inkColors
+              }
+              onSelect={(inkColors) =>
+                onSelectLocationInkColors(location, inkColors)
+              }
+            />
+            {whiteBaseChoices.includes(location) && (
+              <WhiteBaseChoice
+                location={location}
+                on={!apparelQuote.whiteBaseOff.includes(location)}
+                onSelect={(on) => onSetWhiteBase?.(location, on)}
+              />
+            )}
+          </Fragment>
         ))
       ) : (
         <OptionSelector
@@ -981,7 +998,7 @@ export default function ApparelBuilder({
                 Underbase
               </p>
               <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
-                {isLightGarment(apparelQuote.garmentColor)
+                {isLightGarment(apparelQuote.garmentColor) || noWhiteBase
                   ? "+0"
                   : "+1 white"}
               </p>
@@ -999,7 +1016,9 @@ export default function ApparelBuilder({
 
           <p className="mt-3 text-spec font-bold leading-5 text-[var(--ink-muted)]">
             This is an estimate. On a dark shirt color the app adds one
-            extra color for a white underbase. White and light colors
+            extra color for a white underbase{whiteBaseChoices.length > 0
+              ? ", unless you turn it off"
+              : ""}. White and light colors
             print without one.
           </p>
         </div>

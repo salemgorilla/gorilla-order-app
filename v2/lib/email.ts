@@ -433,6 +433,7 @@ export function buildQuoteEmail(input: {
           : "Ink Colors",
         str(product.inkColors, "Not specified")
       ),
+      ...(str(product.whiteBase) ? [line("White base", str(product.whiteBase))] : []),
       ...(str(product.printMethod) === "EMBROIDERY"
         ? [line("*** CHECK ***", embroideryShopNote(product))]
         : []),

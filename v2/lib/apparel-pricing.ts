@@ -36,6 +36,8 @@ export type ApparelPricingInput = {
   inkColorsByLocation?: Record<string, string>;
   /** A white underbase on a dark garment — one more colour. */
   hasUnderbase: boolean;
+  /** Placements printed without it (lib/white-base.ts). */
+  whiteBaseOff?: string[];
   /** The garment is a tee (hasTeePrintPrices): it has its own price list. */
   tee?: boolean;
 };
@@ -103,23 +105,51 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * AND back needs two of them. Added to each location's count, then capped
  * there — the cap is named maxColorsPerLocation for exactly this reason.
  */
-export function locationColorCounts(input: {
+export function locationColorCounts(input: InkSpec): number[] {
+  const locations = input.printLocations.length ? input.printLocations : [""];
+  const base = whiteBaseAt(input);
+
+  return locations.map((location, index) =>
+    Math.min(
+      getInkColorCount(inkAt(input, location)) + (base[index] ? 1 : 0),
+      apparelPricingConfig.maxColorsPerLocation
+    )
+  );
+}
+
+type InkSpec = {
   printLocations: string[];
   /** The order-level default, for any location without its own setting. */
   inkColors: string;
   inkColorsByLocation?: Record<string, string>;
+  /** A dark garment is on the run. */
   hasUnderbase: boolean;
-}): number[] {
+  whiteBaseOff?: string[];
+};
+
+const inkAt = (
+  input: Pick<InkSpec, "inkColors" | "inkColorsByLocation">,
+  location: string
+): string => input.inkColorsByLocation?.[location] || input.inkColors;
+
+/**
+ * Which placements print on a white base, in the order of `printLocations`.
+ *
+ * Gabe, 2027-01-02: "not all 1 color images on a dark tee need an underbase.
+ * That should be optional". So a placement can go without one, and only while
+ * its art is a single colour: two or more keep the base whatever the list says.
+ */
+export function whiteBaseAt(input: InkSpec): boolean[] {
   const locations = input.printLocations.length ? input.printLocations : [""];
 
-  return locations.map((location) => {
-    const label = input.inkColorsByLocation?.[location] || input.inkColors;
-
-    return Math.min(
-      getInkColorCount(label) + (input.hasUnderbase ? 1 : 0),
-      apparelPricingConfig.maxColorsPerLocation
-    );
-  });
+  return locations.map(
+    (location) =>
+      input.hasUnderbase &&
+      !(
+        input.whiteBaseOff?.includes(location) &&
+        getInkColorCount(inkAt(input, location)) === 1
+      )
+  );
 }
 
 /**
@@ -134,9 +164,15 @@ export function describeInkColors(input: {
   printLocations: string[];
   inkColors: string;
   inkColorsByLocation?: Record<string, string>;
+  /** As whiteBaseAt reads it: says which prints have the base, once one has not. */
+  whiteBaseOff?: string[];
 }): string {
+  const off = input.printLocations.some((location) => input.whiteBaseOff?.includes(location));
+  const base = off ? whiteBaseAt({ ...input, hasUnderbase: true }) : [];
   const labels = input.printLocations.map(
-    (location) => input.inkColorsByLocation?.[location] || input.inkColors
+    (location, index) =>
+      inkAt(input, location) +
+      (!off ? "" : base[index] ? " + white base" : ", no white base")
   );
 
   if (!labels.length) return input.inkColors;
@@ -495,6 +531,7 @@ export function calculateApparelPricing({
   inkColors,
   inkColorsByLocation,
   hasUnderbase,
+  whiteBaseOff,
   tee = false,
 }: ApparelPricingInput): ApparelPricingResult {
   const safeQuantity = Math.max(1, quantity);
@@ -504,6 +541,7 @@ export function calculateApparelPricing({
     inkColors,
     inkColorsByLocation,
     hasUnderbase,
+    whiteBaseOff,
   });
 
   const unitAt = (row: GarmentRow): number =>

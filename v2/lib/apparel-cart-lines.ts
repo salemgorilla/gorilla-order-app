@@ -426,6 +426,7 @@ export function apparelPrintSpec(
     embroideryStitches?: number;
     embroideryRepeatDesign?: boolean;
     inkChanges?: number;
+    whiteBaseOff?: string[];
     promo?: string;
   },
   extraLines: ExtraGarmentLine[]
@@ -465,6 +466,7 @@ export function apparelPrintSpec(
     inkColors: quote.inkColors,
     inkColorsByLocation: quote.inkColorsByLocation,
     hasUnderbase: anyGarmentNeedsUnderbase(quote.garmentColor, extraLines),
+    ...(quote.whiteBaseOff?.length ? { whiteBaseOff: quote.whiteBaseOff } : {}),
     inkChanges: inkChangeCount(quote),
   };
 }

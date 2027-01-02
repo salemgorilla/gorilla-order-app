@@ -49,6 +49,11 @@ const shirts = (quantity: number, blank = 8) => [
   { id: "a", garmentLabel: "Tee", colorName: "White", garmentUnitPrice: blank, quantity },
 ];
 
+/** Not a tee, so each print reads the matrix (lib/apparel-pricing-config.ts). */
+const crewnecks = (quantity: number) => [
+  { id: "a", garmentLabel: "Crewneck", colorName: "White", garmentUnitPrice: 8, quantity },
+];
+
 describe("the fees as Gabe states them", () => {
   test("25 a screen, 20 DTF, 15 signs and stickers, 50 oversize, 30 ink change", () => {
     assert.equal(apparelPricingConfig.setupFeePerColorPerLocation, 25);
@@ -160,8 +165,8 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
     }
   });
 
-  test("72 shirts, 1 color: 7.44 against 6.44 before the 3%", () => {
-    const sleeve = quoteApparelCart(shirts(72), spec(["Right Sleeve"], "1 color", false));
+  test("72 crewnecks, 1 color: 7.44 against 6.44 before the 3%", () => {
+    const sleeve = quoteApparelCart(crewnecks(72), spec(["Right Sleeve"], "1 color", false));
     assert.equal(cents(sleeve.printTotal / 72), cents(7.44 * 1.03));
     assert.equal(sleeve.sleeveExtraUnit, 1.03);
     assert.equal(
@@ -176,9 +181,9 @@ describe("a screen printed sleeve is $1 a shirt over the same print on the front
     for (const quantity of [12, 24, 47, 72, 73, 144, 300]) {
       for (const ink of ["1 color", "3 colors"]) {
         for (const dark of [false, true]) {
-          const frontBack = quoteApparelCart(shirts(quantity), spec(["Front", "Back"], ink, dark));
+          const frontBack = quoteApparelCart(crewnecks(quantity), spec(["Front", "Back"], ink, dark));
           const both = quoteApparelCart(
-            shirts(quantity),
+            crewnecks(quantity),
             spec(["Left Sleeve", "Right Sleeve"], ink, dark)
           );
           assert.equal(both.sleeveExtraUnit, 2.06);

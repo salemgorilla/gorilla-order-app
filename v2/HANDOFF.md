@@ -81,6 +81,25 @@ to the cent. Nothing in #149 touched any of that. It did not prove the RATE
 — that is a business figure, and #149 changed it, so the row above it is
 owed and the merge rule points at the next sticker order.
 
+## Tees on a print price list of their own, 2027-01-02 — draft PR, not live
+
+Built on top of the flat fees draft below, so it can be dropped without touching
+those fixes. Prices and rules: PRICING.md §4a. 72 white Basic Tees S to XL, 1
+color front and back: $883.04 by card, $858.56 by bank, cash or check.
+
+- Tees only, youth, toddler and long sleeves included. Every other garment, DTF,
+  the tee deals and the 50 Hoodie Special keep their prices. The deals'
+  crossed-out regular prices read $205.00, $277.00 and $316.16.
+- A tee's blank no longer gets cheaper at 144.
+- The list runs from 12 pieces with no upper end; its last row starts at 840.
+  The biggest runs can cost more than they do on the matrix, whose rows go on
+  to 2,496 and 5,001.
+- `teeList` on a quote is the part priced off the list and the 3% in it. The
+  shop email, Printavo and the bank figure all read it through
+  `lib/bank-saving.ts`.
+- **Before this goes live:** the owner's yes, and one real front and back tee
+  order against its Printavo total.
+
 ## Flat fees and the 3%, 2027-01-01 — draft PR, not live
 
 Gabe: "Draft the price fixes", then "for the entire order, add 3% to everything

@@ -1,0 +1,28 @@
+order,pieces,screens,total_by_card,total_by_bank_cash_or_check
+"12 white, 1 color front",12,1,205.84,200.56
+"24 white, 1 color front",24,1,278.68,271.24
+"48 white, 1 color front",48,1,486.76,473.32
+"72 white, 1 color front",72,1,696.04,676.60
+"144 white, 1 color front",144,1,1259.08,1223.08
+"360 white, 1 color front",360,1,2840.20,2757.40
+"12 white, 1 color front and back",12,2,284.84,278.00
+"24 white, 1 color front and back",24,2,381.68,372.08
+"48 white, 1 color front and back",48,2,643.76,626.48
+"72 white, 1 color front and back",72,2,883.04,858.56
+"144 white, 1 color front and back",144,2,1608.08,1562.00
+"360 white, 1 color front and back",360,2,3495.20,3394.40
+"24 white, 2 color front",24,2,317.84,310.16
+"48 white, 3 color front",48,3,594.36,579.48
+"48 white, 4 color front",48,4,648.16,632.32
+"144 white, 4 color front",144,4,1506.88,1466.56
+"72 white, 3 color front, 1 color back",72,4,1005.04,978.40
+"72 white, 1 color front, 3 color back",72,4,1005.04,979.12
+"72 white, 1 color back only",72,1,696.04,676.60
+"72 white, 1 color front and one sleeve",72,2,1119.20,1088.24
+"72 white, 1 color oversize front",72,1,721.04,701.60
+"22 white, 1 color front (pays the 24 row)",22,1,269.04,261.88
+"71 white, 1 color front and back (pays the 72 row)",71,2,878.22,853.88
+"143 white, 1 color front (pays the 144 row)",143,1,1254.26,1218.40
+"24 black, 1 ink front with underbase",24,2,330.08,
+"48 black, 1 ink front with underbase",48,2,565.04,
+"72 black, 1 ink front and back with underbase",72,4,1041.76,

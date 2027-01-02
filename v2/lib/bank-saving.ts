@@ -24,6 +24,11 @@ import type { SignsPricingLine } from "./signs-pricing";
  * that price out with this file, as the total less this saving
  * (lib/apparel-cart.ts, lib/signs-cart.ts).
  *
+ * TEES PRICED OFF THEIR OWN LIST (2027-01-02) give the 3% back price by price:
+ * the shirt and each print drop to the list's figure before it, and the count
+ * multiplies those. Taking 1.03 out of the sum would land some cents away from
+ * the list. The quote carries that part and its saving (`teeList`).
+ *
  * AT THE MINIMUM the whole figure is the minimum, and the 3% was added to all
  * of it ($60 reads $61.80 by card), so all of it comes back off.
  *
@@ -88,12 +93,19 @@ export function apparelBankSaving(pricing: {
   setupTotal: number;
   inkChangeTotal?: number;
   rushFee?: number;
+  teeList?: { card: number; saving: number };
 }): number {
-  return bankSaving({
-    total: pricing.total,
-    flatFees: cents(
-      (Number(pricing.setupTotal) || 0) + (Number(pricing.inkChangeTotal) || 0)
-    ),
-    rushFee: pricing.rushFee,
-  });
+  const teeCard = Math.max(0, Number(pricing.teeList?.card) || 0);
+  const teeSaving = Math.max(0, Number(pricing.teeList?.saving) || 0);
+
+  return cents(
+    teeSaving +
+      bankSaving({
+        total: cents(pricing.total - teeCard),
+        flatFees: cents(
+          (Number(pricing.setupTotal) || 0) + (Number(pricing.inkChangeTotal) || 0)
+        ),
+        rushFee: pricing.rushFee,
+      })
+  );
 }

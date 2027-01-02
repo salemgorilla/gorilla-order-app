@@ -290,6 +290,43 @@ Ten cells have no contract price and are estimates (12 at 4-7c, 24 at 5-7c,
 
 The 22 Aug matrix it replaced is `tests/fixtures/printavo-screen-print-matrix-2026-09-06.csv`.
 
+**Tees have a list of their own** (2027-01-02, draft). T-shirts, long sleeve
+tees and tanks, youth and toddler included. Print per piece, before the 3%:
+
+| Front | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 9.95 | 10.53 | 11.12 | 11.70 | 12.28 | 12.86 | 13.45 |
+| 24 | 5.58 | 6.16 | 6.75 | 7.33 | 7.91 | 8.49 | 9.08 |
+| 48 | 4.66 | 5.24 | 5.83 | 6.41 | 6.99 | 7.57 | 8.16 |
+| 72 | 4.37 | 4.85 | 5.34 | 5.83 | 6.31 | 6.80 | 7.28 |
+| 144 | 3.64 | 4.03 | 4.42 | 4.81 | 5.19 | 5.58 | 5.97 |
+| 360 | 2.91 | 3.30 | 3.69 | 4.08 | 4.47 | 4.85 | 5.24 |
+| 840 | 2.18 | 2.57 | 2.96 | 3.35 | 3.74 | 4.13 | 4.51 |
+
+| Back, beside a front print | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 4.37 | 4.95 | 5.53 | 6.12 | 6.70 | 7.28 | 7.86 |
+| 24 | 3.16 | 3.74 | 4.32 | 4.90 | 5.49 | 6.07 | 6.65 |
+| 48 | 2.67 | 3.25 | 3.83 | 4.42 | 5.00 | 5.58 | 6.16 |
+| 72 | 2.18 | 2.67 | 3.16 | 3.64 | 4.13 | 4.61 | 5.10 |
+| 144 | 2.18 | 2.57 | 2.96 | 3.35 | 3.74 | 4.13 | 4.51 |
+| 360 | 1.70 | 2.09 | 2.48 | 2.86 | 3.25 | 3.64 | 4.03 |
+| 840 | 1.21 | 1.60 | 1.99 | 2.38 | 2.77 | 3.16 | 3.54 |
+
+- Each side pays its own table at its own colour count. A back with nothing on
+  the front pays the front table. A sleeve pays the front table plus its $1.00.
+  A second print on the same side (a collar print beside a full back) stays on
+  the matrix.
+- The blank is the smallest run's price at every count.
+- Under 12 the list has no row of its own: a tee pays the lower of the matrix
+  and a later row at its minimum.
+- By bank, cash or check a tee lands on these prices exactly: the 3% comes off
+  price by price (`teeList`, `lib/bank-saving.ts`).
+- Tees beside other garments: one tier from the combined count, each garment at
+  its own prices.
+
+`tests/tee-print-prices.test.ts` holds every cell and 27 worked orders.
+
 **The rules beside it** (`lib/apparel-pricing.ts`), each a decision the
 matrix's own basis implies rather than a number invented here:
 

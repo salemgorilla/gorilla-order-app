@@ -1,4 +1,5 @@
 import type { ApparelCartQuote } from "./apparel-cart";
+import { hasTeePrintPrices } from "./print-placements";
 
 /**
  * WHAT EACH GARMENT COSTS, PER PIECE, WHEN THE RUN HOLDS MORE THAN ONE.
@@ -22,8 +23,9 @@ import type { ApparelCartQuote } from "./apparel-cart";
  *   garment   THIS line's blank at the tier the whole run reached. A hoodie
  *             blank costs more than a tee blank; that difference IS the
  *             difference between the two per-piece figures.
- *   printing  Per piece across the combined run, at one rate — the press
- *             does not care which garment is under the platen.
+ *   printing  Per piece across the combined run, at one rate. Except tees
+ *             beside other garments (2027-01-02): a tee's print has its own
+ *             price, so each line carries its own (quote.printSplit).
  *   setup     Charged ONCE for the quote (apparelCartRules), so it is a
  *             share: one set of screens spread over every piece. Rush is
  *             the same shape and rides with it.
@@ -74,7 +76,8 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * The part of a piece's cost that is the same whatever garment it is —
- * printing, the one set of screens, and rush.
+ * printing, the one set of screens, and rush. On a mixed run each garment has
+ * its own printing, so only the rest of it is here.
  *
  * DERIVED FROM THE TOTAL, never rebuilt from the components: see the header
  * for the $72.12 that taught the difference. Everything the engine charged
@@ -84,7 +87,21 @@ export function apparelSharedPerPiece(quote: ApparelCartQuote): number {
   const pieces = quote.quantity;
   if (!(pieces > 0)) return 0;
 
-  return (quote.total - quote.garmentTotal) / pieces;
+  const split = quote.printSplit;
+  const ownPrinting = split
+    ? split.tees.quantity * split.tees.unitPrice + split.others.quantity * split.others.unitPrice
+    : 0;
+
+  return (quote.total - quote.garmentTotal - ownPrinting) / pieces;
+}
+
+/** This line's own printing on a mixed run; 0 when printing is shared. */
+function ownPrintUnitPrice(
+  quote: ApparelCartQuote,
+  line: ApparelCartQuote["lines"][number]
+): number {
+  if (!quote.printSplit) return 0;
+  return quote.printSplit[hasTeePrintPrices(line) ? "tees" : "others"].unitPrice;
 }
 
 /**
@@ -105,7 +122,7 @@ export function apparelLineEach(quote: ApparelCartQuote): ApparelLineEach[] {
       quantity: line.quantity,
       sizeBreakdown: line.sizeBreakdown,
       garmentUnitPrice: round2(line.garmentUnitPrice),
-      unitPrice: round2(line.garmentUnitPrice + shared),
+      unitPrice: round2(line.garmentUnitPrice + ownPrintUnitPrice(quote, line) + shared),
     }));
 }
 

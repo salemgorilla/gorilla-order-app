@@ -63,17 +63,18 @@ describe("two garments, two figures", () => {
     );
   });
 
-  test("the hoodie is dearer by exactly its blank, and by nothing else", () => {
-    // Printing is per piece at one rate — the press does not care which
-    // garment is under the platen — and setup is one set of screens shared
-    // over every piece. So the ONLY thing that may separate the two figures
-    // is the blank. Anything else means a component is being charged twice
-    // to one garment.
+  test("the hoodie is dearer by exactly its blank and its print, and by nothing else", () => {
+    // Setup is one set of screens shared over every piece. The blank differs,
+    // and since 2027-01-02 so does the print: a tee has its own print price.
+    // Anything else means a component is being charged twice to one garment.
     const [tee, hoodie] = lines;
+    const { tees, others } = quote.printSplit!;
 
     assert.equal(
       Math.round((hoodie.unitPrice - tee.unitPrice) * 100),
-      Math.round((hoodie.garmentUnitPrice - tee.garmentUnitPrice) * 100)
+      Math.round(
+        (hoodie.garmentUnitPrice + others.unitPrice - tee.garmentUnitPrice - tees.unitPrice) * 100
+      )
     );
   });
 
@@ -101,7 +102,8 @@ describe("two garments, two figures", () => {
 
 describe("what every piece pays whatever it is", () => {
   test("everything the engine charged that is not a garment", () => {
-    const quote = quoteApparelCart([TEE, HOODIE], PRINT);
+    // One kind of garment, so printing is shared. On a mixed run it is not.
+    const quote = quoteApparelCart([HOODIE], PRINT);
     const shared = apparelSharedPerPiece(quote);
 
     // Derived from the total, so it cannot miss a component — see the
@@ -237,6 +239,7 @@ describe("a worked example, in figures a human can check", () => {
     const quote = quoteApparelCart([TEE, HOODIE], PRINT);
     const [tee, hoodie] = apparelLineEach(quote);
     const shared = apparelSharedPerPiece(quote);
+    const { tees, others } = quote.printSplit!;
 
     // Committed so a repricing shows up as a readable diff here, the way
     // tests/price-sheet.test.ts does for the totals.
@@ -246,11 +249,11 @@ describe("a worked example, in figures a human can check", () => {
 
     assert.equal(
       tee.unitPrice,
-      Math.round((tee.garmentUnitPrice + shared) * 100) / 100
+      Math.round((tee.garmentUnitPrice + tees.unitPrice + shared) * 100) / 100
     );
     assert.equal(
       hoodie.unitPrice,
-      Math.round((hoodie.garmentUnitPrice + shared) * 100) / 100
+      Math.round((hoodie.garmentUnitPrice + others.unitPrice + shared) * 100) / 100
     );
 
     // And the blended figure sits between them, which is precisely why it

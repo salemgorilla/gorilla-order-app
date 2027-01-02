@@ -43,6 +43,7 @@ function price(input: {
   inkColorsByLocation?: Record<string, string>;
   hasUnderbase?: boolean;
   quantity?: number;
+  tee?: boolean;
 }) {
   return calculateApparelPricing({
     quantity: input.quantity ?? 24,
@@ -51,6 +52,7 @@ function price(input: {
     inkColors: input.inkColors,
     inkColorsByLocation: input.inkColorsByLocation,
     hasUnderbase: input.hasUnderbase ?? false,
+    tee: input.tee,
   });
 }
 
@@ -208,6 +210,7 @@ describe("the cart engine takes the same spec", () => {
       printLocations: ["Front", "Back"],
       inkColors: "1 color",
       inkColorsByLocation: { Front: "2 colors" },
+      tee: true,
     });
 
     assert.equal(cart.total, single.total);

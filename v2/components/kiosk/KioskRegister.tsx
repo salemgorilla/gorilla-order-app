@@ -100,6 +100,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
           quoteId={register.quoteId || ""}
           quoteNumber={quoteNumber}
           garmentCostMissing={Boolean(register.garmentCostMissing)}
+          embroideryToQuote={Boolean(register.embroideryToQuote)}
           onApproved={() => setApproved(true)}
         />
       ) : (
@@ -175,11 +176,13 @@ function InvoiceApproval({
   quoteId,
   quoteNumber,
   garmentCostMissing,
+  embroideryToQuote,
   onApproved,
 }: {
   quoteId: string;
   quoteNumber: string;
   garmentCostMissing: boolean;
+  embroideryToQuote: boolean;
   onApproved: () => void;
 }) {
   const [pin, setPin] = useState("");
@@ -213,7 +216,7 @@ function InvoiceApproval({
 
   const due = quote?.amountOutstanding ?? quote?.total;
   // Nothing has been priced in Printavo yet, so there is nothing to approve.
-  const nothingPriced = garmentCostMissing && !((quote?.total ?? 0) > 0);
+  const nothingPriced = (garmentCostMissing || embroideryToQuote) && !((quote?.total ?? 0) > 0);
 
   return (
     <div className="mt-3" data-invoice-approval>
@@ -236,6 +239,18 @@ function InvoiceApproval({
           quote is not priced. Add the garment, printing and screens in
           Printavo first. The printing and screen figures are in its production
           note.
+        </p>
+      )}
+
+      {embroideryToQuote && (
+        <p
+          role="alert"
+          data-embroidery-to-quote
+          className="border-4 border-[var(--rush-red)] bg-[var(--paper)] mt-3 p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
+        >
+          Embroidery needs a price. The website has none for this order, so this
+          quote is not priced. Add the garment, embroidery and digitizing in
+          Printavo first. What was worked out is in its production note.
         </p>
       )}
 

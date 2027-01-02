@@ -321,7 +321,7 @@ tees and tanks, youth and toddler included. Print per piece, before the 3%:
 - Under 12 the list has no row of its own: a tee pays the lower of the matrix
   and a later row at its minimum.
 - By bank, cash or check a tee lands on these prices exactly: the 3% comes off
-  price by price (`teeList`, `lib/bank-saving.ts`).
+  price by price (`bankPart`, `lib/bank-saving.ts`).
 - Tees beside other garments: one tier from the combined count, each garment at
   its own prices.
 
@@ -441,10 +441,31 @@ matrix of 22 Aug (D4) is not used here.
 
 `tests/dtf-pricing.test.tsx` pins every cell and the Printavo rows.
 
-## 6 · Embroidery — Printavo only, carried from 22 Aug
+## 6 · Embroidery — hats and beanies
 
-Not in the codebase. Three stitch-count gaps (D5) and one backwards cell at
-qty 6 (D6) remain open. Table unchanged from the 22 Aug doc.
+`lib/embroidery-pricing-config.ts`. **A test draft, not live.** Gabe,
+2027-01-02: "Write them out", and "Use $20 a piece" for 6 to 11. One design in
+one place, up to 5,000 stitches, on the four items on the short lists (dad hat,
+pigment-dyed dad hat, snapback, cuffed beanie):
+
+| Pieces | Before the 3% | By card | Hat |
+|---|---|---|---|
+| 6 to 11 | $20.00 | $20.60 | row 1 |
+| 12 to 23 | $11.50 | $11.85 | row 1 |
+| 24 to 47 | $9.25 | $9.53 | row 1 |
+| 48 to 143 | $7.25 | $7.47 | row 1 |
+| 144 and up | $6.50 | $6.70 | row 144 |
+
+Plus $35.00 once for a new design, nothing on one the shop has on file, never
+with the 3%. Never pay more, hats included: 8 to 11 never cost more than 12.
+Bank, cash or check gives the 3% back price by price, as on tees (§4a).
+
+**Over 5,000 stitches shows no total** and the shop replies with the price.
+This is a proposal, not Gabe's pick. A second place, a side, a back or a patch,
+and embroidery on any other garment, are still estimates by hand.
+
+`tests/embroidery-prices.test.ts` pins 37 whole orders. This table replaces the
+stitch-count matrix of 22 Aug, which Printavo still has: D5 and D6 are its.
 
 ---
 
@@ -496,8 +517,8 @@ The app charges the same (§4a). `SS_MARKUP_RATE` is no longer read.
 | D2 | Printavo screen print, qty 840 (3c+) | Critical — was live | Corrected 2026-08-22 |
 | D3 | Printavo screen print, 12→24 | Minor | Corrected 2026-08-22 |
 | D4 | DTF size blindness | Structural | **Closed 2026-12-29**: priced by print size (§5) |
-| D5 | Embroidery stitch-tier gaps | Coverage | **Open** |
-| D6 | Embroidery qty 6 backwards cell | Minor | **Open** |
+| D5 | Embroidery stitch-tier gaps | Coverage | **Open** in Printavo; the app no longer reads it (§6) |
+| D6 | Embroidery qty 6 backwards cell | Minor | **Open** in Printavo; the app no longer reads it (§6) |
 | D7 | Signs priced from two sources | Drift | **Built 2026-09-05** — corners, holes, velcro are selectable untaxed services; custom size / double-sided / stakes stay as the app has them ("the app's, right now"). Website still to update on those three. |
 | D8 | App apparel print tiers: step-down cliff at 24/50/100/250 | Critical — dormant flow | **Corrected 2026-09-04** (never-pay-more) |
 | D9 | App print table ≠ Printavo matrix; app garment markup 40% vs matrix 130–150% | Was blocking the flip | **Decided 2026-09-06: app pricing is the default for now.** The matrix is the stale side. |

@@ -789,7 +789,7 @@ try {
   }
 
   // ── Flow 3d: A HAT WITH A PRICE ─────────────────────────────────────────
-  // Embroidered, one size, priced by stitches (lib/embroidery.ts). The shirt's
+  // Embroidered, one size, one price up to 5,000 stitches (lib/embroidery.ts). The shirt's
   // answers must not follow it, and must be back when the customer goes back.
   for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
     const at = `hat at ${viewport.width}`;
@@ -827,16 +827,15 @@ try {
     check(`${at}: 5 is under the minimum of 6`, /starts at 6 pieces/.test(await page.innerText('[data-testid="apparel-minimum-notice"]')));
     await count.fill("12");
     await page.waitForTimeout(200);
-    check(`${at}: 12 hats of a new design are $177.20`, /177\.20/.test(await bar()), await bar());
+    check(`${at}: 12 hats of a new design are $251.36`, /251\.36/.test(await bar()), await bar());
     const reorder = page.locator('[data-testid="embroidery-options"] input[type="checkbox"]');
     await reorder.check();
     await page.waitForTimeout(200);
-    check(`${at}: a design we have stitched before is $35 less`, /142\.20/.test(await bar()) && /No digitizing charge/.test(await page.innerText('[data-testid="digitizing-note"]')), await bar());
+    check(`${at}: a design we have stitched before is $35 less`, /216\.36/.test(await bar()) && /No digitizing charge/.test(await page.innerText('[data-testid="digitizing-note"]')), await bar());
     await reorder.uncheck();
-    await page.click('button:text-is("Up to 8,000 stitches")');
+    await page.click('button:text-is("Over 5,000 stitches")');
     await page.waitForTimeout(200);
-    // 12 x (6.18 + 6.80) + 35
-    check(`${at}: more stitches, more money`, /190\.76/.test(await bar()), await bar());
+    check(`${at}: over 5,000 stitches shows no price`, /We'll confirm your price/.test(await bar()) && !/\$\d/.test(await bar()), await bar());
     await page.click('button:text-is("Up to 5,000 stitches")');
     check(
       `${at}: fits the screen`,
@@ -857,13 +856,13 @@ try {
     await step("05");
     await page.waitForTimeout(400);
     const review = await reviewText(page);
-    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /177\.20/.test(review) && /one-time \$35\.00 digitizing/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
+    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /251\.36/.test(review) && /one-time \$35\.00 digitizing/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
     await page.click('button:has-text("Request Quote")');
     await page.waitForSelector("text=Quote Number", { timeout: 8000 });
     const done = await page.evaluate(() => document.body.innerText);
-    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /177\.20/.test(done) && /one-time \$35\.00 digitizing/.test(done) && !/pay now|pay deposit/i.test(done));
+    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /251\.36/.test(done) && /one-time \$35\.00 digitizing/.test(done) && !/pay now|pay deposit/i.test(done));
     const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
-    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 177.2 && order?.pricing?.setupTotal === 35 && order?.product?.embroideryRepeatDesign === false && !isStickerOrder(order));
+    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 251.36 && order?.pricing?.setupTotal === 35 && order?.product?.embroideryRepeatDesign === false && !isStickerOrder(order));
     await page.close();
 
     // Back to the shirt: exactly the order it was.

@@ -1,3 +1,4 @@
+import { isEmbroideryToQuote } from "./embroidery";
 import { HOODIE_SPECIAL } from "./hoodie-special";
 import { classifyOrderFlow } from "./order-flow";
 import { teeDealFor } from "./tee-deal";
@@ -27,6 +28,11 @@ import { teeDealFor } from "./tee-deal";
  *
  * The fixed-price offers (the 50 Hoodie Special, the tee deals) carry the
  * garment inside their own price and never come through here.
+ *
+ * ── EMBROIDERY THE PRICE LIST DOES NOT COVER, 2027-01-02 ──────────────────
+ * A design over 5,000 stitches (isEmbroideryToQuote, lib/embroidery.ts). The
+ * same quote with no total, on the same surfaces, with its own words: here the
+ * garment has a price and the stitching has none.
  */
 
 type AnyRecord = Record<string, unknown>;
@@ -57,6 +63,13 @@ export const UNPRICED_GARMENT_COPY = {
     body: "The garment price didn't load, so there is no total. Look up the garment cost and price this order in Printavo before you quote it or approve it.",
     short: "Add the garment cost in Printavo before you quote or approve this",
   },
+  /** Embroidery the price does not cover, for customers and staff alike. */
+  embroidery: {
+    title: "We'll confirm your price",
+    detail: "over 5,000 stitches is priced from your artwork",
+    body: "Designs over 5,000 stitches are priced from your artwork. Send your order in and Gorilla Printing will reply with your full price before anything is agreed. Questions? Call (978) 745-7755.",
+    short: "Gorilla Printing will reply with your full price",
+  },
   /** The catalogue has not answered yet, so nothing is missing so far. */
   loading: {
     title: "Getting your price",
@@ -72,6 +85,18 @@ export type UnpricedGarmentCopy =
 /** Shop-facing: the shop email and the payload carry it. */
 export const UNPRICED_GARMENT_NOTE =
   "The garment price did not load, so the customer was shown no total. Look up the garment cost and add it before you quote or approve a price.";
+
+/** The same, for embroidery the price does not cover. */
+export const EMBROIDERY_TO_QUOTE_NOTE =
+  "The design is over 5,000 stitches, so the customer was shown no total. Count the stitches and price the embroidery by hand.";
+
+const pricedLines = (pricing: AnyRecord): PricedGarment[] =>
+  Array.isArray(pricing.lines) ? (pricing.lines as PricedGarment[]) : [];
+
+/** True on a payload with no total because the embroidery has no price. */
+export function isEmbroideryPriceMissing(pricing: unknown): boolean {
+  return (pricing as AnyRecord | null | undefined)?.embroideryToQuote === true;
+}
 
 const amount = (value: unknown) => {
   const n = Number(value);
@@ -91,6 +116,20 @@ const amount = (value: unknown) => {
  * the fee is short too; `rush` says it is owed.
  */
 export function unpricedGarmentPricing(pricing: AnyRecord) {
+  if (isEmbroideryPriceMissing(pricing) && !hasUnpricedGarment(pricedLines(pricing))) {
+    return {
+      total: 0,
+      quoteRequired: true,
+      embroideryToQuote: true,
+      note: EMBROIDERY_TO_QUOTE_NOTE,
+      workedOut: {
+        garments: amount(pricing.garmentTotal),
+        setup: amount(pricing.setupTotal),
+        rush: amount(pricing.rushFee) > 0,
+      },
+    };
+  }
+
   return {
     total: 0,
     quoteRequired: true,
@@ -113,6 +152,8 @@ export function workedOutWithoutGarment(pricing: AnyRecord) {
   const workedOut = (pricing.workedOut || {}) as AnyRecord;
 
   return {
+    /** Only when the embroidery is what has no price. */
+    garments: amount(workedOut.garments),
     printing: amount(workedOut.printing),
     setup: amount(workedOut.setup),
     rush: workedOut.rush === true,
@@ -134,6 +175,20 @@ export function withholdUnpricedGarments<T extends AnyRecord>(order: T): T {
   // Fixed-price offers: checked against their own rules in the route.
   if (product.promo === HOODIE_SPECIAL.id || teeDealFor(product.promo)) return order;
 
+  if (isEmbroideryPriceMissing(pricing) && pricing.quoteRequired) {
+    // Withheld by the browser, and rebuilt for the same reason as below.
+    const { garments, setup, rush } = workedOutWithoutGarment(pricing);
+    return {
+      ...order,
+      pricing: unpricedGarmentPricing({
+        embroideryToQuote: true,
+        garmentTotal: garments,
+        setupTotal: setup,
+        rushFee: rush ? 1 : 0,
+      }),
+    };
+  }
+
   if (isGarmentCostMissing(pricing)) {
     // Already withheld by the browser. Rebuilt all the same, so a payload
     // cannot claim "missing" and carry a total.
@@ -151,7 +206,13 @@ export function withholdUnpricedGarments<T extends AnyRecord>(order: T): T {
   // A special order, or anything else already sent for a hand quote.
   if (product.specialOrder || pricing.quoteRequired) return order;
 
-  const lines = Array.isArray(pricing.lines) ? (pricing.lines as PricedGarment[]) : [];
+  const lines = pricedLines(pricing);
+  const byHand =
+    product.printMethod === "EMBROIDERY" &&
+    isEmbroideryToQuote(Number(product.embroideryStitches) || undefined);
+  if (byHand && !hasUnpricedGarment(lines)) {
+    return { ...order, pricing: unpricedGarmentPricing({ ...pricing, embroideryToQuote: true }) };
+  }
   const missing =
     hasUnpricedGarment(lines) ||
     // Something is charged and none of it is garment.

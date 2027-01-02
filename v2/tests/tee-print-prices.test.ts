@@ -168,7 +168,7 @@ describe("which garments are tees", () => {
           });
           assert.equal(cart.total, matrix.total, `${style} x ${quantity}, ${locations}`);
           assert.equal(cart.printSplit, undefined);
-          assert.equal(cart.teeList, undefined);
+          assert.equal(cart.bankPart, undefined);
         }
       }
     }
@@ -283,7 +283,7 @@ describe("tees and hoodies on one order", () => {
   test("by bank: the tees at their list, the hoodies with 3% taken out of their part", () => {
     const quote = quoteApparelCart([line(TEE, 72), hoodies(72)], print);
     const teePart = 72 * (4.82 + row(144).frontByColors[0] + row(144).backByColors[0]);
-    assert.equal(quote.teeList!.card, cents(teePart));
+    assert.equal(quote.bankPart!.card, cents(teePart));
     const hoodiePart = quote.total - 50 - teePart;
     assert.equal(bank(quote), cents(72 * (4.68 + 3.64 + 2.18) + cents(hoodiePart / 1.03) + 50));
   });

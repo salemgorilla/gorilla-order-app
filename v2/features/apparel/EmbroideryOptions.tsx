@@ -2,7 +2,7 @@
 
 import Chip from "../../components/ui/Chip";
 import { digitizingNote, stitchBandFor, stitchBandLabel } from "../../lib/embroidery";
-import { EMBROIDERY_STITCH_BANDS } from "../../lib/embroidery-pricing-config";
+import { EMBROIDERY_MAX_STITCHES, EMBROIDERY_STITCH_BANDS } from "../../lib/embroidery-pricing-config";
 
 /**
  * The one embroidery question on the apparel builder (lib/embroidery.ts),
@@ -29,11 +29,12 @@ export function EmbroideryOptions({
     <div data-testid="embroidery-options">
       <p className="eyebrow">Embroidery</p>
       <p className="mt-1 text-fine font-medium leading-5 text-[var(--ink-muted)]">
-        One design, stitched on the front. This price covers{" "}
+        One design, stitched on the front. The price covers{" "}
         <span className="font-bold text-[var(--ink-black)]">
-          {stitchBandLabel(chosen).toLowerCase()}
+          {stitchBandLabel(EMBROIDERY_MAX_STITCHES).toLowerCase()}
         </span>
-        . Bigger or more detailed designs take more stitches and cost more.
+        . A bigger or more detailed design takes more, and
+        we price it from your artwork.
       </p>
       <p className="mb-3 mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]">
         Not sure how many yours has? Leave it as it is. We count them from your

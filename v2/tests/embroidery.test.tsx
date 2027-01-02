@@ -2,8 +2,9 @@
  * Embroidery on the apparel flow (lib/embroidery.ts), for the hats and
  * beanies on the short lists.
  *
- * Gabe, 2026-12-30: "Use our old embroidery pricing for now". Pins: every cell
- * of that sheet, a gap charged at the next column up, his 6-piece minimum, his
+ * Prices: Gabe, 2027-01-02, "Write them out" and "Use $20 a piece" for 6 to 11
+ * (tests/embroidery-prices.test.ts has the whole orders). Pins: every row, no
+ * price over 5,000 stitches, his 6-piece minimum, his
  * $35 digitizing for a new design ("show $35", 2026-12-31) in the total and
  * once per quote, printed garments staying where they were,
  * and one total on the screen and on the Printavo quote. The blank costs here
@@ -40,13 +41,11 @@ import {
 } from "../lib/embroidery";
 import {
   DIGITIZING_FEE,
-  EMBROIDERY_STITCH_BANDS,
   embroideryPricingConfig,
   engineEmbroideryConfig,
 } from "../lib/embroidery-pricing-config";
 import { buildQuoteEmail } from "../lib/email";
 import { listedProduct } from "../lib/garment-catalog";
-import { GARMENT_MARKUP } from "../lib/garment-markup";
 import { garmentOrderLines, listedStyle, type GarmentCosts } from "../lib/garment-price-list";
 import { ONE_SIZE, isOneSize } from "../lib/one-size";
 import { apparelOffers } from "../lib/order-offers";
@@ -57,15 +56,13 @@ import { isStickerOrder } from "../lib/sticker-repricing";
 import { getApparelFieldErrors } from "../lib/validation";
 import { printavoBill } from "./helpers/printavo-bill";
 
-/** The sheet exported from Printavo on 2026-08-22, retyped, not imported. */
-const SHEET: Array<[number, number[]]> = [
-  [6, [6.25, 6.9, 7.49, 8.14, 8.76, 8.5, 10, 17.5]],
-  [12, [5.5, 6.05, 6.6, 7.15, 7.7, 8.25, 9.75, 17.25]],
-  [48, [5, 5.4, 5.8, 6.2, 6.6, 7, 8.25, 16]],
-  [144, [4.6, 5, 5.4, 5.8, 6.2, 6.6, 7.85, 15.6]],
-  [432, [4.2, 4.6, 5, 5.4, 5.8, 6.2, 7.4, 15.2]],
-  [731, [3.8, 4.2, 4.6, 5, 5.4, 5.8, 7, 14.8]],
-  [1000, [3.5, 3.86, 4.22, 4.58, 4.94, 5.3, 6.5, 14.3]],
+/** The list, retyped, not imported: pieces from, and each before the 3%. */
+const LIST: Array<[number, number]> = [
+  [6, 20],
+  [12, 11.5],
+  [24, 9.25],
+  [48, 7.25],
+  [144, 6.5],
 ];
 
 /** Made up. */
@@ -113,64 +110,50 @@ const cart = (quote: ApparelQuote, quantity: number, color: SsCatalogColor = bla
   );
 
 describe("the embroidery table", () => {
-  test("every cell is the August 22 sheet's", () => {
+  test("every row is the list's", () => {
     assert.deepEqual(
-      engineEmbroideryConfig.tiers.map((tier) => [tier.minQuantity, tier.perPieceByBand]),
-      SHEET
+      engineEmbroideryConfig.tiers.map((tier) => [tier.minQuantity, tier.perPiece]),
+      LIST
     );
   });
 
-  test("the app charges it at retail, and the blank at the sheet's own markup", () => {
+  test("the app charges it at retail, and the blank drops at 144", () => {
     embroideryPricingConfig.tiers.forEach((tier, row) => {
-      assert.deepEqual(tier.perPieceByBand, SHEET[row][1].map(retail2));
-      // The sheet's last column: 150% under 144 pieces, 140% from there up.
-      assert.equal(GARMENT_MARKUP[tier.garmentRow], tier.minQuantity < 144 ? 0.5 : 0.4);
+      assert.equal(tier.perPiece, retail2(LIST[row][1]));
+      assert.equal(tier.garmentRow, tier.minQuantity < 144 ? "1" : "144");
     });
   });
 
-  test("a stitch count the sheet has no column for is charged at the next one up", () => {
-    const at = (stitches: number) => stitchBandFor(stitches);
-    assert.deepEqual([1, 5000, 5001, 6000, 6001, 7000], [1, 5000, 5001, 6000, 6001, 7000].filter((n) => at(n) >= n));
-    assert.equal(at(5000), 5000);
-    assert.equal(at(5001), 7000);
-    assert.equal(at(11500), 13000);
-    assert.equal(at(13001), 20000);
-    assert.equal(at(90000), 20000);
+  test("a design is inside 5,000 stitches or over it", () => {
+    assert.deepEqual([undefined, 1, 5000].map(stitchBandFor), [5000, 5000, 5000]);
+    assert.deepEqual([5001, 8000, 90000].map(stitchBandFor), [5001, 5001, 5001]);
   });
 });
 
 describe("pricing a run of hats", () => {
-  test("12 at up to 5,000 stitches is the blank at 1.5 plus $5.50, each at retail", () => {
+  test("12 at up to 5,000 stitches is the blank plus $11.50, each at retail", () => {
     const quote = cart(hats(), 12);
-    // Made-up $4 blank: 6.00 -> 6.18, stitching 5.50 -> 5.67.
+    // Made-up blank at 6.18, stitching 11.50 -> 11.85.
     assert.equal(quote.garmentUnitPrice, 6.18);
-    assert.equal(quote.printUnitPrice, 5.67);
+    assert.equal(quote.printUnitPrice, 11.85);
     assert.equal(quote.setupTotal, 35);
-    assert.equal(quote.total, 177.2);
+    assert.equal(quote.total, 251.36);
     assert.equal(quote.garmentRow, "1");
   });
 
-  test("24 has no row, so it prices at the 12 one; 144 moves the blank too", () => {
-    assert.equal(cart(hats(), 24).printUnitPrice, 5.67);
-    const big = cart(hats(), 144);
-    assert.equal(big.garmentRow, "144");
-    assert.equal(big.garmentUnitPrice, retail2(5.6));
-    assert.equal(big.printUnitPrice, retail2(4.6));
-  });
-
-  test("more stitches cost more, except the sheet's own dip at 6 pieces", () => {
-    for (const quantity of [12, 48, 200, 1200]) {
-      const totals = EMBROIDERY_STITCH_BANDS.map((embroideryStitches) => cart(hats({ embroideryStitches }), quantity).total);
-      assert.deepEqual(totals, [...totals].sort((a, b) => a - b), `${quantity}`);
+  test("144 moves the blank too, and its row runs to any size", () => {
+    for (const quantity of [144, 1000, 5001]) {
+      const big = cart(hats(), quantity);
+      assert.equal(big.garmentRow, "144");
+      assert.equal(big.garmentUnitPrice, retail2(5.6));
+      assert.equal(big.printUnitPrice, retail2(6.5));
     }
   });
 
   test("never pay more than a bigger run", () => {
-    for (const stitches of EMBROIDERY_STITCH_BANDS) {
-      for (let quantity = 6; quantity <= 1100; quantity += 1) {
-        const at = (n: number) => cart(hats({ embroideryStitches: stitches }), n).total;
-        assert.ok(at(quantity) <= at(quantity + 1), `${quantity} at ${stitches}`);
-      }
+    for (let quantity = 6; quantity <= 1100; quantity += 1) {
+      const at = (n: number) => cart(hats(), n).total;
+      assert.ok(at(quantity) <= at(quantity + 1), `${quantity}`);
     }
   });
 
@@ -183,11 +166,11 @@ describe("pricing a run of hats", () => {
       ],
       apparelPrintSpec(hats(), lines)
     );
-    assert.equal(quote.printUnitPrice, retail2(5));
+    assert.equal(quote.printUnitPrice, retail2(7.25));
     assert.equal(quote.setupTotal, 35);
     assert.equal(quote.lines[1].sizeBreakdown, ONE_SIZE);
-    assert.equal(nextEmbroideryBreak(12), 48);
-    assert.equal(nextEmbroideryBreak(1000), null);
+    assert.equal(nextEmbroideryBreak(12), 24);
+    assert.equal(nextEmbroideryBreak(144), null);
   });
 
   test("a color costs nothing extra: thread has no underbase", () => {
@@ -291,7 +274,7 @@ describe("what the shop receives", () => {
   )) {
     for (const needBy of ["2026-09-17", "2026-10-14"]) {
       test(`${quantity} hats, ${embroideryRepeatDesign ? "a reorder" : "a new design"}, in hand ${needBy}: the Printavo quote is the screen's total`, () => {
-        const quote = hats({ quantity, embroideryStitches: 8000, embroideryRepeatDesign });
+        const quote = hats({ quantity, embroideryRepeatDesign });
         const pricing = withApparelRush(cart(quote, quantity), { needBy, lane: "slow", today: "2026-09-04" });
         const order = {
           customer: { customerName: "Sweep", email: "sweep@example.com" },
@@ -322,7 +305,7 @@ describe("what the shop receives", () => {
           assert.match(text, /The one-time \$35\.00 digitizing charge is in the price/);
           assert.match(text, /"description":"Digitizing \(one time, new design\)"[^}]*"price":35\b/);
         }
-        assert.match(text, /up to 8,000 stitches/);
+        assert.match(text, /up to 5,000 stitches/);
         assert.doesNotMatch(text, /Screens \/ setup|Printing \(|Ink:/);
       });
     }
@@ -425,8 +408,10 @@ describe("the screens, which the order page, kiosk and Pro Desk all render", () 
   test("a hat asks for a count and stitches, and nothing about printing or sizes", () => {
     const html = builder(hats());
     assert.match(html, /data-testid="embroidery-options"/);
-    assert.match(html, /This price covers[\s\S]*up to 5,000 stitches/);
+    assert.match(html, /The price covers[\s\S]*up to 5,000 stitches/);
     assert.match(html, /We count them from your\s+artwork and confirm your price before you pay/);
+    assert.match(html, />Up to 5,000 stitches</);
+    assert.match(html, />Over 5,000 stitches</);
     assert.doesNotMatch(html, /Ink Colors|Print Method|Print Locations|Size Breakdown|Auto Color Count|screens|Shirt price/i);
   });
 
@@ -450,7 +435,7 @@ describe("the screens, which the order page, kiosk and Pro Desk all render", () 
       for (const html of [builder(quote), summary]) assert.ok(html.includes(said));
       assert.ok(summary.replace(/<[^>]+>/g, "").includes(`Digitizing${row}`));
       assert.doesNotMatch(summary, /Not included/);
-      assert.match(summary, /at 48 pieces the embroidery rate drops/);
+      assert.match(summary, /at 24 pieces the embroidery rate drops/);
       // The shop's own name is the one "Printing" an embroidery order shows.
       assert.doesNotMatch(summary.replaceAll("Gorilla Printing", ""), /Screens|Printing|shirts|Enter your sizes|Size breakdown/);
     }

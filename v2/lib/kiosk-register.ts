@@ -60,6 +60,8 @@ export type KioskRegister = {
    * is told to add it first (lib/garment-cost.ts). Absent on any other order.
    */
   garmentCostMissing?: boolean;
+  /** The same for embroidery the price does not cover. */
+  embroideryToQuote?: boolean;
 };
 
 /** Only an https address is ever turned into a QR code or a button. */
@@ -86,6 +88,7 @@ export function decideKioskRegister(input: {
   counterBill: AutoBillDecision | null;
   /** lib/garment-cost.ts, asked of the order that was filed. */
   garmentCostMissing?: boolean;
+  embroideryToQuote?: boolean;
 }): KioskRegister | null {
   if (!input.kiosk) return null;
   if (!input.printavoCreated) return null;
@@ -100,6 +103,7 @@ export function decideKioskRegister(input: {
       priced: false,
       deposit: Boolean(input.counterBill?.bill && input.counterBill.deposit),
       ...(input.garmentCostMissing ? { garmentCostMissing: true } : {}),
+      ...(input.embroideryToQuote ? { embroideryToQuote: true } : {}),
     };
   }
 

@@ -94,11 +94,23 @@ color front and back: $883.04 by card, $858.56 by bank, cash or check.
 - The list runs from 12 pieces with no upper end; its last row starts at 840.
   The biggest runs can cost more than they do on the matrix, whose rows go on
   to 2,496 and 5,001.
-- `teeList` on a quote is the part priced off the list and the 3% in it. The
+- `bankPart` on a quote is the part priced off the list and the 3% in it. The
   shop email, Printavo and the bank figure all read it through
   `lib/bank-saving.ts`.
 - **Before this goes live:** the owner's yes, and one real front and back tee
   order against its Printavo total.
+
+## Hat and beanie prices, 2027-01-02 — same draft PR, not live
+
+Prices and rules: PRICING.md §6. 12 dad hats, new design: $246.68 by card.
+
+- The stitch chips are two: up to 5,000, which has a price, and over 5,000,
+  which has none. **No price over 5,000 is a proposal**, still to be picked.
+- Over 5,000 uses the "We'll confirm your price" path a garment with no price
+  takes (`lib/garment-cost.ts`, `embroideryToQuote` on the quote and payload):
+  no total on any screen, a zero in Printavo with a note that says what to add.
+- The beanie and hat deals stay closed. Their crossed-out regular prices read
+  $194.16 and $262.68.
 
 ## Flat fees and the 3%, 2027-01-01 — draft PR, not live
 
@@ -234,14 +246,13 @@ that is "get a quote estimate first". Then, on the list: "Draft it".
   Nike, Port Authority) have gaps. The suppliers' feeds should replace it.
 - **No mockup on the new garments yet.** Their photos are not measured
   (`lib/garment-zones.ts`), so the preview is the side-by-side one.
-- **Hats and beanies are embroidered** (`lib/embroidery.ts`), on Gabe's "Use
-  our old embroidery pricing for now": the matrix exported from Printavo on
-  2026-08-22, in `lib/embroidery-pricing-config.ts`. New prices go in that one
-  object. The garment picks the method, so page.tsx works it out and never
-  stores it, and hats never share a quote with shirts. Stitch counts in the
-  sheet's gaps charge at the next column up. Minimum 6. Digitizing is $35.00 as
-  the customer sees it ("show $35", 2026-12-31), `DIGITIZING_FEE`, IN the total
-  once per quote, and off when they tick that we have stitched the design
+- **Hats and beanies are embroidered** (`lib/embroidery.ts`), priced from
+  one object in `lib/embroidery-pricing-config.ts`. Live, that is the matrix
+  exported from Printavo on 2026-08-22 ("Use our old embroidery pricing for
+  now"); the draft PR below replaces it. The garment picks the method, so
+  page.tsx works it out and never stores it, and hats never share a quote with
+  shirts. Minimum 6. Digitizing is $35.00 as the customer sees it ("show $35",
+  2026-12-31), `DIGITIZING_FEE`, IN the total once per quote, and off when they tick that we have stitched the design
   before; the email and production note tell the shop to check the tick.
   Embroidery on any other garment is still an estimate first.
 - **At launch:** load the new GARMENT_COSTS in Vercel, redeploy, then check one

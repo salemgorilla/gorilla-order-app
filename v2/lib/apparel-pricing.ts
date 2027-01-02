@@ -51,8 +51,8 @@ export type ApparelPricingResult = {
   /** What sleeve prints add to each shirt ordered. Absent without one. */
   sleeveExtraUnit?: number;
   printTotal: number;
-  /** See TeeListPart. Absent when no tee was priced off the tees' list. */
-  teeList?: TeeListPart;
+  /** See BankPart. Absent when nothing was priced off a list of its own. */
+  bankPart?: BankPart;
   setupTotal: number;
   /** Set by the cart (lib/apparel-cart.ts) when the run has ink changes. */
   inkChangeTotal?: number;
@@ -186,11 +186,11 @@ export type PrintSplit = {
 };
 
 /**
- * The part of an order priced off the tees' list: its card figure, and the 3%
- * in it. Worked out price by price, so a customer paying by bank lands on the
- * list's own prices (lib/bank-saving.ts).
+ * The part of an order priced off the tees' list, or off embroidery's: its card
+ * figure, and the 3% in it. Worked out price by price, so a customer paying by
+ * bank lands on the list's own prices (lib/bank-saving.ts).
  */
-export type TeeListPart = { card: number; saving: number };
+export type BankPart = { card: number; saving: number };
 
 /** Which price one placement on a tee is charged at. */
 export type PrintRate = "teeFront" | "teeBack" | "standard";
@@ -219,6 +219,18 @@ export function teePrintRates(printLocations: readonly string[]): PrintRate[] {
     if (index === back) return front >= 0 ? "teeBack" : "teeFront";
     return "standard";
   });
+}
+
+/**
+ * The next run size at which the print gets cheaper, or null. Tees alone follow
+ * their own list, whose last row starts before the matrix's does.
+ */
+export function nextPrintBreak(quantity: number, teesAlone: boolean): number | null {
+  const rows: Array<{ minQuantity: number }> = teesAlone
+    ? apparelPricingConfig.teeTiers
+    : apparelPricingConfig.tiers;
+  const above = rows.map((row) => row.minQuantity).filter((min) => min > quantity);
+  return above.length > 0 ? Math.min(...above) : null;
 }
 
 /** The tees' row for a run this size: none under the first one. */
@@ -363,7 +375,7 @@ export function priceApparelRun(input: {
   /** Which price of the blank the tees took. */
   teeGarmentRow: GarmentRow;
   /** What the tees cost off their own list, and what a bank payment saves on it. */
-  teeList: TeeListPart | null;
+  bankPart: BankPart | null;
   garmentTotal: number;
   setupTotal: number;
 } {
@@ -447,7 +459,7 @@ export function priceApparelRun(input: {
             }
           : null,
       teeGarmentRow: teeRow,
-      teeList: listed
+      bankPart: listed
         ? {
             card: teeCard,
             saving: round2(
@@ -526,7 +538,7 @@ export function calculateApparelPricing({
     printUnitPrice: run.printUnitPrice,
     ...(run.sleeveExtraUnit ? { sleeveExtraUnit: run.sleeveExtraUnit } : {}),
     printTotal: run.printTotal,
-    ...(run.teeList ? { teeList: run.teeList } : {}),
+    ...(run.bankPart ? { bankPart: run.bankPart } : {}),
     setupTotal: run.setupTotal,
     total,
     unitPrice: total / safeQuantity,

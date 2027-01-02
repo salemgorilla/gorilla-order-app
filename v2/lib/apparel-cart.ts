@@ -1,9 +1,10 @@
 import {
   locationColorCounts,
+  nextPrintBreak,
   priceApparelRun,
   sleeveExtraUnit,
   type PrintSplit,
-  type TeeListPart,
+  type BankPart,
 } from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
@@ -154,8 +155,13 @@ export type ApparelCartQuote = {
    * the one price. The Printavo printing row reads it.
    */
   printSplit?: PrintSplit;
-  /** See TeeListPart (lib/apparel-pricing.ts). Read by lib/bank-saving.ts. */
-  teeList?: TeeListPart;
+  /** See BankPart (lib/apparel-pricing.ts). Read by lib/bank-saving.ts. */
+  bankPart?: BankPart;
+  /**
+   * Embroidery the price does not cover: no screen may show `total`
+   * (lib/garment-cost.ts). Absent on every priced order.
+   */
+  embroideryToQuote?: true;
   /**
    * Rush scheduling, when the need-by date calls for one — see
    * withApparelRush. Zero on an ordinary quote; always present so the
@@ -242,6 +248,9 @@ export function quoteApparelCart(
   const totalAt = (lines: ApparelCartLine[], row: GarmentRow) =>
     lines.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
   const garmentTotalAt = (row: GarmentRow) => totalAt(usable, row);
+  /** The same blanks before the 3%, each price taken back on its own. */
+  const bankTotalAt = (lines: ApparelCartLine[], row: GarmentRow) =>
+    lines.reduce((sum, line) => sum + engineTerms(unitAt(line, row)) * line.quantity, 0);
 
   // Tees are priced off their own list, beside whatever else is on the run.
   const tees = usable.filter(hasTeePrintPrices);
@@ -258,18 +267,23 @@ export function quoteApparelCart(
             quantity: tees.reduce((sum, line) => sum + line.quantity, 0),
             garmentTotalAt: (row) => ({
               card: totalAt(tees, row),
-              bank: tees.reduce(
-                (sum, line) => sum + engineTerms(unitAt(line, row)) * line.quantity,
-                0
-              ),
+              bank: bankTotalAt(tees, row),
             }),
           },
         });
 
   // DTF and embroidery: the same cart, priced by print size or by stitches
   // instead of ink colours.
-  const run = print.embroidery
-    ? priceEmbroideryRun({ quantity, ...print.embroidery, garmentTotalAt })
+  const stitched = print.embroidery
+    ? priceEmbroideryRun({
+        quantity,
+        ...print.embroidery,
+        garmentTotalAt,
+        garmentBankAt: (row) => bankTotalAt(usable, row),
+      })
+    : null;
+  const run = stitched
+    ? stitched
     : print.dtf
     ? {
         ...priceDtfRun({
@@ -332,7 +346,9 @@ export function quoteApparelCart(
     locationCount,
     printTierQuantity: run.printTierQuantity,
     ...(screenRun?.printSplit ? { printSplit: screenRun.printSplit } : {}),
-    ...(screenRun?.teeList ? { teeList: screenRun.teeList } : {}),
+    ...(screenRun?.bankPart ? { bankPart: screenRun.bankPart } : {}),
+    ...(stitched?.bankPart ? { bankPart: stitched.bankPart } : {}),
+    ...(stitched?.toQuote ? { embroideryToQuote: true as const } : {}),
   };
 }
 
@@ -353,18 +369,17 @@ export function describeCartSaving(quote: ApparelCartQuote): string | null {
   )} in setup.`;
 }
 
+/** Every piece is a tee priced off the tees' list. */
+export function teesAlone(quote: {
+  bankPart?: BankPart;
+  lines?: Array<Parameters<typeof hasTeePrintPrices>[0]>;
+}): boolean {
+  return Boolean(quote.bankPart) && (quote.lines ?? []).every(hasTeePrintPrices);
+}
+
 /** The tier the combined run reaches, for naming the lever on screen. */
 export function combinedTierQuantity(quote: ApparelCartQuote): number | null {
-  // Tees alone follow their own list, whose last row starts at 840.
-  const rows =
-    quote.teeList && quote.lines.every(hasTeePrintPrices)
-      ? apparelPricingConfig.teeTiers
-      : apparelPricingConfig.tiers;
-  const tiers = rows
-    .map((tier) => tier.minQuantity)
-    .filter((min) => min > quote.quantity);
-
-  return tiers.length > 0 ? Math.min(...tiers) : null;
+  return nextPrintBreak(quote.quantity, teesAlone(quote));
 }
 
 /**

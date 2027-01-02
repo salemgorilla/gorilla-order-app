@@ -1,6 +1,6 @@
 "use client";
 
-import { hasOversizeScreens, sleeveCount } from "../../lib/apparel-pricing";
+import { hasOversizeScreens, nextPrintBreak, sleeveCount } from "../../lib/apparel-pricing";
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -9,6 +9,7 @@ import { describeAssumedMix } from "../../lib/apparel-blend";
 import type { ApparelPricingResult } from "../../lib/apparel-pricing";
 import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import type { ArtworkAnalysis } from "../../lib/artwork";
+import { teesAlone } from "../../lib/apparel-cart";
 import { shouldListGarments } from "../../lib/apparel-cart-lines";
 import ApparelMoney from "./ApparelMoney";
 import type { SsCatalogColor } from "../types";
@@ -78,19 +79,6 @@ type Props = {
   underbase?: boolean;
 };
 
-/**
- * The next quantity price break above the current count, so the card can
- * name the lever ("at 50 shirts the printing rate drops") instead of
- * leaving the customer to email three times hunting for it.
- */
-function nextQuantityBreak(quantity: number): number | null {
-  const above = apparelPricingConfig.tiers
-    .map((tier) => tier.minQuantity)
-    .filter((min) => min > quantity);
-
-  return above.length > 0 ? Math.min(...above) : null;
-}
-
 export default function ApparelSummaryCard({
   garmentColor,
   apparelQuote,
@@ -120,7 +108,9 @@ export default function ApparelSummaryCard({
     ? nextEmbroideryBreak(runQuantity)
     : isDtf
     ? nextDtfBreak(runQuantity)
-    : nextQuantityBreak(apparelQuote.quantity);
+    : // So the card can name the lever ("at 72 shirts the printing rate drops")
+      // instead of leaving the customer to email three times hunting for it.
+      nextPrintBreak(apparelQuote.quantity, teesAlone(apparelPricing));
 
   return (
     <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">

@@ -84,7 +84,7 @@ export function payLessSaving(order: AnyRecord): number {
         setupTotal: amount(pricing.setupTotal),
         inkChangeTotal: amount(pricing.inkChangeTotal),
         rushFee: amount(pricing.rushFee),
-        teeList: pricing.teeList as { card: number; saving: number } | undefined,
+        bankPart: pricing.bankPart as { card: number; saving: number } | undefined,
       });
     default:
       return stickerBankSaving({

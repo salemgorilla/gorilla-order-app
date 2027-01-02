@@ -33,6 +33,7 @@ import {
   withApparelRush,
   type ApparelCartLine,
   type ApparelCartQuote,
+  teesAlone,
 } from "./apparel-cart";
 import {
   apparelPrintSpec,
@@ -40,8 +41,7 @@ import {
   type ExtraGarmentLine,
 } from "./apparel-cart-lines";
 import { garmentPriceByRow } from "./apparel-blend";
-import { apparelPricingConfig } from "./apparel-pricing-config";
-import { getInkColorCount } from "./apparel-pricing";
+import { getInkColorCount, nextPrintBreak } from "./apparel-pricing";
 import type { ApparelQuote } from "./apparel";
 import { nextDtfBreak, isDtfQuote } from "./dtf";
 import { isEmbroideryQuote, nextEmbroideryBreak } from "./embroidery";
@@ -558,7 +558,7 @@ export function apparelOffers(
   if (quote.promo || quote.specialOrder || !product || !color) return [];
 
   const now = priceApparel(state);
-  if (now.quantity <= 0 || !same(now.total, shownTotal)) return [];
+  if (now.quantity <= 0 || now.embroideryToQuote || !same(now.total, shownTotal)) return [];
 
   const rows: OfferRow[] = [];
   const single = state.extraLines.length === 0;
@@ -603,10 +603,7 @@ export function apparelOffers(
         ? now.printTierQuantity
         : isEmbroidery
         ? nextEmbroideryBreak(now.quantity)
-        : apparelPricingConfig.tiers
-            .map((tier) => tier.minQuantity)
-            .sort((a, b) => a - b)
-            .find((step) => step > now.quantity) ?? null;
+        : nextPrintBreak(now.quantity, teesAlone(now));
     if (target) {
       const then = priceApparel(state, { quantity: target });
       const more = target - now.quantity;

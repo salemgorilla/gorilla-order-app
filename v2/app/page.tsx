@@ -15,6 +15,7 @@ import {
   digitizingNote,
   EMBROIDERY_LOCATIONS,
   embroideryMinimumMessage,
+  stitchBandFor,
   isEmbroideryQuote,
 } from "../lib/embroidery";
 import { ONE_SIZE, isOneSize } from "../lib/one-size";
@@ -1185,17 +1186,23 @@ export default function Home() {
    * priced while the supplier is down. A special order already has no
    * estimate, and the fixed-price offers carry the garment in their price.
    */
+  const garmentHasNoPrice =
+    hasUnpricedGarment(apparelPricing.lines) ||
+    hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
+    (apparelPricing.lines.length === 0 && !chosenSsColor);
+  /** Embroidery the price does not cover (lib/embroidery.ts). */
+  const embroideryByHand = !garmentHasNoPrice && Boolean(apparelPricing.embroideryToQuote);
   const apparelGarmentUnpriced =
     !teeDeal &&
     !isHoodieSpecial &&
     !apparelQuote.specialOrder &&
-    (hasUnpricedGarment(apparelPricing.lines) ||
-      hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
-      (apparelPricing.lines.length === 0 && !chosenSsColor));
+    (garmentHasNoPrice || embroideryByHand);
 
   /** What the screens say in place of the total. Null when there is one. */
   const unpricedGarment: UnpricedGarmentCopy | null = !apparelGarmentUnpriced
     ? null
+    : embroideryByHand
+    ? UNPRICED_GARMENT_COPY.embroidery
     : ssCatalogStatus === "idle" || ssCatalogStatus === "loading"
     ? UNPRICED_GARMENT_COPY.loading
     : kiosk.enabled && kiosk.mode === "staff"
@@ -3399,6 +3406,7 @@ export default function Home() {
             ? {
                 printMethod: "EMBROIDERY",
                 embroideryRepeatDesign: apparelQuote.embroideryRepeatDesign,
+                embroideryStitches: stitchBandFor(apparelQuote.embroideryStitches),
               }
             : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,

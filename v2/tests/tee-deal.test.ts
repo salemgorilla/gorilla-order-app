@@ -63,7 +63,7 @@ describe("the deals' numbers", () => {
         printLocations: ["Front"],
         inkColors,
         hasUnderbase: false,
-        tee: true,
+        listed: "tee",
       });
       assert.equal(regular.total, deal.regularPrice, deal.id);
     }

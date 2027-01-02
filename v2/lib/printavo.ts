@@ -1,3 +1,4 @@
+import { isSweatshirt, isTee } from "./print-placements";
 import { hasOversizeScreens, oversizeScreensLabel, sleeveCount } from "./apparel-pricing";
 import { apparelPricingConfig } from "./apparel-pricing-config";
 import {
@@ -119,12 +120,18 @@ function apparelPrintBasis(pricing: AnyRecord, quantity: number): string {
   const each = (value: unknown) => `$${num(value).toFixed(2)}`;
   const charged = num(pricing.printTierQuantity);
   const split = pricing.printSplit as
-    | Record<"tees" | "others", AnyRecord | undefined>
+    | Record<"listed" | "others", AnyRecord | undefined>
     | undefined;
 
-  // Tees beside other garments: two print prices (lib/apparel-pricing.ts).
-  if (split?.tees && split.others) {
-    const parts = `${num(split.tees.quantity)} tees x ${each(split.tees.unitPrice)}, ${num(
+  // Two print prices on one run (lib/apparel-pricing.ts).
+  if (split?.listed && split.others) {
+    const lines = Array.isArray(pricing.lines) ? pricing.lines : [];
+    const name = !lines.some(isSweatshirt)
+      ? "tees"
+      : lines.some(isTee)
+      ? "tees and sweatshirts"
+      : "sweatshirts";
+    const parts = `${num(split.listed.quantity)} ${name} x ${each(split.listed.unitPrice)}, ${num(
       split.others.quantity
     )} other garments x ${each(split.others.unitPrice)}`;
     return charged > quantity ? `${parts}, at the ${charged}-piece rate and minimum` : parts;

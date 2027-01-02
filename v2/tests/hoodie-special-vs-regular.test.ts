@@ -1,12 +1,12 @@
 /**
- * THE 50 HOODIE SPECIAL IS NEVER THE DEARER WAY TO BUY THE SAME HOODIES.
+ * THE 50 HOODIE SPECIAL BESIDE THE REGULAR PRICE, IN THIS DRAFT.
  *
- * Found 2026-12-29, when the regular garment prices fell and the special went
- * to $21 and $28: at 50 it beats the regular price for every colour and ink
- * count it allows, but the regular price keeps dropping with the run and the
- * special does not. Every count from 50 to 1,200 is priced both ways here, on
- * the real engine and the hoodie's real blank, so a change to either price
- * that breaks the promise fails with the counts to put right.
+ * The special is untouched: $21 and $28, and it still steps aside at the counts
+ * it always did (HOODIE_SPECIAL.regularIsLowerFrom). The regular price fell on
+ * 2027-01-02, when hoodies took the tee print prices, so the regular order is
+ * the lower one well before that: for every front and back order, and for most
+ * front only ones. Until the owner says what the special should do, the counts
+ * are pinned here, and a change to either price shows up as a new count.
  */
 import { strict as assert } from "node:assert";
 import { describe, test } from "node:test";
@@ -44,29 +44,41 @@ const regularTotal = (
     inkColors: ink(inks[0]),
     inkColorsByLocation: Object.fromEntries(printLocations.map((l, i) => [l, ink(inks[i])])),
     hasUnderbase: !isLightGarment(colorName),
+    listed: "sweatshirt",
   }).total;
 
 describe("the special against the regular price", () => {
-  test("at 50 it is lower for every colour, side and ink count it allows", () => {
-    for (const { name } of HOODIE_SPECIAL.colors) {
-      for (const print of PRINTS) {
-        const special = hoodieSpecialUnitPrice(print.printLocations) * 50;
-        assert.ok(special < regularTotal(50, name, print), `${name} ${print.inks}`);
-      }
-    }
+  test("the special steps aside where it always did", () => {
+    assert.deepEqual(HOODIE_SPECIAL.regularIsLowerFrom, {
+      front: { 1: 86, 2: 96, 3: 107 },
+      frontAndBack: { 2: 87, 3: 92, 4: 97, 5: 103, 6: 108 },
+    });
   });
+
+  /** The count the regular price is lower from, by screens. */
+  const LOWER_FROM = {
+    front: { 1: 50, 2: 65, 3: 102 } as Record<number, number>,
+    frontAndBack: { 2: 50, 3: 50, 4: 50, 5: 50, 6: 50 } as Record<number, number>,
+  };
 
   for (const colorName of ["Black", "White"]) {
     for (const print of PRINTS) {
-      test(`${colorName}, ${print.inks.join(" and ")} ink: steps aside exactly when it stops being lower`, () => {
+      test(`${colorName}, ${print.inks.join(" and ")} ink: where the regular price is lower`, () => {
+        const base = isLightGarment(colorName) ? 0 : 1;
+        const screens = print.inks.reduce((sum, n) => sum + n + base, 0);
+        const from = LOWER_FROM[print.inks.length === 1 ? "front" : "frontAndBack"][screens];
         for (let quantity = 50; quantity <= 1200; quantity += 1) {
           const special = hoodieSpecialUnitPrice(print.printLocations) * quantity;
           const regular = regularTotal(quantity, colorName, print);
           assert.equal(
-            regularBeatsHoodieSpecial({ quantity, colorName, ...print }),
             regular < special,
+            quantity >= from,
             `${quantity}: special $${special.toFixed(2)}, regular $${regular.toFixed(2)}`
           );
+          // It never sends anyone to a regular price that is higher.
+          if (regularBeatsHoodieSpecial({ quantity, colorName, ...print })) {
+            assert.ok(regular < special, `${quantity}`);
+          }
         }
       });
     }

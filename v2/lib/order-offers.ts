@@ -524,7 +524,7 @@ function priceApparel(
     id: "line-1",
     garmentLabel: "",
     colorName: color?.colorName ?? "",
-    // A tee's print has its own prices (hasTeePrintPrices).
+    // A garment on the tee list has its own print prices (hasTeePrintPrices).
     catalogStyle: state.product?.catalogStyle,
     // The blank per piece comes from the count as entered; a bigger count is
     // that same mix of sizes, more of it.
@@ -591,7 +591,13 @@ export function apparelOffers(
   }
 
   // Hoodies that fit the 50 Hoodie Special, priced on it at a given run.
-  const onSpecial = (pieces: number) => hoodieSpecialCost(state, inksAt, pieces);
+  // Never one that costs more than the same count here.
+  const onSpecial = (pieces: number) => {
+    const special = hoodieSpecialCost(state, inksAt, pieces);
+    return special && priceApparel(state, { quantity: special.quantity }).total < special.total
+      ? null
+      : special;
+  };
   let specialBeatsNextRun = false;
 
   // UPSELL 1: the next run size. When the run is already charged at a bigger

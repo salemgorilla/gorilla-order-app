@@ -394,7 +394,7 @@ describe("apparel offers", () => {
     "8 black tees, under the minimum": apparel("39", "Black", 8),
     "10 DTF tees": apparel("39", "Black", 10, { printMethod: "dtf" }),
     "24 DTF tees, front and back": apparel("39", "Black", 24, { printMethod: "dtf", printLocations: ["Front", "Back"] }),
-    "30 hoodies": apparel(HOODIE_SPECIAL.catalogStyle, "Black", 30),
+    "30 hoodies": apparel(HOODIE_SPECIAL.catalogStyle, "Black", 30, { inkColors: "2 colors" }),
     "60 hoodies, front and back": apparel(HOODIE_SPECIAL.catalogStyle, "Black", 60, {
       ...two,
       printLocations: ["Left Chest", "Back"],
@@ -440,17 +440,25 @@ describe("apparel offers", () => {
     assert.ok(!ids("150 hoodies").some((id) => id.startsWith("hoodie_special")));
   });
 
-  test("24 hoodies: the special's 50, not 48 at regular for more money", () => {
-    for (const quantity of [24, 30, 49]) {
-      const state = apparel(HOODIE_SPECIAL.catalogStyle, "White", quantity);
-      const rows = apparelOffers(state, apparelBar(state));
-      assert.ok(!rows.some((r) => r.id === "apparel_next_run"), `${quantity}`);
-      assert.ok(rows.some((r) => r.id === "hoodie_special_step_up"), `${quantity}`);
+  test("the special is offered only while 50 of them cost more here", () => {
+    const shown = (colorName: string, quantity: number, quote: Partial<ApparelQuote> = {}) => {
+      const state = apparel(HOODIE_SPECIAL.catalogStyle, colorName, quantity, quote);
+      const at50 = apparelBar(apparel(HOODIE_SPECIAL.catalogStyle, colorName, 50, quote));
+      const row = apparelOffers(state, apparelBar(state)).find((r) => r.id.startsWith("hoodie_special"));
+      return { shown: Boolean(row), at50 };
+    };
+    for (const quantity of [25, 30, 49]) {
+      const black = shown("Black", quantity, { inkColors: "2 colors" });
+      assert.ok(black.shown && black.at50 > 1050, `${quantity} black, $${black.at50}`);
+      for (const [colorName, quote, flat] of [
+        ["White", {}, 1050],
+        ["Black", { printLocations: ["Front", "Back"] }, 1400],
+      ] as const) {
+        const other = shown(colorName, quantity, quote as Partial<ApparelQuote>);
+        assert.ok(!other.shown && other.at50 < flat, `${quantity} ${colorName}, $${other.at50}`);
+      }
     }
-    const dozen = apparel(HOODIE_SPECIAL.catalogStyle, "White", 12);
-    const rows = apparelOffers(dozen, apparelBar(dozen)).map((r) => r.id);
-    assert.ok(rows.includes("apparel_next_run"));
-    assert.ok(!rows.includes("hoodie_special_step_up"));
+    assert.equal(shown("Black", 12, { inkColors: "2 colors" }).shown, false);
   });
 
   test("12 of the tee the 24 deal is on are not offered 24 at regular", () => withTeeDeals(() => {

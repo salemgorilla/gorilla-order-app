@@ -87,16 +87,32 @@ Built on top of the flat fees draft below, so it can be dropped without touching
 those fixes. Prices and rules: PRICING.md §4a. 72 white Basic Tees S to XL, 1
 color front and back: $883.04 by card, $858.56 by bank, cash or check.
 
-- Tees only, youth, toddler and long sleeves included. Every other garment, DTF
-  and the 50 Hoodie Special keep their prices.
+- Tees, youth, toddler and long sleeves included, and since later that day
+  hoodies, zips and crewnecks (next section). Polos, DTF and the 50 Hoodie
+  Special keep their prices.
 - A tee's blank no longer gets cheaper at 144.
 - The list runs from 12 pieces; its last row starts at 840. From 2,000 pieces
-  the shop prices the order (next section).
+  the shop prices the order (the hats section below).
 - `bankPart` on a quote is the part priced off the list and the 3% in it. The
   shop email, Printavo and the bank figure all read it through
   `lib/bank-saving.ts`.
 - **Before this goes live:** the owner's yes, and one real front and back tee
   order against its Printavo total.
+
+## Hoodies, zips and crewnecks at the tee print prices, 2027-01-02 — same draft PR, not live
+
+Gabe: "Use them." Prices and rules: PRICING.md §4a. 48 dark Heavy Blend Hoodies S
+to XL, 1 ink color: $1,255.28 front, $1,466.08 front and back, by card.
+
+- `isTee` and `isSweatshirt` in `lib/print-placements.ts` say which garment is
+  which, and `hasTeePrintPrices` is both. What is true of tees alone asks
+  `isTee`: the blank at one price, the white base choice and the 2,000 limit.
+- **The 50 Hoodie Special is as it was, and the regular price is now often under
+  it.** At 50, front and back: $1,169.00 to $1,388.50 against $1,400.00. The
+  special steps aside at its old counts (86 to 108), so below those it says
+  nothing. The regular page never offers the special where 50 cost less without
+  it. `tests/hoodie-special-vs-regular.test.ts` has the counts.
+- **Before this goes live:** the owner's word on the special.
 
 ## Hat and beanie prices, 2027-01-02 — same draft PR, not live
 

@@ -63,17 +63,26 @@ describe("two garments, two figures", () => {
     );
   });
 
-  test("the hoodie is dearer by exactly its blank and its print, and by nothing else", () => {
-    // Setup is one set of screens shared over every piece. The blank differs,
-    // and since 2027-01-02 so does the print: a tee has its own print price.
-    // Anything else means a component is being charged twice to one garment.
+  test("the hoodie is dearer by exactly its blank, and by nothing else", () => {
+    // Setup is one set of screens shared over every piece, and both print at
+    // the same price (2027-01-02). Anything else means a component is being
+    // charged twice to one garment.
     const [tee, hoodie] = lines;
-    const { tees, others } = quote.printSplit!;
-
+    assert.equal(quote.printSplit, undefined);
     assert.equal(
       Math.round((hoodie.unitPrice - tee.unitPrice) * 100),
+      Math.round((hoodie.garmentUnitPrice - tee.garmentUnitPrice) * 100)
+    );
+  });
+
+  test("a polo is dearer by its print too", () => {
+    const mixed = quoteApparelCart([TEE, { ...HOODIE, garmentLabel: "Jersey Polo" }], PRINT);
+    const [tee, polo] = apparelLineEach(mixed);
+    const { listed, others } = mixed.printSplit!;
+    assert.equal(
+      Math.round((polo.unitPrice - tee.unitPrice) * 100),
       Math.round(
-        (hoodie.garmentUnitPrice + others.unitPrice - tee.garmentUnitPrice - tees.unitPrice) * 100
+        (polo.garmentUnitPrice + others.unitPrice - tee.garmentUnitPrice - listed.unitPrice) * 100
       )
     );
   });
@@ -239,7 +248,6 @@ describe("a worked example, in figures a human can check", () => {
     const quote = quoteApparelCart([TEE, HOODIE], PRINT);
     const [tee, hoodie] = apparelLineEach(quote);
     const shared = apparelSharedPerPiece(quote);
-    const { tees, others } = quote.printSplit!;
 
     // Committed so a repricing shows up as a readable diff here, the way
     // tests/price-sheet.test.ts does for the totals.
@@ -249,11 +257,11 @@ describe("a worked example, in figures a human can check", () => {
 
     assert.equal(
       tee.unitPrice,
-      Math.round((tee.garmentUnitPrice + tees.unitPrice + shared) * 100) / 100
+      Math.round((tee.garmentUnitPrice + shared) * 100) / 100
     );
     assert.equal(
       hoodie.unitPrice,
-      Math.round((hoodie.garmentUnitPrice + others.unitPrice + shared) * 100) / 100
+      Math.round((hoodie.garmentUnitPrice + shared) * 100) / 100
     );
 
     // And the blended figure sits between them, which is precisely why it

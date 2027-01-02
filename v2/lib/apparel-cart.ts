@@ -11,7 +11,7 @@ import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
 import { apparelBankSaving } from "./bank-saving";
-import { hasTeePrintPrices } from "./print-placements";
+import { hasTeePrintPrices, isTee } from "./print-placements";
 import { areTeesByHand, TEES_BY_HAND_FROM, type PriceByHand } from "./price-by-hand";
 import { engineTerms } from "./retail";
 import { applyRush } from "./rush";
@@ -153,7 +153,7 @@ export type ApparelCartQuote = {
   /** See ApparelPricingResult — the count the print charge was computed at. */
   printTierQuantity: number;
   /**
-   * Tees and other garments on one run, at their own print prices
+   * Two print prices on one run: what is on the tee list, and the rest
    * (priceApparelRun). Absent on every other quote, where printUnitPrice is
    * the one price. The Printavo printing row reads it.
    */
@@ -256,8 +256,11 @@ export function quoteApparelCart(
   const bankTotalAt = (lines: ApparelCartLine[], row: GarmentRow) =>
     lines.reduce((sum, line) => sum + engineTerms(unitAt(line, row)) * line.quantity, 0);
 
-  // Tees are priced off their own list, beside whatever else is on the run.
-  const tees = usable.filter(hasTeePrintPrices);
+  // Tees, hoodies, zips and crewnecks print off the tee list, beside whatever
+  // else is on the run. Only a tee's blank leaves the tier's own price.
+  const onList = usable.filter(hasTeePrintPrices);
+  const tees = onList.filter(isTee);
+  const sweatshirts = onList.filter((line) => !isTee(line));
   const others = usable.filter((line) => !hasTeePrintPrices(line));
   const screenRun =
     print.dtf || print.embroidery
@@ -267,11 +270,11 @@ export function quoteApparelCart(
           colorsByLocation,
           garmentTotalAt: (row) => totalAt(others, row),
           printLocations: print.printLocations,
-          tees: {
-            quantity: tees.reduce((sum, line) => sum + line.quantity, 0),
-            garmentTotalAt: (row) => ({
-              card: totalAt(tees, row),
-              bank: bankTotalAt(tees, row),
+          listed: {
+            quantity: onList.reduce((sum, line) => sum + line.quantity, 0),
+            garmentTotalAt: (rows) => ({
+              card: totalAt(tees, rows.tee) + totalAt(sweatshirts, rows.sweatshirt),
+              bank: bankTotalAt(tees, rows.tee) + bankTotalAt(sweatshirts, rows.sweatshirt),
             }),
           },
         });
@@ -301,12 +304,12 @@ export function quoteApparelCart(
       }
     : {
         ...screenRun!,
-        garmentRow: others.length > 0 ? screenRun!.tier.garmentRow : screenRun!.teeGarmentRow,
+        garmentRow: tees.length < usable.length ? screenRun!.tier.garmentRow : screenRun!.teeGarmentRow,
       };
 
   const row = run.garmentRow;
   const rowOf = (line: ApparelCartLine): GarmentRow =>
-    screenRun && hasTeePrintPrices(line) ? screenRun.teeGarmentRow : row;
+    screenRun && isTee(line) ? screenRun.teeGarmentRow : row;
 
   // Already inside run.printTotal; carried so the screens and Printavo can
   // name it. Screen printing only: DTF is priced by size, stitches by count.
@@ -380,8 +383,8 @@ export function describeCartSaving(quote: ApparelCartQuote): string | null {
   )} in setup.`;
 }
 
-/** Every piece is a tee priced off the tees' list. */
-export function teesAlone(quote: {
+/** Every piece prints off the tee list. */
+export function allOnTeeList(quote: {
   bankPart?: BankPart;
   lines?: Array<Parameters<typeof hasTeePrintPrices>[0]>;
 }): boolean {
@@ -393,11 +396,11 @@ export function teesAlone(quote: {
  * lever on screen. Null too where the next one has no price to show.
  */
 export function nextRunBreak(
-  quote: Parameters<typeof teesAlone>[0],
+  quote: Parameters<typeof allOnTeeList>[0],
   quantity: number
 ): number | null {
-  const next = nextPrintBreak(quantity, teesAlone(quote));
-  const tees = (quote.lines ?? []).some(hasTeePrintPrices);
+  const next = nextPrintBreak(quantity, allOnTeeList(quote));
+  const tees = (quote.lines ?? []).some(isTee);
   return tees && next !== null && next >= TEES_BY_HAND_FROM ? null : next;
 }
 

@@ -1,4 +1,4 @@
-import { hasTeePrintPrices } from "./print-placements";
+import { isTee } from "./print-placements";
 
 /**
  * GARMENT ORDERS THE SHOP PRICES BY HAND.
@@ -28,5 +28,5 @@ export function areTeesByHand(
 ): boolean {
   const ordered = lines.filter((line) => line.quantity > 0);
   const pieces = ordered.reduce((sum, line) => sum + line.quantity, 0);
-  return pieces >= TEES_BY_HAND_FROM && ordered.some(hasTeePrintPrices);
+  return pieces >= TEES_BY_HAND_FROM && ordered.some(isTee);
 }

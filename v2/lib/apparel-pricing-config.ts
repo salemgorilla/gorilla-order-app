@@ -21,8 +21,9 @@
  * TEES HAVE A PRICE LIST OF THEIR OWN, 2027-01-02, in `teeTiers`: a front
  * price and a back price from 12 pieces up (tests/fixtures/tee-print-plan.csv),
  * with the blank at one price at every count. T-shirts, long sleeve tees and
- * tanks, youth and toddler included (hasTeePrintPrices in
- * lib/print-placements.ts). Which print takes which price: teePrintRates() in
+ * tanks, youth and toddler included. HOODIES, ZIPS AND CREWNECKS PRINT OFF IT
+ * TOO (hasTeePrintPrices in lib/print-placements.ts), with their blank at the
+ * tier's own price. Which print takes which price: teePrintRates() in
  * lib/apparel-pricing.ts. Under 12 pieces, see priceApparelRun()
  * there.
  *
@@ -105,8 +106,8 @@ export const engineApparelConfig = {
   ] as ApparelMatrixTier[],
 
   /**
-   * Screen prints on tees, every count from 12 up. Under 12 the tiers above
-   * still price a tee too, and the customer pays the lower of the two.
+   * Screen prints on tees and sweatshirts, every count from 12 up. Under 12
+   * the tiers above still price them too, and the customer pays the lower.
    */
   teeTiers: [
     {

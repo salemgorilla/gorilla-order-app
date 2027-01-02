@@ -23,9 +23,9 @@ import { hasTeePrintPrices } from "./print-placements";
  *   garment   THIS line's blank at the tier the whole run reached. A hoodie
  *             blank costs more than a tee blank; that difference IS the
  *             difference between the two per-piece figures.
- *   printing  Per piece across the combined run, at one rate. Except tees
- *             beside other garments (2027-01-02): a tee's print has its own
- *             price, so each line carries its own (quote.printSplit).
+ *   printing  Per piece across the combined run, at one rate. Except
+ *             garments on the tee print prices beside ones that are not (a
+ *             polo): each line then carries its own (quote.printSplit).
  *   setup     Charged ONCE for the quote (apparelCartRules), so it is a
  *             share: one set of screens spread over every piece. Rush is
  *             the same shape and rides with it.
@@ -89,7 +89,7 @@ export function apparelSharedPerPiece(quote: ApparelCartQuote): number {
 
   const split = quote.printSplit;
   const ownPrinting = split
-    ? split.tees.quantity * split.tees.unitPrice + split.others.quantity * split.others.unitPrice
+    ? split.listed.quantity * split.listed.unitPrice + split.others.quantity * split.others.unitPrice
     : 0;
 
   return (quote.total - quote.garmentTotal - ownPrinting) / pieces;
@@ -101,7 +101,7 @@ function ownPrintUnitPrice(
   line: ApparelCartQuote["lines"][number]
 ): number {
   if (!quote.printSplit) return 0;
-  return quote.printSplit[hasTeePrintPrices(line) ? "tees" : "others"].unitPrice;
+  return quote.printSplit[hasTeePrintPrices(line) ? "listed" : "others"].unitPrice;
 }
 
 /**

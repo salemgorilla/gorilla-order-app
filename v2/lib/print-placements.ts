@@ -24,9 +24,9 @@
  * included (Gabe, 2027-01-01: "Add both sleeves"). Left and right are the
  * wearer's. A quote from before that says just "Sleeve".
  *
- * Pricing reads two things here: which garments are tees (hasTeePrintPrices)
- * and which side a print is on, because a tee's second side has its own price
- * (teePrintRates in lib/apparel-pricing.ts). On everything else a placement is
+ * Pricing reads two things here: which garments take the tee print prices
+ * (hasTeePrintPrices) and which side a print is on, because on those the second
+ * side has its own price (teePrintRates in lib/apparel-pricing.ts). On everything else a placement is
  * one more print location, priced by its ink colours.
  */
 
@@ -233,22 +233,44 @@ export function garmentFamily(input: {
 
 const TEE_FAMILIES: ReadonlySet<GarmentFamily> = new Set(["tee", "longSleeve", "youthTee"]);
 
+const SWEATSHIRT_FAMILIES: ReadonlySet<GarmentFamily> = new Set([
+  "hoodie",
+  "zipHoodie",
+  "crewneck",
+]);
+
+type GarmentName = { catalogStyle?: string | null; garmentLabel?: string | null };
+
 /**
- * Does this garment take the tee print prices (lib/apparel-pricing-config.ts)?
- * T-shirts, long sleeve tees and tanks do, youth and toddler tees with them.
- * Hoodies, crewnecks and polos do not.
+ * T-shirts, long sleeve tees and tanks, youth and toddler tees with them.
  *
  * Not garmentFamily() alone: that calls anything it does not know a tee, which
- * is right for where a print goes and wrong for a lower price. Without a style
- * we list, the name has to say so.
+ * is right for where a print goes and wrong for a price. Without a style we
+ * list, the name has to say so.
  */
-export function hasTeePrintPrices(input: {
-  catalogStyle?: string | null;
-  garmentLabel?: string | null;
-}): boolean {
+export function isTee(input: GarmentName): boolean {
   const known = input.catalogStyle ? STYLE_FAMILY[input.catalogStyle] : undefined;
   if (known) return TEE_FAMILIES.has(known);
   return /\b(tees?|t-?shirts?|tanks?|long sleeves?)\b/i.test(input.garmentLabel || "");
+}
+
+/** Pullover hoodies, zip hoodies and crewnecks, read the same way. */
+export function isSweatshirt(input: GarmentName): boolean {
+  const known = input.catalogStyle ? STYLE_FAMILY[input.catalogStyle] : undefined;
+  if (known) return SWEATSHIRT_FAMILIES.has(known);
+  return (
+    !isTee(input) &&
+    /\b(hoodies?|hooded|sweatshirts?|crewnecks?)\b/i.test(input.garmentLabel || "")
+  );
+}
+
+/**
+ * Does this garment take the tee print prices (lib/apparel-pricing-config.ts)?
+ * Tees do, and hoodies, zips and crewnecks since 2027-01-02 (Gabe: "Use them").
+ * Polos do not.
+ */
+export function hasTeePrintPrices(input: GarmentName): boolean {
+  return isTee(input) || isSweatshirt(input);
 }
 
 /** The placements offered on a garment family, in chart order. */

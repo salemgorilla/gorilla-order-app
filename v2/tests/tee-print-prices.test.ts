@@ -1,5 +1,6 @@
 /**
- * TEES HAVE A PRINT PRICE LIST OF THEIR OWN, 2027-01-02.
+ * TEES HAVE A PRINT PRICE LIST OF THEIR OWN, 2027-01-02. Hoodies, zips and
+ * crewnecks print off it too: tests/sweatshirt-prices.test.ts.
  *
  * T-shirts, long sleeve tees and tanks, youth and toddler included: a front
  * price and a back price from 12 pieces up, and the blank at one price at
@@ -30,6 +31,7 @@ const file = (name: string) =>
 
 const TEE = "39";
 const HOODIE = "395";
+const POLO = "G8800";
 /** White Basic Tee, S to XL, as the catalogue serves it. */
 const BASIC_TEE = { "1": 4.82, "144": 4.5, "2496": 4.18 };
 
@@ -133,29 +135,29 @@ describe("which print takes which price", () => {
   }
 });
 
-describe("which garments are tees", () => {
+describe("which garments take these prices", () => {
   test("the short lists, one by one", () => {
-    const tees = new Set(["T-Shirts", "Long Sleeves", "Youth"]);
+    const off = new Set(["Polos", "Dad Hats", "Snapbacks", "Beanies"]);
     for (const item of apparelCatalogItems) {
       assert.equal(
         hasTeePrintPrices({ catalogStyle: item.style, garmentLabel: item.label }),
-        tees.has(item.category),
+        !off.has(item.category),
         item.label
       );
     }
   });
 
   test("a garment with no style on our lists goes by its name", () => {
-    for (const garmentLabel of ["T-Shirts", "Long Sleeves", "Tank Top", "Premium Soft Tee"]) {
+    for (const garmentLabel of ["T-Shirts", "Tank Top", "Premium Soft Tee", "Hoodies", "Crewnecks", "Sweatshirt"]) {
       assert.equal(hasTeePrintPrices({ garmentLabel }), true, garmentLabel);
     }
-    for (const garmentLabel of ["Hoodies", "Crewnecks", "Sweatshirt", "Hats", "Jersey Polo", "Tote Bag", ""]) {
+    for (const garmentLabel of ["Hats", "Jersey Polo", "Tote Bag", ""]) {
       assert.equal(hasTeePrintPrices({ garmentLabel }), false, garmentLabel);
     }
   });
 
-  test("everything else prints at the matrix, with its blank at the run's price", () => {
-    for (const style of ["395", "MQK00107", "G18600", "372", "NL9007", "G8800"]) {
+  test("a polo prints at the matrix, with its blank at the run's price", () => {
+    for (const style of [POLO]) {
       for (const quantity of [12, 24, 50, 72, 144, 400, 840]) {
         for (const locations of [["Front"], ["Front", "Back"], ["Left Chest", "Back", "Left Sleeve"]]) {
           const cart = quoteApparelCart([line(style, quantity)], spec(locations, "2 colors"));
@@ -234,7 +236,7 @@ describe("more tees never cost less in total", () => {
           inkColors: ink(front),
           inkColorsByLocation: back ? { Back: ink(back) } : undefined,
           hasUnderbase: false,
-          tee: true,
+          listed: "tee",
         });
         assert.ok(total >= last, `${quantity} costs ${total}, ${quantity - 1} costs ${last}`);
         last = total;
@@ -243,24 +245,24 @@ describe("more tees never cost less in total", () => {
   }
 });
 
-describe("tees and hoodies on one order", () => {
+describe("tees and polos on one order", () => {
   const print = spec(["Front", "Back"]);
-  const hoodies = (quantity: number) => line(HOODIE, quantity, { "1": 20, "144": 18, "2496": 17 });
+  const polos = (quantity: number) => line(POLO, quantity, { "1": 20, "144": 18, "2496": 17 });
 
   test("one run, one set of screens, each garment at its own prices", () => {
-    const quote = quoteApparelCart([line(TEE, 72), hoodies(72)], print);
+    const quote = quoteApparelCart([line(TEE, 72), polos(72)], print);
     const matrix = apparelPricingConfig.tiers.find((tier) => tier.minQuantity === 144)!;
     const tee = cents(row(144).frontByColors[0] + row(144).backByColors[0]);
-    const hoodie = cents(matrix.perPieceByColors[0] * 2);
+    const polo = cents(matrix.perPieceByColors[0] * 2);
 
     assert.deepEqual(quote.printSplit, {
-      tees: { quantity: 72, unitPrice: tee },
-      others: { quantity: 72, unitPrice: hoodie },
+      listed: { quantity: 72, unitPrice: tee },
+      others: { quantity: 72, unitPrice: polo },
     });
-    // The hoodie's blank drops at 144. The tee's does not.
+    // The polo's blank drops at 144. The tee's does not.
     assert.deepEqual(quote.lines.map((item) => item.garmentUnitPrice), [4.82, 18]);
     assert.equal(quote.garmentTotal, cents(72 * 4.82 + 72 * 18));
-    assert.equal(quote.printTotal, cents(72 * tee + 72 * hoodie));
+    assert.equal(quote.printTotal, cents(72 * tee + 72 * polo));
     assert.equal(quote.setupTotal, 50);
     assert.equal(quote.total, cents(quote.garmentTotal + quote.printTotal + quote.setupTotal));
   });
@@ -272,7 +274,7 @@ describe("tees and hoodies on one order", () => {
   });
 
   test("the per-garment prices come back to the total", () => {
-    const quote = quoteApparelCart([line(TEE, 42), hoodies(28)], print);
+    const quote = quoteApparelCart([line(TEE, 42), polos(28)], print);
     assert.ok(quote.printTierQuantity > quote.quantity, "fixture no longer reaches the next row");
     const each = apparelLineEach(quote);
     const summed = each.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
@@ -280,22 +282,22 @@ describe("tees and hoodies on one order", () => {
     assert.equal(apparelEachVaries(each), true);
   });
 
-  test("by bank: the tees at their list, the hoodies with 3% taken out of their part", () => {
-    const quote = quoteApparelCart([line(TEE, 72), hoodies(72)], print);
+  test("by bank: the tees at their list, the polos with 3% taken out of their part", () => {
+    const quote = quoteApparelCart([line(TEE, 72), polos(72)], print);
     const teePart = 72 * (4.82 + row(144).frontByColors[0] + row(144).backByColors[0]);
     assert.equal(quote.bankPart!.card, cents(teePart));
-    const hoodiePart = quote.total - 50 - teePart;
-    assert.equal(bank(quote), cents(72 * (4.68 + 3.64 + 2.18) + cents(hoodiePart / 1.03) + 50));
+    const poloPart = quote.total - 50 - teePart;
+    assert.equal(bank(quote), cents(72 * (4.68 + 3.64 + 2.18) + cents(poloPart / 1.03) + 50));
   });
 
   test("adding either garment never lowers the total", () => {
     for (let pieces = 12; pieces < 900; pieces += 1) {
       for (const count of [1, 12, 50]) {
-        const total = (t: number, h: number) => quoteApparelCart([line(TEE, t), hoodies(h)], print).total;
+        const total = (t: number, h: number) => quoteApparelCart([line(TEE, t), polos(h)], print).total;
         const now = total(pieces, count);
         assert.ok(
           total(pieces + 1, count) >= now && total(pieces, count + 1) >= now,
-          `${pieces} tees, ${count} hoodies`
+          `${pieces} tees, ${count} polos`
         );
       }
     }
@@ -333,11 +335,19 @@ describe("Printavo and the shop read the same figures", () => {
     assert.equal(payLessSaving(order), cents(883.04 - 858.56));
   });
 
-  test("tees and hoodies: both prices, and they make the row's own total", () => {
-    const { pricing, printing } = orderOf([line(TEE, 36), line(HOODIE, 36, flat(20))], ["Front", "Back"]);
-    const found = printing.description.match(/36 tees x \$([\d.]+), 36 other garments x \$([\d.]+)$/);
-    assert.ok(found, printing.description);
-    assert.equal(cents(36 * Number(found![1]) + 36 * Number(found![2])), pricing.printTotal);
-    assert.equal(printing.price, pricing.printTotal);
+  test("a polo beside them: both prices, and they make the row's own total", () => {
+    for (const [lines, name] of [
+      [[line(TEE, 36)], "tees"],
+      [[line(HOODIE, 36)], "sweatshirts"],
+      [[line(TEE, 12), line(HOODIE, 24)], "tees and sweatshirts"],
+    ] as const) {
+      const { pricing, printing } = orderOf([...lines, line(POLO, 36, flat(20))], ["Front", "Back"]);
+      const found = printing.description.match(
+        new RegExp(`36 ${name} x \\$([\\d.]+), 36 other garments x \\$([\\d.]+)$`)
+      );
+      assert.ok(found, printing.description);
+      assert.equal(cents(36 * Number(found![1]) + 36 * Number(found![2])), pricing.printTotal);
+      assert.equal(printing.price, pricing.printTotal);
+    }
   });
 });

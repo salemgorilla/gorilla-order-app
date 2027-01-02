@@ -317,13 +317,17 @@ tees and tanks, youth and toddler included. Print per piece, before the 3%:
   the front pays the front table. A sleeve pays the front table plus its $1.00.
   A second print on the same side (a collar print beside a full back) stays on
   the matrix.
-- The blank is the smallest run's price at every count.
+- A tee's blank is the smallest run's price at every count.
+- **Hoodies, zips and crewnecks use the same two tables** (Gabe, 2027-01-02:
+  "Use them"). Their blank keeps its own price and its drops at 144 and 2,496.
+  Polos, transfers, embroidery and the 50 Hoodie Special do not use them.
+  `tests/sweatshirt-prices.test.ts` holds 34 worked orders.
 - Under 12 the list has no row of its own: a tee pays the lower of the matrix
   and a later row at its minimum.
 - By bank, cash or check a tee lands on these prices exactly: the 3% comes off
   price by price (`bankPart`, `lib/bank-saving.ts`).
-- Tees beside other garments: one tier from the combined count, each garment at
-  its own prices.
+- Mixed orders: one tier from the combined count. Tees and hoodies print at one
+  price, and a polo beside them prints at the matrix.
 - **From 2,000 pieces an order with tees in it shows no total** and the shop
   prices it (Gabe, 2027-01-02: "Yes to both"; `lib/price-by-hand.ts`). Every
   piece on the order counts, DTF tees too. Hoodies alone keep their price.

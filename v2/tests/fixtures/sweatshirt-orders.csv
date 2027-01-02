@@ -1,0 +1,35 @@
+order,pieces,screens,total_by_card,total_by_bank_cash_or_check
+"12 hoodies, 1 color front, no underbase",12,1,384.52,374.08
+"24 hoodies, 1 color front, no underbase",24,1,636.04,618.28
+"48 hoodies, 1 color front, no underbase",48,1,1201.48,1167.40
+"72 hoodies, 1 color front, no underbase",72,1,1768.12,1717.72
+"144 hoodies, 1 color front, no underbase",144,1,3214.60,3121.00
+"360 hoodies, 1 color front, no underbase",360,1,7729.00,7502.20
+"24 dark hoodies, 1 ink front with underbase",24,2,675.20,657.20
+"48 dark hoodies, 1 ink front with underbase",48,2,1255.28,1220.24
+"72 dark hoodies, 1 ink front with underbase",72,2,1829.12,1777.28
+"144 dark hoodies, 1 ink front with underbase",144,2,3297.20,3202.16
+"360 dark hoodies, 1 ink front with underbase",360,2,7898.00,7667.60
+"12 hoodies, 1 color front and back, no underbase",12,2,463.52,451.52
+"24 hoodies, 1 color front and back, no underbase",24,2,739.04,719.12
+"48 hoodies, 1 color front and back, no underbase",48,2,1358.48,1320.56
+"72 hoodies, 1 color front and back, no underbase",72,2,1955.12,1899.68
+"144 hoodies, 1 color front and back, no underbase",144,2,3563.60,3459.92
+"360 hoodies, 1 color front and back, no underbase",360,2,8384.00,8139.20
+"24 dark hoodies, 1 ink front and back with underbase",24,4,817.60,796.96
+"48 dark hoodies, 1 ink front and back with underbase",48,4,1466.08,1426.24
+"72 dark hoodies, 1 ink front and back with underbase",72,4,2077.12,2019.52
+"144 dark hoodies, 1 ink front and back with underbase",144,4,3728.80,3622.24
+"360 dark hoodies, 1 ink front and back with underbase",360,4,8722.00,8470.00
+"48 hoodies, 3 color front",48,3,1309.08,1273.56
+"48 hoodies, 3 color front and back",48,6,1573.20,1532.40
+"144 hoodies, 4 color front",144,4,3462.40,3364.48
+"72 hoodies, 1 color back only",72,1,1768.12,1717.72
+"72 hoodies, 1 color front and one sleeve",72,2,2191.28,2129.36
+"24 dark hoodies, 1 ink oversize back only, with underbase",24,2,725.20,707.20
+"23 hoodies, 1 color front (pays the 24 row)",23,1,616.33,599.14
+"47 hoodies, 1 color front and back (pays the 48 row)",47,2,1338.77,1301.42
+"143 hoodies, 1 color front (pays the 144 row)",143,1,3196.20,3103.14
+"24 dark Classic Hoodies, 1 ink front with underbase",24,2,558.08,543.44
+"48 dark Classic Hoodies, 1 ink front and back with underbase",48,4,1231.84,1198.72
+"50 dark crewnecks (18000), 1 ink front with underbase",50,2,1040.00,1011.00

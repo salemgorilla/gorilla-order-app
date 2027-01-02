@@ -80,7 +80,9 @@ describe("which orders", () => {
   test("no screen names a next price that is not there", () => {
     const mixed = quoteApparelCart([tees(900), hoodies(900)], FRONT);
     assert.equal(combinedTierQuantity(mixed), null);
-    assert.equal(nextRunBreak(quoteApparelCart([hoodies(1800)], FRONT), 1800), 2496);
+    const polo = { ...hoodies(1800), garmentLabel: "Jersey Polo", catalogStyle: "G8800" };
+    assert.equal(nextRunBreak(quoteApparelCart([polo], FRONT), 1800), 2496);
+    assert.equal(nextRunBreak(quoteApparelCart([hoodies(1800)], FRONT), 1800), null);
     assert.equal(nextRunBreak(quoteApparelCart([tees(500)], FRONT), 500), 840);
   });
 });

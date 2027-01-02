@@ -38,8 +38,8 @@ export type ApparelPricingInput = {
   hasUnderbase: boolean;
   /** Placements printed without it (lib/white-base.ts). */
   whiteBaseOff?: string[];
-  /** The garment is a tee (hasTeePrintPrices): it has its own price list. */
-  tee?: boolean;
+  /** It takes the tee print prices (hasTeePrintPrices), and which kind it is. */
+  listed?: "tee" | "sweatshirt";
 };
 
 export type ApparelPricingResult = {
@@ -215,14 +215,14 @@ export function printPerPieceOneLocation(tier: ApparelMatrixTier, colors: number
 const colorCell = (colors: number) =>
   Math.min(Math.max(1, colors), apparelPricingConfig.maxColorsPerLocation) - 1;
 
-/** A mixed run's print: pieces and price per piece, tees and the rest. */
+/** A mixed run's print: what is on the tee print prices, and the rest. */
 export type PrintSplit = {
-  tees: { quantity: number; unitPrice: number };
+  listed: { quantity: number; unitPrice: number };
   others: { quantity: number; unitPrice: number };
 };
 
 /**
- * The part of an order priced off the tees' list, or off embroidery's: its card
+ * The part of an order priced off the tee list, or off embroidery's: its card
  * figure, and the 3% in it. Worked out price by price, so a customer paying by
  * bank lands on the list's own prices (lib/bank-saving.ts).
  */
@@ -232,9 +232,9 @@ export type BankPart = { card: number; saving: number };
 export type PrintRate = "teeFront" | "teeBack" | "standard";
 
 /**
- * ONE TEE'S PRINTS, EACH WITH ITS PRICE. The front print takes the front price
- * and the back print the back price, each at its own colour count. A back with
- * nothing on the front takes the front price, and so does a sleeve, which adds
+ * ONE SHIRT'S PRINTS, EACH WITH ITS PRICE, on the tee list. The front print
+ * takes the front price and the back print the back price, each at its own
+ * colour count. A back with nothing on the front takes the front price, and so does a sleeve, which adds
  * its own extra on top (sleeveExtraUnit).
  *
  * A collar print is the back of the shirt when nothing else is printed there.
@@ -258,18 +258,18 @@ export function teePrintRates(printLocations: readonly string[]): PrintRate[] {
 }
 
 /**
- * The next run size at which the print gets cheaper, or null. Tees alone follow
- * their own list, whose last row starts before the matrix's does.
+ * The next run size at which the print gets cheaper, or null. A run priced off
+ * the tee list alone follows it, and its last row starts before the matrix's.
  */
-export function nextPrintBreak(quantity: number, teesAlone: boolean): number | null {
-  const rows: Array<{ minQuantity: number }> = teesAlone
+export function nextPrintBreak(quantity: number, allOnTheList: boolean): number | null {
+  const rows: Array<{ minQuantity: number }> = allOnTheList
     ? apparelPricingConfig.teeTiers
     : apparelPricingConfig.tiers;
   const above = rows.map((row) => row.minQuantity).filter((min) => min > quantity);
   return above.length > 0 ? Math.min(...above) : null;
 }
 
-/** The tees' row for a run this size: none under the first one. */
+/** The tee list's row for a run this size: none under the first one. */
 function teeTierFor(quantity: number): TeePrintTier | null {
   return (
     apparelPricingConfig.teeTiers
@@ -282,7 +282,7 @@ function teeTierFor(quantity: number): TeePrintTier | null {
 type CardAndBank = { card: number; bank: number };
 
 /**
- * What one tee's prints cost off the tees' list. Each cell is turned back on
+ * What one piece's prints cost off the tee list. Each cell is turned back on
  * its own, so the bank figure is the list's own price and not a rounding of
  * the sum (lib/bank-saving.ts).
  */
@@ -376,15 +376,16 @@ export function oversizeScreensLabel(printLocations: readonly string[]): string 
  * every step — 23 shirts printed for more than 24 — the defect class the
  * invariant tests exist for.
  *
- * TEES HAVE THEIR OWN LIST (apparelPricingConfig.teeTiers), from 12 pieces up,
- * with the blank at one price. Under 12 the list has no row, so a tee pays the
- * lower of two totals: what the matrix charges, or a later row of the list at
- * its minimum.
+ * THE TEE LIST (apparelPricingConfig.teeTiers), from 12 pieces up, prices the
+ * prints on tees, hoodies, zips and crewnecks. A tee's blank stays at one price
+ * on it; a sweatshirt's keeps the tier's own. Under 12 the list has no row, so
+ * they pay the lower of two totals: what the matrix charges, or a later row of
+ * the list at its minimum.
  *
- * TEES BESIDE OTHER GARMENTS. One run, one tier read from the combined count,
- * and each garment's pieces at their own print price. Short of a bigger tier,
- * the pieces missing are charged at the cheaper of the two: that is the least
- * the customer could pay to reach it.
+ * BESIDE OTHER GARMENTS. One run, one tier read from the combined count, and
+ * each garment's pieces at their own print price. Short of a bigger tier, the
+ * pieces missing are charged at the cheaper of the two: that is the least the
+ * customer could pay to reach it.
  */
 export function priceApparelRun(input: {
   quantity: number;
@@ -394,23 +395,26 @@ export function priceApparelRun(input: {
    * two-colour front over a one-colour back.
    */
   colorsByLocation: number[];
-  /** The blanks of every piece that is not in `tees`. */
+  /** The blanks of every piece that is not in `listed`. */
   garmentTotalAt: (row: GarmentRow) => number;
   /** The same placements by name, in the same order: screen rate and sleeves. */
   printLocations?: string[];
-  /** The tees of the run: how many, and their blanks. */
-  tees?: { quantity: number; garmentTotalAt: (row: GarmentRow) => CardAndBank };
+  /** The pieces on the tee list: how many, and their blanks at these prices. */
+  listed?: {
+    quantity: number;
+    garmentTotalAt: (rows: { tee: GarmentRow; sweatshirt: GarmentRow }) => CardAndBank;
+  };
 }): {
   tier: ApparelMatrixTier;
   printUnitPrice: number;
   printTierQuantity: number;
   sleeveExtraUnit?: number;
   printTotal: number;
-  /** Set only when tees and other garments share the run. */
+  /** Set only when two print prices share the run. */
   printSplit: PrintSplit | null;
   /** Which price of the blank the tees took. */
   teeGarmentRow: GarmentRow;
-  /** What the tees cost off their own list, and what a bank payment saves on it. */
+  /** What is priced off the tee list, and what a bank payment saves on it. */
   bankPart: BankPart | null;
   garmentTotal: number;
   setupTotal: number;
@@ -421,8 +425,8 @@ export function priceApparelRun(input: {
   const colorsByLocation = input.colorsByLocation.length
     ? input.colorsByLocation
     : [1];
-  const teeQuantity = Math.min(quantity, Math.max(0, input.tees?.quantity ?? 0));
-  const otherQuantity = quantity - teeQuantity;
+  const listedQuantity = Math.min(quantity, Math.max(0, input.listed?.quantity ?? 0));
+  const otherQuantity = quantity - listedQuantity;
   const teeRates = teePrintRates(input.printLocations ?? []);
   const own = tierFor(quantity);
   // Charged on the shirts ordered, never on a bigger tier's minimum, so a
@@ -437,7 +441,7 @@ export function priceApparelRun(input: {
   const firstTeeRow = Math.min(...apparelPricingConfig.teeTiers.map((t) => t.minQuantity));
   const tiers = [own, ...tiersAscending().filter((t) => t.minQuantity > quantity)];
   const candidates = tiers.flatMap((tier) => {
-    if (teeQuantity === 0) return [{ tier, teeTier: null }];
+    if (listedQuantity === 0) return [{ tier, teeTier: null }];
     const teeTier = teeTierFor(tier.minQuantity);
     const onMatrix = quantity < firstTeeRow;
     return [
@@ -462,53 +466,55 @@ export function priceApparelRun(input: {
       )
     );
     const listed = teeTier ? teePrintPerPiece(tier, teeTier, colorsByLocation, teeRates) : null;
-    const teeUnit = listed?.card ?? otherUnit;
+    const listedUnit = listed?.card ?? otherUnit;
     const printTierQuantity = Math.max(quantity, tier.minQuantity);
     const missing = printTierQuantity - quantity;
     // The pieces that only fill the bigger tier go to the cheaper garment.
-    const teesCharged =
-      teeQuantity + (otherQuantity === 0 || (teeQuantity > 0 && teeUnit <= otherUnit) ? missing : 0);
+    const listedCharged =
+      listedQuantity + (otherQuantity === 0 || (listedQuantity > 0 && listedUnit <= otherUnit) ? missing : 0);
     const cellsTotal = round2(
-      teeUnit * teesCharged + otherUnit * (printTierQuantity - teesCharged)
+      listedUnit * listedCharged + otherUnit * (printTierQuantity - listedCharged)
     );
-    const mixed = teeQuantity > 0 && otherQuantity > 0;
+    const mixed = listedQuantity > 0 && otherQuantity > 0;
     const teeRow = listed ? teeGarmentRow : tier.garmentRow;
-    const teeBlanks =
-      teeQuantity > 0 && input.tees ? input.tees.garmentTotalAt(teeRow) : { card: 0, bank: 0 };
-    const teeCard = round2(teeBlanks.card + teeUnit * teesCharged + sleeveUnit * teeQuantity);
+    const listedBlanks =
+      listedQuantity > 0 && input.listed
+        ? input.listed.garmentTotalAt({ tee: teeRow, sweatshirt: tier.garmentRow })
+        : { card: 0, bank: 0 };
+    const listedCard = round2(listedBlanks.card + listedUnit * listedCharged + sleeveUnit * listedQuantity);
     const candidate = {
       tier,
       // On a mixed run this is the average; printSplit has the two real prices.
       printUnitPrice: mixed
         ? round2(cellsTotal / printTierQuantity)
-        : teeQuantity > 0
-          ? teeUnit
+        : listedQuantity > 0
+          ? listedUnit
           : otherUnit,
       printTierQuantity,
       ...(sleeveUnit > 0 ? { sleeveExtraUnit: sleeveUnit } : {}),
       printTotal: round2(cellsTotal + sleeveUnit * quantity),
       printSplit:
-        mixed && teeUnit !== otherUnit
+        mixed && listedUnit !== otherUnit
           ? {
-              tees: { quantity: teeQuantity, unitPrice: teeUnit },
+              listed: { quantity: listedQuantity, unitPrice: listedUnit },
               others: { quantity: otherQuantity, unitPrice: otherUnit },
             }
           : null,
       teeGarmentRow: teeRow,
       bankPart: listed
         ? {
-            card: teeCard,
+            card: listedCard,
             saving: round2(
-              teeCard -
-                (teeBlanks.bank +
-                  listed.bank * teesCharged +
+              listedCard -
+                (listedBlanks.bank +
+                  listed.bank * listedCharged +
                   engineTerms(apparelPricingConfig.sleeveExtraPerPiece) *
                     sleeveCount(input.printLocations) *
-                    teeQuantity)
+                    listedQuantity)
             ),
           }
         : null,
-      garmentTotal: round2(input.garmentTotalAt(tier.garmentRow) + teeBlanks.card),
+      garmentTotal: round2(input.garmentTotalAt(tier.garmentRow) + listedBlanks.card),
       setupTotal,
     };
 
@@ -532,7 +538,7 @@ export function calculateApparelPricing({
   inkColorsByLocation,
   hasUnderbase,
   whiteBaseOff,
-  tee = false,
+  listed,
 }: ApparelPricingInput): ApparelPricingResult {
   const safeQuantity = Math.max(1, quantity);
   const locationCount = Math.max(1, printLocations.length);
@@ -552,20 +558,20 @@ export function calculateApparelPricing({
   const run = priceApparelRun({
     quantity: safeQuantity,
     colorsByLocation,
-    garmentTotalAt: (row) => (tee ? 0 : unitAt(row) * safeQuantity),
+    garmentTotalAt: (row) => (listed ? 0 : unitAt(row) * safeQuantity),
     printLocations,
-    tees: tee
+    listed: listed
       ? {
           quantity: safeQuantity,
-          garmentTotalAt: (row) => ({
-            card: unitAt(row) * safeQuantity,
-            bank: engineTerms(unitAt(row)) * safeQuantity,
+          garmentTotalAt: (rows) => ({
+            card: unitAt(rows[listed]) * safeQuantity,
+            bank: engineTerms(unitAt(rows[listed])) * safeQuantity,
           }),
         }
       : undefined,
   });
 
-  const garmentRow = tee ? run.teeGarmentRow : run.tier.garmentRow;
+  const garmentRow = listed === "tee" ? run.teeGarmentRow : run.tier.garmentRow;
   const resolvedUnit = unitAt(garmentRow);
   const total = round2(run.garmentTotal + run.printTotal + run.setupTotal);
 

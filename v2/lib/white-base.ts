@@ -2,7 +2,7 @@ import { getInkColorCount, whiteBaseAt } from "./apparel-pricing";
 import { isDtfQuote, type PrintMethod } from "./dtf";
 import { isEmbroideryQuote } from "./embroidery";
 import { isLightGarment } from "./light-garments";
-import { hasTeePrintPrices } from "./print-placements";
+import { isTee } from "./print-placements";
 
 /**
  * THE WHITE BASE IS A CHOICE FOR ONE INK COLOUR ON A DARK TEE.
@@ -46,7 +46,7 @@ export function whiteBaseChoices(
   }
 
   const dark = garments.filter((garment) => garment.colorName && !isLightGarment(garment.colorName));
-  if (dark.length === 0 || !dark.every(hasTeePrintPrices)) return [];
+  if (dark.length === 0 || !dark.every(isTee)) return [];
 
   return quote.printLocations.filter(
     (location) =>

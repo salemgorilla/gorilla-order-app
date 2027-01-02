@@ -324,6 +324,9 @@ tees and tanks, youth and toddler included. Print per piece, before the 3%:
   price by price (`bankPart`, `lib/bank-saving.ts`).
 - Tees beside other garments: one tier from the combined count, each garment at
   its own prices.
+- **From 2,000 pieces an order with tees in it shows no total** and the shop
+  prices it (Gabe, 2027-01-02: "Yes to both"; `lib/price-by-hand.ts`). Every
+  piece on the order counts, DTF tees too. Hoodies alone keep their price.
 
 `tests/tee-print-prices.test.ts` holds every cell and 27 worked orders.
 
@@ -461,7 +464,7 @@ with the 3%. Never pay more, hats included: 8 to 11 never cost more than 12.
 Bank, cash or check gives the 3% back price by price, as on tees (§4a).
 
 **Over 5,000 stitches shows no total** and the shop replies with the price.
-This is a proposal, not Gabe's pick. A second place, a side, a back or a patch,
+Gabe, 2027-01-02: "Yes to both" (`lib/price-by-hand.ts`). A second place, a side, a back or a patch,
 and embroidery on any other garment, are still estimates by hand.
 
 `tests/embroidery-prices.test.ts` pins 37 whole orders. This table replaces the

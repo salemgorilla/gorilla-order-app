@@ -1190,19 +1190,19 @@ export default function Home() {
     hasUnpricedGarment(apparelPricing.lines) ||
     hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
     (apparelPricing.lines.length === 0 && !chosenSsColor);
-  /** Embroidery the price does not cover (lib/embroidery.ts). */
-  const embroideryByHand = !garmentHasNoPrice && Boolean(apparelPricing.embroideryToQuote);
+  /** The shop prices it: lib/price-by-hand.ts. */
+  const pricedByHand = garmentHasNoPrice ? undefined : apparelPricing.priceByHand;
   const apparelGarmentUnpriced =
     !teeDeal &&
     !isHoodieSpecial &&
     !apparelQuote.specialOrder &&
-    (garmentHasNoPrice || embroideryByHand);
+    (garmentHasNoPrice || Boolean(pricedByHand));
 
   /** What the screens say in place of the total. Null when there is one. */
   const unpricedGarment: UnpricedGarmentCopy | null = !apparelGarmentUnpriced
     ? null
-    : embroideryByHand
-    ? UNPRICED_GARMENT_COPY.embroidery
+    : pricedByHand
+    ? UNPRICED_GARMENT_COPY[pricedByHand]
     : ssCatalogStatus === "idle" || ssCatalogStatus === "loading"
     ? UNPRICED_GARMENT_COPY.loading
     : kiosk.enabled && kiosk.mode === "staff"

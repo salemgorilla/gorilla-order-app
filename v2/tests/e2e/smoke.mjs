@@ -1143,6 +1143,35 @@ try {
     await page.close();
   }
 
+  // ── Flow 4b: 2,000 TEES GO TO THE SHOP, behind all three doors ────────
+  // Gabe, 2027-01-02: "Yes to both" (lib/price-by-hand.ts). 1,999 has a total,
+  // 2,000 has none, on the order page, the kiosk and the Pro Desk.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, door);
+    const pro = door === "/kiosk/pro";
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    if (!pro) await page.click('button:has-text("02")');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+    const count = page.getByLabel("How many do you need?");
+    const bar = () => page.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+    await count.fill("1999");
+    await page.waitForTimeout(250);
+    check(`2,000 tees ${door}: 1,999 shows a total`, /\$[\d,]+\.\d{2}/.test(await bar()), await bar());
+    await count.fill("2000");
+    await page.waitForTimeout(250);
+    check(`2,000 tees ${door}: 2,000 shows none`, /We'll confirm your price/.test(await bar()) && !/\$\d/.test(await bar()), await bar());
+    await page.close();
+  }
+
   // ── Flow 5: DTF on the order page, the counter kiosk and the Pro Desk ──
   // One form behind three doors (Gabe, 2026-12-29: DTF in the quoting app,
   // the kiosk and Pro Desk). 24 tees, left chest plus full back, submitted

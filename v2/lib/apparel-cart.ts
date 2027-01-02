@@ -12,6 +12,7 @@ import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
 import { apparelBankSaving } from "./bank-saving";
 import { hasTeePrintPrices } from "./print-placements";
+import { areTeesByHand, TEES_BY_HAND_FROM, type PriceByHand } from "./price-by-hand";
 import { engineTerms } from "./retail";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
@@ -158,10 +159,10 @@ export type ApparelCartQuote = {
   /** See BankPart (lib/apparel-pricing.ts). Read by lib/bank-saving.ts. */
   bankPart?: BankPart;
   /**
-   * Embroidery the price does not cover: no screen may show `total`
+   * The shop prices this order: no screen may show `total`
    * (lib/garment-cost.ts). Absent on every priced order.
    */
-  embroideryToQuote?: true;
+  priceByHand?: PriceByHand;
   /**
    * Rush scheduling, when the need-by date calls for one — see
    * withApparelRush. Zero on an ordinary quote; always present so the
@@ -322,6 +323,13 @@ export function quoteApparelCart(
       : round2(Math.max(0, print.inkChanges ?? 0) * apparelPricingConfig.inkChangeFee);
 
   const total = round2(run.garmentTotal + run.printTotal + setupTotal + inkChangeTotal);
+  const priceByHand: PriceByHand | null = stitched
+    ? stitched.toQuote
+      ? "stitches"
+      : null
+    : areTeesByHand(usable)
+    ? "tees"
+    : null;
 
   return {
     lines: usable.map((line) => ({
@@ -348,7 +356,7 @@ export function quoteApparelCart(
     ...(screenRun?.printSplit ? { printSplit: screenRun.printSplit } : {}),
     ...(screenRun?.bankPart ? { bankPart: screenRun.bankPart } : {}),
     ...(stitched?.bankPart ? { bankPart: stitched.bankPart } : {}),
-    ...(stitched?.toQuote ? { embroideryToQuote: true as const } : {}),
+    ...(priceByHand ? { priceByHand } : {}),
   };
 }
 
@@ -377,9 +385,22 @@ export function teesAlone(quote: {
   return Boolean(quote.bankPart) && (quote.lines ?? []).every(hasTeePrintPrices);
 }
 
-/** The tier the combined run reaches, for naming the lever on screen. */
+/**
+ * The next run size at which the printing gets cheaper, or null: for naming the
+ * lever on screen. Null too where the next one has no price to show.
+ */
+export function nextRunBreak(
+  quote: Parameters<typeof teesAlone>[0],
+  quantity: number
+): number | null {
+  const next = nextPrintBreak(quantity, teesAlone(quote));
+  const tees = (quote.lines ?? []).some(hasTeePrintPrices);
+  return tees && next !== null && next >= TEES_BY_HAND_FROM ? null : next;
+}
+
+/** The tier the combined run reaches. */
 export function combinedTierQuantity(quote: ApparelCartQuote): number | null {
-  return nextPrintBreak(quote.quantity, teesAlone(quote));
+  return nextRunBreak(quote, quote.quantity);
 }
 
 /**

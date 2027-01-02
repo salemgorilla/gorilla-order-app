@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
+import type { PriceByHand } from "../../lib/price-by-hand";
 import type { KioskMode } from "../../lib/kiosk";
 import { isPayableUrl, type KioskRegister as Register } from "../../lib/kiosk-register";
 import KioskReceipt from "./KioskReceipt";
@@ -100,7 +101,7 @@ export default function KioskRegister({ register, mode, quoteNumber }: Props) {
           quoteId={register.quoteId || ""}
           quoteNumber={quoteNumber}
           garmentCostMissing={Boolean(register.garmentCostMissing)}
-          embroideryToQuote={Boolean(register.embroideryToQuote)}
+          priceByHand={register.priceByHand}
           onApproved={() => setApproved(true)}
         />
       ) : (
@@ -176,13 +177,13 @@ function InvoiceApproval({
   quoteId,
   quoteNumber,
   garmentCostMissing,
-  embroideryToQuote,
+  priceByHand,
   onApproved,
 }: {
   quoteId: string;
   quoteNumber: string;
   garmentCostMissing: boolean;
-  embroideryToQuote: boolean;
+  priceByHand?: PriceByHand;
   onApproved: () => void;
 }) {
   const [pin, setPin] = useState("");
@@ -216,7 +217,7 @@ function InvoiceApproval({
 
   const due = quote?.amountOutstanding ?? quote?.total;
   // Nothing has been priced in Printavo yet, so there is nothing to approve.
-  const nothingPriced = (garmentCostMissing || embroideryToQuote) && !((quote?.total ?? 0) > 0);
+  const nothingPriced = (garmentCostMissing || Boolean(priceByHand)) && !((quote?.total ?? 0) > 0);
 
   return (
     <div className="mt-3" data-invoice-approval>
@@ -242,15 +243,15 @@ function InvoiceApproval({
         </p>
       )}
 
-      {embroideryToQuote && (
+      {priceByHand && (
         <p
           role="alert"
-          data-embroidery-to-quote
+          data-price-by-hand={priceByHand}
           className="border-4 border-[var(--rush-red)] bg-[var(--paper)] mt-3 p-3 text-fine font-bold leading-5 text-[var(--ink-black)]"
         >
-          Embroidery needs a price. The website has none for this order, so this
-          quote is not priced. Add the garment, embroidery and digitizing in
-          Printavo first. What was worked out is in its production note.
+          {priceByHand === "tees"
+            ? "Price this one by hand: it is 2,000 pieces or more with tees in it, so this quote is not priced. Add the garments, printing and screens in Printavo first. What the website worked out is in its production note."
+            : "Embroidery needs a price: the design is over 5,000 stitches, so this quote is not priced. Add the garment, embroidery and digitizing in Printavo first. What was worked out is in its production note."}
         </p>
       )}
 

@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import {
-  isEmbroideryPriceMissing,
+  handPriced,
   isGarmentCostMissing,
   withholdUnpricedGarments,
 } from "../../../lib/garment-cost";
@@ -679,7 +679,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const embroideryToQuote = isEmbroideryPriceMissing(pricedOrder.pricing);
+    const priceByHand = handPriced(pricedOrder.pricing);
 
     // Null for an ordinary web quote. Non-null means the order was taken on
     // the shop's own terminal, which changes how it is paid for.
@@ -1510,7 +1510,7 @@ export async function POST(request: Request) {
       isPaper,
       counterBill,
       garmentCostMissing,
-      embroideryToQuote,
+      priceByHand,
     });
 
     if (register) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { hasOversizeScreens, nextPrintBreak, sleeveCount } from "../../lib/apparel-pricing";
+import { hasOversizeScreens, sleeveCount } from "../../lib/apparel-pricing";
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -9,7 +9,7 @@ import { describeAssumedMix } from "../../lib/apparel-blend";
 import type { ApparelPricingResult } from "../../lib/apparel-pricing";
 import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import type { ArtworkAnalysis } from "../../lib/artwork";
-import { teesAlone } from "../../lib/apparel-cart";
+import { nextRunBreak } from "../../lib/apparel-cart";
 import { shouldListGarments } from "../../lib/apparel-cart-lines";
 import ApparelMoney from "./ApparelMoney";
 import type { SsCatalogColor } from "../types";
@@ -110,7 +110,7 @@ export default function ApparelSummaryCard({
     ? nextDtfBreak(runQuantity)
     : // So the card can name the lever ("at 72 shirts the printing rate drops")
       // instead of leaving the customer to email three times hunting for it.
-      nextPrintBreak(apparelQuote.quantity, teesAlone(apparelPricing));
+      nextRunBreak(apparelPricing, apparelQuote.quantity);
 
   return (
     <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">

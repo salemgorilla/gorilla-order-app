@@ -18,8 +18,7 @@
  *
  * ── WHAT IT DOES NOT PRICE ────────────────────────────────────────────────
  * Over EMBROIDERY_MAX_STITCHES the order gets no total, and the shop replies
- * with the price (isEmbroideryToQuote in lib/embroidery.ts). That is A PROPOSAL,
- * 2027-01-02: Gabe has not picked it.
+ * with the price (lib/price-by-hand.ts). Gabe, 2027-01-02: "Yes to both."
  *
  * ── DIGITIZING ────────────────────────────────────────────────────────────
  * The one-time work of turning a new design into stitches, once per quote.

@@ -7,8 +7,8 @@ import {
   SALES_TAX,
 } from "./tax";
 import {
-  EMBROIDERY_TO_QUOTE_NOTE,
-  isEmbroideryPriceMissing,
+  PRICE_BY_HAND_NOTE,
+  handPriced,
   isGarmentCostMissing,
   workedOutWithoutGarment,
 } from "./garment-cost";
@@ -1675,8 +1675,8 @@ export function buildPrintavoQuotePlan(input: {
   // A garment on this quote has no price, so nothing on it is billed and
   // every place the shop reads says so (lib/garment-cost.ts).
   const garmentCostMissing = apparel && isGarmentCostMissing(pricing);
-  // Embroidery the price does not cover: no total either.
-  const embroideryByHand = apparel && isEmbroideryPriceMissing(pricing);
+  // The shop prices it (lib/price-by-hand.ts): no total either.
+  const byHand = apparel ? handPriced(pricing) : null;
   // A Black Friday tee deal (lib/tee-deal.ts), or null on every other quote.
   const teeDeal = teeDealFor(product.promo);
 
@@ -1717,8 +1717,10 @@ export function buildPrintavoQuotePlan(input: {
           ? " (SPECIAL ORDER - NEEDS QUOTE)"
           : garmentCostMissing
           ? " (GARMENT COST MISSING - NEEDS PRICING)"
-          : embroideryByHand
-          ? " (EMBROIDERY NEEDS PRICING)"
+          : byHand
+          ? byHand === "tees"
+            ? " (2,000 OR MORE WITH TEES - NEEDS PRICING)"
+            : " (EMBROIDERY NEEDS PRICING)"
           : ""
       }`
     : paper
@@ -2058,7 +2060,7 @@ export function buildPrintavoQuotePlan(input: {
             ]
           : []),
         // The customer reads this one, on the quote's own page.
-        ...(garmentCostMissing || embroideryByHand
+        ...(garmentCostMissing || byHand
           ? ["", "PRICE TO BE CONFIRMED - Gorilla Salem will reply with your full price."]
           : []),
       ].join("\n")
@@ -2140,7 +2142,7 @@ export function buildPrintavoQuotePlan(input: {
       : []),
     "",
     "WEBSITE ESTIMATE",
-    garmentCostMissing || embroideryByHand
+    garmentCostMissing || byHand
       ? "To be confirmed. No price was shown on the website."
       : `Total: $${total.toFixed(2)}`,
     /**
@@ -2202,7 +2204,7 @@ export function buildPrintavoQuotePlan(input: {
         // things that do not average. Each design's own price is on its own
         // line item, which is where it belongs.
         ["Per design: see the line items"]
-      : garmentCostMissing || embroideryByHand
+      : garmentCostMissing || byHand
       ? []
       : [`Each: $${unitPrice.toFixed(2)}`]),
     ...(shippingPrice > 0
@@ -2295,16 +2297,20 @@ export function buildPrintavoQuotePlan(input: {
           ];
         })()
       : []),
-    ...(embroideryByHand
+    ...(byHand
       ? (() => {
-          const { garments, setup, rush } = workedOutWithoutGarment(pricing);
+          const { garments, printing, setup, rush } = workedOutWithoutGarment(pricing);
+          const tees = byHand === "tees";
           return [
             "",
-            "*** EMBROIDERY NEEDS A PRICE - DO NOT APPROVE THIS TOTAL ***",
-            EMBROIDERY_TO_QUOTE_NOTE,
-            "Nothing is priced on this quote. Add the embroidery, then these, which were worked out without it:",
+            `*** ${tees ? "PRICE THIS ORDER BY HAND" : "EMBROIDERY NEEDS A PRICE"} - DO NOT APPROVE THIS TOTAL ***`,
+            PRICE_BY_HAND_NOTE[byHand],
+            tees
+              ? "Nothing is priced on this quote. To start from, the website's last price row comes to:"
+              : "Nothing is priced on this quote. Add the embroidery, then these, which were worked out without it:",
             `  Garments: $${garments.toFixed(2)}`,
-            `  Digitizing: $${setup.toFixed(2)}`,
+            ...(tees ? [`  Printing: $${printing.toFixed(2)}`] : []),
+            `  ${tees ? "Setup" : "Digitizing"}: $${setup.toFixed(2)}`,
             ...(rush
               ? ["  Rush: this date needs it. Work it out on the full price."]
               : []),

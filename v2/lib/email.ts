@@ -23,7 +23,7 @@
 // the add-on catalogue and the pricing engines behind it.
 import type { AddOn } from "../types/order";
 import {
-  isEmbroideryPriceMissing,
+  handPriced,
   isGarmentCostMissing,
   workedOutWithoutGarment,
 } from "./garment-cost";
@@ -761,12 +761,19 @@ export function buildQuoteEmail(input: {
     if (pricing.note) {
       estimateLines.push(line("Basis", str(pricing.note)));
     }
-  } else if (apparel && isEmbroideryPriceMissing(pricing)) {
-    const { garments, setup, rush } = workedOutWithoutGarment(pricing);
+  } else if (apparel && handPriced(pricing)) {
+    const tees = handPriced(pricing) === "tees";
+    const { garments, printing, setup, rush } = workedOutWithoutGarment(pricing);
     estimateLines.push(
-      line("*** EMBROIDERY ***", "NEEDS A PRICE. Add it before you quote or approve a price."),
+      tees
+        ? line(
+            "*** PRICE BY HAND ***",
+            "2,000 pieces or more with tees. Price it before you quote or approve a price."
+          )
+        : line("*** EMBROIDERY ***", "NEEDS A PRICE. Add it before you quote or approve a price."),
       line("Garments (worked out)", money(garments)),
-      line("Digitizing (worked out)", money(setup)),
+      ...(tees ? [line("Printing (worked out)", money(printing))] : []),
+      line(`${tees ? "Setup" : "Digitizing"} (worked out)`, money(setup)),
       ...(rush
         ? [line("Rush scheduling", "This date needs it. Work it out on the full price.")]
         : [])

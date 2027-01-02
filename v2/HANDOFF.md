@@ -90,9 +90,8 @@ color front and back: $883.04 by card, $858.56 by bank, cash or check.
 - Tees only, youth, toddler and long sleeves included. Every other garment, DTF
   and the 50 Hoodie Special keep their prices.
 - A tee's blank no longer gets cheaper at 144.
-- The list runs from 12 pieces with no upper end; its last row starts at 840.
-  The biggest runs can cost more than they do on the matrix, whose rows go on
-  to 2,496 and 5,001.
+- The list runs from 12 pieces; its last row starts at 840. From 2,000 pieces
+  the shop prices the order (next section).
 - `bankPart` on a quote is the part priced off the list and the 3% in it. The
   shop email, Printavo and the bank figure all read it through
   `lib/bank-saving.ts`.
@@ -104,10 +103,15 @@ color front and back: $883.04 by card, $858.56 by bank, cash or check.
 Prices and rules: PRICING.md §6. 12 dad hats, new design: $246.68 by card.
 
 - The stitch chips are two: up to 5,000, which has a price, and over 5,000,
-  which has none. **No price over 5,000 is a proposal**, still to be picked.
-- Over 5,000 uses the "We'll confirm your price" path a garment with no price
-  takes (`lib/garment-cost.ts`, `embroideryToQuote` on the quote and payload):
-  no total on any screen, a zero in Printavo with a note that says what to add.
+  which has none: the shop prices those (Gabe: "Yes to both").
+- **Two kinds of order are priced by hand** (`lib/price-by-hand.ts`): a design
+  over 5,000 stitches, and 2,000 pieces or more with tees in them. They take the
+  "We'll confirm your price" path a garment with no price takes
+  (`lib/garment-cost.ts`, `priceByHand` on the quote and payload): no total on
+  any screen, a zero in Printavo with a note that says what to add.
+- The 2,000 counts every piece on the order, as the tees' price rows do. 1,500
+  tees and 500 hoodies go to the shop as one order; 2,000 hoodies alone keep
+  their price. DTF tees count too.
 - The beanie and hat deals stay closed. Their crossed-out regular prices read
   $194.16 and $262.68.
 

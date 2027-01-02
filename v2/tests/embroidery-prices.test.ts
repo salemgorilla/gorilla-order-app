@@ -17,7 +17,7 @@ import { apparelBankSaving } from "../lib/bank-saving";
 import { buildQuoteEmail } from "../lib/email";
 import {
   UNPRICED_GARMENT_COPY,
-  isEmbroideryPriceMissing,
+  handPriced,
   unpricedGarmentPricing,
   withholdUnpricedGarments,
 } from "../lib/garment-cost";
@@ -123,29 +123,29 @@ describe("over 5,000 stitches there is no total anywhere", () => {
   const order = payload(unpricedGarmentPricing(priced));
 
   test("the quote says so, and the payload carries a zero", () => {
-    assert.equal(priced.embroideryToQuote, true);
+    assert.equal(priced.priceByHand, "stitches");
     assert.equal(priced.printTotal, 0);
     assert.equal(priced.bankPart, undefined);
     assert.equal(order.pricing.total, 0);
     assert.equal(order.pricing.quoteRequired, true);
-    assert.equal(isEmbroideryPriceMissing(order.pricing), true);
-    assert.equal(quote("VC300A", 24).embroideryToQuote, undefined);
-    assert.doesNotMatch(JSON.stringify(UNPRICED_GARMENT_COPY.embroidery), /\$/);
+    assert.equal(handPriced(order.pricing), "stitches");
+    assert.equal(quote("VC300A", 24).priceByHand, undefined);
+    assert.doesNotMatch(JSON.stringify(UNPRICED_GARMENT_COPY.stitches), /\$/);
   });
 
   test("the server withholds a figure a browser still sends", () => {
     for (const sent of [payload({ ...priced, quoteRequired: false }), order]) {
       const kept = withholdUnpricedGarments(sent) as typeof order;
       assert.equal(kept.pricing.total, 0);
-      assert.equal(isEmbroideryPriceMissing(kept.pricing), true);
+      assert.equal(handPriced(kept.pricing), "stitches");
       // 24 x 5.79, and the digitizing.
-      assert.deepEqual(kept.pricing.workedOut, { garments: 138.96, setup: 35, rush: true });
+      assert.deepEqual(kept.pricing.workedOut, { garments: 138.96, printing: 0, setup: 35, rush: true });
     }
   });
 
   test("a garment with no price either is still the garment's own notice", () => {
     const noHat = { ...priced, lines: [{ quantity: 24, garmentTotal: 0, garmentUnitPrice: 0 }] };
-    assert.equal(isEmbroideryPriceMissing(unpricedGarmentPricing(noHat)), false);
+    assert.equal(handPriced(unpricedGarmentPricing(noHat)), null);
   });
 
   test("Printavo and the shop's email ask for a price and name none as the total", () => {
@@ -172,7 +172,7 @@ describe("over 5,000 stitches there is no total anywhere", () => {
   });
 
   test("the counter terminal is told before anyone approves it", () => {
-    const register = (embroideryToQuote: boolean) =>
+    const register = (priceByHand: "stitches" | "tees" | null) =>
       decideKioskRegister({
         kiosk: { mode: "staff" },
         printavoCreated: true,
@@ -180,10 +180,11 @@ describe("over 5,000 stitches there is no total anywhere", () => {
         publicUrl: "https://example.com/pay",
         isPaper: false,
         counterBill: null,
-        embroideryToQuote,
+        priceByHand,
       } as never);
-    assert.equal(register(true)?.embroideryToQuote, true);
-    assert.equal(register(false)?.embroideryToQuote, undefined);
+    assert.equal(register("stitches")?.priceByHand, "stitches");
+    assert.equal(register("tees")?.priceByHand, "tees");
+    assert.equal(register(null)?.priceByHand, undefined);
   });
 });
 

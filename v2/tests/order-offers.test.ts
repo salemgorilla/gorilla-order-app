@@ -440,25 +440,20 @@ describe("apparel offers", () => {
     assert.ok(!ids("150 hoodies").some((id) => id.startsWith("hoodie_special")));
   });
 
-  test("the special is offered only while 50 of them cost more here", () => {
+  test("the special is offered where it is the lower price, and not where regular is", () => {
     const shown = (colorName: string, quantity: number, quote: Partial<ApparelQuote> = {}) => {
       const state = apparel(HOODIE_SPECIAL.catalogStyle, colorName, quantity, quote);
-      const at50 = apparelBar(apparel(HOODIE_SPECIAL.catalogStyle, colorName, 50, quote));
-      const row = apparelOffers(state, apparelBar(state)).find((r) => r.id.startsWith("hoodie_special"));
-      return { shown: Boolean(row), at50 };
+      return apparelOffers(state, apparelBar(state)).some((r) => r.id.startsWith("hoodie_special"));
     };
+    const both = { printLocations: ["Front", "Back"] };
     for (const quantity of [25, 30, 49]) {
-      const black = shown("Black", quantity, { inkColors: "2 colors" });
-      assert.ok(black.shown && black.at50 > 1050, `${quantity} black, $${black.at50}`);
-      for (const [colorName, quote, flat] of [
-        ["White", {}, 1050],
-        ["Black", { printLocations: ["Front", "Back"] }, 1400],
-      ] as const) {
-        const other = shown(colorName, quantity, quote as Partial<ApparelQuote>);
-        assert.ok(!other.shown && other.at50 < flat, `${quantity} ${colorName}, $${other.at50}`);
-      }
+      assert.equal(shown("Black", quantity), true, `${quantity} black`);
+      assert.equal(shown("Black", quantity, both), true, `${quantity} black, both sides`);
+      assert.equal(shown("White", quantity, both), true, `${quantity} white, both sides`);
+      assert.equal(shown("White", quantity), false, `${quantity} white, 1 color front`);
     }
-    assert.equal(shown("Black", 12, { inkColors: "2 colors" }).shown, false);
+    assert.equal(shown("Black", 12), false);
+    assert.equal(shown("Black", 65), false);
   });
 
   test("12 of the tee the 24 deal is on are not offered 24 at regular", () => withTeeDeals(() => {

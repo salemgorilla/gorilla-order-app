@@ -347,10 +347,10 @@ describe("50 hoodies with a front print", () => {
     );
   });
 
-  test("front and back: $1,400.00 becomes $1,358.00", async () => {
+  test("front and back: $1,150.00 becomes $1,115.50", async () => {
     const answer = await submit({ ...hoodies(["Front", "Back"]), ...inPerson });
-    assert.equal(answer.payInPerson?.due, 1358);
-    assert.equal(balance(orders[0]), 1358);
+    assert.equal(answer.payInPerson?.due, 1115.5);
+    assert.equal(balance(orders[0]), 1115.5);
   });
 });
 

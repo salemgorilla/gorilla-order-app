@@ -39,7 +39,7 @@ import { isStickerOrder } from "../lib/sticker-repricing";
 const MIXED = "XS-2, S-6, M-12, L-12, XL-8, 2XL-5, 3XL-3, 4XL-1, 5XL-1"; // 50
 
 describe("two prices, and nothing else moves them", () => {
-  test("front only is $21 a piece, front and back $28", () => {
+  test("front only is $21 a piece, front and back $23", () => {
     const front = quoteHoodieSpecial({
       quantity: 50,
       colorName: "Black",
@@ -55,8 +55,8 @@ describe("two prices, and nothing else moves them", () => {
       printLocations: ["Front", "Back"],
       sizeBreakdown: MIXED,
     });
-    assert.equal(both.unitPrice, 28);
-    assert.equal(both.total, 1400);
+    assert.equal(both.unitPrice, 23);
+    assert.equal(both.total, 1150);
   });
 
   test("size mix, colour, placement and ink cannot change the figure", () => {
@@ -89,7 +89,7 @@ describe("two prices, and nothing else moves them", () => {
     assert.equal(quote.setupTotal, 0);
     assert.equal(quote.underbaseFeePerPiece, 0);
     assert.equal(quote.rushFee, 0);
-    assert.equal(quote.total, 64 * 28);
+    assert.equal(quote.total, 64 * 23);
     assert.equal(quote.garmentTotal, quote.total);
   });
 });
@@ -363,7 +363,7 @@ describe("the quote endpoint holds the rules too", () => {
     inkColors: "Front 2 colors · Back 1 color",
     ...overrides,
   });
-  const pricing = (unitPrice = 28, total = 1400) => ({ unitPrice, total });
+  const pricing = (unitPrice = 23, total = 1150) => ({ unitPrice, total });
 
   test("a clean special passes", () => {
     assert.equal(hoodieSpecialSubmissionProblem(product(), pricing()), null);
@@ -392,7 +392,7 @@ describe("the quote endpoint holds the rules too", () => {
       )
     );
     assert.ok(hoodieSpecialSubmissionProblem(product({ garmentColor: "Maroon" }), pricing()));
-    assert.ok(hoodieSpecialSubmissionProblem(product({ quantity: 49 }), pricing(28, 1372)));
+    assert.ok(hoodieSpecialSubmissionProblem(product({ quantity: 49 }), pricing(23, 1127)));
     assert.ok(hoodieSpecialSubmissionProblem(product(), pricing(21, 1050)));
     assert.ok(hoodieSpecialSubmissionProblem(product(), undefined));
   });
@@ -455,7 +455,7 @@ describe("what reaches the shop", () => {
     });
 
     assert.equal(plan.lineItems.length, 1);
-    assert.equal(plan.lineItems[0].price, 28);
+    assert.equal(plan.lineItems[0].price, 23);
     assert.equal(plan.lineItems[0].quantity, 50);
     // XS through 5XL map to Printavo's own size columns.
     const sizes = Object.fromEntries(
@@ -469,7 +469,7 @@ describe("what reaches the shop", () => {
       ).length,
       0
     );
-    assert.match(plan.lineItems[0].description, /50 Hoodie Special: flat \$28\.00 each/);
+    assert.match(plan.lineItems[0].description, /50 Hoodie Special: flat \$23\.00 each/);
     // Shop-only lines ride in the production note: the customer note and the
     // row description are both on the quote the customer opens to pay.
     assert.match(plan.productionNote, /HARD LIMIT: 2 ink colors per side/);
@@ -559,8 +559,8 @@ describe("a separate back file, and the hoodie's own photos", () => {
     production: { deliveryMethod: "Pickup", needBy: "2026-12-20", deadlineType: "Flexible" },
     pricing: {
       quoteRequired: false,
-      unitPrice: 28,
-      total: 1400,
+      unitPrice: 23,
+      total: 1150,
       promo: HOODIE_SPECIAL.id,
       note: hoodieSpecialNote(printLocations),
     },

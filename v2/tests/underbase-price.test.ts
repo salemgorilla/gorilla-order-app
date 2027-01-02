@@ -180,7 +180,7 @@ describe("Sport Grey prices as dark (Gabe, 23 Nov: \"Make Sport Grey dark\")", (
 
 describe("the 50 Hoodie Special stays flat", () => {
   for (const colorName of ["Black", "Dark Navy", "White"]) {
-    test(`${colorName}: $21 front, $28 front and back, underbase or not`, () => {
+    test(`${colorName}: $21 front, $23 front and back, underbase or not`, () => {
       const front = quoteHoodieSpecial({
         quantity: 50,
         colorName,
@@ -196,8 +196,8 @@ describe("the 50 Hoodie Special stays flat", () => {
 
       assert.equal(front.unitPrice, 21);
       assert.equal(front.total, 1050);
-      assert.equal(both.unitPrice, 28);
-      assert.equal(both.total, 1400);
+      assert.equal(both.unitPrice, 23);
+      assert.equal(both.total, 1150);
       assert.equal(both.setupTotal, 0);
       assert.equal(both.underbaseFeePerPiece, 0);
     });

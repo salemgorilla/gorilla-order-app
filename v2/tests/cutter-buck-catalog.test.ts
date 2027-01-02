@@ -120,7 +120,7 @@ describe("regular pricing on a $9.60 blank", () => {
       printLocations: ["Front", "Back"],
       sizeBreakdown: "M-50",
     });
-    assert.equal(special.total, 1400);
+    assert.equal(special.total, 1150);
   });
 });
 

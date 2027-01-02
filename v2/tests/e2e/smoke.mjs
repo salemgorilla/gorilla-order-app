@@ -452,6 +452,41 @@ try {
     await page.close();
   }
 
+  // ── Flow 1d: THE SPECIAL'S TWO PRICES, behind all three doors ─────────
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const page = await openPage({ catalogRequests: 0, quoteRaw: null }, door);
+    const pro = door === "/kiosk/pro";
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    if (!pro) await page.click('button:has-text("02")');
+    await page.click('[data-testid="hoodie-special-start"]');
+    const medium = page.locator('input[aria-label="Hoodie M quantity"]');
+    const lower = page.locator('[data-testid="hoodie-special-regular-lower"]');
+    const total = async () => {
+      await page.waitForTimeout(250);
+      return moneyIn(await page.locator("[data-estimate-bar] .sr-only").first().innerText())[0];
+    };
+    await page.click('[data-testid="hoodie-special-color-Black"]');
+    await medium.fill("50");
+    check(`special ${door}: 50 with a front print is $1,050`, (await total()) === 1050, `${await total()}`);
+    check(`special ${door}: and it is the lower price`, (await lower.count()) === 0);
+    await page.click('[data-testid="hoodie-special-color-White"]');
+    await page.waitForTimeout(250);
+    check(`special ${door}: a 1-color front on white is told regular is lower`, /At 50 hoodies our regular price is lower/.test(await lower.innerText()));
+    await page.click('button:has-text("Front and back — $23.00 each")');
+    check(`special ${door}: 50 front and back is $1,150`, (await total()) === 1150, `${await total()}`);
+    check(`special ${door}: and it is the lower price again`, (await lower.count()) === 0);
+    const old = await page.evaluate(() => /\$28\.00|\$1,400/.test(document.body.innerText));
+    check(`special ${door}: the old price is nowhere`, !old);
+    await page.close();
+  }
+
   // ── Flow 2: BANNERS — the hard split's pipeline reaches review ────────
   {
     const state = { catalogRequests: 0, quoteRaw: null };

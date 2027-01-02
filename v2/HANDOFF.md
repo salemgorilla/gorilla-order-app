@@ -107,12 +107,15 @@ to XL, 1 ink color: $1,255.28 front, $1,466.08 front and back, by card.
 - `isTee` and `isSweatshirt` in `lib/print-placements.ts` say which garment is
   which, and `hasTeePrintPrices` is both. What is true of tees alone asks
   `isTee`: the blank at one price, the white base choice and the 2,000 limit.
-- **The 50 Hoodie Special is as it was, and the regular price is now often under
-  it.** At 50, front and back: $1,169.00 to $1,388.50 against $1,400.00. The
-  special steps aside at its old counts (86 to 108), so below those it says
-  nothing. The regular page never offers the special where 50 cost less without
-  it. `tests/hoodie-special-vs-regular.test.ts` has the counts.
-- **Before this goes live:** the owner's word on the special.
+- **The 50 Hoodie Special is $23 front and back here**, $1,150.00 for 50, and the
+  live one stays at $28 until the owner says. Front only stays at $21.
+- It steps aside where the regular price is lower, at new counts
+  (`regularIsLowerFrom` in `lib/hoodie-special.ts`): front 50, 65 or 102, front
+  and back 66 to 136, by screens. A 1-colour front on White or Ash is lower at
+  the regular price from 50 ($1,006.50 against $1,050.00), so the special never
+  sells one.
+- **Before this goes live:** the owner's yes to $23, and his printed sign, which
+  says $28.
 
 ## Hat and beanie prices, 2027-01-02 — same draft PR, not live
 
@@ -762,7 +765,7 @@ Gabe, 2026-11-23: "a button in the apparel section, for the 50 hoody special.
 It should be a flat fee, nothing will change the end price ... as long as it's
 2 colors or under, there should be 2 pricing outcomes."
 
-- **Offer (now $21 / $28, 2026-12-29):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
+- **Offer (now $21 / $28, 2026-12-29; $21 / $23 in the 2027-01-02 draft):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
   one price, up to 2 inks per side, setup included, 50 pieces or more, the
   8 colours on his special art. All numbers in that one object.
 - **One blank, hard rule (Gabe, Nov 23):** Cutter & Buck's Clique Stockholm

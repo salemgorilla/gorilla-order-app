@@ -15,7 +15,10 @@ import { isLightGarment } from "./light-garments";
  * ink colours per side, setup included. It was $27 and $33 until 2026-12-29,
  * when the regular garment prices fell (lib/apparel-pricing-config.ts) and
  * passed under it. Gabe, that day: "Can we rework the special to adjust to
- * these new prices?", then yes to $21 and $28.
+ * these new prices?", then yes to $21 and $28. The regular hoodie prices fell
+ * again in the 2027-01-02 draft, and front and back went to $23 with them
+ * (Gabe, asked about $23: "I can reprint it", his sign). Draft only: the live
+ * special is still $28.
  *
  * Gabe, 2026-11-23, two more rules, both hard:
  * - "use cutter and buck blank" / "Cutter and Buck is the only option for
@@ -51,7 +54,7 @@ export const HOODIE_SPECIAL = {
   /** Per piece, front print only. */
   frontPrice: 21,
   /** Per piece, front and back. */
-  frontAndBackPrice: 28,
+  frontAndBackPrice: 23,
   /**
    * The small tag on the landing ad and the apparel step's card (Gabe,
    * 2026-12-29: "Maybe on the app it could also say like new price drop").
@@ -76,17 +79,19 @@ export const HOODIE_SPECIAL = {
    * The first count at which the regular price for the same hoodies is LOWER
    * than the special, by how many screens the job burns (underbase included).
    *
-   * At 50 the special always wins. The regular price keeps falling as the run
-   * grows and the special does not, so a flat price sold as a deal turns into
-   * the dearer one: 100 black hoodies, 1-colour front, are $21.00 each here
-   * and $20.72 each on a regular quote. From these counts the special steps
-   * aside and says so. Worked out from the real engine and held to it by
+   * The regular price keeps falling as the run grows and the special does not,
+   * so a flat price sold as a deal turns into the dearer one. From these counts
+   * the special steps aside and says so. One kind of order never gets it: a
+   * 1-colour front on White or Ash is lower at the regular price from 50, the
+   * special's own first count.
+   *
+   * Worked out from the real engine, by card, and held to it by
    * tests/hoodie-special-vs-regular.test.ts: change a price and that fails
    * with the new counts. Null lets the special run at any size again.
    */
   regularIsLowerFrom: {
-    front: { 1: 86, 2: 96, 3: 107 },
-    frontAndBack: { 2: 87, 3: 92, 4: 97, 5: 103, 6: 108 },
+    front: { 1: 50, 2: 65, 3: 102 },
+    frontAndBack: { 2: 66, 3: 82, 4: 118, 5: 127, 6: 136 },
   } as Record<"front" | "frontAndBack", Record<number, number>> | null,
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,

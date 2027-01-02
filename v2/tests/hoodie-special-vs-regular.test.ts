@@ -1,12 +1,10 @@
 /**
- * THE 50 HOODIE SPECIAL BESIDE THE REGULAR PRICE, IN THIS DRAFT.
+ * THE 50 HOODIE SPECIAL IS NEVER THE DEARER WAY TO BUY THE SAME HOODIES.
  *
- * The special is untouched: $21 and $28, and it still steps aside at the counts
- * it always did (HOODIE_SPECIAL.regularIsLowerFrom). The regular price fell on
- * 2027-01-02, when hoodies took the tee print prices, so the regular order is
- * the lower one well before that: for every front and back order, and for most
- * front only ones. Until the owner says what the special should do, the counts
- * are pinned here, and a change to either price shows up as a new count.
+ * The regular price keeps dropping with the run and the special does not. Every
+ * count from 50 to 1,200 is priced both ways here, on the real engine and the
+ * hoodie's real blank, so a change to either price that breaks the promise
+ * fails with the counts to put right.
  */
 import { strict as assert } from "node:assert";
 import { describe, test } from "node:test";
@@ -48,37 +46,27 @@ const regularTotal = (
   }).total;
 
 describe("the special against the regular price", () => {
-  test("the special steps aside where it always did", () => {
-    assert.deepEqual(HOODIE_SPECIAL.regularIsLowerFrom, {
-      front: { 1: 86, 2: 96, 3: 107 },
-      frontAndBack: { 2: 87, 3: 92, 4: 97, 5: 103, 6: 108 },
-    });
+  test("at 50 it is lower, but for a 1-colour front on a light hoodie", () => {
+    for (const { name } of HOODIE_SPECIAL.colors) {
+      for (const print of PRINTS) {
+        const special = hoodieSpecialUnitPrice(print.printLocations) * 50;
+        const plainFront = isLightGarment(name) && print.inks.join() === "1";
+        assert.equal(special < regularTotal(50, name, print), !plainFront, `${name} ${print.inks}`);
+      }
+    }
   });
-
-  /** The count the regular price is lower from, by screens. */
-  const LOWER_FROM = {
-    front: { 1: 50, 2: 65, 3: 102 } as Record<number, number>,
-    frontAndBack: { 2: 50, 3: 50, 4: 50, 5: 50, 6: 50 } as Record<number, number>,
-  };
 
   for (const colorName of ["Black", "White"]) {
     for (const print of PRINTS) {
-      test(`${colorName}, ${print.inks.join(" and ")} ink: where the regular price is lower`, () => {
-        const base = isLightGarment(colorName) ? 0 : 1;
-        const screens = print.inks.reduce((sum, n) => sum + n + base, 0);
-        const from = LOWER_FROM[print.inks.length === 1 ? "front" : "frontAndBack"][screens];
+      test(`${colorName}, ${print.inks.join(" and ")} ink: steps aside exactly when it stops being lower`, () => {
         for (let quantity = 50; quantity <= 1200; quantity += 1) {
           const special = hoodieSpecialUnitPrice(print.printLocations) * quantity;
           const regular = regularTotal(quantity, colorName, print);
           assert.equal(
+            regularBeatsHoodieSpecial({ quantity, colorName, ...print }),
             regular < special,
-            quantity >= from,
             `${quantity}: special $${special.toFixed(2)}, regular $${regular.toFixed(2)}`
           );
-          // It never sends anyone to a regular price that is higher.
-          if (regularBeatsHoodieSpecial({ quantity, colorName, ...print })) {
-            assert.ok(regular < special, `${quantity}`);
-          }
         }
       });
     }
@@ -100,7 +88,7 @@ describe("what the customer meets", () => {
     assert.match(message, /At 100 hoodies our regular price is lower/);
     assert.match(message, /regular quote/);
     assert.doesNotMatch(message, /cost|markup|matrix/i);
-    assert.deepEqual(hoodieSpecialFieldErrors({ ...form, sizeQuantityTotal: 80 }), {});
+    assert.deepEqual(hoodieSpecialFieldErrors({ ...form, sizeQuantityTotal: 64 }), {});
   });
 
   test("and the quote endpoint refuses it too", () => {
@@ -111,11 +99,11 @@ describe("what the customer meets", () => {
       quantity: 144,
     };
     assert.match(
-      hoodieSpecialSubmissionProblem(product, { unitPrice: 28, total: 28 * 144 }) ?? "",
+      hoodieSpecialSubmissionProblem(product, { unitPrice: 23, total: 23 * 144 }) ?? "",
       /regular price is lower/
     );
     assert.equal(
-      hoodieSpecialSubmissionProblem({ ...product, quantity: 60 }, { unitPrice: 28, total: 28 * 60 }),
+      hoodieSpecialSubmissionProblem({ ...product, quantity: 60 }, { unitPrice: 23, total: 23 * 60 }),
       null
     );
   });

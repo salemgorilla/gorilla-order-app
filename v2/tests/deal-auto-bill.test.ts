@@ -46,7 +46,7 @@ const hoodieOrder = (product: Record<string, unknown> = {}, pricing: Record<stri
     inkColors: "Front 2 colors · Back 1 color",
     ...product,
   },
-  pricing: { unitPrice: 28, total: 1400, ...pricing },
+  pricing: { unitPrice: 23, total: 1150, ...pricing },
 });
 
 const open = "2026-11-25";
@@ -64,7 +64,7 @@ describe("which orders are deals", () => {
   test("the server works out the deal's total itself", () => {
     assert.equal(dealServerTotal(teeOrder()), 264.24);
     assert.equal(dealServerTotal(teeOrder({ promo: "tees-12-1c" })), 130.32);
-    assert.equal(dealServerTotal(hoodieOrder()), 1400);
+    assert.equal(dealServerTotal(hoodieOrder()), 1150);
     assert.equal(dealServerTotal(hoodieOrder({ printLocations: ["Front"], quantity: 60 })), 1260);
   });
 });
@@ -87,7 +87,7 @@ describe("a deal that fits pays in full", () => {
     const original = HOODIE_SPECIAL.regularIsLowerFrom;
     try {
       HOODIE_SPECIAL.regularIsLowerFrom = null;
-      const big = hoodieOrder({ quantity: 200 }, { total: 5600 });
+      const big = hoodieOrder({ quantity: 200 }, { total: 4600 });
       assert.deepEqual(
         { bill: decide(big).bill, deposit: decide(big).deposit },
         { bill: true, deposit: false }

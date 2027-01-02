@@ -591,13 +591,7 @@ export function apparelOffers(
   }
 
   // Hoodies that fit the 50 Hoodie Special, priced on it at a given run.
-  // Never one that costs more than the same count here.
-  const onSpecial = (pieces: number) => {
-    const special = hoodieSpecialCost(state, inksAt, pieces);
-    return special && priceApparel(state, { quantity: special.quantity }).total < special.total
-      ? null
-      : special;
-  };
+  const onSpecial = (pieces: number) => hoodieSpecialCost(state, inksAt, pieces);
   let specialBeatsNextRun = false;
 
   // UPSELL 1: the next run size. When the run is already charged at a bigger

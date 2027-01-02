@@ -11,6 +11,10 @@ import { resetRateLimits } from "../lib/rate-limit";
 import { createSignsDesign, type SignsDesign } from "../lib/signs";
 import { quoteSignsCart } from "../lib/signs-cart";
 import { buildSignsPayloadParts } from "../lib/signs-payload";
+import { TEE_DEAL_SWITCH } from "../lib/tee-deal";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 /**
  * PAY LESS BY ACH, CHECK OR CASH, AND PAY AT THE SHOP (Gabe, 2026-12-29).

@@ -245,8 +245,8 @@ export const productCategories: ProductCategory[] = [
  * `?start=paper` and the rest, and every one but apparel landed on step 1
  * with Stickers selected. Any product id that is not coming-soon now opens
  * the way `?start=apparel` always did. Singular spellings are accepted
- * because a hand-typed link will use them. Deal values (`stickers-deal`,
- * the tee deals, `hoodie-special`) are handled before this is consulted.
+ * because a hand-typed link will use them. Deal values (`stickers-deal`, a
+ * running tee deal, `hoodie-special`) are handled before this is consulted.
  */
 const START_ALIASES: Record<string, string> = {
   sticker: "stickers",
@@ -254,6 +254,11 @@ const START_ALIASES: Record<string, string> = {
   banner: "banners",
   sign: "signs",
   poster: "posters",
+  // The tee deals, while they are off (TEE_DEAL_SWITCH, lib/tee-deal.ts): an
+  // old link opens the ordinary tee order.
+  "tees-12-1c": "apparel",
+  "tees-24-1c": "apparel",
+  "tees-24-2c": "apparel",
 };
 
 export function productForStart(start: string | null | undefined): ProductCategory | null {

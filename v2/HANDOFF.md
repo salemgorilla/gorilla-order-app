@@ -87,9 +87,8 @@ Built on top of the flat fees draft below, so it can be dropped without touching
 those fixes. Prices and rules: PRICING.md §4a. 72 white Basic Tees S to XL, 1
 color front and back: $883.04 by card, $858.56 by bank, cash or check.
 
-- Tees only, youth, toddler and long sleeves included. Every other garment, DTF,
-  the tee deals and the 50 Hoodie Special keep their prices. The deals'
-  crossed-out regular prices read $205.00, $277.00 and $316.16.
+- Tees only, youth, toddler and long sleeves included. Every other garment, DTF
+  and the 50 Hoodie Special keep their prices.
 - A tee's blank no longer gets cheaper at 144.
 - The list runs from 12 pieces with no upper end; its last row starts at 840.
   The biggest runs can cost more than they do on the matrix, whose rows go on
@@ -111,6 +110,22 @@ Prices and rules: PRICING.md §6. 12 dad hats, new design: $246.68 by card.
   no total on any screen, a zero in Printavo with a note that says what to add.
 - The beanie and hat deals stay closed. Their crossed-out regular prices read
   $194.16 and $262.68.
+
+## The three tee deals are off, 2027-01-02 — same draft PR, not live
+
+Gabe: "End them in the test." `TEE_DEAL_SWITCH` in `lib/tee-deal.ts` is the one
+switch. Off, no card, strip, product line, offer or add-on shows a tee deal, an
+old `?start=tees-...` link opens the ordinary tee order, and the quote endpoint
+refuses a deal price from a tab that was already open. The rules, prices and
+their tests stay, so turning it on brings all of it back.
+
+- The same orders pay the tees' list. White Heavy Cotton Tee, the deals' shirt:
+  $205.00, $277.00 and $316.16 before sizes are entered; $198.88, $264.76 and
+  $303.92 all S to XL.
+- 12 dark tees in 1 color were a deal. On the list the underbase is a second
+  color, so they start at 24.
+- The order page's strip and the deals page now have one deal to order, the 50
+  stickers. The two embroidery cards still say ordering opens soon.
 
 ## Flat fees and the 3%, 2027-01-01 — draft PR, not live
 

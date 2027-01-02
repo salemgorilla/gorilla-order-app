@@ -13,6 +13,7 @@ import { calculateApparelPricing } from "../lib/apparel-pricing";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import {
   TEE_DEALS,
+  TEE_DEAL_SWITCH,
   quoteTeeDeal,
   teeDealFor,
   teeDealNote,
@@ -20,6 +21,9 @@ import {
   teeDealSubmissionProblem,
   teeDealTotal,
 } from "../lib/tee-deal";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 const twelve = teeDealFor("tees-12-1c")!;
 const oneColor = teeDealFor("tees-24-1c")!;

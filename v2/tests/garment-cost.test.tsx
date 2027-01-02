@@ -29,7 +29,10 @@ import { HOODIE_SPECIAL } from "../lib/hoodie-special";
 import { defaultOrder } from "../lib/order";
 import { buildPrintavoQuotePlan } from "../lib/printavo";
 import { rushChosenUnpricedNote } from "../lib/rush";
-import { TEE_DEALS } from "../lib/tee-deal";
+import { TEE_DEALS, TEE_DEAL_SWITCH } from "../lib/tee-deal";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 /**
  * No garment price, no total. lib/garment-cost.ts says why; the case is the

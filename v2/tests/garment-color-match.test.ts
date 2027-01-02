@@ -12,8 +12,11 @@ import { garmentColorNote, matchGarmentColor } from "../lib/garment-color-match"
 import { GARMENT_STYLES, listedStyle } from "../lib/garment-price-list";
 import { isLightGarment } from "../lib/light-garments";
 import { getApparelFieldErrors, getApparelValidationSummary } from "../lib/validation";
-import { TEE_DEALS, teeDealProblem } from "../lib/tee-deal";
+import { TEE_DEALS, TEE_DEAL_SWITCH, teeDealProblem } from "../lib/tee-deal";
 import { defaultApparelQuote } from "../lib/apparel";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 const colorsOf = (style: string) =>
   listedStyle(style)!.colors.map((c) => ({ colorName: c.name, isAvailable: true }));

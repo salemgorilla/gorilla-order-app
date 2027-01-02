@@ -146,8 +146,8 @@ describe("rule 1: prices come from the engines", () => {
 describe("the set-price deals on the strip", () => {
   test("each is Gabe's own price, with a real regular price above it", () => {
     const deals = ADD_ON_CATALOG.filter((o) => o.regularPrice);
-    assert.deepEqual(deals.map((o) => o.id), ["stickers-deal-50", "tees-deal-12"]);
-    assert.deepEqual(deals.map((o) => o.price().amount), [25, 130.32]);
+    assert.deepEqual(deals.map((o) => o.id), ["stickers-deal-50"]);
+    assert.deepEqual(deals.map((o) => o.price().amount), [25]);
     for (const offer of deals) assert.ok(offer.regularPrice!() > offer.price().amount);
   });
 

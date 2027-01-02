@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEALS } from "../lib/deals";
-import { TEE_DEALS, teeDealNote, teeDealTotal } from "../lib/tee-deal";
+import { TEE_DEAL_CARDS } from "../lib/deals";
+import { TEE_DEALS, TEE_DEAL_SWITCH, teeDealNote, teeDealTotal } from "../lib/tee-deal";
 import { getApparelFieldErrors } from "../lib/validation";
 
 /**
@@ -13,6 +13,9 @@ import { getApparelFieldErrors } from "../lib/validation";
  * two-colour minimum of 24, so the deal has to carry it past that minimum.
  */
 const [twelve, oneColor24] = TEE_DEALS;
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
+
 
 function order() {
   return {
@@ -54,10 +57,10 @@ describe("the 12-tee deal takes every shirt color at one price", () => {
   });
 
   it("the deals card no longer says light only, and the 24-tee 1-color deal still does", () => {
-    const card = DEALS.find((d) => d.id === "tees-12-1color")!;
+    const card = TEE_DEAL_CARDS.find((d) => d.id === "tees-12-1color")!;
     assert.match(card.item, /any color/);
     assert.doesNotMatch(card.item, /light/);
     assert.equal(oneColor24.maxScreens, 1);
-    assert.match(DEALS.find((d) => d.id === "tees-24-1color")!.item, /light color/);
+    assert.match(TEE_DEAL_CARDS.find((d) => d.id === "tees-24-1color")!.item, /light color/);
   });
 });

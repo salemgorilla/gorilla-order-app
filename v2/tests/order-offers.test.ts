@@ -6,7 +6,7 @@ import { defaultApparelQuote, type ApparelQuote } from "../lib/apparel";
 import { garmentPriceByRow } from "../lib/apparel-blend";
 import { quoteApparelCart, withApparelRush } from "../lib/apparel-cart";
 import { apparelPrintSpec } from "../lib/apparel-cart-lines";
-import { DEALS } from "../lib/deals";
+import { DEALS, TEE_DEAL_CARDS } from "../lib/deals";
 import { featuredDeals, nextOrderOffers, productDealLine } from "../lib/featured-deals";
 import { HOODIE_SPECIAL, quoteHoodieSpecial } from "../lib/hoodie-special";
 import {
@@ -23,7 +23,7 @@ import { createSignsDesign, createSignsDesignForFamily, type SignsDesign } from 
 import { quoteSignsCart, withSignsRush } from "../lib/signs-cart";
 import { STICKER_DEAL, stickerDealProblem } from "../lib/sticker-deal";
 import { getSignsTotals, getStickerTotals } from "../lib/tax";
-import { TEE_DEALS, teeDealTotal } from "../lib/tee-deal";
+import { TEE_DEALS, TEE_DEAL_SWITCH, teeDealTotal } from "../lib/tee-deal";
 import { addBusinessDays, todayIso } from "../lib/turnaround";
 
 /**
@@ -369,6 +369,16 @@ function takeApparel(state: ApparelOrderState, row: OfferRow): number {
   }
 }
 
+/** The tee deals are off (TEE_DEAL_SWITCH). Their rows are checked as if on. */
+function withTeeDeals(run: () => void) {
+  TEE_DEAL_SWITCH.open = true;
+  try {
+    run();
+  } finally {
+    TEE_DEAL_SWITCH.open = false;
+  }
+}
+
 describe("apparel offers", () => {
   const two = { inkColors: "2 colors" };
   const orders: Record<string, ApparelOrderState> = {
@@ -443,7 +453,7 @@ describe("apparel offers", () => {
     assert.ok(!rows.includes("hoodie_special_step_up"));
   });
 
-  test("12 of the tee the 24 deal is on are not offered 24 at regular", () => {
+  test("12 of the tee the 24 deal is on are not offered 24 at regular", () => withTeeDeals(() => {
     const next = (state: ApparelOrderState) =>
       apparelOffers(state, apparelBar(state)).some((r) => r.id === "apparel_next_run");
     assert.equal(next(apparel("39", "White", 12)), false);
@@ -451,9 +461,9 @@ describe("apparel offers", () => {
     // A softer shirt, or a run past the deals, is not what the deal sells.
     assert.equal(next(apparel("NL3600", "White", 12)), true);
     assert.equal(next(apparel("39", "White", 24)), true);
-  });
+  }));
 
-  test("a tee deal is named only to an order inside its own rules", () => {
+  test("a tee deal is named only to an order inside its own rules", () => withTeeDeals(() => {
     const dealFor = (state: ApparelOrderState) => {
       const row = apparelOffers(state, apparelBar(state)).find((r) => r.id === "tee_deal");
       return row?.change.type === "tee-deal" ? row.change.deal.id : null;
@@ -467,9 +477,9 @@ describe("apparel offers", () => {
     assert.equal(dealFor(apparel("39", "White", 25)), null);
     assert.equal(dealFor(apparel("39", "White", 24, { printLocations: ["Back"] })), null);
     assert.equal(dealFor(apparel(HOODIE_SPECIAL.catalogStyle, "White", 24)), null);
-  });
+  }));
 
-  test("a tee deal takes the order's own placement and inks with it", () => {
+  test("a tee deal takes the order's own placement and inks with it", () => withTeeDeals(() => {
     const change = (state: ApparelOrderState) => {
       const row = apparelOffers(state, apparelBar(state)).find((r) => r.id === "tee_deal");
       assert.ok(row?.change.type === "tee-deal");
@@ -482,7 +492,7 @@ describe("apparel offers", () => {
       "Left Chest",
       "1 color",
     ]);
-  });
+  }));
 
   test("a set-price offer or a hand quote gets no rows", () => {
     for (const quote of [{ promo: HOODIE_SPECIAL.id }, { promo: TEE_DEALS[0].id }, { specialOrder: true }]) {
@@ -557,15 +567,16 @@ describe("where the deals show", () => {
 
   test("each deal on the strip says its one limit", () => {
     for (const deal of featuredDeals(TODAY)) assert.ok(deal.limit, deal.id);
-    const light = featuredDeals(TODAY).find((deal) => deal.start === "tees-24-1c");
+    for (const deal of TEE_DEAL_CARDS) assert.ok(deal.limit, deal.id);
+    const light = TEE_DEAL_CARDS.find((deal) => deal.start === "tees-24-1c");
     assert.match(light?.limit ?? "", /light/i);
   });
 
   test("product cards name the deal's own price, and the special only while it is open", () => {
     const at = (hoodieSpecialOpen: boolean) => ({ todayIso: TODAY, hoodieSpecialOpen });
     assert.equal(productDealLine("stickers", at(true)), "Deal: 50 stickers for $25.00");
-    assert.match(productDealLine("apparel", at(true)) ?? "", /12 tees for \$130\.32 and 50 hoodies from \$21\.00 each/);
-    assert.doesNotMatch(productDealLine("apparel", at(false)) ?? "", /hoodies/);
+    assert.equal(productDealLine("apparel", at(true)), "Deal: 50 hoodies from $21.00 each");
+    assert.equal(productDealLine("apparel", at(false)), null);
     assert.equal(productDealLine("banners", at(true)), null);
   });
 

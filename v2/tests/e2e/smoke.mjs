@@ -1360,6 +1360,7 @@ try {
       const card = await page.innerText(`[data-testid="deal-${id}"]`);
       check(`${at}: ${id} says digitizing is extra`, card.includes(price) && /Digitizing is extra: \$35\.00 one time for a new design/.test(card) && /Ordering opens soon/.test(card), card);
     }
+    check(`${at}: the tee deals are gone`, (await page.locator('[data-testid^="deal-tees-"]').count()) === 0 && !/130\.32|187\.68|264\.24/.test(await page.innerText("main")));
     check(`${at}: only those two do`, (await page.locator('[data-testid="deal-extra"]').count()) === 2);
     check(`${at}: fits the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     await page.close();
@@ -1407,7 +1408,7 @@ try {
     {
       const page = await openPage(newState(), "/", viewport);
       const cards = page.locator('[data-testid="deal-strip"] button');
-      check(`${at}: the first screen lists the four deals`, (await cards.count()) === 4);
+      check(`${at}: the first screen lists the sticker deal and no tee deal`, (await cards.count()) === 1 && !/tees/i.test(await page.innerText('[data-testid="deal-strip"]')));
       check(`${at}: the page has no sideways scroll`, await fits(page));
       check(
         `${at}: there is a way to the deals page`,
@@ -1483,66 +1484,21 @@ try {
       }
     }
 
-    // ── A tee deal keeps the shirt it was pressed from ──
-    // 2026-12-30, the live site: "Use the deal" on 24 BLACK tees opened the
-    // deal in White with "2 colors" pressed. Right price, wrong shirts.
-    const inColors = (product, names) => ({
-      ...product,
-      colors: names.map((colorName) => ({ ...product.colors[0], colorName })),
-    });
-    const dealTee = inColors(
-      { ...tee, id: "16", catalogStyle: "16", styleName: "5000", customerLabel: "Heavy Cotton Tee" },
-      ["Ash", "Black", "Navy", "White"]
-    );
-    const keeps = [
-      { from: "Black", now: "Black", note: null },
-      { from: "Solid Black Blend", now: "Black", note: /closest/ },
-      { from: "Heather Peach", now: "Black", note: /Pick your shirt color/ },
-    ];
-    for (const quantity of ["12", "24"]) {
-      for (const { from, now, note } of keeps) {
-        const state = {
-          catalogRequests: 0,
-          quoteRaw: null,
-          catalog: { products: [inColors(tee, ["White", from]), dealTee] },
-        };
-        const name = `${at}: the ${quantity} tee deal from ${from}`;
-        const page = await openPage(state, "/?start=apparel", viewport);
-        await page.locator(`main button:has(span:text-is("${from}"))`).first().click();
-        await page.locator('button:has-text("Left Chest")').first().click();
-        const count = page.getByLabel("How many do you need?");
-        await count.fill(quantity);
-        await count.blur();
-        await page.locator('[data-testid="order-offers"] summary').click();
-        await page.locator('[data-testid="offer-tee_deal"] button').click();
-        await page.waitForSelector('[data-testid="tee-deal-active"]');
-        await page.waitForTimeout(300);
-
-        const pressed = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
-        const has = (text) => pressed.toLowerCase().includes(text.toLowerCase());
-        check(`${name} stays ${now}`, has(now) && !has("White"), pressed);
-        check(`${name} keeps 1 color`, has("1 color") && !has("2 colors"), pressed);
-        check(`${name} keeps the left chest`, has("Left Chest"), pressed);
-        const said = page.locator('[data-testid="shirt-color-note"]');
-        const text = (await said.count()) ? await said.innerText() : null;
-        check(`${name} says what changed`, note ? note.test(text ?? "") : text === null, String(text));
-        check(`${name} fits the screen`, await fits(page));
-
-        // Picking a color answers the note.
-        await page.locator('main button:has(span:text-is("Navy"))').first().click();
-        await page.waitForTimeout(150);
-        check(`${name}: a pick clears the note`, (await said.count()) === 0);
-
-        // The deal's tee is on the regular list too (2026-12-30), so the way
-        // back is the same shirt, in the color just picked, at its own price.
-        await page.click('[data-testid="tee-deal-active-leave"]');
-        await page.waitForTimeout(150);
-        const left = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
-        check(
-          `${name}: leaving keeps the shirt and its color`,
-          /Heavy Cotton Tee/.test(left) && /Navy/.test(left) && (await said.count()) === 0,
-          left
-        );
+    // ── An old link to an ended tee deal ──
+    // Gabe, 2027-01-02: "End them in the test." It opens the ordinary tee
+    // order, at the ordinary price.
+    {
+      const plain = await openPage(newState(), "/?start=apparel", viewport);
+      await plain.waitForSelector("text=Garment Catalog");
+      await plain.waitForSelector('[data-testid="order-offers"]');
+      const price = await bar(plain);
+      await plain.close();
+      for (const start of ["tees-12-1c", "tees-24-1c", "tees-24-2c"]) {
+        const page = await openPage(newState(), `/?start=${start}`, viewport);
+        await page.waitForSelector("text=Garment Catalog");
+        await page.waitForSelector('[data-testid="order-offers"]');
+        check(`${at}: an old ${start} link opens the ordinary tee order`, (await bar(page)) === price, `$${await bar(page)} vs $${price}`);
+        check(`${at}: ${start} shows no deal`, (await page.locator('[data-testid="tee-deal-active"], [data-testid="offer-tee_deal"]').count()) === 0);
         await page.close();
       }
     }

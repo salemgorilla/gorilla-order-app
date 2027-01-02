@@ -76,7 +76,7 @@ import { signsPricingConfig } from "./signs-pricing-config";
 import { STICKER_DEAL, stickerDealProblem } from "./sticker-deal";
 import { SHOP } from "./shop";
 import { getSignsTotals, getStickerTotals } from "./tax";
-import { TEE_DEALS, TEE_DEAL_FRONTS, teeDealTotal, type TeeDeal } from "./tee-deal";
+import { openTeeDeals, TEE_DEAL_FRONTS, teeDealTotal, type TeeDeal } from "./tee-deal";
 import { firstDateWithoutRushFee } from "./rush";
 import { formatNeedByDate, type TurnaroundLane } from "./turnaround";
 import { snapQuantity } from "./units";
@@ -881,7 +881,7 @@ function teeDealFor(
   const dark = !isLightGarment(color?.colorName ?? "");
 
   return (
-    TEE_DEALS.find(
+    openTeeDeals().find(
       (candidate) =>
         pieces <= candidate.quantity &&
         inks <= candidate.maxInks &&

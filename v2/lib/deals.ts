@@ -1,7 +1,7 @@
 import { DEFAULT_STITCHES, DIGITIZING_EXTRA, priceEmbroideryRun } from "./embroidery";
 import { getStickerPrice } from "./pricing";
 import { STICKER_DEAL } from "./sticker-deal";
-import { TEE_DEALS, TEE_DEAL_SIZES, teeDealTotal } from "./tee-deal";
+import { TEE_DEALS, TEE_DEAL_SIZES, TEE_DEAL_SWITCH, teeDealTotal } from "./tee-deal";
 
 /**
  * THE DEALS. One list, one place to edit (Gabe, 2026-11-23: "a page with a
@@ -102,29 +102,8 @@ const twelveEmbroidered = (blankEach: number): number => {
   return Math.round((run.garmentTotal + run.printTotal) * 100) / 100;
 };
 
-export const DEALS: readonly Deal[] = [
-  {
-    id: "stickers-50",
-    title: "50 Stickers",
-    price: STICKER_DEAL.price,
-    // 50 x 3" die cut at today's regular price, setup included. Asked of the
-    // engine: the typed 57 here went out of date when prices rose 3%.
-    regularPrice: getStickerPrice(
-      STICKER_DEAL.quantity,
-      STICKER_DEAL.material,
-      "Gloss",
-      `${STICKER_DEAL.maxInches}"`,
-      undefined,
-      "Die Cut"
-    ),
-    limit: `Any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
-    item: `Gloss White Vinyl stickers, any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
-    quantity: `Exactly ${STICKER_DEAL.quantity}, one design`,
-    print: "Full color, cut to shape",
-    youAdd: "Artwork",
-    how: "order",
-    start: "stickers-deal",
-  },
+/** The three tee cards, on the list only while TEE_DEAL_SWITCH is on. */
+export const TEE_DEAL_CARDS: readonly Deal[] = [
   {
     // Gabe, 2026-11-23: "$50 off twelve t-shirts ... off the full price",
     // "no setup". Prices and how they were set: lib/tee-deal.ts.
@@ -172,6 +151,32 @@ export const DEALS: readonly Deal[] = [
     how: "order",
     start: "tees-24-2c",
   },
+];
+
+export const DEALS: readonly Deal[] = [
+  {
+    id: "stickers-50",
+    title: "50 Stickers",
+    price: STICKER_DEAL.price,
+    // 50 x 3" die cut at today's regular price, setup included. Asked of the
+    // engine: the typed 57 here went out of date when prices rose 3%.
+    regularPrice: getStickerPrice(
+      STICKER_DEAL.quantity,
+      STICKER_DEAL.material,
+      "Gloss",
+      `${STICKER_DEAL.maxInches}"`,
+      undefined,
+      "Die Cut"
+    ),
+    limit: `Any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
+    item: `Gloss White Vinyl stickers, any shape up to ${STICKER_DEAL.maxInches}" x ${STICKER_DEAL.maxInches}"`,
+    quantity: `Exactly ${STICKER_DEAL.quantity}, one design`,
+    print: "Full color, cut to shape",
+    youAdd: "Artwork",
+    how: "order",
+    start: "stickers-deal",
+  },
+  ...(TEE_DEAL_SWITCH.open ? TEE_DEAL_CARDS : []),
   {
     // Gabe, 2026-11-23: Sportsman 12" cuffed beanie, embroidered. The deal
     // price is his. The regular price was typed from a flat embroidery rate

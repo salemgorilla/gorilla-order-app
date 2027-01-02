@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEALS, DEAL_STARTS, dealHref, liveDeals } from "../lib/deals";
+import { DEALS, DEAL_STARTS, TEE_DEAL_CARDS, dealHref, liveDeals } from "../lib/deals";
 import { readFileSync } from "node:fs";
 
 describe("the deals list", () => {
@@ -49,7 +49,7 @@ describe("the deals list", () => {
     }
   });
   it("the tee and sticker cards read their prices from the pricing code", () => {
-    const byId = Object.fromEntries(DEALS.map((d) => [d.id, d]));
+    const byId = Object.fromEntries([...DEALS, ...TEE_DEAL_CARDS].map((d) => [d.id, d]));
     assert.equal(byId["stickers-50"].price, 25);
     assert.equal(byId["tees-12-1color"].price, 130.32);
     assert.equal(byId["tees-12-1color"].regularPrice, 205);

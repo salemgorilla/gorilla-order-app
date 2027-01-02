@@ -15,10 +15,8 @@ import { isLightGarment } from "./light-garments";
  * ink colours per side, setup included. It was $27 and $33 until 2026-12-29,
  * when the regular garment prices fell (lib/apparel-pricing-config.ts) and
  * passed under it. Gabe, that day: "Can we rework the special to adjust to
- * these new prices?", then yes to $21 and $28. The regular hoodie prices fell
- * again in the 2027-01-02 draft, and front and back went to $23 with them
- * (Gabe, asked about $23: "I can reprint it", his sign). Draft only: the live
- * special is still $28.
+ * these new prices?", then yes to $21 and $28. Front and back went to $23 in
+ * January 2027; front only stayed at $21.
  *
  * Gabe, 2026-11-23, two more rules, both hard:
  * - "use cutter and buck blank" / "Cutter and Buck is the only option for

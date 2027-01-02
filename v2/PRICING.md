@@ -383,7 +383,7 @@ charges far more for a first colour and less for each one after it. The worst
 common case is 72 white tees with one colour front and back, +24%.
 
 The 50 Hoodie Special moved with it, to $21 and $28 (§ lib/hoodie-special.ts;
-front and back is $23 in the 2027-01-02 draft),
+front and back is $23 since January 2027),
 and the tee deals' struck-through regular prices were reworked
 (lib/tee-deal.ts). The gross margin on a blank goes from 60% to 33%.
 

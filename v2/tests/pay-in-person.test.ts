@@ -223,7 +223,7 @@ function signs(overrides: Partial<SignsDesign> = {}, special = false) {
 }
 
 function hoodies(locations = ["Front"]) {
-  const each = locations.length > 1 ? 28 : 21;
+  const each = locations.length > 1 ? 23 : 21;
   return {
     ...base,
     product: {

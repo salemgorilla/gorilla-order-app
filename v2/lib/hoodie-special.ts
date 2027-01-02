@@ -15,7 +15,8 @@ import { isLightGarment } from "./light-garments";
  * ink colours per side, setup included. It was $27 and $33 until 2026-12-29,
  * when the regular garment prices fell (lib/apparel-pricing-config.ts) and
  * passed under it. Gabe, that day: "Can we rework the special to adjust to
- * these new prices?", then yes to $21 and $28.
+ * these new prices?", then yes to $21 and $28. Front and back went to $23 in
+ * January 2027; front only stayed at $21.
  *
  * Gabe, 2026-11-23, two more rules, both hard:
  * - "use cutter and buck blank" / "Cutter and Buck is the only option for
@@ -51,7 +52,7 @@ export const HOODIE_SPECIAL = {
   /** Per piece, front print only. */
   frontPrice: 21,
   /** Per piece, front and back. */
-  frontAndBackPrice: 28,
+  frontAndBackPrice: 23,
   /**
    * The small tag on the landing ad and the apparel step's card (Gabe,
    * 2026-12-29: "Maybe on the app it could also say like new price drop").
@@ -86,7 +87,7 @@ export const HOODIE_SPECIAL = {
    */
   regularIsLowerFrom: {
     front: { 1: 86, 2: 97, 3: 107 },
-    frontAndBack: { 2: 87, 3: 92, 4: 98, 5: 103, 6: 108 },
+    frontAndBack: { 2: 134, 3: 143, 4: 306, 5: 322, 6: 338 },
   } as Record<"front" | "frontAndBack", Record<number, number>> | null,
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,

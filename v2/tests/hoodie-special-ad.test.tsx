@@ -41,7 +41,7 @@ describe("hoodie special landing ad", () => {
     // "As low as" must be the cheaper of the two prices the quote charges.
     assert.ok(html.includes(`$${Math.min(front.unitPrice, both.unitPrice)}`));
     assert.equal(front.unitPrice, 21);
-    assert.equal(both.unitPrice, 28);
+    assert.equal(both.unitPrice, 23);
   });
 
   test("says Gabe's line, with the lowest price the quote charges", () => {

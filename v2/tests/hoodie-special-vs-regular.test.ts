@@ -2,7 +2,7 @@
  * THE 50 HOODIE SPECIAL IS NEVER THE DEARER WAY TO BUY THE SAME HOODIES.
  *
  * Found 2026-12-29, when the regular garment prices fell and the special went
- * to $21 and $28: at 50 it beats the regular price for every colour and ink
+ * to $21 and $28 (front and back is $23 since January 2027): at 50 it beats the regular price for every colour and ink
  * count it allows, but the regular price keeps dropping with the run and the
  * special does not. Every count from 50 to 1,200 is priced both ways here, on
  * the real engine and the hoodie's real blank, so a change to either price
@@ -96,14 +96,14 @@ describe("what the customer meets", () => {
       printLocations: ["Front", "Back"],
       inkColors: "Front 2 colors · Back 1 color",
       garmentColor: "Black",
-      quantity: 144,
+      quantity: 400,
     };
     assert.match(
-      hoodieSpecialSubmissionProblem(product, { unitPrice: 28, total: 28 * 144 }) ?? "",
+      hoodieSpecialSubmissionProblem(product, { unitPrice: 23, total: 23 * 400 }) ?? "",
       /regular price is lower/
     );
     assert.equal(
-      hoodieSpecialSubmissionProblem({ ...product, quantity: 60 }, { unitPrice: 28, total: 28 * 60 }),
+      hoodieSpecialSubmissionProblem({ ...product, quantity: 60 }, { unitPrice: 23, total: 23 * 60 }),
       null
     );
   });

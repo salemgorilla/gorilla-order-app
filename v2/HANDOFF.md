@@ -623,7 +623,7 @@ Gabe, 2026-11-23: "a button in the apparel section, for the 50 hoody special.
 It should be a flat fee, nothing will change the end price ... as long as it's
 2 colors or under, there should be 2 pricing outcomes."
 
-- **Offer (now $21 / $28, 2026-12-29):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
+- **Offer (now $21 / $23; it was $21 / $28 from 2026-12-29 to January 2027):** `lib/hoodie-special.ts` — $27 front, $33 front and back, XS-5XL
   one price, up to 2 inks per side, setup included, 50 pieces or more, the
   8 colours on his special art. All numbers in that one object.
 - **One blank, hard rule (Gabe, Nov 23):** Cutter & Buck's Clique Stockholm

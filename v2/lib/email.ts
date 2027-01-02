@@ -22,7 +22,11 @@
 // Type-only import — erased at build time, so the email path stays free of
 // the add-on catalogue and the pricing engines behind it.
 import type { AddOn } from "../types/order";
-import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
+import {
+  handPriced,
+  isGarmentCostMissing,
+  workedOutWithoutGarment,
+} from "./garment-cost";
 import type { RepricingNote } from "./repricing-note";
 
 // Re-exported so the many existing callers here keep working; the rule itself
@@ -429,6 +433,7 @@ export function buildQuoteEmail(input: {
           : "Ink Colors",
         str(product.inkColors, "Not specified")
       ),
+      ...(str(product.whiteBase) ? [line("White base", str(product.whiteBase))] : []),
       ...(str(product.printMethod) === "EMBROIDERY"
         ? [line("*** CHECK ***", embroideryShopNote(product))]
         : []),
@@ -689,7 +694,7 @@ export function buildQuoteEmail(input: {
     estimateLines.push(
       line(
         "If paid by bank transfer",
-        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price. Card payers pay retail; there is no card fee. Check or cash at the shop saves the same ${money(bankRefund)}.`
+        `Refund ${money(bankRefund)} after it clears — the 3% in the retail price, which setup and other flat fees don't carry. Card payers pay retail; there is no card fee. Check or cash at the shop saves the same ${money(bankRefund)}.`
       )
     );
   }
@@ -757,6 +762,23 @@ export function buildQuoteEmail(input: {
     if (pricing.note) {
       estimateLines.push(line("Basis", str(pricing.note)));
     }
+  } else if (apparel && handPriced(pricing)) {
+    const tees = handPriced(pricing) === "tees";
+    const { garments, printing, setup, rush } = workedOutWithoutGarment(pricing);
+    estimateLines.push(
+      tees
+        ? line(
+            "*** PRICE BY HAND ***",
+            "2,000 pieces or more with tees. Price it before you quote or approve a price."
+          )
+        : line("*** EMBROIDERY ***", "NEEDS A PRICE. Add it before you quote or approve a price."),
+      line("Garments (worked out)", money(garments)),
+      ...(tees ? [line("Printing (worked out)", money(printing))] : []),
+      line(`${tees ? "Setup" : "Digitizing"} (worked out)`, money(setup)),
+      ...(rush
+        ? [line("Rush scheduling", "This date needs it. Work it out on the full price.")]
+        : [])
+    );
   } else if (apparel && isGarmentCostMissing(pricing)) {
     // The rows are named one by one and never added up: the sum is the low
     // figure this quote was stopped from showing (lib/garment-cost.ts).
@@ -783,6 +805,9 @@ export function buildQuoteEmail(input: {
               str(product.printMethod) === "DTF" ? "DTF Setup" : "Setup / Screens",
               money(pricing.setupTotal)
             ),
+            ...((Number(pricing.inkChangeTotal) || 0) > 0
+              ? [line("Ink changes", money(pricing.inkChangeTotal))]
+              : []),
           ])
     );
 

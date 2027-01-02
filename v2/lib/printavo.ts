@@ -1,10 +1,18 @@
+import { isSweatshirt, isTee } from "./print-placements";
+import { hasOversizeScreens, oversizeScreensLabel, sleeveCount } from "./apparel-pricing";
+import { apparelPricingConfig } from "./apparel-pricing-config";
 import {
   getSignsTotals,
   getStickerTotals,
   isTaxableFlow,
   SALES_TAX,
 } from "./tax";
-import { isGarmentCostMissing, workedOutWithoutGarment } from "./garment-cost";
+import {
+  PRICE_BY_HAND_NOTE,
+  handPriced,
+  isGarmentCostMissing,
+  workedOutWithoutGarment,
+} from "./garment-cost";
 import { garmentOrderLines, listedStyle } from "./garment-price-list";
 import { readRequestedGarments } from "./garment-request";
 import { garmentRequestShopLines } from "./garment-search";
@@ -105,6 +113,36 @@ function str(value: unknown, fallback = "") {
 function num(value: unknown, fallback = 0) {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
+}
+
+/** "24 x $6.39": how the printing row's price was reached. */
+function apparelPrintBasis(pricing: AnyRecord, quantity: number): string {
+  const each = (value: unknown) => `$${num(value).toFixed(2)}`;
+  const charged = num(pricing.printTierQuantity);
+  const split = pricing.printSplit as
+    | Record<"listed" | "others", AnyRecord | undefined>
+    | undefined;
+
+  // Two print prices on one run (lib/apparel-pricing.ts).
+  if (split?.listed && split.others) {
+    const lines = Array.isArray(pricing.lines) ? pricing.lines : [];
+    const name = !lines.some(isSweatshirt)
+      ? "tees"
+      : lines.some(isTee)
+      ? "tees and sweatshirts"
+      : "sweatshirts";
+    const parts = `${num(split.listed.quantity)} ${name} x ${each(split.listed.unitPrice)}, ${num(
+      split.others.quantity
+    )} other garments x ${each(split.others.unitPrice)}`;
+    return charged > quantity ? `${parts}, at the ${charged}-piece rate and minimum` : parts;
+  }
+
+  // Just under a price break the print is charged at the next tier's minimum
+  // (never-pay-more, lib/apparel-pricing.ts), and "23 x $6.00" would not
+  // multiply to the line's price.
+  return charged > quantity
+    ? `${quantity} pcs at the ${charged}-piece rate, ${each(pricing.printUnitPrice)} each`
+    : `${quantity} x ${each(pricing.printUnitPrice)}`;
 }
 
 /**
@@ -1644,6 +1682,8 @@ export function buildPrintavoQuotePlan(input: {
   // A garment on this quote has no price, so nothing on it is billed and
   // every place the shop reads says so (lib/garment-cost.ts).
   const garmentCostMissing = apparel && isGarmentCostMissing(pricing);
+  // The shop prices it (lib/price-by-hand.ts): no total either.
+  const byHand = apparel ? handPriced(pricing) : null;
   // A Black Friday tee deal (lib/tee-deal.ts), or null on every other quote.
   const teeDeal = teeDealFor(product.promo);
 
@@ -1684,6 +1724,10 @@ export function buildPrintavoQuotePlan(input: {
           ? " (SPECIAL ORDER - NEEDS QUOTE)"
           : garmentCostMissing
           ? " (GARMENT COST MISSING - NEEDS PRICING)"
+          : byHand
+          ? byHand === "tees"
+            ? " (2,000 OR MORE WITH TEES - NEEDS PRICING)"
+            : " (EMBROIDERY NEEDS PRICING)"
           : ""
       }`
     : paper
@@ -1873,6 +1917,12 @@ export function buildPrintavoQuotePlan(input: {
                 : [`DTF setup counts ${dtfImagesLabel(product)}: check against the art`]),
             ]
           : []),
+        ...(str(product.whiteBase)
+          ? [`WHITE BASE UNDER THE INK: ${str(product.whiteBase)}`]
+          : []),
+        ...(num(pricing.inkChangeTotal) > 0
+          ? ["Ink changes on this run: check with the customer which shirts get which ink."]
+          : []),
         ...(teeDeal ? [`*** ${teeDealNote(teeDeal)} ***`] : []),
         ...(str(product.promo) === HOODIE_SPECIAL.id
           ? [`*** ${hoodieSpecialInkRule()} ***`]
@@ -2020,7 +2070,7 @@ export function buildPrintavoQuotePlan(input: {
             ]
           : []),
         // The customer reads this one, on the quote's own page.
-        ...(garmentCostMissing
+        ...(garmentCostMissing || byHand
           ? ["", "PRICE TO BE CONFIRMED - Gorilla Salem will reply with your full price."]
           : []),
       ].join("\n")
@@ -2102,7 +2152,7 @@ export function buildPrintavoQuotePlan(input: {
       : []),
     "",
     "WEBSITE ESTIMATE",
-    garmentCostMissing
+    garmentCostMissing || byHand
       ? "To be confirmed. No price was shown on the website."
       : `Total: $${total.toFixed(2)}`,
     /**
@@ -2164,7 +2214,7 @@ export function buildPrintavoQuotePlan(input: {
         // things that do not average. Each design's own price is on its own
         // line item, which is where it belongs.
         ["Per design: see the line items"]
-      : garmentCostMissing
+      : garmentCostMissing || byHand
       ? []
       : [`Each: $${unitPrice.toFixed(2)}`]),
     ...(shippingPrice > 0
@@ -2250,6 +2300,27 @@ export function buildPrintavoQuotePlan(input: {
             "Add the garment cost, then these, which were worked out without it:",
             `  Printing: $${printing.toFixed(2)}`,
             `  Screens / setup: $${setup.toFixed(2)}`,
+            ...(rush
+              ? ["  Rush: this date needs it. Work it out on the full price."]
+              : []),
+            "",
+          ];
+        })()
+      : []),
+    ...(byHand
+      ? (() => {
+          const { garments, printing, setup, rush } = workedOutWithoutGarment(pricing);
+          const tees = byHand === "tees";
+          return [
+            "",
+            `*** ${tees ? "PRICE THIS ORDER BY HAND" : "EMBROIDERY NEEDS A PRICE"} - DO NOT APPROVE THIS TOTAL ***`,
+            PRICE_BY_HAND_NOTE[byHand],
+            tees
+              ? "Nothing is priced on this quote. To start from, the website's last price row comes to:"
+              : "Nothing is priced on this quote. Add the embroidery, then these, which were worked out without it:",
+            `  Garments: $${garments.toFixed(2)}`,
+            ...(tees ? [`  Printing: $${printing.toFixed(2)}`] : []),
+            `  ${tees ? "Setup" : "Digitizing"}: $${setup.toFixed(2)}`,
             ...(rush
               ? ["  Rush: this date needs it. Work it out on the full price."]
               : []),
@@ -2563,14 +2634,16 @@ export function buildPrintavoQuotePlan(input: {
                   ? (product.printLocations as string[]).length
                   : 1
               } location(s), ${str(product.inkColors, "ink TBD")}) - ${
-                // Just under a price break the print is charged at the next
-                // tier's minimum (never-pay-more, lib/apparel-pricing.ts),
-                // and "23 x $6.00" would not multiply to the line's price.
-                num(pricing.printTierQuantity) > quantity
-                  ? `${quantity} pcs at the ${num(
-                      pricing.printTierQuantity
-                    )}-piece rate, $${num(pricing.printUnitPrice).toFixed(2)} each`
-                  : `${quantity} x $${num(pricing.printUnitPrice).toFixed(2)}`
+                apparelPrintBasis(pricing, quantity)
+              }${
+                num(pricing.sleeveExtraUnit) > 0
+                  ? `, plus ${
+                      Array.isArray(product.printLocations) &&
+                      sleeveCount(product.printLocations.map(String)) > 1
+                        ? "both sleeves"
+                        : "sleeve"
+                    } ${quantity} x $${num(pricing.sleeveExtraUnit).toFixed(2)}`
+                  : ""
               }`,
               itemNumber: SKU.APPAREL_PRINT,
               price: money(pricing.printTotal),
@@ -2587,9 +2660,25 @@ export function buildPrintavoQuotePlan(input: {
                   ? `DTF setup (first run, ${dtfImagesLabel(product)})`
                   : str(product.printMethod) === "EMBROIDERY"
                   ? "Digitizing (one time, new design)"
+                  : Array.isArray(product.printLocations) &&
+                    hasOversizeScreens(product.printLocations.map(String))
+                  ? `Screens / setup (${oversizeScreensLabel(product.printLocations.map(String))})`
                   : "Screens / setup",
               itemNumber: SKU.APPAREL_SETUP,
               price: money(pricing.setupTotal),
+              taxed: false,
+            },
+          ]
+        : []),
+      // Its own row, so the shop can drop it if the job turns out not to need it.
+      ...(apparel && !isSpecialOrder && num(pricing.inkChangeTotal) > 0
+        ? [
+            {
+              description: `Ink changes (${Math.round(
+                num(pricing.inkChangeTotal) / apparelPricingConfig.inkChangeFee
+              )} x $${apparelPricingConfig.inkChangeFee.toFixed(2)})`,
+              itemNumber: SKU.APPAREL_INK_CHANGE,
+              price: money(pricing.inkChangeTotal),
               taxed: false,
             },
           ]

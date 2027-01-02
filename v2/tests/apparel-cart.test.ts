@@ -50,13 +50,13 @@ describe("THE INVARIANT: one line prices exactly as today", () => {
    * THE 2027 MATRIX, 2026-12-29: the 1c cell at 24 is $7.85, $8.09 retail, so
    * $83.76 + $194.16 + $25.75 = $303.67.
    */
-  test("24 tees at $3.49 is $303.67, as one garment is ($297.16 old book)", () => {
+  test("24 tees at $3.49 is $302.92, as one garment is ($297.16 old book)", () => {
     const cart = quoteApparelCart([line("a", 3.49, 24)], FRONT_ONE_COLOR);
 
-    assert.equal(cart.total.toFixed(2), "303.67");
+    assert.equal(cart.total.toFixed(2), "302.92");
     assert.equal(cart.garmentTotal.toFixed(2), "83.76");
     assert.equal(cart.printTotal.toFixed(2), "194.16"); // 24 x $8.09 ($188.40 old book)
-    assert.equal(cart.setupTotal.toFixed(2), "25.75"); // $25.00 old book
+    assert.equal(cart.setupTotal.toFixed(2), "25.00");
   });
 
   test("and matches the engine directly, across the whole grid", () => {
@@ -85,7 +85,9 @@ describe("THE INVARIANT: one line prices exactly as today", () => {
 });
 
 describe("several garments, one run", () => {
-  const twoLines = [line("tee", 3.49, 20), line("hoodie", 14.0, 20)];
+  // Neither is on the tee print prices, so both print at the standard one. A
+  // run with both kinds has two: tests/tee-print-prices.test.ts.
+  const twoLines = [line("polo", 3.49, 20), line("jacket", 14.0, 20)];
 
   test("the print tier is read from the COMBINED count", () => {
     // 20 + 20 is a 40-piece run, tiered as one — the matrix's 24 row
@@ -107,7 +109,7 @@ describe("several garments, one run", () => {
     const cart = quoteApparelCart(twoLines, FRONT_ONE_COLOR);
 
     assert.equal(apparelCartRules.shareSetupAcrossLines, true);
-    assert.equal(cart.setupTotal.toFixed(2), "25.75"); // $25.00 old book
+    assert.equal(cart.setupTotal.toFixed(2), "25.00");
   });
 
   test("each line keeps its own garment total", () => {
@@ -124,7 +126,7 @@ describe("several garments, one run", () => {
     // $349.80 garments (inputs, not scaled) + $185.60 print + $25.75 setup.
     // Was $554.80 in the old book ($349.80 + $180.00 + $25.00), and $614.80
     // while the print sat at the 40-piece figure — see the tier test above.
-    assert.equal(cart.total.toFixed(2), "699.15");
+    assert.equal(cart.total.toFixed(2), "698.40");
     assert.equal(
       (cart.garmentTotal + cart.printTotal + cart.setupTotal).toFixed(2),
       cart.total.toFixed(2)
@@ -147,7 +149,7 @@ describe("several garments, one run", () => {
     // Apart, each 20-piece run prints at the 24 row's minimum (never pay
     // more) and burns its own screen: $624.02 against $561.15 together
     // ($615.80 against $554.80 in the old book).
-    assert.equal((apart - together).toFixed(2), "90.47");
+    assert.equal((apart - together).toFixed(2), "89.72");
   });
 
   test("the saving is named for the screen, not left implied", () => {
@@ -200,7 +202,7 @@ describe("empty and edge carts", () => {
 
     assert.equal(cart.lines.length, 1);
     assert.equal(cart.quantity, 24);
-    assert.equal(cart.total.toFixed(2), "303.67"); // $297.16 old book
+    assert.equal(cart.total.toFixed(2), "302.92"); // $297.16 old book
   });
 
   test("the next tier is named so the screen can offer it", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { DEALS, DEAL_STARTS, dealHref, liveDeals } from "../lib/deals";
+import { DEALS, DEAL_STARTS, TEE_DEAL_CARDS, dealHref, liveDeals } from "../lib/deals";
 import { readFileSync } from "node:fs";
 
 describe("the deals list", () => {
@@ -49,18 +49,18 @@ describe("the deals list", () => {
     }
   });
   it("the tee and sticker cards read their prices from the pricing code", () => {
-    const byId = Object.fromEntries(DEALS.map((d) => [d.id, d]));
+    const byId = Object.fromEntries([...DEALS, ...TEE_DEAL_CARDS].map((d) => [d.id, d]));
     assert.equal(byId["stickers-50"].price, 25);
     assert.equal(byId["tees-12-1color"].price, 130.32);
-    assert.equal(byId["tees-12-1color"].regularPrice, 205.15);
+    assert.equal(byId["tees-12-1color"].regularPrice, 205);
     assert.equal(byId["tees-24-1color"].price, 187.68);
-    assert.equal(byId["tees-24-1color"].regularPrice, 333.91);
+    assert.equal(byId["tees-24-1color"].regularPrice, 277);
     assert.equal(byId["tees-24-2color"].price, 264.24);
-    assert.equal(byId["tees-24-2color"].regularPrice, 377.66);
+    assert.equal(byId["tees-24-2color"].regularPrice, 316.16);
     assert.equal(byId["beanies-12"].price, 109.8);
-    assert.equal(byId["beanies-12"].regularPrice, 120);
+    assert.equal(byId["beanies-12"].regularPrice, 194.16);
     assert.equal(byId["hats-12"].price, 159.72);
-    assert.equal(byId["hats-12"].regularPrice, 188.52);
+    assert.equal(byId["hats-12"].regularPrice, 262.68);
     assert.equal(byId["polos-6"], undefined);
   });
 });

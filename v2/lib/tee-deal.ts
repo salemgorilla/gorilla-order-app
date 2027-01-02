@@ -70,9 +70,25 @@ import { isLightGarment } from "./light-garments";
  * (lib/garment-price-list.ts), and these were worked out again the same way
  * on the same White Gildan 5000: $205.15, $333.91 and $377.66.
  *
+ * 2027-01-01: the screen in each is a flat $25, without the 3% (lib/retail.ts),
+ * so they read $204.40, $333.16 and $376.16. The deal prices did not move.
+ * 2027-01-02: tees got a print price list of their own, so the same three orders
+ * read $205.00, $277.00 and $316.16. The deal prices did not move.
+ *
  * Change a price here and nowhere else; tests/tee-deal.test.ts pins them.
  * Apparel is a quote the shop confirms before invoicing (AGENTS.md).
  */
+/**
+ * ARE THE THREE TEE DEALS RUNNING? Gabe, 2027-01-02: "End them in the test."
+ *
+ * Off: no card, strip, offer or add-on shows one, a tee order is priced off the
+ * tees' list, an old link opens the ordinary tee order (START_ALIASES in
+ * lib/products.tsx), and the quote endpoint refuses a deal price sent by a tab
+ * that was already open. The rules and prices below stay, and their tests turn
+ * this on to check them.
+ */
+export const TEE_DEAL_SWITCH = { open: false };
+
 /** Sizes the flat price covers. */
 export const TEE_DEAL_SIZES = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
 /** One front print. The chart's front placements (lib/print-placements.ts). */
@@ -96,7 +112,7 @@ export const TEE_DEALS = [
     /** Per tee. quantity x this is the whole price. */
     unitPrice: 10.86,
     /** The app's full price for the same order, setup included. */
-    regularPrice: 205.15,
+    regularPrice: 205,
     /** Ink colours the art may print in. */
     maxInks: 1,
     /**
@@ -112,7 +128,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 7.82,
-    regularPrice: 333.91,
+    regularPrice: 277,
     maxInks: 1,
     maxScreens: 1,
   },
@@ -122,7 +138,7 @@ export const TEE_DEALS = [
     ...HEAVY_COTTON_TEE,
     quantity: 24,
     unitPrice: 11.01,
-    regularPrice: 377.66,
+    regularPrice: 316.16,
     maxInks: 2,
     maxScreens: 2,
   },
@@ -132,8 +148,14 @@ export const TEE_DEALS = [
 export type TeeDealId = (typeof TEE_DEALS)[number]["id"];
 export type TeeDeal = (typeof TEE_DEALS)[number];
 
+/** The tee deals a customer can have today. */
+export function openTeeDeals(): readonly TeeDeal[] {
+  return TEE_DEAL_SWITCH.open ? TEE_DEALS : [];
+}
+
+/** The running deal this order is on. Null on a regular order. */
 export function teeDealFor(promo: unknown): TeeDeal | null {
-  return TEE_DEALS.find((deal) => deal.id === promo) ?? null;
+  return openTeeDeals().find((deal) => deal.id === promo) ?? null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -282,7 +304,12 @@ export function teeDealSubmissionProblem(
   pricing: Record<string, unknown> | undefined
 ): string | null {
   const deal = teeDealFor(product.promo);
-  if (!deal) return null;
+  if (!deal) {
+    const ended = TEE_DEALS.find((d) => d.id === product.promo || d.id === pricing?.promo);
+    return ended
+      ? `The ${ended.name} deal has ended. Please refresh the page to see the price for your tees.`
+      : null;
+  }
 
   const supplier = (product.supplier ?? {}) as Record<string, unknown>;
   if (Number(product.quantity) !== deal.quantity) {

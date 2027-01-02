@@ -16,6 +16,10 @@ import {
   shopPaymentNote,
 } from "../lib/auto-bill";
 import { HOODIE_SPECIAL } from "../lib/hoodie-special";
+import { TEE_DEAL_SWITCH } from "../lib/tee-deal";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 const teeOrder = (product: Record<string, unknown> = {}, pricing: Record<string, unknown> = {}) => ({
   product: {
@@ -83,7 +87,7 @@ describe("a deal that fits pays in full", () => {
     const original = HOODIE_SPECIAL.regularIsLowerFrom;
     try {
       HOODIE_SPECIAL.regularIsLowerFrom = null;
-      const big = hoodieOrder({ quantity: 400 }, { total: 9200 });
+      const big = hoodieOrder({ quantity: 200 }, { total: 4600 });
       assert.deepEqual(
         { bill: decide(big).bill, deposit: decide(big).deposit },
         { bill: true, deposit: false }

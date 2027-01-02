@@ -140,6 +140,9 @@ describe("the page's script holds no shop figures", () => {
     for (const tier of apparelPricingConfig.tiers) {
       assert.deepEqual(Object.keys(tier).sort(), ["garmentRow", "minQuantity", "perPieceByColors"]);
     }
+    for (const tier of apparelPricingConfig.teeTiers) {
+      assert.deepEqual(Object.keys(tier).sort(), ["backByColors", "frontByColors", "minQuantity"]);
+    }
     assert.equal("shopCosts" in paperPricingConfig, false);
   });
 });

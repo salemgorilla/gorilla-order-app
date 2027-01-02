@@ -76,8 +76,8 @@ describe("setup is one SKU, whatever the design count", () => {
 
       assert.equal(setup.length, 1);
       assert.equal(setup[0].itemNumber, "GORILLA-SIGN-SETUP");
-      // $15.45 a design at retail (+3%, 2026-11-11; $15 old book).
-      assert.equal(setup[0].price, Math.round(15.45 * count * 100) / 100);
+      // A flat $15 a design: fees carry no 3% (Gabe, 2027-01-01).
+      assert.equal(setup[0].price, 15 * count);
     });
   }
 

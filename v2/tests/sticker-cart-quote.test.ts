@@ -39,7 +39,7 @@ describe("the composition itself", () => {
     // 60.80 material (the inputs are taken as given) + (15.45 + 7.73) setup +
     // 12.36 shipping. Retail, 2026-11-11: was 15 + 7.50 setup and 12 shipping,
     // $95.30. The $60.80 of goods is the $75 tier or under either way.
-    assert.equal(quote.total, 96.34);
+    assert.equal(quote.total, 95.66);
   });
 
   it("charges setup per DESIGN, not per dollar", () => {
@@ -66,7 +66,7 @@ describe("the composition itself", () => {
     // retail 2026-11-11; it was $28.80 + $15 = $43.80 against $45), so the
     // minimum tops it up and the total is $46.35. The material and setup
     // lines are still exactly what they were; the top-up is its own.
-    assert.equal(single.minimumPrice, 2.1);
+    assert.equal(single.minimumPrice, 2.55);
     assert.equal(single.total, STICKER_ORDER_MINIMUM);
   });
 

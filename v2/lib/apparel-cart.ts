@@ -1,8 +1,19 @@
-import { locationColorCounts, priceApparelRun } from "./apparel-pricing";
+import {
+  locationColorCounts,
+  nextPrintBreak,
+  priceApparelRun,
+  sleeveExtraUnit,
+  type PrintSplit,
+  type BankPart,
+} from "./apparel-pricing";
 import { apparelPricingConfig, type GarmentRow } from "./apparel-pricing-config";
 import { priceDtfRun, type DtfSize } from "./dtf";
 import { dtfPricingConfig } from "./dtf-pricing-config";
 import { priceEmbroideryRun } from "./embroidery";
+import { apparelBankSaving } from "./bank-saving";
+import { hasTeePrintPrices, isTee } from "./print-placements";
+import { areTeesByHand, TEES_BY_HAND_FROM, type PriceByHand } from "./price-by-hand";
+import { engineTerms } from "./retail";
 import { applyRush } from "./rush";
 import type { TurnaroundLane } from "./turnaround";
 
@@ -33,7 +44,8 @@ import type { TurnaroundLane } from "./turnaround";
  *
  * PRINTING is per piece across the COMBINED count, so the quantity tier is
  * read from the total: 20 tees and 20 hoodies is a 40-piece run and gets
- * the 24+ rate, which is exactly what the press does.
+ * the 24+ rate, which is exactly what the press does. Within that row the
+ * tees take their own list and the hoodies the matrix (2027-01-02).
  *
  * ── THE INVARIANT ─────────────────────────────────────────────────────────
  * A ONE-LINE CART PRICES EXACTLY AS THE SINGLE-GARMENT CONFIGURATOR DOES
@@ -96,11 +108,15 @@ export type ApparelCartPrintSpec = {
   /** Per-location ink overrides; a location without one uses `inkColors`. */
   inkColorsByLocation?: Record<string, string>;
   hasUnderbase: boolean;
+  /** Placements printed without the white base (lib/white-base.ts). */
+  whiteBaseOff?: string[];
   /**
    * Present on a DTF quote (lib/dtf.ts): one size per print location. The
    * print is then priced by square inches and the ink fields are not read.
    */
   dtf?: { sizes: DtfSize[]; images?: number; repeatDesign?: boolean };
+  /** Ink colours swapped part way through the run. Screen printing only. */
+  inkChanges?: number;
   /** Present on a hat quote (lib/embroidery.ts): priced by stitches. */
   embroidery?: { stitches: number; repeatDesign?: boolean };
 };
@@ -121,8 +137,12 @@ export type ApparelCartQuote = {
   garmentUnitPrice: number;
   underbaseFeePerPiece: number;
   printUnitPrice: number;
+  /** See ApparelPricingResult: part of printTotal, on every shirt ordered. */
+  sleeveExtraUnit?: number;
   printTotal: number;
   setupTotal: number;
+  /** Ink changes, at the flat fee each. Not a screen, so not in setupTotal. */
+  inkChangeTotal?: number;
   total: number;
   /** Across the whole quote. Meaningless per garment; useful as a headline. */
   unitPrice: number;
@@ -132,6 +152,19 @@ export type ApparelCartQuote = {
   locationCount: number;
   /** See ApparelPricingResult — the count the print charge was computed at. */
   printTierQuantity: number;
+  /**
+   * Two print prices on one run: what is on the tee list, and the rest
+   * (priceApparelRun). Absent on every other quote, where printUnitPrice is
+   * the one price. The Printavo printing row reads it.
+   */
+  printSplit?: PrintSplit;
+  /** See BankPart (lib/apparel-pricing.ts). Read by lib/bank-saving.ts. */
+  bankPart?: BankPart;
+  /**
+   * The shop prices this order: no screen may show `total`
+   * (lib/garment-cost.ts). Absent on every priced order.
+   */
+  priceByHand?: PriceByHand;
   /**
    * Rush scheduling, when the need-by date calls for one — see
    * withApparelRush. Zero on an ordinary quote; always present so the
@@ -209,19 +242,55 @@ export function quoteApparelCart(
         inkColors: print.inkColors,
         inkColorsByLocation: print.inkColorsByLocation,
         hasUnderbase: print.hasUnderbase,
+        whiteBaseOff: print.whiteBaseOff,
       });
 
   // THE CORE, shared with the single-garment engine: the tier is chosen
   // for the COMBINED count (20 tees and 20 hoodies is a 40-piece run, which
   // is what the press does), never-pay-more included, and every line's
   // blank is then charged at that tier's price.
-  const garmentTotalAt = (row: GarmentRow) =>
-    usable.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
+  const totalAt = (lines: ApparelCartLine[], row: GarmentRow) =>
+    lines.reduce((sum, line) => sum + unitAt(line, row) * line.quantity, 0);
+  const garmentTotalAt = (row: GarmentRow) => totalAt(usable, row);
+  /** The same blanks before the 3%, each price taken back on its own. */
+  const bankTotalAt = (lines: ApparelCartLine[], row: GarmentRow) =>
+    lines.reduce((sum, line) => sum + engineTerms(unitAt(line, row)) * line.quantity, 0);
+
+  // Tees, hoodies, zips and crewnecks print off the tee list, beside whatever
+  // else is on the run. Only a tee's blank leaves the tier's own price.
+  const onList = usable.filter(hasTeePrintPrices);
+  const tees = onList.filter(isTee);
+  const sweatshirts = onList.filter((line) => !isTee(line));
+  const others = usable.filter((line) => !hasTeePrintPrices(line));
+  const screenRun =
+    print.dtf || print.embroidery
+      ? null
+      : priceApparelRun({
+          quantity,
+          colorsByLocation,
+          garmentTotalAt: (row) => totalAt(others, row),
+          printLocations: print.printLocations,
+          listed: {
+            quantity: onList.reduce((sum, line) => sum + line.quantity, 0),
+            garmentTotalAt: (rows) => ({
+              card: totalAt(tees, rows.tee) + totalAt(sweatshirts, rows.sweatshirt),
+              bank: bankTotalAt(tees, rows.tee) + bankTotalAt(sweatshirts, rows.sweatshirt),
+            }),
+          },
+        });
 
   // DTF and embroidery: the same cart, priced by print size or by stitches
   // instead of ink colours.
-  const run = print.embroidery
-    ? priceEmbroideryRun({ quantity, ...print.embroidery, garmentTotalAt })
+  const stitched = print.embroidery
+    ? priceEmbroideryRun({
+        quantity,
+        ...print.embroidery,
+        garmentTotalAt,
+        garmentBankAt: (row) => bankTotalAt(usable, row),
+      })
+    : null;
+  const run = stitched
+    ? stitched
     : print.dtf
     ? {
         ...priceDtfRun({
@@ -233,12 +302,19 @@ export function quoteApparelCart(
         garmentRow: dtfPricingConfig.garmentRow,
         garmentTotal: round2(garmentTotalAt(dtfPricingConfig.garmentRow)),
       }
-    : (() => {
-        const priced = priceApparelRun({ quantity, colorsByLocation, garmentTotalAt });
-        return { ...priced, garmentRow: priced.tier.garmentRow };
-      })();
+    : {
+        ...screenRun!,
+        garmentRow: tees.length < usable.length ? screenRun!.tier.garmentRow : screenRun!.teeGarmentRow,
+      };
 
   const row = run.garmentRow;
+  const rowOf = (line: ApparelCartLine): GarmentRow =>
+    screenRun && isTee(line) ? screenRun.teeGarmentRow : row;
+
+  // Already inside run.printTotal; carried so the screens and Printavo can
+  // name it. Screen printing only: DTF is priced by size, stitches by count.
+  const sleeveUnit =
+    print.dtf || print.embroidery ? 0 : sleeveExtraUnit(print.printLocations);
 
   // Setup, per the rule: once for the quote, or once per garment line. DTF
   // setup is per image by Gabe's own words, and digitizing is once per design,
@@ -247,13 +323,25 @@ export function quoteApparelCart(
     ? run.setupTotal
     : round2(run.setupTotal * Math.max(1, usable.length));
 
-  const total = round2(run.garmentTotal + run.printTotal + setupTotal);
+  const inkChangeTotal =
+    print.dtf || print.embroidery
+      ? 0
+      : round2(Math.max(0, print.inkChanges ?? 0) * apparelPricingConfig.inkChangeFee);
+
+  const total = round2(run.garmentTotal + run.printTotal + setupTotal + inkChangeTotal);
+  const priceByHand: PriceByHand | null = stitched
+    ? stitched.toQuote
+      ? "stitches"
+      : null
+    : areTeesByHand(usable)
+    ? "tees"
+    : null;
 
   return {
     lines: usable.map((line) => ({
       ...line,
-      garmentUnitPrice: unitAt(line, row),
-      garmentTotal: round2(unitAt(line, row) * line.quantity),
+      garmentUnitPrice: unitAt(line, rowOf(line)),
+      garmentTotal: round2(unitAt(line, rowOf(line)) * line.quantity),
     })),
     quantity,
     garmentRow: row,
@@ -261,14 +349,20 @@ export function quoteApparelCart(
     garmentUnitPrice: round2(run.garmentTotal / quantity),
     underbaseFeePerPiece: 0,
     printUnitPrice: run.printUnitPrice,
+    ...(sleeveUnit > 0 ? { sleeveExtraUnit: sleeveUnit } : {}),
     printTotal: run.printTotal,
     setupTotal: round2(setupTotal),
+    ...(inkChangeTotal > 0 ? { inkChangeTotal } : {}),
     total,
     unitPrice: quantity > 0 ? round2(total / quantity) : 0,
     inkColorCount: colorsByLocation.length ? Math.max(...colorsByLocation) : 0,
     colorsByLocation,
     locationCount,
     printTierQuantity: run.printTierQuantity,
+    ...(screenRun?.printSplit ? { printSplit: screenRun.printSplit } : {}),
+    ...(screenRun?.bankPart ? { bankPart: screenRun.bankPart } : {}),
+    ...(stitched?.bankPart ? { bankPart: stitched.bankPart } : {}),
+    ...(priceByHand ? { priceByHand } : {}),
   };
 }
 
@@ -289,13 +383,30 @@ export function describeCartSaving(quote: ApparelCartQuote): string | null {
   )} in setup.`;
 }
 
-/** The tier the combined run reaches, for naming the lever on screen. */
-export function combinedTierQuantity(quote: ApparelCartQuote): number | null {
-  const tiers = apparelPricingConfig.tiers
-    .map((tier) => tier.minQuantity)
-    .filter((min) => min > quote.quantity);
+/** Every piece prints off the tee list. */
+export function allOnTeeList(quote: {
+  bankPart?: BankPart;
+  lines?: Array<Parameters<typeof hasTeePrintPrices>[0]>;
+}): boolean {
+  return Boolean(quote.bankPart) && (quote.lines ?? []).every(hasTeePrintPrices);
+}
 
-  return tiers.length > 0 ? Math.min(...tiers) : null;
+/**
+ * The next run size at which the printing gets cheaper, or null: for naming the
+ * lever on screen. Null too where the next one has no price to show.
+ */
+export function nextRunBreak(
+  quote: Parameters<typeof allOnTeeList>[0],
+  quantity: number
+): number | null {
+  const next = nextPrintBreak(quantity, allOnTeeList(quote));
+  const tees = (quote.lines ?? []).some(isTee);
+  return tees && next !== null && next >= TEES_BY_HAND_FROM ? null : next;
+}
+
+/** The tier the combined run reaches. */
+export function combinedTierQuantity(quote: ApparelCartQuote): number | null {
+  return nextRunBreak(quote, quote.quantity);
 }
 
 /**
@@ -316,7 +427,8 @@ export function withApparelRush(
   when: { needBy: string; lane: TurnaroundLane; today?: string }
 ): ApparelCartQuote {
   const rush = applyRush({
-    goodsSubtotal: quote.total,
+    // The price before the 3%: rush is a flat fee (lib/bank-saving.ts).
+    goodsSubtotal: round2(quote.total - apparelBankSaving(quote)),
     needBy: when.needBy,
     lane: when.lane,
     today: when.today,

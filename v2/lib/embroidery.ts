@@ -1,11 +1,14 @@
+import type { BankPart } from "./apparel-pricing";
 import type { GarmentRow } from "./apparel-pricing-config";
 import {
   DIGITIZING_FEE,
+  EMBROIDERY_MAX_STITCHES,
   EMBROIDERY_STITCH_BANDS,
   embroideryPricingConfig,
   type EmbroideryTier,
 } from "./embroidery-pricing-config";
 import { EMBROIDERY_MINIMUM } from "./print-minimums";
+import { engineTerms } from "./retail";
 
 /**
  * EMBROIDERY on the apparel flow: the hats and beanies on the short lists.
@@ -16,9 +19,10 @@ import { EMBROIDERY_MINIMUM } from "./print-minimums";
  *   The GARMENT picks it. A hat is always embroidered and nothing else here
  *   is, so there is no method to choose and the two never share a quote.
  *
- *   The STITCH COUNT prices it. A customer rarely knows theirs, so it starts
- *   at the first band, the page says what that covers, and the shop counts
- *   the real number from the artwork before anyone pays.
+ *   The STITCH COUNT decides whether the price covers it. A customer rarely
+ *   knows theirs, so it starts inside the price, the page says what that
+ *   covers, and the shop counts the real number from the artwork before anyone
+ *   pays.
  */
 
 /** One place, on every hat and beanie. The id is the placement chart's own. */
@@ -30,18 +34,25 @@ export function isEmbroideryQuote(quote: { printMethod?: string; promo?: string 
   return quote.printMethod === "embroidery" && !quote.promo;
 }
 
-/** The band a stitch count is charged in: the smallest one that covers it. */
+/** Inside the price, or over what it covers. */
 export function stitchBandFor(stitches: number | undefined): number {
   const wanted = Number(stitches) || DEFAULT_STITCHES;
-  return (
-    EMBROIDERY_STITCH_BANDS.find((band) => wanted <= band) ??
-    EMBROIDERY_STITCH_BANDS[EMBROIDERY_STITCH_BANDS.length - 1]
-  );
+  return wanted <= EMBROIDERY_MAX_STITCHES ? EMBROIDERY_STITCH_BANDS[0] : EMBROIDERY_STITCH_BANDS[1];
 }
 
-/** "Up to 5,000 stitches" */
+/** "Up to 5,000 stitches", or "Over 5,000 stitches" */
 export const stitchBandLabel = (band: number): string =>
-  `Up to ${band.toLocaleString("en-US")} stitches`;
+  `${band > EMBROIDERY_MAX_STITCHES ? "Over" : "Up to"} ${EMBROIDERY_MAX_STITCHES.toLocaleString("en-US")} stitches`;
+
+/**
+ * Does the shop price this one by hand? It does when the design takes more
+ * stitches than the price covers (lib/embroidery-pricing-config.ts). What the
+ * screens, the email and Printavo say instead of a total is in
+ * lib/garment-cost.ts.
+ */
+export function isEmbroideryToQuote(stitches: number | undefined): boolean {
+  return stitchBandFor(stitches) > EMBROIDERY_MAX_STITCHES;
+}
 
 /** "Embroidered, up to 5,000 stitches": how it reads on every surface. */
 export function describeEmbroidery(quote: { embroideryStitches?: number }): string {
@@ -66,8 +77,18 @@ export function digitizingNote(quote: { embroideryRepeatDesign?: boolean }): str
 export const DIGITIZING_EXTRA = `Digitizing is extra: ${DIGITIZING_MONEY} one time for a new design, nothing if we've embroidered it before.`;
 
 /** On the shop's email and production note only. */
-export function embroideryShopNote(product: { embroideryRepeatDesign?: unknown }): string {
-  return `Count the stitches against the band priced here. ${
+export function embroideryShopNote(product: {
+  embroideryRepeatDesign?: unknown;
+  embroideryStitches?: unknown;
+}): string {
+  if (isEmbroideryToQuote(Number(product.embroideryStitches) || undefined)) {
+    return `Customer says the design is over 5,000 stitches, so it is not priced. ${
+      product.embroideryRepeatDesign
+        ? "They also say we have stitched it before: check before you leave digitizing off."
+        : `Digitizing is ${DIGITIZING_MONEY} one time, unless we have the design on file.`
+    }`;
+  }
+  return `Count the stitches: the price covers up to 5,000. ${
     product.embroideryRepeatDesign
       ? `Customer says we have stitched this design before, so no digitizing was charged: check, and add ${DIGITIZING_MONEY} if it is new.`
       : `The one-time ${DIGITIZING_MONEY} digitizing charge is in the price: take it off if we have the design on file.`
@@ -97,6 +118,8 @@ export function priceEmbroideryRun(input: {
   repeatDesign?: boolean;
   /** The blanks for the whole run at one of the catalogue's run-size prices. */
   garmentTotalAt: (row: GarmentRow) => number;
+  /** The same blanks before the 3%. */
+  garmentBankAt?: (row: GarmentRow) => number;
 }): {
   garmentRow: GarmentRow;
   garmentTotal: number;
@@ -104,16 +127,31 @@ export function priceEmbroideryRun(input: {
   printTierQuantity: number;
   printTotal: number;
   setupTotal: number;
+  /** True when there is no embroidery price: the order carries no total. */
+  toQuote: boolean;
+  /** What paying by bank saves, price by price (lib/bank-saving.ts). */
+  bankPart?: BankPart;
 } {
   const quantity = Math.max(1, Math.floor(input.quantity));
-  const band = EMBROIDERY_STITCH_BANDS.findIndex((most) => most === stitchBandFor(input.stitches));
+  const setupTotal = input.repeatDesign ? 0 : DIGITIZING_FEE;
   const tiers = tiersAscending();
   const own = tiers.filter((tier) => tier.minQuantity <= quantity).pop() ?? tiers[0];
+  if (isEmbroideryToQuote(input.stitches)) {
+    return {
+      garmentRow: own.garmentRow,
+      garmentTotal: round2(input.garmentTotalAt(own.garmentRow)),
+      printUnitPrice: 0,
+      printTierQuantity: quantity,
+      printTotal: 0,
+      setupTotal,
+      toQuote: true,
+    };
+  }
   const candidates = [own, ...tiers.filter((tier) => tier.minQuantity > quantity && tier !== own)];
 
   let best: ReturnType<typeof priceEmbroideryRun> | null = null;
   for (const tier of candidates) {
-    const printUnitPrice = tier.perPieceByBand[band];
+    const printUnitPrice = tier.perPiece;
     const printTierQuantity = Math.max(quantity, tier.minQuantity);
     const printTotal = round2(printUnitPrice * printTierQuantity);
     const garmentTotal = round2(input.garmentTotalAt(tier.garmentRow));
@@ -124,7 +162,21 @@ export function priceEmbroideryRun(input: {
         printUnitPrice,
         printTierQuantity,
         printTotal,
-        setupTotal: input.repeatDesign ? 0 : DIGITIZING_FEE,
+        setupTotal,
+        toQuote: false,
+        ...(input.garmentBankAt
+          ? {
+              bankPart: {
+                card: round2(garmentTotal + printTotal),
+                saving: round2(
+                  garmentTotal +
+                    printTotal -
+                    input.garmentBankAt(tier.garmentRow) -
+                    engineTerms(printUnitPrice) * printTierQuantity
+                ),
+              },
+            }
+          : {}),
       };
     }
   }

@@ -90,18 +90,18 @@ function invoiceSubtotal(plan: ReturnType<typeof planFor>["plan"]) {
 }
 
 describe("a rushed signs quote invoices for what it quoted", () => {
-  test("one design: $421.81 quoted, $421.81 invoiced (old book $409.38)", () => {
+  test("one design: $418.91 quoted, $418.91 invoiced (old book $409.38)", () => {
     const { pricing, plan } = planFor([YARD]);
 
-    assert.equal(pricing.total, 421.81);
-    assert.equal(invoiceSubtotal(plan), 421.81);
+    assert.equal(pricing.total, 418.91);
+    assert.equal(invoiceSubtotal(plan), 418.91);
   });
 
-  test("two designs: $843.63 quoted, $843.63 invoiced — was $674.90 (old book $818.75 / $655.00)", () => {
+  test("two designs: $837.81 quoted, $837.81 invoiced — was $674.90 (old book $818.75 / $655.00)", () => {
     const { pricing, plan } = planFor([YARD, { ...YARD, id: "design-2" }]);
 
-    assert.equal(pricing.total, 843.63);
-    assert.equal(invoiceSubtotal(plan), 843.63);
+    assert.equal(pricing.total, 837.81);
+    assert.equal(invoiceSubtotal(plan), 837.81);
   });
 });
 
@@ -138,7 +138,7 @@ describe("rush is one line, one SKU, untaxed", () => {
     );
 
     assert.equal(setup.length, 1);
-    assert.equal(setup[0].price, 30.9); // $30 old book
+    assert.equal(setup[0].price, 30); // $30 old book
   });
 });
 

@@ -1,12 +1,10 @@
 /**
  * THE 50 HOODIE SPECIAL IS NEVER THE DEARER WAY TO BUY THE SAME HOODIES.
  *
- * Found 2026-12-29, when the regular garment prices fell and the special went
- * to $21 and $28 (front and back is $23 since January 2027): at 50 it beats the regular price for every colour and ink
- * count it allows, but the regular price keeps dropping with the run and the
- * special does not. Every count from 50 to 1,200 is priced both ways here, on
- * the real engine and the hoodie's real blank, so a change to either price
- * that breaks the promise fails with the counts to put right.
+ * The regular price keeps dropping with the run and the special does not. Every
+ * count from 50 to 1,200 is priced both ways here, on the real engine and the
+ * hoodie's real blank, so a change to either price that breaks the promise
+ * fails with the counts to put right.
  */
 import { strict as assert } from "node:assert";
 import { describe, test } from "node:test";
@@ -44,14 +42,16 @@ const regularTotal = (
     inkColors: ink(inks[0]),
     inkColorsByLocation: Object.fromEntries(printLocations.map((l, i) => [l, ink(inks[i])])),
     hasUnderbase: !isLightGarment(colorName),
+    listed: "sweatshirt",
   }).total;
 
 describe("the special against the regular price", () => {
-  test("at 50 it is lower for every colour, side and ink count it allows", () => {
+  test("at 50 it is lower, but for a 1-colour front on a light hoodie", () => {
     for (const { name } of HOODIE_SPECIAL.colors) {
       for (const print of PRINTS) {
         const special = hoodieSpecialUnitPrice(print.printLocations) * 50;
-        assert.ok(special < regularTotal(50, name, print), `${name} ${print.inks}`);
+        const plainFront = isLightGarment(name) && print.inks.join() === "1";
+        assert.equal(special < regularTotal(50, name, print), !plainFront, `${name} ${print.inks}`);
       }
     }
   });
@@ -88,7 +88,7 @@ describe("what the customer meets", () => {
     assert.match(message, /At 100 hoodies our regular price is lower/);
     assert.match(message, /regular quote/);
     assert.doesNotMatch(message, /cost|markup|matrix/i);
-    assert.deepEqual(hoodieSpecialFieldErrors({ ...form, sizeQuantityTotal: 80 }), {});
+    assert.deepEqual(hoodieSpecialFieldErrors({ ...form, sizeQuantityTotal: 64 }), {});
   });
 
   test("and the quote endpoint refuses it too", () => {
@@ -96,10 +96,10 @@ describe("what the customer meets", () => {
       printLocations: ["Front", "Back"],
       inkColors: "Front 2 colors · Back 1 color",
       garmentColor: "Black",
-      quantity: 400,
+      quantity: 144,
     };
     assert.match(
-      hoodieSpecialSubmissionProblem(product, { unitPrice: 23, total: 23 * 400 }) ?? "",
+      hoodieSpecialSubmissionProblem(product, { unitPrice: 23, total: 23 * 144 }) ?? "",
       /regular price is lower/
     );
     assert.equal(

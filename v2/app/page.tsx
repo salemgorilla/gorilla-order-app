@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { signsBankSaving, stickerBankSaving } from "../lib/bank-saving";
 import { SALES_TAX, estimateSalesTax, getSignsTotals, getStickerTotals } from "../lib/tax";
 import { getTrackUrl } from "../lib/order-status";
 import { describePrint, dtfImageCount, isDtfQuote } from "../lib/dtf";
@@ -14,10 +15,13 @@ import {
   digitizingNote,
   EMBROIDERY_LOCATIONS,
   embroideryMinimumMessage,
+  stitchBandFor,
   isEmbroideryQuote,
 } from "../lib/embroidery";
 import { ONE_SIZE, isOneSize } from "../lib/one-size";
-import { designColorCount, screenPrintMinimumMessage } from "../lib/print-minimums";
+import { getInkColorCount, whiteBaseAt } from "../lib/apparel-pricing";
+import { designMinimumMessage } from "../lib/print-minimums";
+import { describeWhiteBase, whiteBaseChoices, withWhiteBaseChoices } from "../lib/white-base";
 import { SHOP, SHOP_TEL } from "../lib/shop";
 import { SKU } from "../lib/sku";
 import { looksLikeEmailAddress } from "../lib/email-address";
@@ -110,6 +114,7 @@ import {
   describeGarmentLines,
   describeQuoteSizeBasis,
   extraGarmentLineErrors,
+  findExtraLineProduct,
   hasLeftOutGarmentLine,
   newExtraGarmentLine,
   resetExtraLineSizes,
@@ -890,7 +895,7 @@ export default function Home() {
    * typed.
    * ──────────────────────────────────────────────────────────────────────────
    */
-  const apparelQuote = useMemo(() => {
+  const countedApparelQuote = useMemo(() => {
     // The apparel REQUEST flow has no size grid — the customer types a rough
     // count — so the grid total must not touch it. Letting it through drove
     // that number straight back to the empty grid's 0, and the form then
@@ -953,6 +958,37 @@ export default function Home() {
         apparelQuoteState
       : { ...apparelQuoteState, quantity: effectiveQuantity };
   }, [apparelQuoteState, isApparelRequest, isQuoteFirst, isHoodieSpecial, teeDeal, sizeQuantityTotal, chosenSsProduct?.catalogStyle]);
+
+  /**
+   * The prints whose white base is the customer's choice (lib/white-base.ts),
+   * off every garment on the order. `apparelQuote` then carries only the picks
+   * that still apply: a hoodie added later puts the base back.
+   */
+  const whiteBaseOptions = useMemo(
+    () =>
+      isApparelRequest
+        ? []
+        : whiteBaseChoices(countedApparelQuote, [
+            {
+              colorName: countedApparelQuote.garmentColor,
+              catalogStyle: chosenSsProduct?.catalogStyle,
+              garmentLabel: selectedGarmentLabel,
+            },
+            ...extraGarmentLines.map((line) => {
+              const product = findExtraLineProduct(line, ssProducts);
+              return {
+                colorName: line.colorName,
+                catalogStyle: product?.catalogStyle,
+                garmentLabel: product?.customerLabel,
+              };
+            }),
+          ]),
+    [countedApparelQuote, isApparelRequest, chosenSsProduct?.catalogStyle, selectedGarmentLabel, extraGarmentLines, ssProducts]
+  );
+  const apparelQuote = useMemo(
+    () => withWhiteBaseChoices(countedApparelQuote, whiteBaseOptions),
+    [countedApparelQuote, whiteBaseOptions]
+  );
 
   const sizeBreakdownFromButtons = useMemo(() => {
     if (isOneSize(chosenSsColor)) return ONE_SIZE;
@@ -1037,7 +1073,10 @@ export default function Home() {
     () => apparelPrintSpec(apparelQuote, quotedExtraLines),
     [apparelQuote, quotedExtraLines]
   );
+  /** A dark garment is on the run. */
   const apparelNeedsUnderbase = apparelPrint.hasUnderbase;
+  /** At least one print has the white base under it. */
+  const apparelPrintsWhiteBase = whiteBaseAt(apparelPrint).some(Boolean);
   /** Printed as DTF transfers rather than screen printed (lib/dtf.ts). */
   const apparelIsDtf = isDtfQuote(apparelQuote);
   /** Hats and beanies (lib/embroidery.ts). */
@@ -1184,17 +1223,23 @@ export default function Home() {
    * priced while the supplier is down. A special order already has no
    * estimate, and the fixed-price offers carry the garment in their price.
    */
+  const garmentHasNoPrice =
+    hasUnpricedGarment(apparelPricing.lines) ||
+    hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
+    (apparelPricing.lines.length === 0 && !chosenSsColor);
+  /** The shop prices it: lib/price-by-hand.ts. */
+  const pricedByHand = garmentHasNoPrice ? undefined : apparelPricing.priceByHand;
   const apparelGarmentUnpriced =
     !teeDeal &&
     !isHoodieSpecial &&
     !apparelQuote.specialOrder &&
-    (hasUnpricedGarment(apparelPricing.lines) ||
-      hasLeftOutGarmentLine(quotedExtraLines, cartProducts) ||
-      (apparelPricing.lines.length === 0 && !chosenSsColor));
+    (garmentHasNoPrice || Boolean(pricedByHand));
 
   /** What the screens say in place of the total. Null when there is one. */
   const unpricedGarment: UnpricedGarmentCopy | null = !apparelGarmentUnpriced
     ? null
+    : pricedByHand
+    ? UNPRICED_GARMENT_COPY[pricedByHand]
     : ssCatalogStatus === "idle" || ssCatalogStatus === "loading"
     ? UNPRICED_GARMENT_COPY.loading
     : kiosk.enabled && kiosk.mode === "staff"
@@ -1219,13 +1264,9 @@ export default function Home() {
       apparelPricing.quantity > 0
         ? apparelIsEmbroidery
           ? embroideryMinimumMessage(apparelPricing.quantity)
-          : screenPrintMinimumMessage(
-            apparelPricing.quantity,
-            designColorCount(apparelPrint),
-            { underbase: apparelPrint.hasUnderbase }
-          )
+          : designMinimumMessage(apparelPricing.quantity, apparelPrint, whiteBaseOptions)
         : null,
-    [apparelQuote, apparelIsDtf, apparelIsEmbroidery, apparelPricing.quantity, apparelPrint, isHoodieSpecial, teeDeal]
+    [apparelQuote, apparelIsDtf, apparelIsEmbroidery, apparelPricing.quantity, apparelPrint, whiteBaseOptions, isHoodieSpecial, teeDeal]
   );
 
   /**
@@ -2645,8 +2686,11 @@ export default function Home() {
     }
     // Placements that overlap on the garment replace each other (a left
     // chest sits inside a full front) — lib/print-placements.ts.
+    const printLocations = togglePlacement(apparelQuote.printLocations, location);
     updateApparelQuote({
-      printLocations: togglePlacement(apparelQuote.printLocations, location),
+      printLocations,
+      // A print taken off starts with its white base again if it comes back.
+      whiteBaseOff: apparelQuote.whiteBaseOff.filter((id) => printLocations.includes(id)),
     });
   }
 
@@ -3188,6 +3232,7 @@ export default function Home() {
         // design, and a quote is one design (lib/print-minimums.ts).
         totalQuantity: apparelPricing.quantity,
         hasUnderbase: apparelNeedsUnderbase,
+        whiteBaseChoices: whiteBaseOptions,
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: quotedExtraLines.length,
@@ -3210,6 +3255,7 @@ export default function Home() {
         // design, and a quote is one design (lib/print-minimums.ts).
         totalQuantity: apparelPricing.quantity,
         hasUnderbase: apparelNeedsUnderbase,
+        whiteBaseChoices: whiteBaseOptions,
         promoArtworkColorCount: artworkAnalysis?.estimatedColorCount ?? null,
         catalogStyle: chosenSsProduct?.catalogStyle,
         extraLineCount: quotedExtraLines.length,
@@ -3386,6 +3432,9 @@ export default function Home() {
           // customer's copy all say "Front 2 colors · Back 1 color" when the
           // placements differ. Identical to the old string when they do not.
           inkColors: isApparelRequest ? "" : describePrint(apparelQuote),
+          // Whenever it was theirs to pick, on or off: the press makes one
+          // more screen for a print that has it.
+          ...(whiteBaseOptions.length ? { whiteBase: describeWhiteBase(apparelQuote) } : {}),
           // DTF only: the shop orders transfers from the sizes in `inkColors`
           // above, and this is what the email and Printavo rows key on.
           ...(apparelIsDtf && !isApparelRequest
@@ -3398,6 +3447,7 @@ export default function Home() {
             ? {
                 printMethod: "EMBROIDERY",
                 embroideryRepeatDesign: apparelQuote.embroideryRepeatDesign,
+                embroideryStitches: stitchBandFor(apparelQuote.embroideryStitches),
               }
             : {}),
           sizeBreakdown: apparelQuote.sizeBreakdown,
@@ -4419,7 +4469,7 @@ File Size: ${artworkAnalysis?.fileSize || "N/A"}
 Image Dimensions: ${artworkAnalysis?.dimensions || "N/A"}
 Estimated Artwork Colors: ${artworkAnalysis?.estimatedColorCount || "N/A"}
 Underbase White Added: ${
-      isApparelSubmitted && apparelNeedsUnderbase ? "Yes (+1)" : "No"
+      isApparelSubmitted && apparelPrintsWhiteBase ? "Yes (+1)" : "No"
     }
 Suggested Ink Count: ${
       isApparelSubmitted && estimatedInkCount
@@ -4669,7 +4719,11 @@ ${
               apparelIsEmbroidery
                 ? `Digitizing: $${apparelPricing.setupTotal.toFixed(2)}
 ${digitizingNote(apparelQuote)}`
-                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}`
+                : `${apparelIsDtf ? "DTF Setup" : "Setup / Screens"}: $${apparelPricing.setupTotal.toFixed(2)}${
+                    (apparelPricing.inkChangeTotal ?? 0) > 0
+                      ? `\nInk Changes: $${(apparelPricing.inkChangeTotal ?? 0).toFixed(2)}`
+                      : ""
+                  }`
             }
 Locations: ${apparelQuote.printLocations.length}
 ${
@@ -4933,6 +4987,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
         // shop's email. See the prop's note in QuoteConfirmation.
         signsMinimumApplied={signsPricing.minimumApplied}
         signsFeeTotal={signsPricing.feeTotal}
+        signsSaving={signsBankSaving(signsPricing)}
         apparelQuote={apparelQuote}
         selectedGarmentLabel={selectedGarmentLabel}
         // The special names its own blank; the regular selection may be a tee.
@@ -5222,7 +5277,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
       artworkAnalysis={artworkAnalysis}
       garmentLines={apparelPricing.lines}
       apparelEach={apparelEach}
-      underbase={apparelNeedsUnderbase && !isHoodieSpecial}
+      underbase={apparelPrintsWhiteBase && !isHoodieSpecial}
       flatRate={
         teeDeal
           ? {
@@ -5691,6 +5746,18 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
                         ...apparelQuote.inkColorsByLocation,
                         [location]: inkColors,
                       },
+                      ...(getInkColorCount(inkColors) > 1
+                        ? { whiteBaseOff: apparelQuote.whiteBaseOff.filter((id) => id !== location) }
+                        : {}),
+                    })
+                  }
+                  whiteBaseChoices={whiteBaseOptions}
+                  onSetWhiteBase={(location, on) =>
+                    updateApparelQuote({
+                      whiteBaseOff: [
+                        ...apparelQuote.whiteBaseOff.filter((id) => id !== location),
+                        ...(on ? [] : [location]),
+                      ],
                     })
                   }
                   onUpdatePrintMethod={(updates) =>
@@ -6184,7 +6251,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
       const totals = getSignsTotals(signsPricing);
       return {
         cardTotal: totals.estimatedTotal,
-        saving: totals.achRefund,
+        saving: signsBankSaving(signsPricing),
         deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
       };
     }
@@ -6192,7 +6259,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
     const totals = getStickerTotals(order.pricing);
     return {
       cardTotal: totals.estimatedTotal,
-      saving: order.deal ? 0 : totals.achRefund,
+      saving: order.deal ? 0 : stickerBankSaving(order.pricing),
       deposit: totals.estimatedTotal > FULL_PAYMENT_CEILING,
     };
   })();
@@ -6273,6 +6340,7 @@ This is an estimate, not a final invoice. Gorilla Printing will confirm pricing,
               signsQuote={signsQuote}
               signsTotal={signsPriceable ? signsPricing.total : null}
               signsFeeTotal={signsPricing.feeTotal}
+              signsSaving={signsBankSaving(signsPricing)}
               selectedGarmentLabel={selectedGarmentLabel}
               // The special names its own blank; the regular selection may be a tee.
               selectedSsColor={isHoodieSpecial ? hoodieSpecialPhoto : selectedSsColor}

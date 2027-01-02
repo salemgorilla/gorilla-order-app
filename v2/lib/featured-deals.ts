@@ -19,7 +19,7 @@ import { ADD_ON_CATALOG } from "./addons";
 import { DEALS, dealHref, liveDeals, type Deal } from "./deals";
 import { HOODIE_SPECIAL } from "./hoodie-special";
 import { STICKER_DEAL } from "./sticker-deal";
-import { TEE_DEALS, teeDealTotal } from "./tee-deal";
+import { openTeeDeals, teeDealTotal } from "./tee-deal";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -49,7 +49,7 @@ export function productDealLine(
   }
 
   if (productId === "apparel") {
-    const smallest = TEE_DEALS.find((deal) => running.has(deal.id));
+    const smallest = openTeeDeals().find((deal) => running.has(deal.id));
     const parts = [
       smallest ? `${smallest.quantity} tees for ${money(teeDealTotal(smallest))}` : null,
       options.hoodieSpecialOpen

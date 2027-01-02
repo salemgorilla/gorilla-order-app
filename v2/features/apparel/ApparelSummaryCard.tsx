@@ -1,5 +1,6 @@
 "use client";
 
+import { hasOversizeScreens, sleeveCount } from "../../lib/apparel-pricing";
 import { describePrint, isDtfQuote, nextDtfBreak } from "../../lib/dtf";
 import { digitizingNote, isEmbroideryQuote, nextEmbroideryBreak } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -8,6 +9,7 @@ import { describeAssumedMix } from "../../lib/apparel-blend";
 import type { ApparelPricingResult } from "../../lib/apparel-pricing";
 import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
 import type { ArtworkAnalysis } from "../../lib/artwork";
+import { nextRunBreak } from "../../lib/apparel-cart";
 import { shouldListGarments } from "../../lib/apparel-cart-lines";
 import ApparelMoney from "./ApparelMoney";
 import type { SsCatalogColor } from "../types";
@@ -77,19 +79,6 @@ type Props = {
   underbase?: boolean;
 };
 
-/**
- * The next quantity price break above the current count, so the card can
- * name the lever ("at 50 shirts the printing rate drops") instead of
- * leaving the customer to email three times hunting for it.
- */
-function nextQuantityBreak(quantity: number): number | null {
-  const above = apparelPricingConfig.tiers
-    .map((tier) => tier.minQuantity)
-    .filter((min) => min > quantity);
-
-  return above.length > 0 ? Math.min(...above) : null;
-}
-
 export default function ApparelSummaryCard({
   garmentColor,
   apparelQuote,
@@ -119,7 +108,9 @@ export default function ApparelSummaryCard({
     ? nextEmbroideryBreak(runQuantity)
     : isDtf
     ? nextDtfBreak(runQuantity)
-    : nextQuantityBreak(apparelQuote.quantity);
+    : // So the card can name the lever ("at 72 shirts the printing rate drops")
+      // instead of leaving the customer to email three times hunting for it.
+      nextRunBreak(apparelPricing, apparelQuote.quantity);
 
   return (
     <div className=" border-2 border-[var(--ink-black)] bg-[var(--paper)] p-6">
@@ -184,7 +175,10 @@ export default function ApparelSummaryCard({
         <div className="flex justify-between gap-4">
           <span>{isEmbroidery ? "Decoration" : isDtf ? "Print" : "Ink"}</span>
           <span className="text-right font-bold text-[var(--ink-black)]">{describePrint(apparelQuote)}
-            {underbase && !flatRate ? " + white underbase" : ""}
+            {/* With a white base turned off, the ink says which prints have one. */}
+            {underbase && !flatRate && apparelQuote.whiteBaseOff.length === 0
+              ? " + white underbase"
+              : ""}
           </span>
         </div>
 
@@ -315,6 +309,16 @@ export default function ApparelSummaryCard({
             </span>
           </div>
 
+          {(apparelPricing.sleeveExtraUnit ?? 0) > 0 && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Includes ${(apparelPricing.sleeveExtraUnit ?? 0).toFixed(2)} a shirt for{" "}
+              {sleeveCount(apparelQuote.printLocations) > 1
+                ? "the two sleeve prints"
+                : "the sleeve print"}
+              .
+            </p>
+          )}
+
           <div className="flex justify-between gap-4">
             <span>
               {isEmbroidery ? "Digitizing" : isDtf ? "DTF Setup" : "Setup / Screens"}
@@ -323,6 +327,20 @@ export default function ApparelSummaryCard({
               ${apparelPricing.setupTotal.toFixed(2)}
             </span>
           </div>
+          {!isEmbroidery && !isDtf && hasOversizeScreens(apparelQuote.printLocations) && (
+            <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
+              Oversize prints use oversize screens, $
+              {apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} each.
+            </p>
+          )}
+          {(apparelPricing.inkChangeTotal ?? 0) > 0 && (
+            <div className="flex justify-between gap-4" data-testid="ink-change-row">
+              <span>Ink Changes</span>
+              <span className="text-right font-bold text-[var(--ink-black)]">
+                ${(apparelPricing.inkChangeTotal ?? 0).toFixed(2)}
+              </span>
+            </div>
+          )}
           {isEmbroidery && (
             <p className="text-fine font-medium leading-5 text-[var(--ink-muted)]">
               {digitizingNote(apparelQuote)}

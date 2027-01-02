@@ -50,7 +50,7 @@ describe("the special, at the sizes", () => {
   });
 
   test("and says nothing while the special is the better price", () => {
-    for (const count of [0, 49, 50, 85]) {
+    for (const count of [0, 49, 50, 64]) {
       assert.doesNotMatch(builder(count), /hoodie-special-regular-lower/, String(count));
     }
   });

@@ -77,17 +77,19 @@ export const HOODIE_SPECIAL = {
    * The first count at which the regular price for the same hoodies is LOWER
    * than the special, by how many screens the job burns (underbase included).
    *
-   * At 50 the special always wins. The regular price keeps falling as the run
-   * grows and the special does not, so a flat price sold as a deal turns into
-   * the dearer one: 100 black hoodies, 1-colour front, are $21.00 each here
-   * and $20.72 each on a regular quote. From these counts the special steps
-   * aside and says so. Worked out from the real engine and held to it by
+   * The regular price keeps falling as the run grows and the special does not,
+   * so a flat price sold as a deal turns into the dearer one. From these counts
+   * the special steps aside and says so. One kind of order never gets it: a
+   * 1-colour front on White or Ash is lower at the regular price from 50, the
+   * special's own first count.
+   *
+   * Worked out from the real engine, by card, and held to it by
    * tests/hoodie-special-vs-regular.test.ts: change a price and that fails
    * with the new counts. Null lets the special run at any size again.
    */
   regularIsLowerFrom: {
-    front: { 1: 86, 2: 97, 3: 107 },
-    frontAndBack: { 2: 134, 3: 143, 4: 306, 5: 322, 6: 338 },
+    front: { 1: 50, 2: 65, 3: 102 },
+    frontAndBack: { 2: 66, 3: 82, 4: 118, 5: 127, 6: 136 },
   } as Record<"front" | "frontAndBack", Record<number, number>> | null,
   /** Up to this many ink colours on EACH printed side. */
   maxInksPerSide: 2,
@@ -144,6 +146,15 @@ export const HOODIE_SPECIAL = {
    */
   frontPlacements: ["Front", "Center Chest", "Left Chest"],
   backPlacements: ["Back", "Upper Back"],
+  /**
+   * The special's own size words, where they are not the regular form's. Its
+   * one price covers a back up to 14" wide, as it always has: there is no
+   * oversize back to hand over to (Gabe, 2027-01-01, kept the special as it is).
+   */
+  placementSizes: {
+    Back: 'Full back, 10–14" wide, below the hood',
+    "Upper Back": '10–14" wide, below the hood',
+  } as Record<string, string>,
 };
 
 /** True for a catalogue style that is bought direct, not from S&S. */

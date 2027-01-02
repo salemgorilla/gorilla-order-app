@@ -208,9 +208,10 @@ minimumOrder`; `tests/signs-minimum.test.ts`.
 
 | | |
 |---|---|
-| Setup | **$15 per design** (replaced a $16.50 order fee + $22 custom-size fee, Gabe 2026-08-22). Charged once per design in a cart. |
+| Setup | **$15 per design**, flat, no 3% since 2027-01-01 (replaced a $16.50 order fee + $22 custom-size fee, Gabe 2026-08-22). Charged once per design in a cart. |
 | Custom size | **no charge** — a custom size costs the same as a standard one on every sign type |
-| Banner, per sqft | 13 oz $9.00 · 18 oz $12.50 · mesh $9.00 — hems and standard grommets included |
+| Banner, single sided, per sqft of ONE banner | 13 oz $9.00 up to 12 sqft · $7.00 over 12 and under 24 · $6.00 from 24 — 18 oz $12.00 · $9.50 · $8.00 on the same breaks (Gabe, 2027-01-01, `singleSidedBySize`). In between, never under the 12 sqft price or over the 24 sqft price. Mesh $9.00 at any size. Hems and standard grommets included |
+| Banner, double sided, built on | 13 oz $9.00 · 18 oz $12.50, as before 2027-01-01 (`perSqftByMaterial`) |
 | No-hem credit | 18 oz only: −$2.50 per linear ft of perimeter |
 | Double-sided | 18 oz: +$8.00/sqft · 13 oz: **sewn** — two panels + $11.00/linear ft · **rigid: the second side at two thirds of the material's rate** (Gabe, 2026-09-05 — PVC ⅛″ $21.67/sqft both sides, Dibond ¼″ $29.17; replaced a flat +$8) · yard signs: own column |
 | Banner add-ons | pole pockets $15 flat · wind slits $6 flat · webbing/D-rings/rope $6/linear ft (Gorilla's own rates, excluded from the 2 Aug raise on purpose) |
@@ -251,6 +252,10 @@ when perimeter is large relative to area; by 36"×72" it has crossed back
 heavier, dearer stock should probably not be the cheap option at any size.
 Gabe's call whether the credit needs a floor.
 
+Since the banner prices went by size (2027-01-01) it reaches further: the credit
+did not move and the 18 oz rates came down, so an unhemmed 18 oz prices below a
+hemmed 13 oz at 3' × 6' ($144.69 vs $144.78 by card), 4' × 4' and 3' × 8' too.
+
 ---
 
 ## 4 · Apparel — one system, the Printavo matrix
@@ -285,6 +290,50 @@ Ten cells have no contract price and are estimates (12 at 4-7c, 24 at 5-7c,
 
 The 22 Aug matrix it replaced is `tests/fixtures/printavo-screen-print-matrix-2026-09-06.csv`.
 
+**Tees have a list of their own** (2027-01-02, draft). T-shirts, long sleeve
+tees and tanks, youth and toddler included. Print per piece, before the 3%:
+
+| Front | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 9.95 | 10.53 | 11.12 | 11.70 | 12.28 | 12.86 | 13.45 |
+| 24 | 5.58 | 6.16 | 6.75 | 7.33 | 7.91 | 8.49 | 9.08 |
+| 48 | 4.66 | 5.24 | 5.83 | 6.41 | 6.99 | 7.57 | 8.16 |
+| 72 | 4.37 | 4.85 | 5.34 | 5.83 | 6.31 | 6.80 | 7.28 |
+| 144 | 3.64 | 4.03 | 4.42 | 4.81 | 5.19 | 5.58 | 5.97 |
+| 360 | 2.91 | 3.30 | 3.69 | 4.08 | 4.47 | 4.85 | 5.24 |
+| 840 | 2.18 | 2.57 | 2.96 | 3.35 | 3.74 | 4.13 | 4.51 |
+
+| Back, beside a front print | 1c | 2c | 3c | 4c | 5c | 6c | 7c |
+|---|---|---|---|---|---|---|---|
+| 12 | 4.37 | 4.95 | 5.53 | 6.12 | 6.70 | 7.28 | 7.86 |
+| 24 | 3.16 | 3.74 | 4.32 | 4.90 | 5.49 | 6.07 | 6.65 |
+| 48 | 2.67 | 3.25 | 3.83 | 4.42 | 5.00 | 5.58 | 6.16 |
+| 72 | 2.18 | 2.67 | 3.16 | 3.64 | 4.13 | 4.61 | 5.10 |
+| 144 | 2.18 | 2.57 | 2.96 | 3.35 | 3.74 | 4.13 | 4.51 |
+| 360 | 1.70 | 2.09 | 2.48 | 2.86 | 3.25 | 3.64 | 4.03 |
+| 840 | 1.21 | 1.60 | 1.99 | 2.38 | 2.77 | 3.16 | 3.54 |
+
+- Each side pays its own table at its own colour count. A back with nothing on
+  the front pays the front table. A sleeve pays the front table plus its $1.00.
+  A second print on the same side (a collar print beside a full back) stays on
+  the matrix.
+- A tee's blank is the smallest run's price at every count.
+- **Hoodies, zips and crewnecks use the same two tables** (Gabe, 2027-01-02:
+  "Use them"). Their blank keeps its own price and its drops at 144 and 2,496.
+  Polos, transfers, embroidery and the 50 Hoodie Special do not use them.
+  `tests/sweatshirt-prices.test.ts` holds 34 worked orders.
+- Under 12 the list has no row of its own: a tee pays the lower of the matrix
+  and a later row at its minimum.
+- By bank, cash or check a tee lands on these prices exactly: the 3% comes off
+  price by price (`bankPart`, `lib/bank-saving.ts`).
+- Mixed orders: one tier from the combined count. Tees and hoodies print at one
+  price, and a polo beside them prints at the matrix.
+- **From 2,000 pieces an order with tees in it shows no total** and the shop
+  prices it (Gabe, 2027-01-02: "Yes to both"; `lib/price-by-hand.ts`). Every
+  piece on the order counts, DTF tees too. Hoodies alone keep their price.
+
+`tests/tee-print-prices.test.ts` holds every cell and 27 worked orders.
+
 **The rules beside it** (`lib/apparel-pricing.ts`), each a decision the
 matrix's own basis implies rather than a number invented here:
 
@@ -293,8 +342,12 @@ matrix's own basis implies rather than a number invented here:
 | Tier lookup | step-down: 200 pieces price at the 144 row |
 | Never pay more | kept from 4 Sep: a bigger row's minimum never costs more than your count at your row; the blank markup follows the charged row |
 | Locations | each placement is its own pass through the matrix at the design's colour count — "cost is based on colour per print placement" |
-| Underbase | a white underbase on a dark garment is **one more colour**, nothing else |
-| Screens | $25 per colour per location, on top (the published adder) |
+| Sleeves | left, right or both, each its own print location with its own screens: the same print on the front plus **$1.00 a shirt**, before the 3% ($1.03 by card), on the shirts ordered, at every count (`sleeveExtraPerPiece`, Gabe, 2027-01-01: "$1 more a shirt"). Both sleeves pay it twice ("Add both sleeves"). Screen printing only: DTF, embroidery and the flat-price deals do not change |
+| Underbase | a white underbase on a dark garment is **one more colour**, nothing else. On a dark tee with 1 ink colour it can be turned off, print by print: that print is then 1 colour (Gabe, 2027-01-02, `lib/white-base.ts`) |
+| Screens | $25 per colour per location, on top (the published adder), flat: no 3% on any fee (Gabe, 2027-01-01) |
+| Oversize screens | $50 per colour **in place of** the $25, on the Oversize Front and Oversize Back placements (`setupFeePerOversizeColor`, `oversizeLocations`). A back is oversize over 12" wide, like the front, on every adult shirt, hoodies, zips and polos included; a regular back stays at $25. Not on DTF, the tee deals or the hoodie special |
+| Ink changes | $30 for each ink colour swapped part way through a run, chosen by the customer or staff, none by default (`inkChangeFee`, `lib/ink-changes.ts`). Screen printing only |
+| Rush | 25% on a date under 10 business days out (`rushRules.feeUnderBusinessDays`, 2027-01-01; it ran to the 14-day standard before). Earliest is still 5. A flat fee: 25% of the price **before** the 3%, the same by card, bank, cash or check |
 | The blank | The shop's cost (SanMar's regular price, S&S's where SanMar has none: the private `GARMENT_COSTS` setting, 2026-12-29) × the row's column, as Printavo reads it: **150 is cost × 1.5**, 140 × 1.4, 130 × 1.3 (Gabe, 2026-12-29: "Match Printavo, x 1.5"; it was × 2.5 / 2.4 / 2.3 from 6 Sep). The catalogue serves every size at each (`priceByRow`, keyed by the run size it starts at), computed server-side (`lib/garment-markup.ts`), so the browser gets finished prices. `SS_MARKUP_RATE` is no longer read. |
 | Above 250 | the matrix keeps stepping down to 5001; the app follows it |
 
@@ -388,7 +441,7 @@ matrix of 22 Aug (D4) is not used here.
 |---|---|
 | Prints | each placement is its own size and its own cell; a left chest plus a full back is two cells added |
 | Tier lookup, never pay more | as screen printing (§4a) |
-| Setup | $20 per image, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
+| Setup | $20 per image, flat, no 3% since 2027-01-01, none on a repeat (Gabe, 2026-12-29: "let's just do $20 per image", replacing $45 per quote). One image per placement unless the customer says the same art goes in more than one. `setupFeePerImage` |
 | The blank | the smallest run's price at every quantity (Gabe, 2026-12-29). `garmentRow` |
 | Colours, underbase, garment colour | change nothing |
 | Minimum | none stated; the table prices from one piece, and the ink-colour minimums do not apply |
@@ -396,10 +449,31 @@ matrix of 22 Aug (D4) is not used here.
 
 `tests/dtf-pricing.test.tsx` pins every cell and the Printavo rows.
 
-## 6 · Embroidery — Printavo only, carried from 22 Aug
+## 6 · Embroidery — hats and beanies
 
-Not in the codebase. Three stitch-count gaps (D5) and one backwards cell at
-qty 6 (D6) remain open. Table unchanged from the 22 Aug doc.
+`lib/embroidery-pricing-config.ts`. **A test draft, not live.** Gabe,
+2027-01-02: "Write them out", and "Use $20 a piece" for 6 to 11. One design in
+one place, up to 5,000 stitches, on the four items on the short lists (dad hat,
+pigment-dyed dad hat, snapback, cuffed beanie):
+
+| Pieces | Before the 3% | By card | Hat |
+|---|---|---|---|
+| 6 to 11 | $20.00 | $20.60 | row 1 |
+| 12 to 23 | $11.50 | $11.85 | row 1 |
+| 24 to 47 | $9.25 | $9.53 | row 1 |
+| 48 to 143 | $7.25 | $7.47 | row 1 |
+| 144 and up | $6.50 | $6.70 | row 144 |
+
+Plus $35.00 once for a new design, nothing on one the shop has on file, never
+with the 3%. Never pay more, hats included: 8 to 11 never cost more than 12.
+Bank, cash or check gives the 3% back price by price, as on tees (§4a).
+
+**Over 5,000 stitches shows no total** and the shop replies with the price.
+Gabe, 2027-01-02: "Yes to both" (`lib/price-by-hand.ts`). A second place, a side, a back or a patch,
+and embroidery on any other garment, are still estimates by hand.
+
+`tests/embroidery-prices.test.ts` pins 37 whole orders. This table replaces the
+stitch-count matrix of 22 Aug, which Printavo still has: D5 and D6 are its.
 
 ---
 
@@ -451,8 +525,8 @@ The app charges the same (§4a). `SS_MARKUP_RATE` is no longer read.
 | D2 | Printavo screen print, qty 840 (3c+) | Critical — was live | Corrected 2026-08-22 |
 | D3 | Printavo screen print, 12→24 | Minor | Corrected 2026-08-22 |
 | D4 | DTF size blindness | Structural | **Closed 2026-12-29**: priced by print size (§5) |
-| D5 | Embroidery stitch-tier gaps | Coverage | **Open** |
-| D6 | Embroidery qty 6 backwards cell | Minor | **Open** |
+| D5 | Embroidery stitch-tier gaps | Coverage | **Open** in Printavo; the app no longer reads it (§6) |
+| D6 | Embroidery qty 6 backwards cell | Minor | **Open** in Printavo; the app no longer reads it (§6) |
 | D7 | Signs priced from two sources | Drift | **Built 2026-09-05** — corners, holes, velcro are selectable untaxed services; custom size / double-sided / stakes stay as the app has them ("the app's, right now"). Website still to update on those three. |
 | D8 | App apparel print tiers: step-down cliff at 24/50/100/250 | Critical — dormant flow | **Corrected 2026-09-04** (never-pay-more) |
 | D9 | App print table ≠ Printavo matrix; app garment markup 40% vs matrix 130–150% | Was blocking the flip | **Decided 2026-09-06: app pricing is the default for now.** The matrix is the stale side. |

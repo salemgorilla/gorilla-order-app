@@ -4,7 +4,7 @@ import { calculateSignsPricing } from "./signs-pricing";
 import { defaultPaperSpec } from "./paper";
 import { paperSellPrice } from "./paper-pricing";
 import { STICKER_DEAL } from "./sticker-deal";
-import { TEE_DEALS, teeDealTotal } from "./tee-deal";
+import { openTeeDeals, teeDealTotal } from "./tee-deal";
 
 /**
  * "Add to this quote" — the cross-sell catalogue.
@@ -102,12 +102,24 @@ function stickerPackPrice(quantity: number) {
   };
 }
 
-const [dozenTees] = TEE_DEALS;
-
 /** The commonest card at the commonest count, at its listed price. */
 function businessCardPrice() {
   const amount = paperSellPrice({ ...defaultPaperSpec("business-cards"), quantity: 500 });
   return amount === null ? handQuote() : { amount, quoteRequired: false };
+}
+
+/** The dozen tee deal as an add-on, while it runs (TEE_DEAL_SWITCH). */
+export function teeDealAddOn(): AddOnOffer[] {
+  return openTeeDeals()
+    .filter((deal) => deal.id === "tees-12-1c")
+    .map((deal) => ({
+      id: "tees-deal-12",
+      label: `${deal.quantity} tees, 1 color on the front`,
+      detail: `Same artwork on the ${deal.blank}, any color, S to 3XL. Our tee deal, setup included.`,
+      flows: ["stickers", "banners", "signs", "posters", "paper"],
+      price: () => ({ amount: teeDealTotal(deal), quoteRequired: false }),
+      regularPrice: () => deal.regularPrice,
+    }));
 }
 
 /**
@@ -128,14 +140,7 @@ export const ADD_ON_CATALOG: AddOnOffer[] = [
     price: () => ({ amount: STICKER_DEAL.price, quoteRequired: false }),
     regularPrice: () => stickerPackPrice(STICKER_DEAL.quantity)().amount,
   },
-  {
-    id: "tees-deal-12",
-    label: `${dozenTees.quantity} tees, 1 color on the front`,
-    detail: `Same artwork on the ${dozenTees.blank}, any color, S to 3XL. Our tee deal, setup included.`,
-    flows: ["stickers", "banners", "signs", "posters", "paper"],
-    price: () => ({ amount: teeDealTotal(dozenTees), quoteRequired: false }),
-    regularPrice: () => dozenTees.regularPrice,
-  },
+  ...teeDealAddOn(),
   {
     id: "banner-3x6",
     label: "3ft x 6ft vinyl banner, hemmed with grommets",

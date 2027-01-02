@@ -59,7 +59,7 @@ describe("the minimums are the decision, as literal figures", () => {
 });
 
 describe("a small order is lifted to the floor, and no further", () => {
-  test("one yard sign: $31.93 + $15.45 setup = $47.38, priced at $61.80 (old book $31 + $15 = $46, $60)", () => {
+  test("one yard sign: $31.93 + $15.00 setup = $46.93, priced at $61.80 (old book $31 + $15 = $46, $60)", () => {
     const quote = quoteSignsCart([ONE_YARD_SIGN]);
     const minimum = quote.lines.find((l) => l.kind === "minimum");
 
@@ -67,18 +67,18 @@ describe("a small order is lifted to the floor, and no further", () => {
     assert.equal(quote.total, 61.8);
     assert.equal(quote.minimumApplied, 61.8);
     assert.ok(minimum, "the top-up must be its own line");
-    assert.equal(minimum.amount, 14.42);
+    assert.equal(minimum.amount, 14.87);
     assert.equal(minimum.code, "MINIMUM");
     assert.match(minimum.label, /start at \$61\.8/);
   });
 
-  test("a 1' x 2' banner: $18.54 + $15.45 setup = $33.99, priced at $46.35 (old book $18 + $15 = $33, $45)", () => {
+  test("a 1' x 2' banner: $18.54 + $15.00 setup = $33.54, priced at $46.35 (old book $18 + $15 = $33, $45)", () => {
     const quote = quoteSignsCart([TINY_BANNER]);
 
     assert.equal(quote.priceable, true);
     assert.equal(quote.total, 46.35);
     assert.equal(quote.minimumApplied, 46.35);
-    assert.equal(quote.lines.find((l) => l.kind === "minimum")?.amount, 12.36);
+    assert.equal(quote.lines.find((l) => l.kind === "minimum")?.amount, 12.81);
   });
 
   test("a 3' x 6' banner clears it on its own — no line, no field", () => {
@@ -96,23 +96,23 @@ describe("a small order is lifted to the floor, and no further", () => {
     const own = quote.total - (quote.lines.find((l) => l.kind === "minimum")?.amount ?? 0);
     const cents = (n: number) => Math.round(n * 100) / 100;
 
-    assert.equal(cents(own), 47.38, "the fixture's own total ($46 old book)");
-    assert.equal(cents(quote.total - own), 14.42, "the lift is exactly the shortfall");
+    assert.equal(cents(own), 46.93, "the fixture's own total ($46 old book)");
+    assert.equal(cents(quote.total - own), 14.87, "the lift is exactly the shortfall");
   });
 });
 
 describe("it is one order, not one design", () => {
-  test("two $47.38 yard-sign designs are a $94.76 order — no minimum (old book: two $46 = $92)", () => {
+  test("two $46.93 yard-sign designs are a $93.86 order — no minimum (old book: two $46 = $92)", () => {
     const quote = quoteSignsCart([ONE_YARD_SIGN, { ...ONE_YARD_SIGN, id: "y2" }]);
 
-    assert.equal(quote.total, 94.76);
+    assert.equal(quote.total, 93.86);
     assert.equal(quote.minimumApplied, undefined);
   });
 
-  test("two tiny banners at $33.99 each are a $67.98 order — no minimum (old book: $33 each, $66)", () => {
+  test("two tiny banners at $33.54 each are a $67.08 order — no minimum (old book: $33 each, $66)", () => {
     const quote = quoteSignsCart([TINY_BANNER, { ...TINY_BANNER, id: "b3" }]);
 
-    assert.equal(quote.total, 67.98);
+    assert.equal(quote.total, 67.08);
     assert.equal(quote.minimumApplied, undefined);
   });
 
@@ -151,7 +151,7 @@ describe("the top-up is goods: taxed, and it rides on both Printavo paths", () =
     const line = plan.feeLineItems.find((f) => f.itemNumber === "GORILLA-SIGN-MINIMUM");
 
     assert.ok(line, "no minimum row on the invoice");
-    assert.equal(line.price, 14.42);
+    assert.equal(line.price, 14.87);
     assert.equal(line.taxed, true, "the top-up is goods, not a fee");
     assert.equal(invoice, pricing.total);
   });
@@ -165,8 +165,8 @@ describe("the top-up is goods: taxed, and it rides on both Printavo paths", () =
 
     // $61.80 total, $15.45 of it setup (untaxed): $46.35 taxable, $31.93 sign +
     // $14.42 lift. (Old book: $60 total, $15 setup, $45 taxable, $31 + $14.)
-    assert.equal(estimate.taxableSubtotal, 46.35);
-    assert.equal(Math.round(invoiceBase * 100) / 100, 46.35);
+    assert.equal(estimate.taxableSubtotal, 46.8);
+    assert.equal(Math.round(invoiceBase * 100) / 100, 46.8);
   });
 
   test("a CART under the floor: the line rides the cart path to Printavo", () => {
@@ -180,11 +180,11 @@ describe("the top-up is goods: taxed, and it rides on both Printavo paths", () =
     assert.equal(pricing.minimumApplied, 46.35, "the fixture must actually be under the floor");
     // $10.50 old book; $10.81 = $46.35 - $35.54 (10.50 x 1.03 = 10.815: the
     // vinyl line is rounded to the cent before it is added up).
-    assert.equal(pricing.lines.find((l) => l.kind === "minimum")?.amount, 10.81);
+    assert.equal(pricing.lines.find((l) => l.kind === "minimum")?.amount, 11.71);
 
     const line = plan.feeLineItems.find((f) => f.itemNumber === "GORILLA-SIGN-MINIMUM");
     assert.ok(line, "the cart path dropped the minimum line");
-    assert.equal(line.price, 10.81);
+    assert.equal(line.price, 11.71);
     assert.equal(line.taxed, true);
     assert.equal(invoice, pricing.total, "invoice and quote disagree");
   });
@@ -196,7 +196,7 @@ describe("the top-up is goods: taxed, and it rides on both Printavo paths", () =
       today: "2026-09-04",
     });
 
-    assert.equal(quote.rushFee, 15.45, "25% of $61.80 ($15 of $60 old book)");
-    assert.equal(quote.total, 77.25);
+    assert.equal(quote.rushFee, 15, "25% of $60, the minimum before the 3%");
+    assert.equal(quote.total, 76.8);
   });
 });

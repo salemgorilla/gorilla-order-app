@@ -25,10 +25,12 @@ export const apparelCatalog = {
     "Center Chest",
     "Front",
     "Oversize Front",
-    "Sleeve",
+    "Left Sleeve",
+    "Right Sleeve",
     "Collar Back",
     "Upper Back",
     "Back",
+    "Oversize Back",
   ],
   inkColors: [
     "1 color",
@@ -58,6 +60,8 @@ export const defaultApparelQuote = {
    * written before the field existed still prices correctly.
    */
   inkColorsByLocation: {} as Record<string, string>,
+  /** Placements the customer turned the white base off for (lib/white-base.ts). */
+  whiteBaseOff: [] as string[],
   /**
    * Screen printing or DTF transfers (lib/dtf.ts). One method for the whole
    * quote, like the artwork. DTF asks for a size per placement instead of an
@@ -66,6 +70,11 @@ export const defaultApparelQuote = {
    */
   printMethod: "screen" as PrintMethod,
   dtfSizes: {} as Record<string, DtfSize>,
+  /**
+   * Ink colours swapped part way through the run, so some shirts print in a
+   * different ink. Screen printing only; $30 each (apparelPricingConfig).
+   */
+  inkChanges: 0,
   /** Different pieces of art across the placements; null is one each. */
   dtfImages: null as number | null,
   /** The shop has printed this design as DTF before: no setup. */

@@ -11,6 +11,10 @@ import { resetRateLimits } from "../lib/rate-limit";
 import { createSignsDesign, type SignsDesign } from "../lib/signs";
 import { quoteSignsCart } from "../lib/signs-cart";
 import { buildSignsPayloadParts } from "../lib/signs-payload";
+import { TEE_DEAL_SWITCH } from "../lib/tee-deal";
+
+// The deals are off (tests/tee-deals-ended.test.ts). Their rules are kept, and checked here as if on.
+TEE_DEAL_SWITCH.open = true;
 
 /**
  * PAY LESS BY ACH, CHECK OR CASH, AND PAY AT THE SHOP (Gabe, 2026-12-29).
@@ -351,13 +355,13 @@ describe("50 hoodies with a front print", () => {
 });
 
 describe("the other orders that pay online", () => {
-  test("stickers: $107.38 by card, $104.41 in person, tax still on the full price", async () => {
+  test("stickers: $106.93 by card, $104.41 in person: the 3% comes off the goods, not the setup or the tax", async () => {
     const online = await submit(stickers());
-    assert.equal(online.checkout?.amount, 107.38);
-    assert.deepEqual(online.payLess, { total: 104.41, due: 104.41, saving: 2.97, deposit: false });
+    assert.equal(online.checkout?.amount, 106.93);
+    assert.deepEqual(online.payLess, { total: 104.41, due: 104.41, saving: 2.52, deposit: false });
 
     const cash = await submit({ ...stickers(), ...inPerson });
-    assert.deepEqual(cash.payInPerson, { total: 104.41, due: 104.41, saving: 2.97, deposit: false });
+    assert.deepEqual(cash.payInPerson, { total: 104.41, due: 104.41, saving: 2.52, deposit: false });
     assert.equal(balance(orders[1]), 104.41);
   });
 
@@ -426,7 +430,7 @@ describe("orders with no agreed price are not payable in person either", () => {
     });
     assert.equal(answer.payInPerson, null);
     assert.equal(paymentRequests.length, 0);
-    assert.match(orders[0].productionNote, /If they bring cash or a check: enter \$2\.97/);
+    assert.match(orders[0].productionNote, /If they bring cash or a check: enter \$2\.52/);
   });
 
   test("anything but the exact choice is an online order", async () => {

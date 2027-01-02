@@ -60,8 +60,8 @@ describe("one design is exactly what it always was", () => {
 
   it("keeps the 3' x 6' banner at the price on the sheet", () => {
     // tests/signs-price-sheet.test.ts row: banner | 1 | 72x36 | 13 oz | single
-    // $177.00 in the old book; $182.31 retail (177 x 1.03 exactly).
-    assert.equal(quoteSignsCart([design()]).total, 182.31);
+    // $181.86 until 2027-01-01, when an 18 sqft banner went from $9 to $7 a foot.
+    assert.equal(quoteSignsCart([design()]).total, 144.78);
   });
 
   it("does not prefix or rename anything", () => {
@@ -96,8 +96,8 @@ describe("several designs are summed", () => {
 
     assert.equal(setup.length, 1, "three setup rows would read as a mistake");
     assert.equal(setup[0].amount, round2(signsPricingConfig.setupFee * 3));
-    assert.equal(setup[0].amount, 46.35, "$45 old book");
-    assert.equal(setup[0].label, "Setup (3 designs × $15.45)");
+    assert.equal(setup[0].amount, 45, "$15 flat a design");
+    assert.equal(setup[0].label, "Setup (3 designs × $15)");
   });
 
   it("prices three of the same design as three times one", () => {
@@ -221,9 +221,9 @@ describe("the two carts are different on purpose", () => {
       cart.lines.filter((l) => l.kind === "setup").reduce((s, l) => s + l.amount, 0);
 
     // $15 / $30 / $45 in the old book.
-    assert.equal(setupOf(one), 15.45);
-    assert.equal(setupOf(two), 30.9);
-    assert.equal(setupOf(three), 46.35);
+    assert.equal(setupOf(one), 15);
+    assert.equal(setupOf(two), 30);
+    assert.equal(setupOf(three), 45);
   });
 });
 
@@ -254,7 +254,7 @@ describe("designs carry their own identity", () => {
     assert.equal(cart.designs[0].productLabel, "Vinyl Banner");
     assert.equal(cart.designs[1].productLabel, "Yard Sign");
     assert.equal(
-      cart.designs[0].pricing.total + cart.designs[1].pricing.total,
+      round2(cart.designs[0].pricing.total + cart.designs[1].pricing.total),
       cart.total
     );
   });

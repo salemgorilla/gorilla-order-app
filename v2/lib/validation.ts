@@ -8,7 +8,7 @@ import { isNeedByRefused, needByRefusedError } from "./rush";
 import { orderProblemsByStep, type FieldProblem } from "./steps";
 import { Order, StickerItem } from "../types/order";
 import { validatePaperSpec, type PaperSpec } from "./paper";
-import { designColorCount, screenPrintMinimumMessage } from "./print-minimums";
+import { designMinimumMessage } from "./print-minimums";
 import { HOODIE_SPECIAL, hoodieSpecialFieldErrors } from "./hoodie-special";
 import { teeDealFor, teeDealProblem } from "./tee-deal";
 import { dtfQuoteProblem, isDtfQuote, type DtfSize, type PrintMethod } from "./dtf";
@@ -584,6 +584,9 @@ export function getApparelFieldErrors(
     dtfSizes?: Record<string, DtfSize>;
     /** A white underbase under the print: one more colour (Gabe, 2026-11-21). */
     hasUnderbase?: boolean;
+    /** Placements printed without it, and the ones it is a choice for. */
+    whiteBaseOff?: string[];
+    whiteBaseChoices?: string[];
     /**
      * Pieces across EVERY garment line on the quote. The minimum is per
      * design and a quote is one design, so 12 tees and 12 hoodies count as
@@ -807,15 +810,16 @@ export function getApparelFieldErrors(
     apparelQuote.quantity > 0 &&
     apparelQuote.inkColors
   ) {
-    const short = screenPrintMinimumMessage(
+    const short = designMinimumMessage(
       apparelQuote.totalQuantity ?? apparelQuote.quantity,
-      designColorCount({
+      {
         printLocations: apparelQuote.printLocations,
         inkColors: apparelQuote.inkColors,
         inkColorsByLocation: apparelQuote.inkColorsByLocation,
         hasUnderbase: apparelQuote.hasUnderbase,
-      }),
-      { underbase: apparelQuote.hasUnderbase }
+        whiteBaseOff: apparelQuote.whiteBaseOff,
+      },
+      apparelQuote.whiteBaseChoices
     );
     if (short) errors.quantity = short;
   }

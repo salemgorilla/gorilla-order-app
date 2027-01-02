@@ -127,7 +127,7 @@ describe("the Printavo quote adds up to the website total", () => {
     );
 
     assert.equal(setupFees.length, 1);
-    assert.equal(setupFees[0].price, 46.35);
+    assert.equal(setupFees[0].price, 45);
   });
 
   test("no design after the first is billed as a fee", () => {

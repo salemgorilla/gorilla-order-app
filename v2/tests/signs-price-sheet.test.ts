@@ -53,6 +53,12 @@ import { signsPricingConfig } from "../lib/signs-pricing-config";
  *   services  rounded corners and holes per sign (yard, rigid), velcro by
  *           placement (banner) — Gabe's 5 Sep ruling on the website's adders.
  *
+ * ── BANNERS BY SIZE, 2027-01-01 ──────────────────────────────────────────
+ * The single sided 13 oz and 18 oz rows were worked out again, by a separate
+ * formula and not by the engine, when those rates started going by the size of
+ * one banner (tests/banner-size-prices.test.ts). Mesh and every double-sided
+ * row are as they were.
+ *
  * ── REGENERATED 2026-11-11 FOR THE 3% RETAIL UPLIFT ───────────────────────
  * Gabe: "we will increase our retail price by 3% and discount those who pay
  * via ACH." Every rate, fee and add-on in lib/signs-pricing-config.ts is now
@@ -79,136 +85,136 @@ import { signsPricingConfig } from "../lib/signs-pricing-config";
  *          banner add-ons | total
  */
 const PRICE_SHEET = `
-yard   | 1   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 47.38
-yard   | 1   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 60.77
-yard   | 2   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 67.99
-yard   | 2   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 106.09
-yard   | 5   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 111.27
-yard   | 5   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 151.41
-yard   | 6   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 111.27
-yard   | 6   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 151.41
-yard   | 9   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 154.55
-yard   | 9   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 219.39
-yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 154.55
-yard   | 10  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 221.45
-yard   | 19  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 273.05
-yard   | 19  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 406.85
-yard   | 20  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 273.05
-yard   | 20  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 406.85
-yard   | 29  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 355.35
-yard   | 29  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 571.65
-yard   | 30  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 355.35
-yard   | 30  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 571.65
-yard   | 50  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 581.95
-yard   | 50  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 942.45
-yard   | 1   | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 49.96
-yard   | 1   | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 63.35
-yard   | 10  | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 180.35
-yard   | 10  | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 247.25
-yard   | 30  | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 432.75
-yard   | 30  | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 649.05
-banner | 1   | 48x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 89.61
-banner | 5   | 48x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 386.25
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 182.31
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 849.75
-banner | 1   | 96x48   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 312.09
-banner | 5   | 96x48   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 1498.65
-banner | 1   | 96x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 163.77
-banner | 5   | 96x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 757.05
-banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 118.49
-banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 530.65
-banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 247.29
-banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 1174.65
-banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 427.61
-banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 2076.25
-banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 221.53
-yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | roundedCorners            | 206.05
-yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | roundedCorners+holes      | 257.55
-yard   | 1   | 18x24   | Coroplast                 | single | With Step Stakes   | holes                     | 55.11
-rigid  | 4   | 24x18   | PVC 1/8"                  | single | Standard           | holes                     | 196.73
-rigid  | 4   | 24x18   | PVC 1/8"                  | double | Standard           | roundedCorners+holes      | 324.49
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:top                | 191.61
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:sides              | 191.61
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:all                | 219.51
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:all                | 1035.75
-banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | polePockets+velcro:bottom | 455.46
-banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 1045.85
-banner | 1   | 48x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 89.61
-banner | 5   | 48x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 386.25
-banner | 1   | 72x36   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 182.31
-banner | 5   | 72x36   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 849.75
-banner | 1   | 96x48   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 312.09
-banner | 5   | 96x48   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 1498.65
-banner | 1   | 96x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 163.77
-banner | 5   | 96x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 757.05
-banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 184.41
-banner | 1   | 48x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 299.73
-banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 860.25
-banner | 5   | 48x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 1436.85
-banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 395.61
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 553.11
-banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 1916.25
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 2703.75
-banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 691.29
-banner | 1   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 880.65
-banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 3394.65
-banner | 5   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 4341.45
-banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 353.37
-banner | 1   | 96x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 538.69
-banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 1705.05
-banner | 5   | 96x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 2631.65
-banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 87.53
-banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 375.85
-banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 200.85
-banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 942.45
-banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 365.69
-banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 1766.65
-banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 169.93
-banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 787.85
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets               | 197.76
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | windSlits                 | 188.49
-banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets+windSlits     | 203.94
-banner | 1   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | reinforcedWebbing         | 1028.97
-banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | reinforcedWebbing         | 691.29
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets               | 927.00
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | windSlits                 | 880.65
-banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets+windSlits     | 957.90
-banner | 5   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | reinforcedWebbing         | 5083.05
-banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | reinforcedWebbing         | 3394.65
-poster | 1   | 24x18   | Indoor Poster Paper       | single | Standard           | -                         | 32.46
-poster | 5   | 24x18   | Indoor Poster Paper       | single | Standard           | -                         | 100.50
-poster | 1   | 36x24   | Indoor Poster Paper       | single | Standard           | -                         | 49.47
-poster | 5   | 36x24   | Indoor Poster Paper       | single | Standard           | -                         | 185.55
-poster | 1   | 48x36   | Indoor Poster Paper       | single | Standard           | -                         | 83.49
-poster | 5   | 48x36   | Indoor Poster Paper       | single | Standard           | -                         | 355.65
-rigid  | 1   | 24x18   | PVC 1/8"                  | single | Drilled Holes      | -                         | 55.62
-rigid  | 5   | 24x18   | PVC 1/8"                  | single | Drilled Holes      | -                         | 216.30
-rigid  | 1   | 24x18   | PVC 1/4"                  | single | Drilled Holes      | -                         | 61.80
-rigid  | 5   | 24x18   | PVC 1/4"                  | single | Drilled Holes      | -                         | 247.20
-rigid  | 1   | 24x18   | PVC 1/2"                  | single | Drilled Holes      | -                         | 69.54
-rigid  | 5   | 24x18   | PVC 1/2"                  | single | Drilled Holes      | -                         | 285.90
-rigid  | 1   | 24x18   | Dibond 1/8"               | single | Drilled Holes      | -                         | 61.80
-rigid  | 5   | 24x18   | Dibond 1/8"               | single | Drilled Holes      | -                         | 247.20
-rigid  | 1   | 24x18   | Dibond 1/4"               | single | Drilled Holes      | -                         | 69.54
-rigid  | 5   | 24x18   | Dibond 1/4"               | single | Drilled Holes      | -                         | 285.90
-rigid  | 1   | 24x18   | AlumaCorr 0.2"            | single | Drilled Holes      | -                         | 61.80
-rigid  | 5   | 24x18   | AlumaCorr 0.2"            | single | Drilled Holes      | -                         | 247.20
-rigid  | 1   | 24x18   | AlumaCorr 0.4"            | single | Drilled Holes      | -                         | 69.54
-rigid  | 5   | 24x18   | AlumaCorr 0.4"            | single | Drilled Holes      | -                         | 285.90
-rigid  | 1   | 24x18   | Aluminum 040              | single | Drilled Holes      | -                         | 61.80
-rigid  | 5   | 24x18   | Aluminum 040              | single | Drilled Holes      | -                         | 247.20
-rigid  | 1   | 24x18   | Aluminum 080              | single | Drilled Holes      | -                         | 69.54
-rigid  | 5   | 24x18   | Aluminum 080              | single | Drilled Holes      | -                         | 285.90
-rigid  | 1   | 24x18   | Corrugated 1/4"           | single | Drilled Holes      | -                         | 55.62
-rigid  | 5   | 24x18   | Corrugated 1/4"           | single | Drilled Holes      | -                         | 216.30
-rigid  | 1   | 24x18   | Corrugated 1/2"           | single | Drilled Holes      | -                         | 61.80
-rigid  | 5   | 24x18   | Corrugated 1/2"           | single | Drilled Holes      | -                         | 247.20
-rigid  | 2   | 18x12   | PVC 1/8"                  | single | Drilled Holes      | -                         | 55.62
-rigid  | 2   | 18x12   | PVC 1/8"                  | double | Drilled Holes      | -                         | 82.41
-rigid  | 2   | 36x24   | PVC 1/8"                  | single | Drilled Holes      | -                         | 176.13
-rigid  | 2   | 36x24   | PVC 1/8"                  | double | Drilled Holes      | -                         | 283.29
-rigid  | 2   | 96x48   | PVC 1/8"                  | single | Drilled Holes      | -                         | 872.41
-rigid  | 2   | 96x48   | PVC 1/8"                  | double | Drilled Holes      | -                         | 1443.93
+yard   | 1   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 46.93
+yard   | 1   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 60.32
+yard   | 2   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 67.54
+yard   | 2   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 105.64
+yard   | 5   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 110.82
+yard   | 5   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 150.96
+yard   | 6   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 110.82
+yard   | 6   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 150.96
+yard   | 9   | 18x24   | Coroplast                 | single | Signs Only         | -                         | 154.10
+yard   | 9   | 18x24   | Coroplast                 | double | Signs Only         | -                         | 218.94
+yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 154.10
+yard   | 10  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 221.00
+yard   | 19  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 272.60
+yard   | 19  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 406.40
+yard   | 20  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 272.60
+yard   | 20  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 406.40
+yard   | 29  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 354.90
+yard   | 29  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 571.20
+yard   | 30  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 354.90
+yard   | 30  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 571.20
+yard   | 50  | 18x24   | Coroplast                 | single | Signs Only         | -                         | 581.50
+yard   | 50  | 18x24   | Coroplast                 | double | Signs Only         | -                         | 942.00
+yard   | 1   | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 49.51
+yard   | 1   | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 62.90
+yard   | 10  | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 179.90
+yard   | 10  | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 246.80
+yard   | 30  | 18x24   | Coroplast                 | single | With Step Stakes   | -                         | 432.30
+yard   | 30  | 18x24   | Coroplast                 | double | With Step Stakes   | -                         | 648.60
+banner | 1   | 48x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 89.16
+banner | 5   | 48x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 385.80
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 144.78
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 663.90
+banner | 1   | 96x48   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 212.76
+banner | 5   | 96x48   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 1003.80
+banner | 1   | 96x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 130.36
+banner | 5   | 96x24   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | -                         | 591.80
+banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 113.88
+banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 509.40
+banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 191.13
+banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 895.65
+banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 278.68
+banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 1333.40
+banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 171.56
+yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | roundedCorners            | 205.60
+yard   | 10  | 18x24   | Coroplast                 | single | Signs Only         | roundedCorners+holes      | 257.10
+yard   | 1   | 18x24   | Coroplast                 | single | With Step Stakes   | holes                     | 54.66
+rigid  | 4   | 24x18   | PVC 1/8"                  | single | Standard           | holes                     | 196.28
+rigid  | 4   | 24x18   | PVC 1/8"                  | double | Standard           | roundedCorners+holes      | 324.04
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:top                | 154.08
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:sides              | 154.08
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:all                | 181.98
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | velcro:all                | 849.90
+banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | polePockets+velcro:bottom | 306.53
+banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | single | Hemmed + Grommets  | -                         | 797.80
+banner | 1   | 48x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 89.16
+banner | 5   | 48x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 385.80
+banner | 1   | 72x36   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 181.86
+banner | 5   | 72x36   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 849.30
+banner | 1   | 96x48   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 311.64
+banner | 5   | 96x48   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 1498.20
+banner | 1   | 96x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 163.32
+banner | 5   | 96x24   | Mesh Vinyl (windy areas)  | single | Hemmed + Grommets  | -                         | 756.60
+banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 183.96
+banner | 1   | 48x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 299.28
+banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 859.80
+banner | 5   | 48x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 1436.40
+banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 395.16
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 552.66
+banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 1915.80
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 2703.30
+banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 690.84
+banner | 1   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 880.20
+banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 3394.20
+banner | 5   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 4341.00
+banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 352.92
+banner | 1   | 96x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 538.24
+banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | -                         | 1704.60
+banner | 5   | 96x24   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | -                         | 2631.20
+banner | 1   | 48x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 82.92
+banner | 5   | 48x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 354.60
+banner | 1   | 72x36   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 144.69
+banner | 5   | 72x36   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 663.45
+banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 216.76
+banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 1023.80
+banner | 1   | 96x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 119.96
+banner | 5   | 96x24   | 18 oz Heavy Duty Vinyl    | single | No Hem or Grommets | -                         | 539.80
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets               | 160.23
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | windSlits                 | 150.96
+banner | 1   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets+windSlits     | 166.41
+banner | 1   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | reinforcedWebbing         | 1028.52
+banner | 1   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | reinforcedWebbing         | 690.84
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets               | 741.15
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Hemmed + Grommets  | windSlits                 | 694.80
+banner | 5   | 72x36   | 13 oz Scrim Vinyl         | single | Pole Pockets       | polePockets+windSlits     | 772.05
+banner | 5   | 96x48   | 13 oz Scrim Vinyl         | double | Hemmed + Grommets  | reinforcedWebbing         | 5082.60
+banner | 5   | 96x48   | 18 oz Heavy Duty Vinyl    | double | Hemmed + Grommets  | reinforcedWebbing         | 3394.20
+poster | 1   | 24x18   | Indoor Poster Paper       | single | Standard           | -                         | 32.01
+poster | 5   | 24x18   | Indoor Poster Paper       | single | Standard           | -                         | 100.05
+poster | 1   | 36x24   | Indoor Poster Paper       | single | Standard           | -                         | 49.02
+poster | 5   | 36x24   | Indoor Poster Paper       | single | Standard           | -                         | 185.10
+poster | 1   | 48x36   | Indoor Poster Paper       | single | Standard           | -                         | 83.04
+poster | 5   | 48x36   | Indoor Poster Paper       | single | Standard           | -                         | 355.20
+rigid  | 1   | 24x18   | PVC 1/8"                  | single | Drilled Holes      | -                         | 55.17
+rigid  | 5   | 24x18   | PVC 1/8"                  | single | Drilled Holes      | -                         | 215.85
+rigid  | 1   | 24x18   | PVC 1/4"                  | single | Drilled Holes      | -                         | 61.35
+rigid  | 5   | 24x18   | PVC 1/4"                  | single | Drilled Holes      | -                         | 246.75
+rigid  | 1   | 24x18   | PVC 1/2"                  | single | Drilled Holes      | -                         | 69.09
+rigid  | 5   | 24x18   | PVC 1/2"                  | single | Drilled Holes      | -                         | 285.45
+rigid  | 1   | 24x18   | Dibond 1/8"               | single | Drilled Holes      | -                         | 61.35
+rigid  | 5   | 24x18   | Dibond 1/8"               | single | Drilled Holes      | -                         | 246.75
+rigid  | 1   | 24x18   | Dibond 1/4"               | single | Drilled Holes      | -                         | 69.09
+rigid  | 5   | 24x18   | Dibond 1/4"               | single | Drilled Holes      | -                         | 285.45
+rigid  | 1   | 24x18   | AlumaCorr 0.2"            | single | Drilled Holes      | -                         | 61.35
+rigid  | 5   | 24x18   | AlumaCorr 0.2"            | single | Drilled Holes      | -                         | 246.75
+rigid  | 1   | 24x18   | AlumaCorr 0.4"            | single | Drilled Holes      | -                         | 69.09
+rigid  | 5   | 24x18   | AlumaCorr 0.4"            | single | Drilled Holes      | -                         | 285.45
+rigid  | 1   | 24x18   | Aluminum 040              | single | Drilled Holes      | -                         | 61.35
+rigid  | 5   | 24x18   | Aluminum 040              | single | Drilled Holes      | -                         | 246.75
+rigid  | 1   | 24x18   | Aluminum 080              | single | Drilled Holes      | -                         | 69.09
+rigid  | 5   | 24x18   | Aluminum 080              | single | Drilled Holes      | -                         | 285.45
+rigid  | 1   | 24x18   | Corrugated 1/4"           | single | Drilled Holes      | -                         | 55.17
+rigid  | 5   | 24x18   | Corrugated 1/4"           | single | Drilled Holes      | -                         | 215.85
+rigid  | 1   | 24x18   | Corrugated 1/2"           | single | Drilled Holes      | -                         | 61.35
+rigid  | 5   | 24x18   | Corrugated 1/2"           | single | Drilled Holes      | -                         | 246.75
+rigid  | 2   | 18x12   | PVC 1/8"                  | single | Drilled Holes      | -                         | 55.17
+rigid  | 2   | 18x12   | PVC 1/8"                  | double | Drilled Holes      | -                         | 81.96
+rigid  | 2   | 36x24   | PVC 1/8"                  | single | Drilled Holes      | -                         | 175.68
+rigid  | 2   | 36x24   | PVC 1/8"                  | double | Drilled Holes      | -                         | 282.84
+rigid  | 2   | 96x48   | PVC 1/8"                  | single | Drilled Holes      | -                         | 871.96
+rigid  | 2   | 96x48   | PVC 1/8"                  | double | Drilled Holes      | -                         | 1443.48
 `;
 
 type Row = {
@@ -377,7 +383,7 @@ describe("the rules the sheet exists to hold still", () => {
     // The boards only print a single-sided "each" price for one sign, so
     // getYardSignUnitPrice deliberately borrows the smallest double tier
     // rather than inventing a number. $44 + $16.50 setup.
-    assert.equal(find({ method: "yard", quantity: 1, doubleSided: true })?.total, 60.77);
+    assert.equal(find({ method: "yard", quantity: 1, doubleSided: true })?.total, 60.32);
   });
 
   test("13 oz double-sided costs materially more than 18 oz double-sided", () => {
@@ -404,8 +410,8 @@ describe("the rules the sheet exists to hold still", () => {
       addOns: [],
     });
 
-    assert.equal(sewn?.total, 880.65);
-    assert.equal(surcharge?.total, 691.29);
+    assert.equal(sewn?.total, 880.2);
+    assert.equal(surcharge?.total, 690.84);
   });
 
   test("the no-hem credit is real money, and only on 18 oz", () => {
@@ -429,9 +435,9 @@ describe("the rules the sheet exists to hold still", () => {
       finishing: "No Hem or Grommets",
     });
 
-    assert.equal(hemmed?.total, 247.29);
-    assert.equal(bare?.total, 200.85);
-    assert.equal((hemmed as Row).total - (bare as Row).total, 46.44);
+    assert.equal(hemmed?.total, 191.13);
+    assert.equal(bare?.total, 144.69);
+    assert.equal(Math.round(((hemmed as Row).total - (bare as Row).total) * 100), 4644);
 
     // 13 oz never earns it, even if a stale finishing value reaches the
     // engine — the option is not offered for that material.
@@ -441,7 +447,7 @@ describe("the rules the sheet exists to hold still", () => {
       finishing: "No Hem or Grommets",
     });
 
-    assert.equal(scrimNoHem.total, 182.31);
+    assert.equal(scrimNoHem.total, 144.78);
     assert.ok(
       !scrimNoHem.lines.some((line) => line.label.startsWith("No hem credit"))
     );
@@ -475,8 +481,8 @@ describe("the rules the sheet exists to hold still", () => {
       addOns: [],
     });
 
-    assert.equal(withWebbing?.total, 1028.97);
-    assert.equal(Math.round(((withWebbing as Row).total - 880.65) * 100) / 100, 148.32);
+    assert.equal(withWebbing?.total, 1028.52);
+    assert.equal(Math.round(((withWebbing as Row).total - 880.2) * 100) / 100, 148.32);
 
     // The 18 oz row costs exactly what it costs without the add-on: the key
     // was carried and ignored.
@@ -586,12 +592,12 @@ describe("the rules the sheet exists to hold still", () => {
     // $1.50 and by nothing else.
     const WAS: Array<[number, boolean, number, number]> = [
       // quantity, doubleSided, before, after
-      [5, false, 144, 111.27],
-      [5, true, 236.5, 151.41],
-      [9, false, 156, 154.55],
-      [19, false, 273, 273.05],
-      [29, false, 379, 355.35],
-      [29, true, 567.5, 571.65],
+      [5, false, 144, 110.82],
+      [5, true, 236.5, 150.96],
+      [9, false, 156, 154.1],
+      [19, false, 273, 272.6],
+      [29, false, 379, 354.9],
+      [29, true, 567.5, 571.2],
     ];
 
     for (const [quantity, doubleSided, before, after] of WAS) {
@@ -706,7 +712,7 @@ describe("one setup fee, per design, and nothing else", () => {
         );
 
         assert.equal(setup.length, 1, `${config.method} ${widthInches}x${heightInches}`);
-        assert.equal(setup[0].amount, 15.45);
+        assert.equal(setup[0].amount, 15);
       }
     }
   });
@@ -731,7 +737,7 @@ describe("one setup fee, per design, and nothing else", () => {
   });
 
   test("the fee is the config's, not a number typed in here twice", () => {
-    assert.equal(signsPricingConfig.setupFee, 15.45);
+    assert.equal(signsPricingConfig.setupFee, 15);
     assert.ok(
       !("customSizeFee" in signsPricingConfig),
       "customSizeFee is still in the config"

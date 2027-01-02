@@ -1,6 +1,7 @@
 import { describeInkColors } from "./apparel-pricing";
 import { dtfPricingConfig, dtfSizeBands, type DtfTier } from "./dtf-pricing-config";
 import { describeEmbroidery, isEmbroideryQuote } from "./embroidery";
+import { inkChangeCount, inkChangeLabel } from "./ink-changes";
 
 /**
  * DTF (direct-to-film transfers) on the apparel flow.
@@ -48,6 +49,10 @@ const DEFAULT_SIZES: Record<string, DtfSize> = {
   "Collar Back": { width: 3, height: 3 },
   "Upper Back": { width: 12, height: 5 },
   Back: { width: 11, height: 14 },
+  "Oversize Back": { width: 14, height: 16 },
+  "Left Sleeve": { width: 3, height: 3 },
+  "Right Sleeve": { width: 3, height: 3 },
+  // What a quote said before a customer could pick which (2027-01-01).
   Sleeve: { width: 3, height: 3 },
 };
 
@@ -139,10 +144,17 @@ export function describePrint(
     inkColors: string;
     inkColorsByLocation?: Record<string, string>;
     embroideryStitches?: number;
+    inkChanges?: number;
+    whiteBaseOff?: string[];
   }
 ): string {
   if (isEmbroideryQuote(quote)) return describeEmbroidery(quote);
-  return isDtfQuote(quote) ? describeDtfPrints(quote) : describeInkColors(quote);
+  if (isDtfQuote(quote)) return describeDtfPrints(quote);
+
+  // With the ink count, so every screen, the email and the Printavo rows that
+  // name the ink name the swap too.
+  const changes = inkChangeLabel(inkChangeCount(quote));
+  return changes ? `${describeInkColors(quote)}, ${changes}` : describeInkColors(quote);
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;

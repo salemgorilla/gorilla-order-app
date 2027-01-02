@@ -217,6 +217,7 @@ try {
     .colors.find((c) => c.colorName === "White");
   {
     const expectBlend = calculateApparelPricing({
+      listed: "tee",
       quantity: 24,
       garmentPriceByRow: garmentPriceByRow(whiteTee, null, 24),
       printLocations: ["Front"],
@@ -262,6 +263,7 @@ try {
   // Engine comparison — EXACT basis (grid filled): M and L both price at
   // 6.23 (150%), so the quantized per-shirt unit is 6.23.
   const expectA = calculateApparelPricing({
+    listed: "tee",
     quantity: 24,
     garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 12, L: 12 }, 24),
     printLocations: ["Front"],
@@ -279,6 +281,7 @@ try {
   await clickLocation(page, "Back");
   await page.waitForTimeout(200);
   const expectB = calculateApparelPricing({
+    listed: "tee",
     quantity: 24,
     garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 12, L: 12 }, 24),
     printLocations: ["Front", "Back"],
@@ -435,6 +438,7 @@ try {
     // Recompute the engine from what the payload itself claims: the M-24
     // grid at every markup, the payload's own locations and ink.
     const expected = calculateApparelPricing({
+      listed: "tee",
       quantity: p.quantity,
       garmentPriceByRow: garmentPriceByRow(whiteTee, { M: 24 }, 24),
       printLocations: p.printLocations,

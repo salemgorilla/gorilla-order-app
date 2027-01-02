@@ -5,7 +5,9 @@
  * Gabe, 2026-11-21, sharing a placement chart: "Use this for tee printing"
  * and "adapt similar solutions for other garments". The names and size
  * ranges are that chart's (left chest 2.5-5" wide, full front 10-12", full
- * back 10-14" …). Where each one SITS on the garment follows the Stahls'
+ * back 10-14" …). One change since: a full back stops at 12", where the
+ * oversize back starts (Gabe, 2027-01-01: "Over 12 inches", then "Yes, add it"
+ * for hoodies, zips and polos). The 50 Hoodie Special keeps the chart's back. Where each one SITS on the garment follows the Stahls'
  * design-placement guide he sent with it: front 3-3.5" below the collar,
  * left chest 4-6" off centre, hoodie back clear of the hood.
  *
@@ -18,10 +20,14 @@
  * ── ONE PER AREA ──────────────────────────────────────────────────────────
  * Placements in the same `area` overlap on the garment (a left chest sits
  * inside a full front), so picking one replaces the other. Collar back and
- * sleeve overlap nothing and combine with anything.
+ * the two sleeves overlap nothing and combine with anything, each other
+ * included (Gabe, 2027-01-01: "Add both sleeves"). Left and right are the
+ * wearer's. A quote from before that says just "Sleeve".
  *
- * Pricing does not read this file: every placement is one more print
- * location, priced by its ink colours like "Front" and "Back" always were.
+ * Pricing reads two things here: which garments take the tee print prices
+ * (hasTeePrintPrices) and which side a print is on, because on those the second
+ * side has its own price (teePrintRates in lib/apparel-pricing.ts). On everything else a placement is
+ * one more print location, priced by its ink colours.
  */
 
 export type PlacementSide = "front" | "back";
@@ -58,6 +64,20 @@ const TEE_AND_CREW = (size: string) => ({
   longSleeve: size,
   crewneck: size,
 });
+
+// Long sleeves print down the arm (Stahls: 2" x 11.5").
+const SLEEVE = (arm: "left" | "right") => {
+  const short = `1–4", wearer's ${arm}`;
+  const long = `Down the wearer's ${arm} sleeve, up to 2" x 11.5"`;
+  return {
+    tee: short,
+    longSleeve: long,
+    crewneck: long,
+    hoodie: long,
+    zipHoodie: long,
+    polo: short,
+  };
+};
 
 export const printPlacements: PrintPlacement[] = [
   {
@@ -110,8 +130,9 @@ export const printPlacements: PrintPlacement[] = [
     area: "back",
     sizes: {
       ...TEE_AND_CREW('10–14" wide, 1–6" tall'),
-      hoodie: '10–14" wide, below the hood',
-      zipHoodie: '10–14" wide, below the hood',
+      // The chart's height, said here too now that a full oversize back exists.
+      hoodie: '10–14" wide, 1–6" tall, below the hood',
+      zipHoodie: '10–14" wide, 1–6" tall, below the hood',
       polo: '10–14" wide, 1–6" tall',
     },
   },
@@ -120,27 +141,30 @@ export const printPlacements: PrintPlacement[] = [
     side: "back",
     area: "back",
     sizes: {
-      ...TEE_AND_CREW('Full back, 10–14" wide'),
-      hoodie: 'Full back, 10–14" wide, below the hood',
-      zipHoodie: 'Full back, 10–14" wide, below the hood',
-      polo: 'Full back, 10–14" wide',
+      // Stops where the oversize back starts, as the full front does.
+      ...TEE_AND_CREW('Full back, 10–12" wide'),
+      hoodie: 'Full back, 10–12" wide, below the hood',
+      zipHoodie: 'Full back, 10–12" wide, below the hood',
+      polo: 'Full back, 10–12" wide',
       youthTee: SIZED_TO_SHIRT,
     },
   },
   {
-    id: "Sleeve",
-    side: "front",
-    area: null,
+    id: "Oversize Back",
+    side: "back",
+    area: "back",
+    // Starts at the oversize front's width (Gabe, 2027-01-01: "Yes, $50 for
+    // backs too", then "Over 12 inches"). On every adult shirt: a back has no
+    // pocket, zip or placket in the way, as the front does.
     sizes: {
-      tee: '1–4"',
-      // Long sleeves print down the arm (Stahls: 2" x 11.5").
-      longSleeve: 'Down the sleeve, up to 2" x 11.5"',
-      crewneck: 'Down the sleeve, up to 2" x 11.5"',
-      hoodie: 'Down the sleeve, up to 2" x 11.5"',
-      zipHoodie: 'Down the sleeve, up to 2" x 11.5"',
-      polo: '1–4"',
+      ...TEE_AND_CREW('Over 12" wide, up to 16" tall'),
+      hoodie: 'Over 12" wide, below the hood',
+      zipHoodie: 'Over 12" wide, below the hood',
+      polo: 'Over 12" wide, up to 16" tall',
     },
   },
+  { id: "Left Sleeve", side: "front", area: null, sizes: SLEEVE("left") },
+  { id: "Right Sleeve", side: "front", area: null, sizes: SLEEVE("right") },
 ];
 
 const byId = new Map(printPlacements.map((placement) => [placement.id, placement]));
@@ -207,6 +231,48 @@ export function garmentFamily(input: {
   return "tee";
 }
 
+const TEE_FAMILIES: ReadonlySet<GarmentFamily> = new Set(["tee", "longSleeve", "youthTee"]);
+
+const SWEATSHIRT_FAMILIES: ReadonlySet<GarmentFamily> = new Set([
+  "hoodie",
+  "zipHoodie",
+  "crewneck",
+]);
+
+type GarmentName = { catalogStyle?: string | null; garmentLabel?: string | null };
+
+/**
+ * T-shirts, long sleeve tees and tanks, youth and toddler tees with them.
+ *
+ * Not garmentFamily() alone: that calls anything it does not know a tee, which
+ * is right for where a print goes and wrong for a price. Without a style we
+ * list, the name has to say so.
+ */
+export function isTee(input: GarmentName): boolean {
+  const known = input.catalogStyle ? STYLE_FAMILY[input.catalogStyle] : undefined;
+  if (known) return TEE_FAMILIES.has(known);
+  return /\b(tees?|t-?shirts?|tanks?|long sleeves?)\b/i.test(input.garmentLabel || "");
+}
+
+/** Pullover hoodies, zip hoodies and crewnecks, read the same way. */
+export function isSweatshirt(input: GarmentName): boolean {
+  const known = input.catalogStyle ? STYLE_FAMILY[input.catalogStyle] : undefined;
+  if (known) return SWEATSHIRT_FAMILIES.has(known);
+  return (
+    !isTee(input) &&
+    /\b(hoodies?|hooded|sweatshirts?|crewnecks?)\b/i.test(input.garmentLabel || "")
+  );
+}
+
+/**
+ * Does this garment take the tee print prices (lib/apparel-pricing-config.ts)?
+ * Tees do, and hoodies, zips and crewnecks since 2027-01-02 (Gabe: "Use them").
+ * Polos do not.
+ */
+export function hasTeePrintPrices(input: GarmentName): boolean {
+  return isTee(input) || isSweatshirt(input);
+}
+
 /** The placements offered on a garment family, in chart order. */
 export function placementsFor(family: GarmentFamily): PrintPlacement[] {
   return printPlacements.filter((placement) => placement.sizes[family]);
@@ -253,10 +319,16 @@ export function keepOfferedPlacements(
   );
   const hasFront = kept.some((id) => getPrintPlacement(id)?.area === "front");
 
-  if (!lostFront || hasFront) return kept;
+  // The same for an oversize back. Every garment that loses it has a full back.
+  const withBack =
+    current.includes("Oversize Back") && !kept.includes("Oversize Back")
+      ? [...kept, "Back"]
+      : kept;
+
+  if (!lostFront || hasFront) return withBack;
   // A zip hoodie or a polo has no full front: its front print is a chest one.
   const front = placementsFor(family).some((placement) => placement.id === "Front")
     ? "Front"
     : "Left Chest";
-  return [front, ...kept];
+  return [front, ...withBack];
 }

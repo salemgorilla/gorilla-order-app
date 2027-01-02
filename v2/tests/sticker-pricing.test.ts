@@ -43,14 +43,13 @@ const PER_PIECE = 0.34;
 
 describe("the formula is the formula", () => {
   test("material is area x rate x quantity", () => {
-    // 3" x 3": (0.34 x 0.80 per piece + 9 x 0.04 x 0.39 per area) x 1000 —
-    // the two volume curves at 1,000 (tests/sticker-volume.test.ts) = $412.40
-    // in the old book. RETAIL (+3%, 2026-11-11): the unit is 0.4124 x 1.03 =
-    // 0.424772, held to Printavo's four decimals as 0.4248, so 1,000 of them
-    // is $424.80 (not 412.40 x 1.03 = 424.77: the unit rounds, then multiplies).
+    // 3" x 3": (0.34 x 0.38 per piece + 9 x 0.04 x 0.46 per area) x 1000 —
+    // the two volume curves at 1,000 (tests/sticker-volume.test.ts) = $294.80
+    // before the 3%. The unit is 0.2948 x 1.03 = 0.303644, held to Printavo's
+    // four decimals as 0.3036, so 1,000 of them is $303.60.
     assert.equal(
       getStickerMaterialPrice(1000, VINYL, '3"', { widthInches: 3, heightInches: 3 }),
-      424.8
+      303.6
     );
   });
 
@@ -69,7 +68,7 @@ describe("the formula is the formula", () => {
     // single-design prices untouched.
     assert.equal(
       getStickerPrice(1000, VINYL, "Gloss", '3"', { widthInches: 3, heightInches: 3 }),
-      424.8 + STICKER_SETUP_FEE
+      303.6 + STICKER_SETUP_FEE
     );
   });
 
@@ -150,8 +149,8 @@ describe("setup is per design, once per cart", () => {
   test("each design after the first is half", () => {
     // Retail: $15.45 first design, $7.73 each after (old $15 / $7.50 + 3%,
     // each rounded to the cent). Two designs were $22.50, three $30.00.
-    assert.equal(getCartSetupFee(2), 23.18);
-    assert.equal(getCartSetupFee(3), 30.91);
+    assert.equal(getCartSetupFee(2), 22.5);
+    assert.equal(getCartSetupFee(3), 30);
     assert.equal(
       getCartSetupFee(4),
       STICKER_SETUP_FEE + STICKER_SETUP_FEE_ADDITIONAL * 3
@@ -179,7 +178,7 @@ describe("setup is per design, once per cart", () => {
 
     const total = material * 3 + getCartSetupFee(3) + DECAL_SHIPPING_PRICE;
 
-    assert.equal(Math.round(total * 100) / 100, 259.57);
+    assert.equal(Math.round(total * 100) / 100, 258.66);
   });
 });
 
@@ -291,10 +290,9 @@ describe("nothing auto-bills at a price nobody set", () => {
     const priced = repriceStickers(stickerOrder([good]));
 
     assert.equal(priced.unpriceable, false);
-    // 500 x (0.34 x 0.85 + 9 x 0.04 x 0.47) = $229.10 on the two curves in
-    // the old book; retail (+3%, unit held to four decimals) = $235.95.
-    // $235.95 + $15.45 setup = $251.40.
-    assert.equal(priced.serverTotal, 251.4);
+    // 500 x (0.34 x 0.50 + 9 x 0.04 x 0.50) = $175.00 before the 3%; the unit
+    // held to four decimals makes it $180.25, and setup is $15.00.
+    assert.equal(priced.serverTotal, 195.25);
   });
 
   test("a design with no dimensions is flagged, not billed", () => {

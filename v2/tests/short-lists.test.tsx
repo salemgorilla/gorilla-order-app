@@ -191,7 +191,7 @@ describe("where the new garments print", () => {
 
   test("no full front across a zip or a placket", () => {
     for (const style of ["G18600", "SS4500Z", "G8800"]) {
-      assert.deepEqual(offered(style), ["Left Chest", "Upper Back", "Back", "Sleeve"], style);
+      assert.deepEqual(offered(style), ["Left Chest", "Upper Back", "Back", "Oversize Back", "Left Sleeve", "Right Sleeve"], style);
       assert.deepEqual(
         keepOfferedPlacements(["Front", "Back"], garmentFamily({ catalogStyle: style })),
         ["Left Chest", "Back"]
@@ -203,6 +203,7 @@ describe("where the new garments print", () => {
     for (const style of ["G5000B", "G2000B", "G5100P"]) {
       const family = garmentFamily({ catalogStyle: style });
       assert.ok(!offered(style).includes("Oversize Front"));
+      assert.ok(!offered(style).includes("Oversize Back"));
       for (const placement of placementsFor(family)) {
         assert.doesNotMatch(placement.sizes[family]!, /\d/, `${style} ${placement.id}`);
       }

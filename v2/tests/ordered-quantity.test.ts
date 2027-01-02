@@ -115,7 +115,7 @@ describe("a forged product.quantity cannot outrun the price", () => {
     // (+3%): $86.52 of vinyl ($0.8652 each), $15.45 setup, $101.97 total.
     const honest = submit(100, [100]);
 
-    assert.equal(honest.serverTotal, 101.97);
+    assert.equal(honest.serverTotal, 101.52);
     assert.equal(honest.productQuantity, 100);
     assert.equal(honest.piecesOnInvoice, 100);
     assert.equal(Number(honest.rows[0]?.price), 0.8652);

@@ -29,6 +29,7 @@
  */
 
 import {
+  nextRunBreak,
   quoteApparelCart,
   withApparelRush,
   type ApparelCartLine,
@@ -40,7 +41,6 @@ import {
   type ExtraGarmentLine,
 } from "./apparel-cart-lines";
 import { garmentPriceByRow } from "./apparel-blend";
-import { apparelPricingConfig } from "./apparel-pricing-config";
 import { getInkColorCount } from "./apparel-pricing";
 import type { ApparelQuote } from "./apparel";
 import { nextDtfBreak, isDtfQuote } from "./dtf";
@@ -76,8 +76,9 @@ import { signsPricingConfig } from "./signs-pricing-config";
 import { STICKER_DEAL, stickerDealProblem } from "./sticker-deal";
 import { SHOP } from "./shop";
 import { getSignsTotals, getStickerTotals } from "./tax";
-import { TEE_DEALS, TEE_DEAL_FRONTS, teeDealTotal, type TeeDeal } from "./tee-deal";
-import { earliestNeedBy, formatNeedByDate, type TurnaroundLane } from "./turnaround";
+import { openTeeDeals, TEE_DEAL_FRONTS, teeDealTotal, type TeeDeal } from "./tee-deal";
+import { firstDateWithoutRushFee } from "./rush";
+import { formatNeedByDate, type TurnaroundLane } from "./turnaround";
 import { snapQuantity } from "./units";
 import type { Discount } from "./discount";
 import type { SsCatalogColor, SsCatalogProduct } from "../features/types";
@@ -480,7 +481,7 @@ function rushRow(
   priceAt: (needBy: string) => number
 ): OfferRow | null {
   if (!(rushFee > 0)) return null;
-  const needBy = earliestNeedBy(lane);
+  const needBy = firstDateWithoutRushFee(lane);
   const saving = shown - priceAt(needBy);
   if (saving < WORTH_SAYING) return null;
   return {
@@ -523,6 +524,8 @@ function priceApparel(
     id: "line-1",
     garmentLabel: "",
     colorName: color?.colorName ?? "",
+    // A garment on the tee list has its own print prices (hasTeePrintPrices).
+    catalogStyle: state.product?.catalogStyle,
     // The blank per piece comes from the count as entered; a bigger count is
     // that same mix of sizes, more of it.
     garmentPriceByRow: garmentPriceByRow(color, state.sizes, state.quote.quantity),
@@ -555,7 +558,7 @@ export function apparelOffers(
   if (quote.promo || quote.specialOrder || !product || !color) return [];
 
   const now = priceApparel(state);
-  if (now.quantity <= 0 || !same(now.total, shownTotal)) return [];
+  if (now.quantity <= 0 || now.priceByHand || !same(now.total, shownTotal)) return [];
 
   const rows: OfferRow[] = [];
   const single = state.extraLines.length === 0;
@@ -600,10 +603,7 @@ export function apparelOffers(
         ? now.printTierQuantity
         : isEmbroidery
         ? nextEmbroideryBreak(now.quantity)
-        : apparelPricingConfig.tiers
-            .map((tier) => tier.minQuantity)
-            .sort((a, b) => a - b)
-            .find((step) => step > now.quantity) ?? null;
+        : nextRunBreak(now, now.quantity);
     if (target) {
       const then = priceApparel(state, { quantity: target });
       const more = target - now.quantity;
@@ -615,7 +615,12 @@ export function apparelOffers(
         product.catalogStyle === TEE_STEPS.basic ? teeDealFor(state, inksAt, target) : null;
       const beaten =
         specialBeatsNextRun || (teeDeal !== null && teeDealTotal(teeDeal) <= then.total);
-      if (then.unitPrice < now.unitPrice && then.total > now.total && !beaten) {
+      if (
+        !then.priceByHand &&
+        then.unitPrice < now.unitPrice &&
+        then.total > now.total &&
+        !beaten
+      ) {
         rows.push({
           id: "apparel_next_run",
           kind: "more",
@@ -647,13 +652,19 @@ export function apparelOffers(
     const updates: Partial<ApparelQuote> = {
       printLocations: togglePlacement(locations, "Back"),
       inkColorsByLocation: { ...quote.inkColorsByLocation, Back: inkLabel(1) },
+      // Like the front: a base on the back alone would double their minimum.
+      ...(quote.whiteBaseOff.includes(locations[0])
+        ? { whiteBaseOff: [...quote.whiteBaseOff, "Back"] }
+        : {}),
     };
     const then = priceApparel(state, { quote: updates });
     rows.push({
       id: "apparel_back_print",
       kind: "more",
       title: isDtf ? "Add a full back print" : "Add a 1-color back print",
-      detail: `${money((then.total - now.total) / now.quantity)} more a piece, setup included.`,
+      detail: `${money((then.total - now.total) / now.quantity)} more a piece, setup included.${
+        updates.whiteBaseOff ? " No white base, like the front." : ""
+      }`,
       delta: cents(then.total - now.total),
       action: "Add the back",
       change: { type: "apparel-print", updates },
@@ -881,7 +892,7 @@ function teeDealFor(
   const dark = !isLightGarment(color?.colorName ?? "");
 
   return (
-    TEE_DEALS.find(
+    openTeeDeals().find(
       (candidate) =>
         pieces <= candidate.quantity &&
         inks <= candidate.maxInks &&

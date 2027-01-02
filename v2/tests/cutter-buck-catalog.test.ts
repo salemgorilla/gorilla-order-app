@@ -101,7 +101,7 @@ describe("regular pricing on a $9.60 blank", () => {
     }
   });
 
-  test("12 black hoodies, 1-colour front: $362.06 (regular, not the flat rate)", () => {
+  test("12 black hoodies, 1-colour front: $360.56 (regular, not the flat rate)", () => {
     const size = cutterBuckHoodieProduct().colors[0].sizes[0];
     const quote = calculateApparelPricing({
       quantity: 12,
@@ -110,7 +110,7 @@ describe("regular pricing on a $9.60 blank", () => {
       inkColors: "1 color",
       hasUnderbase: !isLightGarment("Black"),
     });
-    assert.equal(quote.total, 362.06);
+    assert.equal(quote.total, 360.56);
   });
 
   test("the 50 Hoodie Special is still its own flat price", () => {

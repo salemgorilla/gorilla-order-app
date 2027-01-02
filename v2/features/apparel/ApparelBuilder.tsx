@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import OptionSelector from "../../components/OptionSelector";
 import { GarmentRequestEntry } from "./GarmentRequest";
 import SizeBreakdownGrid from "./SizeBreakdownGrid";
 import { DtfSizeFields, PrintMethodPicker } from "./DtfPrintOptions";
 import { EmbroideryOptions } from "./EmbroideryOptions";
+import InkChanges from "./InkChanges";
+import WhiteBaseChoice from "./WhiteBaseChoice";
+import { hasOversizeScreens, sleeveExtraUnit } from "../../lib/apparel-pricing";
+import { apparelPricingConfig } from "../../lib/apparel-pricing-config";
+import { inkChangeCount } from "../../lib/ink-changes";
 import { dtfImageCount, isDtfQuote, type DtfSize, type PrintMethod } from "../../lib/dtf";
 import { isEmbroideryQuote } from "../../lib/embroidery";
 import { isOneSize } from "../../lib/one-size";
@@ -58,6 +63,9 @@ type Props = {
   onSelectInkColors: (inkColors: string) => void;
   /** Ink for ONE placement — Gabe: "Front is 2 color, back is 1." */
   onSelectLocationInkColors: (location: string, inkColors: string) => void;
+  /** Prints whose white base is a choice, and the pick (lib/white-base.ts). */
+  whiteBaseChoices?: string[];
+  onSetWhiteBase?: (location: string, on: boolean) => void;
   /** Screen printing or DTF, and DTF's own answers (lib/dtf.ts). */
   onUpdatePrintMethod: (updates: {
     printMethod?: PrintMethod;
@@ -66,6 +74,7 @@ type Props = {
     dtfRepeatDesign?: boolean;
     embroideryStitches?: number;
     embroideryRepeatDesign?: boolean;
+    inkChanges?: number;
   }) => void;
   /**
    * Open the quote-first path (features/apparel/GarmentRequest.tsx): empty,
@@ -134,6 +143,8 @@ export default function ApparelBuilder({
   onTogglePrintLocation,
   onSelectInkColors,
   onSelectLocationInkColors,
+  whiteBaseChoices = [],
+  onSetWhiteBase,
   onUpdatePrintMethod,
   onOpenRequest,
   onUpdateSizeQuantity,
@@ -147,6 +158,9 @@ export default function ApparelBuilder({
   const isDtf = !fixedDeal && isDtfQuote(apparelQuote);
   const isEmbroidery = !fixedDeal && isEmbroideryQuote(apparelQuote);
   const oneSize = isOneSize(selectedSsColor);
+  const noWhiteBase =
+    apparelQuote.whiteBaseOff.length > 0 &&
+    apparelQuote.whiteBaseOff.length === apparelQuote.printLocations.length;
   // Which of the chart's placements this garment takes (a hoodie's hood and
   // pocket rule some out) — lib/print-placements.ts.
   const family = garmentFamily({
@@ -806,7 +820,7 @@ export default function ApparelBuilder({
           <p className="mt-1 text-fine font-medium text-[var(--ink-muted)]">
             {fixedDeal
               ? "The deal is one print on the front. Pick where it goes; we confirm the size on the proof."
-              : "One per side, plus a sleeve or collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
+              : "One per side, plus one or both sleeves and a collar print if you like. Sizes are the usual print sizes for this garment; we confirm yours on the proof."}
           </p>
         </div>
 
@@ -846,6 +860,11 @@ export default function ApparelBuilder({
                     className="mt-1 block text-spec font-medium text-[var(--ink-muted)]"
                   >
                     {size}
+                    {/* A deal's price covers its screens; a transfer has none. */}
+                    {!isDtf && !fixedDeal && hasOversizeScreens([location]) &&
+                      `. $${apparelPricingConfig.setupFeePerOversizeColor.toFixed(2)} a screen`}
+                    {!isDtf && !fixedDeal && sleeveExtraUnit([location]) > 0 &&
+                      `. $${sleeveExtraUnit([location]).toFixed(2)} a shirt over a front print`}
                   </span>
                 )}
               </button>
@@ -893,18 +912,26 @@ export default function ApparelBuilder({
         />
       ) : apparelQuote.printLocations.length > 0 ? (
         apparelQuote.printLocations.map((location) => (
-          <OptionSelector
-            key={location}
-            title={`Ink colors — ${location}`}
-            options={inkOptions}
-            selected={
-              apparelQuote.inkColorsByLocation?.[location] ||
-              apparelQuote.inkColors
-            }
-            onSelect={(inkColors) =>
-              onSelectLocationInkColors(location, inkColors)
-            }
-          />
+          <Fragment key={location}>
+            <OptionSelector
+              title={`Ink colors — ${location}`}
+              options={inkOptions}
+              selected={
+                apparelQuote.inkColorsByLocation?.[location] ||
+                apparelQuote.inkColors
+              }
+              onSelect={(inkColors) =>
+                onSelectLocationInkColors(location, inkColors)
+              }
+            />
+            {whiteBaseChoices.includes(location) && (
+              <WhiteBaseChoice
+                location={location}
+                on={!apparelQuote.whiteBaseOff.includes(location)}
+                onSelect={(on) => onSetWhiteBase?.(location, on)}
+              />
+            )}
+          </Fragment>
         ))
       ) : (
         <OptionSelector
@@ -921,6 +948,13 @@ export default function ApparelBuilder({
         <p className="-mt-2 text-fine font-medium leading-5 text-[var(--ink-muted)]">
           {minimumNotice}
         </p>
+      )}
+
+      {!isEmbroidery && !isDtf && !fixedDeal && (
+        <InkChanges
+          count={inkChangeCount(apparelQuote)}
+          onSelect={(inkChanges) => onUpdatePrintMethod({ inkChanges })}
+        />
       )}
 
       {/* The same garment with something this step cannot price. It carries
@@ -964,7 +998,7 @@ export default function ApparelBuilder({
                 Underbase
               </p>
               <p className="mt-1 text-value font-bold text-[var(--ink-black)]">
-                {isLightGarment(apparelQuote.garmentColor)
+                {isLightGarment(apparelQuote.garmentColor) || noWhiteBase
                   ? "+0"
                   : "+1 white"}
               </p>
@@ -982,7 +1016,9 @@ export default function ApparelBuilder({
 
           <p className="mt-3 text-spec font-bold leading-5 text-[var(--ink-muted)]">
             This is an estimate. On a dark shirt color the app adds one
-            extra color for a white underbase. White and light colors
+            extra color for a white underbase{whiteBaseChoices.length > 0
+              ? ", unless you turn it off"
+              : ""}. White and light colors
             print without one.
           </p>
         </div>

@@ -64,16 +64,26 @@ describe("two garments, two figures", () => {
   });
 
   test("the hoodie is dearer by exactly its blank, and by nothing else", () => {
-    // Printing is per piece at one rate — the press does not care which
-    // garment is under the platen — and setup is one set of screens shared
-    // over every piece. So the ONLY thing that may separate the two figures
-    // is the blank. Anything else means a component is being charged twice
-    // to one garment.
+    // Setup is one set of screens shared over every piece, and both print at
+    // the same price (2027-01-02). Anything else means a component is being
+    // charged twice to one garment.
     const [tee, hoodie] = lines;
-
+    assert.equal(quote.printSplit, undefined);
     assert.equal(
       Math.round((hoodie.unitPrice - tee.unitPrice) * 100),
       Math.round((hoodie.garmentUnitPrice - tee.garmentUnitPrice) * 100)
+    );
+  });
+
+  test("a polo is dearer by its print too", () => {
+    const mixed = quoteApparelCart([TEE, { ...HOODIE, garmentLabel: "Jersey Polo" }], PRINT);
+    const [tee, polo] = apparelLineEach(mixed);
+    const { listed, others } = mixed.printSplit!;
+    assert.equal(
+      Math.round((polo.unitPrice - tee.unitPrice) * 100),
+      Math.round(
+        (polo.garmentUnitPrice + others.unitPrice - tee.garmentUnitPrice - listed.unitPrice) * 100
+      )
     );
   });
 
@@ -101,7 +111,8 @@ describe("two garments, two figures", () => {
 
 describe("what every piece pays whatever it is", () => {
   test("everything the engine charged that is not a garment", () => {
-    const quote = quoteApparelCart([TEE, HOODIE], PRINT);
+    // One kind of garment, so printing is shared. On a mixed run it is not.
+    const quote = quoteApparelCart([HOODIE], PRINT);
     const shared = apparelSharedPerPiece(quote);
 
     // Derived from the total, so it cannot miss a component — see the

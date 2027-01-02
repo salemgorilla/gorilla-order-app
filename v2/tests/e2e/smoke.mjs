@@ -357,7 +357,7 @@ try {
       quoteRaw: null,
       quoteResponse: {
         printavo: { created: true },
-        payInPerson: { total: 104.41, due: 104.41, saving: 2.97, deposit: false },
+        payInPerson: { total: 104.41, due: 104.41, saving: 2.52, deposit: false },
       },
     };
     const page = await openPage(state, "/", { width: 360, height: 780 });
@@ -476,15 +476,12 @@ try {
     await medium.fill("50");
     check(`special ${door}: 50 with a front print is $1,050`, (await total()) === 1050, `${await total()}`);
     check(`special ${door}: and it is the lower price`, (await lower.count()) === 0);
+    await page.click('[data-testid="hoodie-special-color-White"]');
+    await page.waitForTimeout(250);
+    check(`special ${door}: a 1-color front on white is told regular is lower`, /At 50 hoodies our regular price is lower/.test(await lower.innerText()));
     await page.click('button:has-text("Front and back — $23.00 each")');
     check(`special ${door}: 50 front and back is $1,150`, (await total()) === 1150, `${await total()}`);
     check(`special ${door}: and it is the lower price again`, (await lower.count()) === 0);
-    await medium.fill("305");
-    await page.waitForTimeout(250);
-    check(`special ${door}: still lower at 305`, (await lower.count()) === 0);
-    await medium.fill("306");
-    await page.waitForTimeout(250);
-    check(`special ${door}: regular is lower from 306`, /At 306 hoodies our regular price is lower/.test(await lower.innerText()));
     const old = await page.evaluate(() => /\$28\.00|\$1,400/.test(document.body.innerText));
     check(`special ${door}: the old price is nowhere`, !old);
     await page.close();
@@ -827,7 +824,7 @@ try {
   }
 
   // ── Flow 3d: A HAT WITH A PRICE ─────────────────────────────────────────
-  // Embroidered, one size, priced by stitches (lib/embroidery.ts). The shirt's
+  // Embroidered, one size, one price up to 5,000 stitches (lib/embroidery.ts). The shirt's
   // answers must not follow it, and must be back when the customer goes back.
   for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
     const at = `hat at ${viewport.width}`;
@@ -865,16 +862,15 @@ try {
     check(`${at}: 5 is under the minimum of 6`, /starts at 6 pieces/.test(await page.innerText('[data-testid="apparel-minimum-notice"]')));
     await count.fill("12");
     await page.waitForTimeout(200);
-    check(`${at}: 12 hats of a new design are $177.20`, /177\.20/.test(await bar()), await bar());
+    check(`${at}: 12 hats of a new design are $251.36`, /251\.36/.test(await bar()), await bar());
     const reorder = page.locator('[data-testid="embroidery-options"] input[type="checkbox"]');
     await reorder.check();
     await page.waitForTimeout(200);
-    check(`${at}: a design we have stitched before is $35 less`, /142\.20/.test(await bar()) && /No digitizing charge/.test(await page.innerText('[data-testid="digitizing-note"]')), await bar());
+    check(`${at}: a design we have stitched before is $35 less`, /216\.36/.test(await bar()) && /No digitizing charge/.test(await page.innerText('[data-testid="digitizing-note"]')), await bar());
     await reorder.uncheck();
-    await page.click('button:text-is("Up to 8,000 stitches")');
+    await page.click('button:text-is("Over 5,000 stitches")');
     await page.waitForTimeout(200);
-    // 12 x (6.18 + 6.80) + 35
-    check(`${at}: more stitches, more money`, /190\.76/.test(await bar()), await bar());
+    check(`${at}: over 5,000 stitches shows no price`, /We'll confirm your price/.test(await bar()) && !/\$\d/.test(await bar()), await bar());
     await page.click('button:text-is("Up to 5,000 stitches")');
     check(
       `${at}: fits the screen`,
@@ -895,13 +891,13 @@ try {
     await step("05");
     await page.waitForTimeout(400);
     const review = await reviewText(page);
-    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /177\.20/.test(review) && /one-time \$35\.00 digitizing/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
+    check(`${at}: review says embroidered and the total`, /Embroidered, up to 5,000 stitches/.test(review) && /251\.36/.test(review) && /one-time \$35\.00 digitizing/.test(review) && !/Ink Colors/.test(review), JSON.stringify(review.slice(0, 400)));
     await page.click('button:has-text("Request Quote")');
     await page.waitForSelector("text=Quote Number", { timeout: 8000 });
     const done = await page.evaluate(() => document.body.innerText);
-    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /177\.20/.test(done) && /one-time \$35\.00 digitizing/.test(done) && !/pay now|pay deposit/i.test(done));
+    check(`${at}: confirmation repeats it, with no way to pay`, /Embroidered/.test(done) && /251\.36/.test(done) && /one-time \$35\.00 digitizing/.test(done) && !/pay now|pay deposit/i.test(done));
     const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
-    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 177.2 && order?.pricing?.setupTotal === 35 && order?.product?.embroideryRepeatDesign === false && !isStickerOrder(order));
+    check(`${at}: payload is embroidery, priced, never auto-billed`, order?.product?.printMethod === "EMBROIDERY" && order?.product?.printLocations?.join() === "Front" && order?.pricing?.total === 251.36 && order?.pricing?.setupTotal === 35 && order?.product?.embroideryRepeatDesign === false && !isStickerOrder(order));
     await page.close();
 
     // Back to the shirt: exactly the order it was.
@@ -965,6 +961,10 @@ try {
     await page.click('[data-testid="hoodie-special-color-Black"]');
     const medium = page.locator('input[aria-label="Hoodie M quantity"]');
     await medium.fill("50");
+    check(
+      "hoodie special: no oversize back",
+      (await page.getByText(/^Oversize Back/).count()) === 0
+    );
     await page.waitForTimeout(200);
     check(
       "hoodie special: nothing about the regular price at 50",
@@ -994,6 +994,15 @@ try {
       "hoodie special: and is lower than the special",
       each > 0 && each < 21,
       `$${each} each`
+    );
+    // Gabe, 2027-01-01: "Yes, add it". The special itself has no oversize back.
+    const wideBack = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Back/ })
+      .first();
+    check(
+      "hoodie: a regular hoodie takes a $50 oversize back",
+      /Over 12" wide[\s\S]*\$50\.00 a screen/.test(await wideBack.innerText())
     );
     await page.close();
   }
@@ -1169,6 +1178,138 @@ try {
     await page.close();
   }
 
+  // ── Flow 4b: 2,000 TEES GO TO THE SHOP, behind all three doors ────────
+  // Gabe, 2027-01-02: "Yes to both" (lib/price-by-hand.ts). 1,999 has a total,
+  // 2,000 has none, on the order page, the kiosk and the Pro Desk.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const page = await openPage(state, door);
+    const pro = door === "/kiosk/pro";
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    if (!pro) await page.click('button:has-text("02")');
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+    const count = page.getByLabel("How many do you need?");
+    const bar = () => page.evaluate(() => document.querySelector("[data-estimate-bar]")?.innerText || "");
+    await count.fill("1999");
+    await page.waitForTimeout(250);
+    check(`2,000 tees ${door}: 1,999 shows a total`, /\$[\d,]+\.\d{2}/.test(await bar()), await bar());
+    await count.fill("2000");
+    await page.waitForTimeout(250);
+    check(`2,000 tees ${door}: 2,000 shows none`, /We'll confirm your price/.test(await bar()) && !/\$\d/.test(await bar()), await bar());
+    await page.close();
+  }
+
+  // ── Flow 4c: THE WHITE BASE ON A DARK TEE, behind all three doors ─────
+  // Gabe, 2027-01-02: "not all 1 color images on a dark tee need an underbase.
+  // That should be optional" (lib/white-base.ts). On by default, off side by
+  // side, and the pick reaches the summary, the review and the payload.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const pro = door === "/kiosk/pro";
+    const page = await openPage(state, door, door === "/" ? { width: 360, height: 780 } : undefined);
+    const tee = CATALOG.products[0];
+    await page.route("**/api/ss-catalog*", (route) =>
+      route.fulfill({
+        json: {
+          ...CATALOG,
+          products: [{ ...tee, colors: [{ ...tee.colors[0], colorName: "Black", colorHex: "#000000" }, ...tee.colors] }],
+        },
+      })
+    );
+    const step = async (number) => {
+      if (!pro) await page.click(`button:has-text("${number}")`);
+    };
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+
+    const base = (placement) => page.locator(`[data-testid="white-base"][data-placement="${placement}"]`);
+    const total = async () => {
+      await page.waitForTimeout(250);
+      return moneyIn(await page.locator("[data-estimate-bar] .sr-only").first().innerText())[0];
+    };
+    check(
+      `white base ${door}: starts on, in plain words`,
+      (await base("Front").locator('button[aria-pressed="true"]').innerText()) === "White base" &&
+        /Dark or muted ink can go without it/.test(await base("Front").innerText())
+    );
+    const on = await total();
+    await base("Front").locator("button", { hasText: "No white base" }).click();
+    const off = await total();
+    check(`white base ${door}: off takes a screen and a color off 24`, Math.abs(on - off - 39.16) < 0.005, `${on} ${off}`);
+
+    const count = page.getByLabel("How many do you need?");
+    await count.fill("12");
+    await page.waitForTimeout(250);
+    check(`white base ${door}: 12 is enough with it off`, (await page.locator('[data-testid="apparel-minimum-notice"]').count()) === 0);
+    await base("Front").locator("button").first().click();
+    await page.waitForTimeout(250);
+    check(
+      `white base ${door}: on, 12 is told why 24 and how to keep 12`,
+      /starts at 24 pieces.*turn off the white base \(12 minimum\)/.test(await page.innerText('[data-testid="apparel-minimum-notice"]'))
+    );
+    await base("Front").locator("button", { hasText: "No white base" }).click();
+    await count.fill("24");
+
+    await page.locator("button[aria-pressed]").filter({ hasText: /^Back/ }).first().click();
+    const inks = (placement) =>
+      page.locator(`h3:text-is("Ink colors — ${placement}")`).locator("xpath=..");
+    // Said per placement, so the art's own color count does not move them.
+    for (const placement of ["Front", "Back"]) await inks(placement).getByRole("button", { name: "1 color", exact: true }).click();
+    check(`white base ${door}: the back is its own choice`, (await base("Back").locator('button[aria-pressed="true"]').innerText()) === "White base");
+    await inks("Back").getByRole("button", { name: "2 colors", exact: true }).click();
+    await page.waitForTimeout(150);
+    check(`white base ${door}: no choice for 2 colors`, (await base("Back").count()) === 0);
+    await inks("Back").getByRole("button", { name: "1 color", exact: true }).click();
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    check(`white base ${door}: nothing runs off the side`, wide <= 1, `${wide}px`);
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-base.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await step("04");
+    await page.locator("input[id*=ame]:not(#staff-name), input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    const said = "Front 1 color, no white base · Back 1 color + white base";
+    check(`white base ${door}: the review says each side`, (await reviewText(page)).includes(said));
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(
+      `white base ${door}: the shop gets the pick and three screens`,
+      order?.product?.inkColors === said &&
+        order?.product?.whiteBase === "Front: NO · Back: yes" &&
+        order?.pricing?.setupTotal === 75,
+      JSON.stringify([order?.product?.inkColors, order?.product?.whiteBase, order?.pricing?.setupTotal])
+    );
+    await page.close();
+  }
+
   // ── Flow 5: DTF on the order page, the counter kiosk and the Pro Desk ──
   // One form behind three doors (Gabe, 2026-12-29: DTF in the quoting app,
   // the kiosk and Pro Desk). 24 tees, left chest plus full back, submitted
@@ -1237,10 +1378,10 @@ try {
     if (order) {
       const pricing = order.pricing || {};
       check(`dtf ${door}: the shop is told it is DTF`, order.product?.printMethod === "DTF");
-      // 24 x ($3.09 + $15.19), and two images' setup at $20.60.
+      // 24 x ($3.09 + $15.19), and two images' setup at a flat $20.
       check(
         `dtf ${door}: prints and setup at the table`,
-        pricing.printTotal === 438.72 && pricing.setupTotal === 41.2,
+        pricing.printTotal === 438.72 && pricing.setupTotal === 40,
         JSON.stringify([pricing.printTotal, pricing.setupTotal])
       );
       check(
@@ -1259,6 +1400,125 @@ try {
     await page.close();
   }
 
+  // ── Flow 5b: OVERSIZE FRONT AND AN INK CHANGE, behind the same three doors ─
+  // Gabe, 2027-01-01: $50 oversize screens, $30 an ink change, flat. What only
+  // a browser can prove: both can be picked, both show in the summary, and the
+  // same two figures ride the payload from the order page, kiosk and Pro Desk.
+  for (const door of ["/", "/kiosk", "/kiosk/pro"]) {
+    const state = { catalogRequests: 0, quoteRaw: null };
+    const pro = door === "/kiosk/pro";
+    const page = await openPage(
+      state,
+      door,
+      door === "/" ? { width: 360, height: 780 } : undefined
+    );
+    const step = async (number) => {
+      if (!pro) await page.click(`button:has-text("${number}")`);
+    };
+
+    if (pro) {
+      await page.route("**/api/kiosk-auth", (route) => route.fulfill({ json: { ok: true } }));
+      await page.fill("#staff-name", "Smoke Staff");
+      await page.fill("#staff-pin", "0000");
+      await page.click('button:has-text("Start writing up")');
+    }
+
+    await page.click("text=T-Shirts & Apparel");
+    await page.waitForTimeout(600);
+    await step("02");
+    await page.waitForSelector("text=Garment Catalog");
+    await page.click('button:has-text("Basic Tee")');
+    const oversize = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Front/ })
+      .first();
+    check(
+      `fees ${door}: the oversize card names its screen price`,
+      /\$50\.00 a screen/.test(await oversize.innerText())
+    );
+    await oversize.click();
+    const oversizeBack = page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: /^Oversize Back/ })
+      .first();
+    check(
+      `fees ${door}: the oversize back names the same price`,
+      /\$50\.00 a screen/.test(await oversizeBack.innerText())
+    );
+    await oversizeBack.click();
+    for (const arm of ["Left", "Right"]) {
+      const sleeve = page
+        .locator("button[aria-pressed]")
+        .filter({ hasText: new RegExp(`^${arm} Sleeve`) })
+        .first();
+      check(
+        `fees ${door}: the ${arm.toLowerCase()} sleeve names what it adds`,
+        /\$1\.03 a shirt/.test(await sleeve.innerText())
+      );
+      await sleeve.click();
+    }
+    const changes = page.locator('[data-testid="ink-changes"]');
+    check(`fees ${door}: ink changes start at none`, /\$30\.00/.test(await changes.innerText()) &&
+      (await changes.locator('button[aria-pressed="true"]').innerText()) === "None");
+    await changes.locator("button", { hasText: "1 ink change" }).click();
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    check(`fees ${door}: nothing runs off the side`, wide <= 1, `${wide}px`);
+
+    await page.locator("input[type=date]").first().fill(NEED_BY);
+    await step("03");
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: "smoke-fees.png",
+      mimeType: "image/png",
+      buffer: await makePng(page),
+    });
+    await page.waitForTimeout(900);
+    await step("04");
+    await page.locator("input[id*=ame]:not(#staff-name), input[name*=ame]").first().fill("Smoke Test");
+    await page.locator("input[type=email]").first().fill("smoke@example.com");
+    await step("05");
+    await page.waitForTimeout(400);
+    await page.click('button:has-text("Request Quote")');
+    await page.waitForTimeout(1500);
+
+    const order = JSON.parse(formField(state.quoteRaw || "", "order") || "null");
+    check(`fees ${door}: payload captured`, Boolean(order));
+    if (order) {
+      const pricing = order.pricing || {};
+      check(
+        `fees ${door}: both oversize placements and both sleeves`,
+        JSON.stringify(order.product?.printLocations) ===
+          '["Oversize Front","Oversize Back","Left Sleeve","Right Sleeve"]' && pricing.sleeveExtraUnit === 2.06,
+        JSON.stringify(order.product?.printLocations)
+      );
+      check(
+        `fees ${door}: $50 a screen and $30 for the ink change`,
+        pricing.setupTotal === (2 * 50 + 2 * 25) * pricing.inkColorCount &&
+          pricing.inkChangeTotal === 30,
+        JSON.stringify([pricing.inkColorCount, pricing.setupTotal, pricing.inkChangeTotal])
+      );
+      check(
+        `fees ${door}: the total is its parts`,
+        Math.abs(
+          pricing.total -
+            pricing.garmentTotal -
+            pricing.printTotal -
+            pricing.setupTotal -
+            pricing.inkChangeTotal
+        ) < 0.005,
+        JSON.stringify(pricing.total)
+      );
+      check(
+        `fees ${door}: the shop reads the ink change`,
+        /1 ink change/.test(order.product?.inkColors || ""),
+        order.product?.inkColors
+      );
+      check(`fees ${door}: never auto-bills`, !isStickerOrder(order));
+    }
+    await page.close();
+  }
+
   // ── Flow: THE DEALS PAGE — what a set price leaves out ─────────────────
   for (const viewport of [{ width: 1280, height: 1000 }, { width: 360, height: 800 }]) {
     const at = `deals page at ${viewport.width}`;
@@ -1267,6 +1527,7 @@ try {
       const card = await page.innerText(`[data-testid="deal-${id}"]`);
       check(`${at}: ${id} says digitizing is extra`, card.includes(price) && /Digitizing is extra: \$35\.00 one time for a new design/.test(card) && /Ordering opens soon/.test(card), card);
     }
+    check(`${at}: the tee deals are gone`, (await page.locator('[data-testid^="deal-tees-"]').count()) === 0 && !/130\.32|187\.68|264\.24/.test(await page.innerText("main")));
     check(`${at}: only those two do`, (await page.locator('[data-testid="deal-extra"]').count()) === 2);
     check(`${at}: fits the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     await page.close();
@@ -1314,7 +1575,7 @@ try {
     {
       const page = await openPage(newState(), "/", viewport);
       const cards = page.locator('[data-testid="deal-strip"] button');
-      check(`${at}: the first screen lists the four deals`, (await cards.count()) === 4);
+      check(`${at}: the first screen lists the sticker deal and no tee deal`, (await cards.count()) === 1 && !/tees/i.test(await page.innerText('[data-testid="deal-strip"]')));
       check(`${at}: the page has no sideways scroll`, await fits(page));
       check(
         `${at}: there is a way to the deals page`,
@@ -1390,66 +1651,21 @@ try {
       }
     }
 
-    // ── A tee deal keeps the shirt it was pressed from ──
-    // 2026-12-30, the live site: "Use the deal" on 24 BLACK tees opened the
-    // deal in White with "2 colors" pressed. Right price, wrong shirts.
-    const inColors = (product, names) => ({
-      ...product,
-      colors: names.map((colorName) => ({ ...product.colors[0], colorName })),
-    });
-    const dealTee = inColors(
-      { ...tee, id: "16", catalogStyle: "16", styleName: "5000", customerLabel: "Heavy Cotton Tee" },
-      ["Ash", "Black", "Navy", "White"]
-    );
-    const keeps = [
-      { from: "Black", now: "Black", note: null },
-      { from: "Solid Black Blend", now: "Black", note: /closest/ },
-      { from: "Heather Peach", now: "Black", note: /Pick your shirt color/ },
-    ];
-    for (const quantity of ["12", "24"]) {
-      for (const { from, now, note } of keeps) {
-        const state = {
-          catalogRequests: 0,
-          quoteRaw: null,
-          catalog: { products: [inColors(tee, ["White", from]), dealTee] },
-        };
-        const name = `${at}: the ${quantity} tee deal from ${from}`;
-        const page = await openPage(state, "/?start=apparel", viewport);
-        await page.locator(`main button:has(span:text-is("${from}"))`).first().click();
-        await page.locator('button:has-text("Left Chest")').first().click();
-        const count = page.getByLabel("How many do you need?");
-        await count.fill(quantity);
-        await count.blur();
-        await page.locator('[data-testid="order-offers"] summary').click();
-        await page.locator('[data-testid="offer-tee_deal"] button').click();
-        await page.waitForSelector('[data-testid="tee-deal-active"]');
-        await page.waitForTimeout(300);
-
-        const pressed = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
-        const has = (text) => pressed.toLowerCase().includes(text.toLowerCase());
-        check(`${name} stays ${now}`, has(now) && !has("White"), pressed);
-        check(`${name} keeps 1 color`, has("1 color") && !has("2 colors"), pressed);
-        check(`${name} keeps the left chest`, has("Left Chest"), pressed);
-        const said = page.locator('[data-testid="shirt-color-note"]');
-        const text = (await said.count()) ? await said.innerText() : null;
-        check(`${name} says what changed`, note ? note.test(text ?? "") : text === null, String(text));
-        check(`${name} fits the screen`, await fits(page));
-
-        // Picking a color answers the note.
-        await page.locator('main button:has(span:text-is("Navy"))').first().click();
-        await page.waitForTimeout(150);
-        check(`${name}: a pick clears the note`, (await said.count()) === 0);
-
-        // The deal's tee is on the regular list too (2026-12-30), so the way
-        // back is the same shirt, in the color just picked, at its own price.
-        await page.click('[data-testid="tee-deal-active-leave"]');
-        await page.waitForTimeout(150);
-        const left = (await page.locator('main button[aria-pressed="true"]').allInnerTexts()).join(" | ");
-        check(
-          `${name}: leaving keeps the shirt and its color`,
-          /Heavy Cotton Tee/.test(left) && /Navy/.test(left) && (await said.count()) === 0,
-          left
-        );
+    // ── An old link to an ended tee deal ──
+    // Gabe, 2027-01-02: "End them in the test." It opens the ordinary tee
+    // order, at the ordinary price.
+    {
+      const plain = await openPage(newState(), "/?start=apparel", viewport);
+      await plain.waitForSelector("text=Garment Catalog");
+      await plain.waitForSelector('[data-testid="order-offers"]');
+      const price = await bar(plain);
+      await plain.close();
+      for (const start of ["tees-12-1c", "tees-24-1c", "tees-24-2c"]) {
+        const page = await openPage(newState(), `/?start=${start}`, viewport);
+        await page.waitForSelector("text=Garment Catalog");
+        await page.waitForSelector('[data-testid="order-offers"]');
+        check(`${at}: an old ${start} link opens the ordinary tee order`, (await bar(page)) === price, `$${await bar(page)} vs $${price}`);
+        check(`${at}: ${start} shows no deal`, (await page.locator('[data-testid="tee-deal-active"], [data-testid="offer-tee_deal"]').count()) === 0);
         await page.close();
       }
     }

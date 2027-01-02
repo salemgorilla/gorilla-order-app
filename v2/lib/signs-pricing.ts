@@ -116,6 +116,50 @@ export function sqftFromInches(widthInches: number, heightInches: number) {
   return (widthInches * heightInches) / 144;
 }
 
+/** "$9.27", or "$9.785" where the rate has a third place. */
+const rateCopy = (rate: number) =>
+  `$${rate.toFixed(Math.abs(rate * 100 - Math.round(rate * 100)) < 1e-6 ? 2 : 3)}`;
+
+export type BannerPriceEach = {
+  /** What ONE banner costs, unrounded. */
+  each: number;
+  /** The rate it was worked out at. */
+  perSqft: number;
+  /** Set when it was priced as a banner of this many sqft, not its own. */
+  pricedAsSqft?: number;
+};
+
+/**
+ * One single sided banner, priced by its size (`banner.singleSidedBySize`).
+ * Null for a material with one rate.
+ *
+ * The rate drops past 12 sqft and again at 24, so on its own a 13 sqft banner
+ * would cost less than a 12 sqft one and a 23 sqft banner more than a 24 sqft
+ * one. In between, the price stays at or above the 12 sqft price and at or
+ * below the 24 sqft price.
+ */
+export function bannerPriceEach(material: string, sqft: number): BannerPriceEach | null {
+  const { singleSidedBySize, singleSidedSmallUpToSqft, singleSidedLargeFromSqft } =
+    signsPricingConfig.banner;
+  const rates = singleSidedBySize[material];
+  if (!rates) return null;
+
+  if (sqft <= singleSidedSmallUpToSqft) return { each: rates.small * sqft, perSqft: rates.small };
+  if (sqft >= singleSidedLargeFromSqft) return { each: rates.large * sqft, perSqft: rates.large };
+
+  const own = rates.middle * sqft;
+  const floor = rates.small * singleSidedSmallUpToSqft;
+  const ceiling = rates.large * singleSidedLargeFromSqft;
+
+  if (own < floor) {
+    return { each: floor, perSqft: rates.small, pricedAsSqft: singleSidedSmallUpToSqft };
+  }
+  if (own > ceiling) {
+    return { each: ceiling, perSqft: rates.large, pricedAsSqft: singleSidedLargeFromSqft };
+  }
+  return { each: own, perSqft: rates.middle };
+}
+
 /** Per-sign price from the corrugated quantity table. */
 export function getYardSignUnitPrice(
   sizeKey: string,
@@ -341,10 +385,20 @@ export function calculateSignsPricing(
     const totalSqft = sqftEach * quantity;
     // Sewn double-sided is literally two banners, so the material doubles.
     const panels = isSewnDouble ? 2 : 1;
-    productTotal = effectivePerSqft * totalSqft * panels;
+    // Single sided 13 oz and 18 oz go by the size of one banner. Anything else,
+    // both double-sided builds included, is its one rate.
+    const bySize =
+      input.method === "banner" && !wantsDouble
+        ? bannerPriceEach(input.material || "", sqftEach)
+        : null;
+    productTotal = bySize ? bySize.each * quantity : effectivePerSqft * totalSqft * panels;
 
     lines.push({
-      label: isSewnDouble
+      label: bySize
+        ? bySize.pricedAsSqft
+          ? `${quantity} × ${sqftEach.toFixed(2)} sqft, ${bySize.pricedAsSqft} sqft price`
+          : `${quantity} × ${sqftEach.toFixed(2)} sqft @ ${rateCopy(bySize.perSqft)}/sqft`
+        : isSewnDouble
         ? `${quantity} × ${sqftEach.toFixed(2)} sqft @ $${effectivePerSqft.toFixed(
             2
           )}/sqft × 2 panels (sewn back to back)`
